@@ -16,7 +16,6 @@
     "release:check": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts check",
     "release:plugin": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts release",
     "release:rollback": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts rollback",
-    "release:ppk-sync": "node --import tsx scripts/release/sync-ppk-bundle.ts",
     "build:fonts": "tsx scripts/build-web-fonts.ts"
   },
   "devDependencies": {
