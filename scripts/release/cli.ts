@@ -139,7 +139,9 @@ async function main(): Promise<void> {
     const explicitKeyPath = getFlag(argv, '--private-key');
     const ppkDir = getFlag(argv, '--ppk-dir');
     if (!appDir || (!explicitKeyPath && !ppkDir)) {
-      throw new Error('--app <appDir> と、--private-key <ppk> または --ppk-dir <dir> を指定してください');
+      throw new Error(
+        '--app <appDir> と、--private-key <ppk> または --ppk-dir <dir> を指定してください'
+      );
     }
     const edition = parseEdition(getFlag(argv, '--edition'));
     const keyOverride = getFlag(argv, '--key');
@@ -190,6 +192,12 @@ async function main(): Promise<void> {
     }
 
     console.log(`✅ 公開完了: ${result.key}@${result.version} (pluginId=${result.pluginId})`);
+    const versionParts = result.version.split('.');
+    if (versionParts.length === 3 && versionParts[2] === '0') {
+      console.log(
+        '📣 機能追加リリース（minor / major）です。必要に応じて media-v3 の記事本文・features・qa・動画・多言語翻訳（zh-TW 等）の更新を確認してください。'
+      );
+    }
     if (result.checkedUrls.length > 0) {
       console.log(`🔍 公開 URL 照合済み (${result.checkedUrls.length} 件):`);
       for (const url of result.checkedUrls) {
