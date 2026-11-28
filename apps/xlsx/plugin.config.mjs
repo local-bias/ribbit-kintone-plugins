@@ -13,7 +13,7 @@ export default /** @type { const } */ ({
   manifest: {
     base: {
       manifest_version: 1,
-      version: '1.6.1',
+      version: '1.7.0',
       type: 'APP',
       name: {
         en: 'Excel Export Plugin',
@@ -42,9 +42,18 @@ export default /** @type { const } */ ({
       },
     },
     prod: {
-      desktop: { js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`], css: [`${cdn}/common/desktop.css`] },
-      mobile: { js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`], css: [`${cdn}/common/desktop.css`] },
-      config: { js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`], css: [`${cdn}/common/config.css`] },
+      desktop: {
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`],
+      },
+      mobile: {
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`],
+      },
+      config: {
+        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+        css: [`${cdn}/common/config.css`],
+      },
     },
     standalone: {
       desktop: { js: ['desktop.js'] },
