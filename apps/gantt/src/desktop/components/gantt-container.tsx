@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
 import { useAtomValue } from '@repo/jotai';
 import { EmptyState } from '@repo/ui';
-import type { FC } from 'react';
+import { type FC, useDeferredValue } from 'react';
 import { t } from '@/lib/i18n';
-import { currentConditionAtom, ganttLoadingAtom, ganttRecordsAtom } from '../public-state';
+import { currentConditionAtom, ganttRecordsAtom, isNoRecordsAtom } from '../public-state';
 import { AddTaskDialog } from './add-task-dialog';
 import { EditRecordDialog } from './edit-record-dialog';
 import { GanttChart } from './gantt-chart';
@@ -11,6 +11,8 @@ import { GanttToolbar } from './gantt-toolbar';
 import { SkeletonLoader } from './skeleton-loader';
 
 const Container = styled.div`
+  /* ToolbarContainer: padding(8*2) + line-height(20) + border(1) = 37px */
+  --gantt-toolbar-height: 47px;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -22,14 +24,15 @@ const Container = styled.div`
 `;
 
 function GanttContent() {
-  const records = useAtomValue(ganttRecordsAtom);
-  const loading = useAtomValue(ganttLoadingAtom);
+  const primitiveRecords = useAtomValue(ganttRecordsAtom);
+  const records = useDeferredValue(primitiveRecords);
+  const noRecords = useAtomValue(isNoRecordsAtom);
 
-  if (loading) {
-    return <SkeletonLoader />;
+  if (noRecords) {
+    return <EmptyState message={t('desktop.noRecords')} />;
   }
   if (records.length === 0) {
-    return <EmptyState message={t('desktop.noRecords')} />;
+    return <SkeletonLoader />;
   }
   return <GanttChart />;
 }

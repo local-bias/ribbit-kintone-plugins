@@ -1,8 +1,9 @@
 import { Autocomplete, Skeleton, TextField, Tooltip } from '@mui/material';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { Suspense } from 'react';
-import { currentAppFieldPropertiesAtom } from '@/desktop/states/kintone';
+import { smartViewEdition } from '#edition';
 import {
+  extractedInputAppFieldPropertiesAtom,
   extractedSearchConditionsAtom,
   handleExtractedSearchAutocompleteChangeAtom,
   handleExtractedSearchInputChangeAtom,
@@ -15,9 +16,14 @@ import type { PluginExtractedInput } from '@/schema/plugin-config';
 type Props = { input: PluginExtractedInput; index: number };
 
 function ExtractedAutocomplete({ input, index }: Props) {
-  const appFields = useAtomValue(currentAppFieldPropertiesAtom);
+  const appFields = useAtomValue(extractedInputAppFieldPropertiesAtom(input.joinConditionId));
   const searchCondition = useAtomValue(extractedSearchConditionsAtom(index))!;
-  const suggests = useAtomValue(autocompleteValuesAtom(input.fieldCode));
+  const suggests = useAtomValue(
+    autocompleteValuesAtom({
+      fieldCode: input.fieldCode,
+      joinConditionId: input.joinConditionId,
+    })
+  );
   const onChange = useSetAtom(handleExtractedSearchAutocompleteChangeAtom(index));
 
   const field = Object.values(appFields).find((field) => field.code === input.fieldCode);
@@ -62,9 +68,14 @@ function ExtractedAutocomplete({ input, index }: Props) {
 }
 
 function ExtractedMultiSelect({ input, index }: Props) {
-  const appFields = useAtomValue(currentAppFieldPropertiesAtom);
+  const appFields = useAtomValue(extractedInputAppFieldPropertiesAtom(input.joinConditionId));
   const searchCondition = useAtomValue(extractedSearchConditionsAtom(index))!;
-  const suggests = useAtomValue(autocompleteValuesAtom(input.fieldCode));
+  const suggests = useAtomValue(
+    autocompleteValuesAtom({
+      fieldCode: input.fieldCode,
+      joinConditionId: input.joinConditionId,
+    })
+  );
   const onChange = useSetAtom(handleExtractedSearchMultiSelectChangeAtom(index));
 
   const field = Object.values(appFields).find((field) => field.code === input.fieldCode);
@@ -110,7 +121,7 @@ function ExtractedMultiSelect({ input, index }: Props) {
 }
 
 function ExtractedInput({ input, index }: Props) {
-  const appFields = useAtomValue(currentAppFieldPropertiesAtom);
+  const appFields = useAtomValue(extractedInputAppFieldPropertiesAtom(input.joinConditionId));
   const searchCondition = useAtomValue(extractedSearchConditionsAtom(index))!;
   const onChange = useSetAtom(handleExtractedSearchInputChangeAtom(index));
 
@@ -139,7 +150,7 @@ function ExtractedInput({ input, index }: Props) {
 }
 
 function ExtractedInputContainer(props: Props) {
-  if (!props.input.fieldCode) {
+  if (!props.input.fieldCode || (!smartViewEdition.features.join && props.input.joinConditionId)) {
     return null;
   }
 
@@ -163,10 +174,12 @@ function ExtractedInputContainer(props: Props) {
 
 export default function ExtractedInputs() {
   const { extractedInputs } = useAtomValue(pluginConditionAtom)!;
+  const maxInputs = smartViewEdition.limits.maxExtractedInputs;
+  const visibleInputs = maxInputs !== null ? extractedInputs.slice(0, maxInputs) : extractedInputs;
 
   return (
     <>
-      {extractedInputs.slice(0, 1).map((input, i) => (
+      {visibleInputs.map((input, i) => (
         <ExtractedInputContainer key={i} index={i} input={input} />
       ))}
     </>

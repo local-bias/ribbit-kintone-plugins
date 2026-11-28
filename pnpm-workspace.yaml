@@ -11,48 +11,46 @@ allowBuilds:
   unrs-resolver: true
 
 catalog:
-  "@biomejs/biome": ^2.5.12
-  "@konomi-app/k2": ^5.0.0
+  cross-env: 10.1.0
+  "@biomejs/biome": 2.5.14
+  '@emotion/css': ^11.13.5
+  "@fontsource-variable/noto-sans-jp": ^5.3.1
+  "@kintone/cli": 1.22.6
+  "@konomi-app/k2": ^5.1.0
   "@konomi-app/ketch": ^0.4.0
-  "@konomi-app/kintone-utilities": ^6.2.0
-  "@konomi-app/kintone-utilities-react": ^4.0.0
+  "@konomi-app/kintone-utilities": ^6.3.0
   "@konomi-app/kintone-utilities-jotai": ^3.0.0
-  "@konomi-app/ui": ^7.2.0
+  "@konomi-app/kintone-utilities-react": ^4.0.0
+  "@konomi-app/ui": ^8.1.0
   "@konomi-app/ui-react": ^3.0.1
-  "@types/node": ^26.4.1
-  "@types/react": ^19.2.17
-  "@types/react-dom": ^19.2.3
-  jotai: ^2.20.1
-  jotai-eager: ^0.2.6
-  jotai-effect: ^2.2.3
+  "@types/node": ^26.6.6
+  "@types/react": ^19.3.0
+  "@types/react-dom": ^19.3.0
+  jotai: ^3.0.2
   jotai-derive: ^0.1.3
-  jotai-family: ^1.0.2
+  jotai-eager: ^0.3.0
+  jotai-effect: ^2.4.2
+  jotai-family: ^1.1.0
   jotai-optics: ^0.4.0
-  react: ^19.2.7
-  react-dom: ^19.2.7
+  react: ^19.3.1
+  react-dom: ^19.3.1
   typescript: ^6.0.3
   '@konomi-app/biome-config': ^1.4.0
-  prettier: ^3.9.5
-  tailwindcss: ^4.3.3
-  tsx: ^4.23.13
-  turbo: ^2.10.12
-  vitest: ^4.1.8
+  prettier: ^3.10.1
+  tailwindcss: ^4.3.5
+  "@tailwindcss/cli": 4.3.5
+  "@tailwindcss/postcss": ^4.3.5
+  tsx: ^4.23.15
+  turbo: ^2.11.13
+  vitest: ^4.1.12
   typesafe-i18n: ^5.27.1
+  lucide-react: ^1.78.0
+  '@tanstack/react-virtual': ^3.14.28
+  dompurify: ^3.5.0
   zod: ^4.6.7
 
 catalogMode: strict
 
 minimumReleaseAgeExclude:
-  - '@biomejs/biome@2.5.4'
-  - '@biomejs/cli-darwin-arm64@2.5.4'
-  - '@biomejs/cli-darwin-x64@2.5.4'
-  - '@biomejs/cli-linux-arm64-musl@2.5.4'
-  - '@biomejs/cli-linux-arm64@2.5.4'
-  - '@biomejs/cli-linux-x64-musl@2.5.4'
-  - '@biomejs/cli-linux-x64@2.5.4'
-  - '@biomejs/cli-win32-arm64@2.5.4'
-  - '@biomejs/cli-win32-x64@2.5.4'
-  - '@konomi-app/ui@7.1.0 || 7.2.0'
-  - '@konomi-app/k2@5.0.0'
   - '@konomi-app/kintone-utilities-jotai@3.0.0'
   - '@konomi-app/kintone-utilities-react@4.0.0'

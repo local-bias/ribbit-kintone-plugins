@@ -1,3 +1,4 @@
+import { ganttEdition } from '#edition';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { useMemo } from 'react';
 import { t } from '@/lib/i18n';
@@ -42,6 +43,8 @@ export interface GanttTask {
   assigneeCodes: string[];
   /** 各カテゴリ階層の値（condition.categories の順序に対応） */
   categoryValues: string[];
+  /** 先行タスクのレコードID一覧（依存関係） */
+  predecessorIds: string[];
   progress: number;
   /** 色マッピングに使用する値（色設定が定義されたカテゴリの値） */
   colorValue: string;
@@ -84,12 +87,17 @@ export interface DateColumn {
   monthLabel?: string;
 }
 
+/** 仮想スクロール用のフラット行モデル */
+export type FlatRow =
+  | { type: 'group-header'; group: GanttGroup }
+  | { type: 'task'; task: GanttTask; group: GanttGroup };
+
 function parseDate(value: string | undefined): Date | null {
   if (!value) {
     return null;
   }
   const d = new Date(value);
-  return isNaN(d.getTime()) ? null : d;
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 function getFieldValue(record: kintoneAPI.RecordData, fieldCode: string): string {
@@ -410,7 +418,7 @@ function buildHierarchicalGroups(
         code,
         depth: 0,
         isParent: false,
-        categoryPath: [{ fieldCode: categories[0]!.fieldCode, value: key, code, fieldType }],
+        categoryPath: [{ fieldCode: categories[0]?.fieldCode ?? '', value: key, code, fieldType }],
         tasks: tasks.sort((a, b) => a.startDate.getTime() - b.startDate.getTime()),
         collapsed: false,
       })),
@@ -520,8 +528,8 @@ function buildHierarchicalGroups(
 function sortGroupEntries(groups: GanttGroup[], condition: PluginCondition): GanttGroup[] {
   return groups.sort((a, b) => {
     if (condition.categorySortFieldCode) {
-      const aValues = a.tasks.map((t) => t.categorySortValue).filter((v) => !isNaN(v));
-      const bValues = b.tasks.map((t) => t.categorySortValue).filter((v) => !isNaN(v));
+      const aValues = a.tasks.map((t) => t.categorySortValue).filter((v) => !Number.isNaN(v));
+      const bValues = b.tasks.map((t) => t.categorySortValue).filter((v) => !Number.isNaN(v));
       const aMin = aValues.length > 0 ? Math.min(...aValues) : Infinity;
       const bMin = bValues.length > 0 ? Math.min(...bValues) : Infinity;
       if (aMin !== bMin) {
@@ -615,6 +623,10 @@ export function useGanttLayout(params: {
         ? getFieldValue(record, condition.categorySortFieldCode)
         : '';
       const categorySortValue = categorySortStr ? Number(categorySortStr) : NaN;
+      const predecessorIds =
+        ganttEdition.features.dependencies && condition.dependencyFieldCode
+          ? ganttEdition.parsePredecessorIds(record[condition.dependencyFieldCode]?.value)
+          : [];
 
       tasks.push({
         id: String(record.$id?.value ?? ''),
@@ -628,23 +640,27 @@ export function useGanttLayout(params: {
           ? getUserCodes(record, condition.assigneeFieldCode)
           : [],
         categoryValues,
-        progress: isNaN(progressNum) ? 0 : Math.min(100, Math.max(0, progressNum)),
+        predecessorIds,
+        progress: Number.isNaN(progressNum) ? 0 : Math.min(100, Math.max(0, progressNum)),
         colorValue,
         categorySortValue,
         record,
       });
     }
 
+    // 検索フィルタリング（エディションに応じてあいまい検索またはそのまま）
+    const filteredTasks = ganttEdition.filterTasks(tasks, searchQuery);
+
     // レンジ計算
     let rangeStart: Date;
     let rangeEnd: Date;
 
-    if (tasks.length === 0) {
+    if (filteredTasks.length === 0) {
       rangeStart = addDays(startOfDay(viewDate), -14);
       rangeEnd = addDays(startOfDay(viewDate), 14);
     } else {
-      const allStarts = tasks.map((t) => t.startDate.getTime());
-      const allEnds = tasks.map((t) => t.endDate.getTime());
+      const allStarts = filteredTasks.map((t) => t.startDate.getTime());
+      const allEnds = filteredTasks.map((t) => t.endDate.getTime());
       const minStart = new Date(Math.min(...allStarts));
       const maxEnd = new Date(Math.max(...allEnds));
 
@@ -705,7 +721,7 @@ export function useGanttLayout(params: {
           isWeekend: false,
           monthLabel:
             columns.length === 0 ||
-            current.getMonth() !== columns[columns.length - 1]!.date.getMonth()
+            current.getMonth() !== columns[columns.length - 1]?.date.getMonth()
               ? `${current.getFullYear()}/${current.getMonth() + 1}`
               : undefined,
         });
@@ -760,7 +776,7 @@ export function useGanttLayout(params: {
     if (groupBy === 'assignee') {
       // 担当者グループ化（フラット）
       const groupMap = new Map<string, { tasks: GanttTask[]; code: string }>();
-      for (const task of tasks) {
+      for (const task of filteredTasks) {
         if (task.assignees.length > 0) {
           for (let i = 0; i < task.assignees.length; i++) {
             const name = task.assignees[i] ?? '';
@@ -791,7 +807,7 @@ export function useGanttLayout(params: {
     } else {
       // カテゴリ階層グループ化
       const assignments: TaskCategoryAssignment[] = [];
-      for (const task of tasks) {
+      for (const task of filteredTasks) {
         const expanded = expandTaskCategories(
           task,
           task.record,
@@ -804,7 +820,7 @@ export function useGanttLayout(params: {
     }
 
     return {
-      tasks,
+      tasks: filteredTasks,
       groups,
       columns,
       totalWidth,

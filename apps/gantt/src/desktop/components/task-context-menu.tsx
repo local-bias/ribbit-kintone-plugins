@@ -1,4 +1,6 @@
 import styled from '@emotion/styled';
+import { isMobile } from '@konomi-app/kintone-utilities';
+import { dialog, toast } from '@konomi-app/ui';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
 import {
   ContextMenuContent,
@@ -15,10 +17,9 @@ import {
   ContextMenuTrigger,
 } from '@repo/ui';
 import { type FC, type ReactNode, useCallback } from 'react';
-import { toast } from 'sonner';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getCategoryFieldCodes } from '@/lib/plugin';
+import { getGanttRecordFieldCodes } from '@/lib/plugin';
 import type { GanttTask } from '../hooks/use-gantt-layout';
 import { currentConditionAtom, editRecordDialogAtom, ganttAppIdAtom } from '../public-state';
 import {
@@ -51,7 +52,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
 
   const handleOpenRecord = useCallback(() => {
     if (task.id) {
-      const url = `${location.pathname}show#record=${task.id}`;
+      const url = `${location.pathname}show${isMobile() ? '?' : '#'}record=${task.id}`;
       window.open(url, '_blank');
     }
   }, [task.id]);
@@ -67,7 +68,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
       return;
     }
 
-    const confirmed = window.confirm(t('desktop.contextMenu.deleteConfirm', task.title));
+    const confirmed = await dialog.confirm(t('desktop.contextMenu.deleteConfirm', task.title));
     if (!confirmed) {
       return;
     }
@@ -79,15 +80,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
         guestSpaceId: GUEST_SPACE_ID,
       });
 
-      const fields = [
-        condition.titleFieldCode,
-        condition.startDateFieldCode,
-        condition.endDateFieldCode,
-        condition.assigneeFieldCode,
-        ...getCategoryFieldCodes(condition),
-        condition.progressFieldCode,
-        condition.categorySortFieldCode,
-      ].filter(Boolean);
+      const fields = getGanttRecordFieldCodes(condition);
 
       await refreshRecords({
         appId,
@@ -107,6 +100,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
       return;
     }
 
+    const toastId = toast.loading(t('desktop.toast.duplicating'));
     try {
       await duplicateTask({
         appId,
@@ -114,15 +108,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
         guestSpaceId: GUEST_SPACE_ID,
       });
 
-      const fields = [
-        condition.titleFieldCode,
-        condition.startDateFieldCode,
-        condition.endDateFieldCode,
-        condition.assigneeFieldCode,
-        ...getCategoryFieldCodes(condition),
-        condition.progressFieldCode,
-        condition.categorySortFieldCode,
-      ].filter(Boolean);
+      const fields = getGanttRecordFieldCodes(condition);
 
       await refreshRecords({
         appId,
@@ -130,10 +116,16 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
         guestSpaceId: GUEST_SPACE_ID,
       });
 
-      toast.success(t('desktop.toast.duplicateSuccess'));
+      toast.update(toastId, {
+        type: 'success',
+        message: t('desktop.toast.duplicateSuccess'),
+      });
     } catch (error) {
       console.error('[gantt] Failed to duplicate task:', error);
-      toast.error(t('desktop.toast.duplicateError'));
+      toast.update(toastId, {
+        type: 'error',
+        message: t('desktop.toast.duplicateError'),
+      });
     }
   }, [task, condition, appId]);
 
@@ -161,15 +153,7 @@ export const TaskContextMenu: FC<TaskContextMenuProps> = ({ task, children }) =>
         console.error('[gantt] Failed to update progress:', error);
         toast.error(t('desktop.toast.progressUpdateError'));
 
-        const fields = [
-          condition.titleFieldCode,
-          condition.startDateFieldCode,
-          condition.endDateFieldCode,
-          condition.assigneeFieldCode,
-          ...getCategoryFieldCodes(condition),
-          condition.progressFieldCode,
-          condition.categorySortFieldCode,
-        ].filter(Boolean);
+        const fields = getGanttRecordFieldCodes(condition);
 
         await refreshRecords({
           appId,

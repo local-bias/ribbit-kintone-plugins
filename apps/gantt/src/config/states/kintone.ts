@@ -94,3 +94,9 @@ export const tooltipSelectableFieldsAtom: Atom<Promise<kintoneAPI.FieldProperty[
     return fields.filter((field) => !excludeTypes.has(field.type));
   }
 );
+
+/** 依存関係フィールド（カンマ区切りの先行タスクID文字列） */
+export const dependencyFieldsAtom: Atom<Promise<kintoneAPI.FieldProperty[]>> = atom(async (get) => {
+  const fields = await get(currentAppFieldsAtom);
+  return fields.filter((field) => field.type === 'SINGLE_LINE_TEXT');
+});

@@ -1,17 +1,14 @@
 // @ts-check
 const hp = 'https://konomi.app';
 const cdn = 'https://kintone-plugin.konomi.app';
-const key = 'template';
+const key = 'my-theme';
 
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
   id: `ribbit-kintone-plugin-${key}`,
   pluginReleasePageUrl: `https://ribbit.konomi.app/kintone-plugin/`,
   server: {
-    port: 16801,
-  },
-  lint: {
-    build: false,
+    port: 16803,
   },
   manifest: {
     base: {
@@ -38,33 +35,23 @@ export default /** @type { const } */ ({
       },
       icon: 'icon.png',
       homepage_url: { ja: hp, en: hp },
-      desktop: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
       config: {
         html: 'config.html',
-        js: [`${cdn}/common/config.js`],
-        css: [`${cdn}/common/config.css`],
         required_params: [],
       },
     },
     prod: {
       desktop: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       mobile: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       config: {
-        js: [`${cdn}/${key}/config.js`],
-        css: [`${cdn}/${key}/config.css`],
+        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
       },
     },
     standalone: {

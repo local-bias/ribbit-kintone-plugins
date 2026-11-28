@@ -4,10 +4,11 @@ import {
   getRecords,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { evaluateCondition, type FieldConditionValue } from '@konomi-app/kintone-utilities-react';
+import { evaluateCondition, type FieldConditionValue } from '@repo/kintone-react';
 import { safeEvaluate } from '@/lib/calc-parser';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
-import { t } from '@/lib/i18n';
+import { format, t } from '@/lib/i18n';
+import { escapeQueryValue, isEmptyKeyField } from '@/lib/query';
 import type { Binding, PluginCondition } from '@/schema/plugin-config';
 
 /**
@@ -35,7 +36,7 @@ export async function canExecuteAction(params: {
   }
 
   // クエリの先頭にレコードIDを追加し、1件取得できるかで判定
-  const recordId = record.$id.value;
+  const recordId = record.$id?.value as string;
   const queryWithId = `$id = "${recordId}" and (${query})`;
   const { records } = await getRecords({
     app: getAppId()!,
@@ -52,6 +53,12 @@ export const getDynamicDstQuery = (params: {
 }): string => {
   const { srcKeyField, dstKeyFieldProperty } = params;
 
+  // 呼び出し元で除外する前提だが、空のキーは連携先の「キーが空のレコード」すべてに
+  // 一致してしまうため、ここでも失敗させて誤った更新・削除を防ぐ
+  if (isEmptyKeyField(srcKeyField)) {
+    throw new Error('更新元レコードのキーが空のため、連携先レコードを特定できません。');
+  }
+
   switch (dstKeyFieldProperty.type) {
     // `in`, `like`が使用できないフィールドタイプ
     case 'CREATED_TIME':
@@ -59,7 +66,7 @@ export const getDynamicDstQuery = (params: {
     case 'DATE':
     case 'DATETIME':
     case 'TIME': {
-      const srcValue = getFieldValueAsString(srcKeyField);
+      const srcValue = escapeQueryValue(getFieldValueAsString(srcKeyField));
       return `${dstKeyFieldProperty.code} = "${srcValue}"`;
     }
 
@@ -80,12 +87,12 @@ export const getDynamicDstQuery = (params: {
     case 'ORGANIZATION_SELECT':
     case 'STATUS':
       if (srcKeyField.type === 'RADIO_BUTTON') {
-        return `${dstKeyFieldProperty.code} = "${srcKeyField.value}"`;
+        return `${dstKeyFieldProperty.code} = "${escapeQueryValue(srcKeyField.value)}"`;
       } else if (srcKeyField.type === 'CHECK_BOX') {
-        const values = srcKeyField.value.map((value) => `"${value}"`).join(',');
+        const values = srcKeyField.value.map((value) => `"${escapeQueryValue(value)}"`).join(',');
         return `${dstKeyFieldProperty.code} in (${values})`;
       } else {
-        const value = getFieldValueAsString(srcKeyField);
+        const value = escapeQueryValue(getFieldValueAsString(srcKeyField));
         return `${dstKeyFieldProperty.code} in ("${value}")`;
       }
 
@@ -93,7 +100,7 @@ export const getDynamicDstQuery = (params: {
     case 'MULTI_LINE_TEXT':
     case 'RICH_TEXT':
     case 'FILE': {
-      const value = getFieldValueAsString(srcKeyField);
+      const value = escapeQueryValue(getFieldValueAsString(srcKeyField));
       return `${dstKeyFieldProperty.code} like "${value}"`;
     }
     case 'CATEGORY':
@@ -175,42 +182,67 @@ export const convertFieldValue = (params: {
   }
 };
 
+/** エラーメッセージに含める、フィールドごとのメッセージの最大行数 */
+const MAX_FIELD_ERROR_LINES = 10;
+
+/** kintone REST API が返すエラーのうち、メッセージの組み立てに使う部分 */
+interface KintoneApiError {
+  message: string;
+  errors?: Record<string, { messages?: unknown }>;
+}
+
+const isKintoneApiError = (value: unknown): value is KintoneApiError =>
+  typeof value === 'object' &&
+  value !== null &&
+  'message' in value &&
+  typeof value.message === 'string';
+
+/**
+ * エラーオブジェクトから、kintone REST API のエラーを取り出します
+ *
+ * バルクリクエストが失敗した場合は `results` のうち失敗した要素にだけエラーが入り、
+ * それ以外の要素は `{}` になります。単体のAPIの場合はエラーそのものが該当します。
+ */
+const extractApiErrors = (error: object): KintoneApiError[] => {
+  if ('results' in error) {
+    return Array.isArray(error.results) ? error.results.filter(isKintoneApiError) : [];
+  }
+  return isKintoneApiError(error) ? [error] : [];
+};
+
+/** バリデーションエラーの、フィールドごとのメッセージを「フィールド: メッセージ」の形で返します */
+const toFieldErrorLines = (apiError: KintoneApiError): string[] =>
+  Object.entries(apiError.errors ?? {}).flatMap(([key, detail]) =>
+    Array.isArray(detail?.messages) ? [`${key}: ${detail.messages.join(', ')}`] : []
+  );
+
 export const generateErrorLog = (error: unknown): string => {
+  const title = t('desktop.error.title');
   if (error === null || error === undefined) {
     return t('desktop.error.unknown');
   }
   if (typeof error === 'string') {
-    return `${t('desktop.error.title')}: ${error}`;
+    return `${title}: ${error}`;
   }
   if (error instanceof Error) {
-    return `${t('desktop.error.title')}: ${error.message}`;
+    return `${title}: ${error.message}`;
   }
   if (typeof error !== 'object') {
-    return `${t('desktop.error.title')}: ${error}`;
+    return `${title}: ${String(error)}`;
   }
 
-  if ('results' in error) {
-    let log = '';
-    if (!Array.isArray(error.results)) {
-      return `${t('desktop.error.unknown')}`;
-    }
-    for (const result of error.results) {
-      if (result?.code === 'CB_VA01' && 'errors' in result) {
-        log = `エラーが発生しました: ${result.message ?? '不明なエラー'}`;
-        const entries: [string, any][] = Object.entries(result.errors);
-        for (const [key, v] of entries) {
-          if ('messages' in v && Array.isArray(v.messages)) {
-            log = `\n${key}: ${v.messages.join(', ')}`;
-          }
-        }
-      }
-    }
-    return log;
+  const apiErrors = extractApiErrors(error);
+  if (apiErrors.length === 0) {
+    return t('desktop.error.unknown');
   }
-  if ('message' in error) {
-    return `エラーが発生しました: ${error.message ?? '不明なエラー'}`;
-  }
-  return `エラーが発生しました: ${error ?? '不明なエラー'}`;
+
+  const fieldLines = apiErrors.flatMap(toFieldErrorLines);
+  const omittedCount = fieldLines.length - MAX_FIELD_ERROR_LINES;
+  return [
+    ...apiErrors.map(({ message }) => `${title}: ${message}`),
+    ...fieldLines.slice(0, MAX_FIELD_ERROR_LINES),
+    ...(omittedCount > 0 ? [format(t('desktop.error.omittedFieldErrors'), omittedCount)] : []),
+  ].join('\n');
 };
 
 /**

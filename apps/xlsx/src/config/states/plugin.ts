@@ -30,7 +30,6 @@ export const handlePluginConfigSaveAtom = atom(null, (get, set) => {
   try {
     const config = get(pluginConfigAtom);
     storePluginConfig(config, {
-      callback: () => true,
       flatProperties: ['conditions'],
       debug: true,
     });

@@ -1,7 +1,6 @@
-import { storeStorage } from '@konomi-app/kintone-utilities';
+import { toast } from '@konomi-app/ui';
 import { Alert, AlertTitle, Button, Stack } from '@mui/material';
 import { useAtom } from '@repo/jotai';
-import { enqueueSnackbar } from 'notistack';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';
@@ -24,10 +23,10 @@ export const ConfigErrorAlert: FC = () => {
       const defaultConfig = createConfig();
       setPluginConfig(defaultConfig);
       setError(null);
-      enqueueSnackbar(t('config.error.migration.resetSuccess'), { variant: 'success' });
+      toast.success(t('config.error.migration.resetSuccess'));
     } catch (resetError) {
       console.error('設定のリセットに失敗しました', resetError);
-      enqueueSnackbar(t('config.error.migration.resetFailed'), { variant: 'error' });
+      toast.error(t('config.error.migration.resetFailed'));
     }
   };
 

@@ -13,7 +13,6 @@
     "noEmit": true,
     "declaration": false,
     "declarationMap": false,
-    "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,

@@ -16,6 +16,10 @@ const ui = mergeDeep(commonUi, {
     'config.condition.assigneeFieldCode.label': '担当者フィールド',
     'config.condition.progressFieldCode.label': '進捗率フィールド',
     'config.condition.categorySortFieldCode.label': 'カテゴリソート順フィールド',
+    'config.condition.dependencyFieldCode.label': '先行タスクフィールド',
+    'config.condition.recordCreateMode.label': '新規作成モード',
+    'config.recordCreateMode.standard': '標準',
+    'config.recordCreateMode.simple': '簡易',
     'config.form.section.categories': 'カテゴリ階層の設定',
     'config.form.description.categories':
       'ガントチャート左サイドバーのグループ化に使用するカテゴリを設定します。複数追加すると親カテゴリ→子カテゴリの階層表示になります。色設定を追加すると、そのカテゴリの値に応じてガントバーの色が変わります。色を手動で設定しなくても、色分けを有効にするだけで値に応じて自動で色分けされます。',
@@ -36,7 +40,9 @@ const ui = mergeDeep(commonUi, {
     'config.form.section.basic': '表示する一覧の選択',
     'config.form.section.fields': 'タスク情報の設定（必須）',
     'config.form.section.optional': '追加の表示項目（任意）',
+    'config.form.section.dependencies': '依存関係の設定（任意）',
     'config.form.section.display': '初期表示の設定',
+    'config.form.section.recordCreateMode': '新規作成の設定',
     'config.form.section.tooltipFields': 'ホバー時の追加表示フィールド',
     'config.form.description.tooltipFields':
       'ガントバーにホバーした時に追加で表示するフィールドを選択してください。複数のフィールドを追加できます。',
@@ -45,6 +51,8 @@ const ui = mergeDeep(commonUi, {
     'config.condition.tooltipFieldCodes.remove': 'このフィールドを削除',
     'config.condition.tooltipFieldCodes.plusOnly':
       '2件以上の追加表示フィールドはガントチャートプラグイン プラスでのみ利用可能です',
+    'config.condition.dependencyFieldCode.plusOnly':
+      '依存関係の設定はガントチャートプラグイン プラスでのみ利用可能です',
     'config.form.description.viewId':
       'ガントチャートを表示するカスタムビューを選択してください。事前にアプリの設定画面で、表示形式が「カスタマイズ」のビュー（一覧）を作成しておく必要があります。',
     'config.form.description.fields':
@@ -66,6 +74,10 @@ const ui = mergeDeep(commonUi, {
 
     'config.form.description.categorySortFieldCode':
       'カテゴリのソート順を制御する数値フィールドを選択してください。',
+    'config.form.description.dependencyFieldCode':
+      '先行タスクのレコード番号をカンマ区切りで保存する文字列フィールドを指定します（例: 123,456）。設定するとガントチャート上に依存関係の矢印を表示します。',
+    'config.form.description.recordCreateMode':
+      '標準ではkintoneのレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。簡易ではプラグイン内の最小入力フォームから直接レコードを追加します。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '週',
     'desktop.scale.month': '月',
@@ -86,6 +98,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.contextMenu.progress.label': '進捗率 (0〜100)',
     'desktop.toast.deleteSuccess': 'タスクを削除しました',
     'desktop.toast.deleteError': 'タスクの削除に失敗しました',
+    'desktop.toast.duplicating': 'タスクを複製中...',
     'desktop.toast.duplicateSuccess': 'タスクを複製しました',
     'desktop.toast.duplicateError': 'タスクの複製に失敗しました',
     'desktop.toast.progressUpdateSuccess': '進捗率を{0}%に更新しました',
@@ -102,8 +115,10 @@ const ui = mergeDeep(commonUi, {
     'desktop.toast.addTaskTitleRequired': 'タイトルを入力してください',
     'desktop.toast.addTaskDateRequired': '開始日と終了日を入力してください',
     'desktop.toast.addTaskDateInvalid': '終了日は開始日以降にしてください',
+    'desktop.toast.addTaskRefreshError': '追加後のレコード取得に失敗しました',
     'desktop.editRecord.title': '「{0}」を編集',
     'desktop.editRecord.loading': '編集画面を読み込んでいます...',
+    'desktop.addTask.loading': 'レコード追加画面を読み込んでいます...',
     'desktop.toast.editRefreshError': '編集後のレコード取得に失敗しました',
     'desktop.sidebar.header': 'タスク',
     'desktop.toolbar.addTask': '＋ 新規タスク',
@@ -131,6 +146,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.toolbar.period.year': '{0}年',
     'desktop.toolbar.period.month': '{0}年{1}月',
     'desktop.tooltip.extraField': '{0}',
+    'desktop.dependency.violation': '後続タスクの開始日が先行タスクの終了日より前です',
   },
   en: {
     'common.auth.serverError': 'A server error occurred. Please contact the administrator.',
@@ -145,6 +161,10 @@ const ui = mergeDeep(commonUi, {
     'config.condition.assigneeFieldCode.label': 'Assignee Field',
     'config.condition.progressFieldCode.label': 'Progress Field',
     'config.condition.categorySortFieldCode.label': 'Category Sort Order Field',
+    'config.condition.dependencyFieldCode.label': 'Predecessor Task Field',
+    'config.condition.recordCreateMode.label': 'Record Creation Mode',
+    'config.recordCreateMode.standard': 'Standard',
+    'config.recordCreateMode.simple': 'Simple',
     'config.form.section.categories': 'Category Hierarchy',
     'config.form.description.categories':
       'Configure categories for grouping in the Gantt chart sidebar. Adding multiple categories creates a parent-child hierarchy. Adding color settings to a category will color-code Gantt bars based on its values.',
@@ -166,7 +186,9 @@ const ui = mergeDeep(commonUi, {
     'config.form.section.basic': 'View Selection',
     'config.form.section.fields': 'Task Information (Required)',
     'config.form.section.optional': 'Additional Display Items (Optional)',
+    'config.form.section.dependencies': 'Dependencies (Optional)',
     'config.form.section.display': 'Initial Display Settings',
+    'config.form.section.recordCreateMode': 'Record Creation Settings',
     'config.form.section.tooltipFields': 'Additional Hover Fields',
     'config.form.description.tooltipFields':
       'Select additional fields to display when hovering over a Gantt bar. Multiple fields can be added.',
@@ -175,6 +197,8 @@ const ui = mergeDeep(commonUi, {
     'config.condition.tooltipFieldCodes.remove': 'Remove this field',
     'config.condition.tooltipFieldCodes.plusOnly':
       'Adding 2 or more tooltip fields is only available in Gantt Chart Plugin Plus',
+    'config.condition.dependencyFieldCode.plusOnly':
+      'Dependency settings are only available in Gantt Chart Plugin Plus',
     'config.form.description.viewId':
       'Select the custom view where the Gantt chart will be displayed. You need to create a view with the "Customize" display format in the app settings beforehand.',
     'config.form.description.fields':
@@ -192,6 +216,10 @@ const ui = mergeDeep(commonUi, {
 
     'config.form.description.categorySortFieldCode':
       'Select a number field to control category sort order.',
+    'config.form.description.dependencyFieldCode':
+      'Select a text field that stores predecessor record numbers separated by commas (for example: 123,456). When configured, dependency arrows are displayed on the Gantt chart.',
+    'config.form.description.recordCreateMode':
+      "Standard opens the kintone record creation form in a dialog so required fields can be completed. Simple uses the plugin's minimal form and creates the record directly.",
     'desktop.scale.day': 'Day',
     'desktop.scale.week': 'Week',
     'desktop.scale.month': 'Month',
@@ -227,8 +255,10 @@ const ui = mergeDeep(commonUi, {
     'desktop.toast.addTaskTitleRequired': 'Please enter a title',
     'desktop.toast.addTaskDateRequired': 'Please enter start and end dates',
     'desktop.toast.addTaskDateInvalid': 'End date must be on or after start date',
+    'desktop.toast.addTaskRefreshError': 'Failed to refresh records after adding a task',
     'desktop.editRecord.title': 'Edit "{0}"',
     'desktop.editRecord.loading': 'Loading edit form...',
+    'desktop.addTask.loading': 'Loading record creation form...',
     'desktop.toast.editRefreshError': 'Failed to refresh record after editing',
     'desktop.sidebar.header': 'Tasks',
     'desktop.toolbar.addTask': '+ New Task',
@@ -256,24 +286,50 @@ const ui = mergeDeep(commonUi, {
     'desktop.toolbar.period.year': '{0}',
     'desktop.toolbar.period.month': '{0}/{1}',
     'desktop.tooltip.extraField': '{0}',
+    'desktop.dependency.violation': 'The successor task starts before the predecessor task ends',
   },
   es: {
+    'config.condition.recordCreateMode.label': 'Modo de creación',
+    'config.form.section.recordCreateMode': 'Configuración de creación',
+    'config.form.description.recordCreateMode':
+      'Estándar abre el formulario de creación de registros de kintone en un diálogo. Simple crea el registro directamente desde el formulario mínimo del plugin.',
     'desktop.scale.day': 'Día',
     'desktop.scale.week': 'Semana',
     'desktop.scale.month': 'Mes',
     'desktop.toolbar.today': 'Hoy',
+    'config.recordCreateMode.standard': 'Estándar',
+    'config.recordCreateMode.simple': 'Simple',
+    'desktop.addTask.loading': 'Cargando formulario de creación...',
+    'desktop.toast.addTaskRefreshError':
+      'No se pudieron actualizar los registros tras agregar la tarea',
   },
   zh: {
+    'config.condition.recordCreateMode.label': '新建模式',
+    'config.form.section.recordCreateMode': '新建设置',
+    'config.form.description.recordCreateMode':
+      '标准模式会在对话框中打开 kintone 记录新建页面，可填写必填字段。简易模式会通过插件内的最小表单直接创建记录。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '周',
     'desktop.scale.month': '月',
     'desktop.toolbar.today': '今天',
+    'config.recordCreateMode.standard': '标准',
+    'config.recordCreateMode.simple': '简易',
+    'desktop.addTask.loading': '正在加载记录新建页面...',
+    'desktop.toast.addTaskRefreshError': '新增任务后重新获取记录失败',
   },
   'zh-TW': {
+    'config.condition.recordCreateMode.label': '新增模式',
+    'config.form.section.recordCreateMode': '新增設定',
+    'config.form.description.recordCreateMode':
+      '標準模式會在對話框中開啟 kintone 記錄新增頁面，可填寫必填欄位。簡易模式會透過外掛內的最小表單直接建立記錄。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '週',
     'desktop.scale.month': '月',
     'desktop.toolbar.today': '今天',
+    'config.recordCreateMode.standard': '標準',
+    'config.recordCreateMode.simple': '簡易',
+    'desktop.addTask.loading': '正在載入記錄新增頁面...',
+    'desktop.toast.addTaskRefreshError': '新增任務後重新取得記錄失敗',
   },
 } as const);
 

@@ -1,28 +1,30 @@
-import { PluginConditionDeleteButton } from '@konomi-app/kintone-utilities-react';
+import { toast } from '@konomi-app/ui';
 import { useAtomValue } from '@repo/jotai';
 import { useAtomCallback, useResetAtom } from '@repo/jotai/utils';
+import { PluginConditionDeleteButton } from '@repo/kintone-react';
 import { produce } from 'immer';
-import { useSnackbar } from 'notistack';
 import { type FC, useCallback } from 'react';
 import { pluginConfigAtom, selectedConditionIdAtom } from '../../../states/plugin';
 
 const Container: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
   const storage = useAtomValue(pluginConfigAtom);
   const resetConditionId = useResetAtom(selectedConditionIdAtom);
 
   const onClick = useAtomCallback(
-    useCallback(async (get, set) => {
-      const id = await get(selectedConditionIdAtom);
-      set(pluginConfigAtom, (_, _storage = _!) =>
-        produce(_storage, (draft) => {
-          const index = draft.conditions.findIndex((condition) => condition.id === id);
-          draft.conditions.splice(index, 1);
-        })
-      );
-      resetConditionId();
-      enqueueSnackbar('設定を削除しました', { variant: 'success' });
-    }, [])
+    useCallback(
+      async (get, set) => {
+        const id = await get(selectedConditionIdAtom);
+        set(pluginConfigAtom, (_, _storage = _!) =>
+          produce(_storage, (draft) => {
+            const index = draft.conditions.findIndex((condition) => condition.id === id);
+            draft.conditions.splice(index, 1);
+          })
+        );
+        resetConditionId();
+        toast.success('設定を削除しました');
+      },
+      [resetConditionId]
+    )
   );
 
   if ((storage?.conditions.length ?? 0) < 2) {

@@ -52,6 +52,11 @@ export const ui = {
     'common.config.resetSuccess': '設定をリセットしました',
 
     'common.config.plusOnly': 'この機能は一覧高速検索プラグイン プラスでのみご利用いただけます',
+    'common.config.freeEdition.singleInputOnly':
+      '無料版では絞り込み検索フォームを１件のみ設定可能です',
+    'common.config.freeEdition.singleRuleOnly': '無料版では条件付き書式を１件のみ設定可能です',
+    'common.config.freeEdition.singleMinigraphOnly':
+      '無料版ではミニグラフを１フィールドのみ設定可能です',
 
     'common.userType.user': 'ユーザー',
     'common.userType.group': 'グループ',
@@ -76,6 +81,11 @@ export const ui = {
 
     'config.app.root.loading': '画面の描画を待機しています',
     'config.app.config.loading': '設定情報を取得しています',
+    'config.app.form.tabs.basic': '基本設定',
+    'config.app.form.tabs.appearance': '表示・外観',
+    'config.app.form.tabs.operations': 'データ操作',
+    'config.app.form.tabs.search': '検索設定',
+    'config.app.form.tabs.advanced': '詳細設定',
     'config.app.form.view-id.title': 'テーブルを表示する一覧の設定',
     'config.app.form.view-id.description.1':
       '検索機能を実装する一覧を選択してください。選択できる一覧は表示形式「カスタマイズ」のみです。この設定を変更するには、システム管理権限が必要です。',
@@ -97,6 +107,10 @@ export const ui = {
     'config.app.form.view-fields.isEditable.description':
       'スイッチをオフにした場合、編集画面には表示されません。',
     'config.app.form.view-fields.isEditable.label': '編集画面に表示',
+    'config.app.form.view-fields.isEditOnly.title': '編集画面にのみ表示',
+    'config.app.form.view-fields.isEditOnly.description':
+      'この設定を有効にした場合、このフィールドは一覧に表示されず、編集画面のみに表示されます。',
+    'config.app.form.view-fields.isEditOnly.label': '編集画面のみに表示する',
     'config.app.form.view-fields.displayName.title': '表示名',
     'config.app.form.view-fields.displayName.description':
       '値を設定した場合、標準のフィールド名ではなく、こちらの値が表示されます。',
@@ -128,6 +142,15 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       'この設定を有効にした場合、一覧の表示タイプを変更することのできるフォームが表示されます。',
     'config.app.form.isViewTypeControlEnabled.label': '一覧から表示タイプを変更可能にする',
+    'config.app.form.table-density.title': 'テーブル余白の設定',
+    'config.app.form.table-density.description.1':
+      'テーブルの余白レイアウトを設定します。標準は十分に余白を設けたモダンなレイアウトで、コンパクトは余白を小さくしてより多くの情報を表示できるレイアウトです。',
+    'config.app.form.table-density.label': 'テーブル余白',
+    'config.app.form.table-density.default': '標準',
+    'config.app.form.table-density.compact': 'コンパクト',
+    'config.app.form.isTableDensityControlShown.description':
+      'この設定を有効にした場合、一覧上にテーブル余白を切り替えるボタンが表示されます。',
+    'config.app.form.isTableDensityControlShown.label': '一覧からテーブル余白を変更可能にする',
     'config.app.form.paginationChunk.label': '1ページあたりの表示件数',
     'config.app.form.isPaginationChunkControlShown.description':
       'この設定を有効にした場合、1ページあたりの表示レコード数を変更することのできるフォームが表示されます。',
@@ -147,14 +170,36 @@ export const ui = {
     'config.app.form.csvExport.description':
       'この設定を有効にした場合、一覧にCSVエクスポートボタンが表示されます。エクスポートされる一覧は、検索フォームに入力された値によって絞り込まれます。kintone標準のCSVエクスポート機能と互換性がない点に注意してください。',
     'config.app.form.isCsvExportEnabled.label': 'CSVエクスポート機能を有効にする',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'CSVダウンロードの制限',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      'アプリ標準の権限設定に加えて、プラグイン独自のCSVダウンロード権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインのCSVダウンロード機能を利用できなくなります。',
+    'config.app.form.isCsvDownloaderControlEnabled.label':
+      'CSVダウンロードできるユーザーを限定する',
+    'config.app.form.csvDownloaders.title': 'CSVダウンロード可能なユーザー',
+    'config.app.form.csvDownloaders.description':
+      'CSVダウンロードできるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインのCSVダウンロード機能を利用できます。',
+    'config.app.form.recordCreate.title': '新規レコード追加機能の設定',
+    'config.app.form.isRecordCreateReplaced.description':
+      'kintone標準の「レコード追加」ボタンを非表示にし、プラグイン独自のボタンに置き換えます。一覧を表示したまま新規追加画面を開き、保存後は即座に一覧に反映されます。また、「連続登録」で直前のレコード値を引き継いだ新規追加が可能になります。',
+    'config.app.form.isRecordCreateReplaced.label':
+      '標準の「レコード追加」ボタンをプラグイン独自のものに置き換える',
     'config.app.form.editFeatures.title': '編集機能の設定',
     'config.app.form.isEditable.description':
       '一部のフィールドを除き、一覧からレコードの各フィールドを編集できるようになります。編集できるのは、レコードに対して編集権限を持つユーザーのみです。',
     'config.app.form.isEditable.label': '一覧での編集を有効にする',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      'セルをダブルクリックすることで、対象フィールドのみをインラインで編集できるようになります。この設定は「一覧での編集を有効にする」が有効な場合のみ動作します。',
+    'config.app.form.isInlineCellEditingEnabled.label': 'セルのダブルクリックで編集を有効にする',
+    'config.app.form.editMode.title': '編集モード',
+    'config.app.form.editMode.description':
+      '編集ボタン押下時に表示する編集フォームの種類を設定します。「簡易編集」はプラグイン独自のフォームをサイドバーに表示します。「詳細編集」はkintone標準の編集画面を表示します。',
+    'config.app.form.editMode.label': '編集モード',
+    'config.app.form.editMode.simple': '簡易編集',
+    'config.app.form.editMode.detail': '詳細編集',
     'config.app.form.isEditorControlEnabled.title': '編集機能の制限',
     'config.app.form.isEditorControlEnabled.description':
       'アプリ標準の権限設定に加えて、プラグイン独自の編集権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの編集機能を利用できなくなります。kintone標準の詳細画面での編集には影響ありません。',
-    'config.app.form.isEditorControlEnabled.label': '編集できるユーザーを制限する',
+    'config.app.form.isEditorControlEnabled.label': '編集できるユーザーを限定する',
     'config.app.form.editors.title': '編集可能なユーザー',
     'config.app.form.editors.description':
       '編集できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの編集機能を利用できます。kintone標準のレコード編集機能には影響しません。',
@@ -172,7 +217,7 @@ export const ui = {
     'config.app.form.isDeleterControlEnabled.title': '削除機能の制限',
     'config.app.form.isDeleterControlEnabled.description':
       'アプリ標準の権限設定に加えて、プラグイン独自の削除権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの削除機能を利用できなくなります。kintone標準の削除機能には影響ありません。',
-    'config.app.form.isDeleterControlEnabled.label': '削除できるユーザーを制限する',
+    'config.app.form.isDeleterControlEnabled.label': '削除できるユーザーを限定する',
     'config.app.form.deleters.title': '削除可能なユーザー',
     'config.app.form.deleters.description':
       '削除できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの削除機能を利用できます。kintone標準のレコード削除機能には影響しません。',
@@ -183,7 +228,7 @@ export const ui = {
     'config.app.form.isBulkUpdaterControlEnabled.title': '一括更新機能の制限',
     'config.app.form.isBulkUpdaterControlEnabled.description':
       'アプリ標準の権限設定に加えて、プラグイン独自の一括更新権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの一括更新機能を利用できなくなります。',
-    'config.app.form.isBulkUpdaterControlEnabled.label': '一括更新できるユーザーを制限する',
+    'config.app.form.isBulkUpdaterControlEnabled.label': '一括更新できるユーザーを限定する',
     'config.app.form.bulkUpdaters.title': '一括更新可能なユーザー',
     'config.app.form.bulkUpdaters.description':
       '一括更新できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの一括更新機能を利用できます。',
@@ -200,6 +245,20 @@ export const ui = {
     'config.app.form.extractedInputs.fieldCode.label': '対象フィールド',
     'config.app.form.extractedInputs.tooltip.addField': '表示フィールドを追加する',
     'config.app.form.extractedInputs.tooltip.deleteField': 'この表示フィールドを削除する',
+    'config.app.form.extractedInputs.sectionTitle.defaultValue': '初期値',
+    'config.app.form.extractedInputs.defaultValue.label': '初期値の種類',
+    'config.app.form.extractedInputs.defaultValue.type.none': '初期値なし',
+    'config.app.form.extractedInputs.defaultValue.type.static': '固定値',
+    'config.app.form.extractedInputs.defaultValue.type.relative': '相対値（現在日時から）',
+    'config.app.form.extractedInputs.defaultValue.staticValue.label': '初期値',
+    'config.app.form.extractedInputs.defaultValue.staticValues.label':
+      '初期値（カンマ区切りで複数指定）',
+    'config.app.form.extractedInputs.defaultValue.relativeAmount.label': 'オフセット',
+    'config.app.form.extractedInputs.defaultValue.relativeUnit.day': '日',
+    'config.app.form.extractedInputs.defaultValue.relativeUnit.month': 'ヶ月',
+    'config.app.form.extractedInputs.defaultValue.relativeUnit.year': '年',
+    'config.app.form.extractedInputs.defaultValue.relative.help':
+      '現在日時を基準に、0で当日・当月・当年、-1で前日・先月・前年になります。',
     'config.app.form.advancedSettings.title': '高度なオプション',
     'config.app.form.fuzzySearch.title': 'あいまい検索の設定',
     'config.app.form.isCaseSensitive.label':
@@ -209,6 +268,8 @@ export const ui = {
       '絞り込みの際、半角カナと全角カナを区別する',
     'config.app.form.isZenkakuEisujiSensitive.label':
       '絞り込みの際、全角英数字と半角英数字を区別する',
+    'config.app.form.isHebonSensitive.label':
+      '絞り込みの際、アルファベット（ローマ字）とかなを区別する',
     'config.app.form.searchSettings.title': '検索設定',
     'config.app.form.isAllFieldsSearchEnabled.label': 'すべてのフィールドを検索対象にする',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -218,8 +279,75 @@ export const ui = {
       '画面上で表示フィールドの追加・削除を可能にする',
     'config.app.form.isViewFieldsControlEnabled.description':
       'このオプションを有効にすると、一覧画面に「表示フィールド設定」ボタンが表示され、ユーザーが表示するフィールドを動的に変更できるようになります。変更は一時的なもので、ページをリロードすると元に戻ります。他のユーザーには影響しません。フィールド数の多いアプリでは、パフォーマンスが低下する可能性があります。',
+    'config.app.form.frozenFieldCount.title': '列の固定',
+    'config.app.form.frozenFieldCount.description':
+      '左端から指定した数のフィールド列を固定します。横スクロール時も固定列は常に表示されます。',
+    'config.app.form.frozenFieldCount.label': '固定する列数',
+    'config.app.form.frozenFieldCount.none': 'なし',
+    'config.app.form.formatRules.title': '条件付き書式',
+    'config.app.form.formatRules.description':
+      'フィールドの値に基づいて、行またはセルの背景色・文字色を変更するルールを設定します。複数のルールが同じ対象に適用される場合、後のルールが優先されます。先頭、末尾のアイコンを対象とする場合、適用できる書式は背景色のみです。',
+    'config.app.form.formatRules.fieldCode.label': '評価対象フィールド',
+    'config.app.form.formatRules.add': '条件を追加',
+    'config.app.form.formatRules.conditionType.label': '条件',
+    'config.app.form.formatRules.conditionType.always': '常に適用',
+    'config.app.form.formatRules.conditionType.empty': '空のとき',
+    'config.app.form.formatRules.conditionType.full': '空でないとき',
+    'config.app.form.formatRules.conditionType.equal': '=（等しい）',
+    'config.app.form.formatRules.conditionType.notEqual': '≠ （等しくない）',
+    'config.app.form.formatRules.conditionType.greater': '次より大きいとき',
+    'config.app.form.formatRules.conditionType.less': '次より小さいとき',
+    'config.app.form.formatRules.conditionType.includes': '次を含むとき',
+    'config.app.form.formatRules.conditionType.notIncludes': '次を含まないとき',
+    'config.app.form.formatRules.conditionValue.label': '比較値',
+    'config.app.form.formatRules.targetType.label': '適用対象',
+    'config.app.form.formatRules.targetType.row': '行全体',
+    'config.app.form.formatRules.targetType.cell': '特定のセル',
+    'config.app.form.formatRules.targetFieldCode.label': '対象セルのフィールド',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': 'ファイルアイコン（先頭列）',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon': '編集・削除アイコン（最終列）',
+    'config.app.form.formatRules.backgroundColor.label': '背景色',
+    'config.app.form.formatRules.fontColor.label': '文字色',
+    'config.app.form.formatRules.conditionType.dateEqual': '=（等しい）',
+    'config.app.form.formatRules.conditionType.dateNotEqual': '≠ （等しくない）',
+    'config.app.form.formatRules.conditionType.dateBefore': '< （より前）',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': '≦ （以前）',
+    'config.app.form.formatRules.conditionType.dateAfter': '> （より後）',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': '≧ （以降）',
+    'config.app.form.formatRules.dateValueType.label': '日付の指定方法',
+    'config.app.form.formatRules.dateValueType.fixed': '日付を指定',
+    'config.app.form.formatRules.dateValueType.relative': '今日から',
+    'config.app.form.formatRules.dateValueType.preset': 'プリセットから選択',
+    'config.app.form.formatRules.dateValue.label': '日付',
+    'config.app.form.formatRules.dateRelativeValue.label': '値',
+    'config.app.form.formatRules.dateRelativeUnit.label': '単位',
+    'config.app.form.formatRules.dateRelativeUnit.day': '日',
+    'config.app.form.formatRules.dateRelativeUnit.month': '月',
+    'config.app.form.formatRules.dateRelativeUnit.year': '年',
+    'config.app.form.formatRules.datePreset.label': 'プリセット',
+    'config.app.form.formatRules.datePreset.today': '今日',
+    'config.app.form.formatRules.datePreset.yesterday': '昨日',
+    'config.app.form.formatRules.datePreset.tomorrow': '明日',
+    'config.app.form.formatRules.datePreset.lastWeek': '先週',
+    'config.app.form.formatRules.datePreset.thisWeek': '今週',
+    'config.app.form.formatRules.datePreset.nextWeek': '来週',
+    'config.app.form.formatRules.datePreset.lastMonth': '先月',
+    'config.app.form.formatRules.datePreset.thisMonth': '今月',
+    'config.app.form.formatRules.datePreset.nextMonth': '来月',
+    'config.app.form.formatRules.datePreset.lastYear': '昨年',
+    'config.app.form.formatRules.datePreset.thisYear': '今年',
+    'config.app.form.formatRules.datePreset.nextYear': '来年',
+    'config.app.form.formatRules.conditionType.selectIncludes': '次のいずれかを含むとき',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': '次のいずれも含まないとき',
+    'config.app.form.formatRules.selectValues.label': '選択肢',
     'config.app.form.pageTransition.title': 'ページ遷移の設定',
     'config.app.form.isOpenInNewTab.label': 'レコードの詳細画面を新しいタブで開く',
+    'config.app.form.recordCache.title': 'キャッシュの設定',
+    'config.app.form.recordCache.description':
+      'アプリのレコード・フィールド定義・フォームレイアウトをブラウザ内(IndexedDB)にキャッシュし、次回表示時に即座に一覧を表示した上で、裏側で最新の状態に自動同期します。API呼び出し回数と表示速度が改善されます。',
+    'config.app.form.isRecordCacheEnabled.label': 'レコードをキャッシュして表示を高速化する',
+    'desktop.recordCache.staleWarning':
+      '表示内容が古い可能性があります。最新の状態を確認するには再読み込みしてください。',
     'config.app.form.joinConditions.title': 'JOIN - 他アプリのレコードを参照・更新する',
     'config.app.form.joinConditions.description':
       '特定のキーを基準に、他のアプリのレコードを参照・更新することができます。結合設定を追加にすると、「テーブルに表示するフィールドの設定」で結合したアプリのフィールドを追加することができます。現在のバージョンでは、各レコードについてキー情報に一致した最初のレコードが参照されます。',
@@ -269,10 +397,35 @@ export const ui = {
       '入力されている検索条件の他、一覧の絞り込み条件も適用されています。',
     'desktop.app.empty.description.2':
       'お探しのレコードが見つからない場合は、絞り込み条件をご確認ください。',
+    'config.app.form.hiddenUntilSearched.title': '一覧を開いたときの表示',
+    'config.app.form.hiddenUntilSearched.description':
+      'このオプションを有効にすると、検索欄または追加の検索フォームに値が入力されるまで、一覧にレコードを表示しません。CSV出力と一括更新も、検索条件が入力されるまでは利用できません。追加の検索フォームに初期値を設定している場合は、初期値で絞り込んだ結果を表示します。表示を省略する機能であり、レコードの閲覧を制限するものではありません。閲覧を制限する場合は、アプリのアクセス権を設定してください。',
+    'config.app.form.isHiddenUntilSearched.label': '検索条件が入力されるまでレコードを表示しない',
+    'desktop.app.searchPrompt.title': '検索条件を入力してください',
+    'desktop.app.searchPrompt.description':
+      '検索条件を入力すると、一致するレコードが表示されます。',
+    'desktop.app.searchPrompt.loading': '検索結果を準備しています…',
+    'desktop.app.searchPrompt.reload':
+      '検索に必要なレコードを取得できませんでした。ページを再読み込みしてください。',
     'desktop.app.editor.title': 'レコードを編集',
     'desktop.app.editor.save': '保存',
     'desktop.app.editor.cancel': 'キャンセル',
+    'desktop.app.discardConfirm.title': '変更を破棄しますか？',
+    'desktop.app.discardConfirm.description': '保存していない内容は失われます。',
+    'desktop.app.discardConfirm.continue': '編集を続ける',
+    'desktop.app.discardConfirm.discard': '破棄して閉じる',
+    'desktop.app.inlineEditor.hint': 'Enter で保存 / Esc でキャンセル',
+    'desktop.app.inlineEditor.hintSelect': '外側のクリックで保存 / Esc でキャンセル',
+    'desktop.app.inlineEditor.saveFailed':
+      '保存できませんでした。値を修正して保存するか、Esc でキャンセルしてください',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter で保存 / Esc でキャンセル',
     'desktop.app.editor.lookup.success': '参照先からデータが取得されました',
+    'desktop.app.iframeEditor.loading': '編集画面を読み込んでいます...',
+    'desktop.app.iframeEditor.close': '閉じる',
+    'desktop.app.iframeCreator.title': 'レコードを新規追加',
+    'desktop.app.newRecord.button': '新規レコード追加',
+    'desktop.app.toast.recordCreated': 'レコードを追加しました',
+    'desktop.app.toast.continuousCreate': '連続登録',
     'desktop.app.toast.recordUpdated': 'レコードを更新しました',
     'desktop.app.toast.partialRecordUpdated':
       'レコードの更新しましたが、{0}件のレコードは更新できませんでした({1})',
@@ -285,11 +438,31 @@ export const ui = {
     'desktop.app.toast.pluginConditionRetrievalError': 'プラグインの設定情報の取得に失敗しました',
     'desktop.app.toast.recordNotFound': '対象レコードが存在しないため、CSVを出力できませんでした。',
     'desktop.app.tooltip.csvExport': '現在の検索条件でCSVファイルを出力します',
+    'desktop.app.tableDensity.label': 'テーブル余白',
+    'desktop.app.tableDensity.default': '標準レイアウト',
+    'desktop.app.tableDensity.compact': 'コンパクトレイアウト',
     'desktop.error.domainCursorCreationLimitReachedError':
       'ご利用中のドメインにおけるカーソルの作成数の上限に達しました。しばらく時間をおいてから再度お試しください。',
     'desktop.error.appInfoRetrievalFailedError': 'アプリ情報の取得に失敗しました',
     'desktop.error.unknownError':
       'エラーが発生しました。しばらく時間をおいてから再度お試しください。',
+    'desktop.error.view.title': 'エラーが発生しました',
+    'desktop.error.view.reload': 'リロード',
+    'desktop.error.view.detailSummary': 'エラーの詳細を表示',
+    'desktop.error.invalidFilterEntity.title':
+      '一覧の絞り込み条件に、存在しないユーザーが指定されています',
+    'desktop.error.invalidFilterEntity.description':
+      'この一覧の絞り込み条件に指定されているユーザー・グループ・組織が削除されているため、レコードを取得できませんでした。',
+    'desktop.error.invalidFilterEntity.stepsTitle': '対処方法（アプリの管理権限が必要です）',
+    'desktop.error.invalidFilterEntity.steps.1':
+      'アプリの設定画面を開き、「一覧」からこの一覧の設定を開く',
+    'desktop.error.invalidFilterEntity.steps.2':
+      '絞り込み条件に指定されているユーザー・グループ・組織を確認する',
+    'desktop.error.invalidFilterEntity.steps.3':
+      '削除済みのユーザー・グループ・組織を条件から取り除くか、別の条件に変更する',
+    'desktop.error.invalidFilterEntity.steps.4': '設定を保存し、アプリを更新する',
+    'desktop.error.invalidFilterEntity.note':
+      'kintone標準の一覧ではエラーにならないため、条件の不備に気づきにくい点にご注意ください。',
 
     'desktop.bulkUpdate.title': 'レコードの一括更新',
     'desktop.bulkUpdate.targetRecordsCount': '対象レコード数: {0}件',
@@ -298,10 +471,21 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': 'すべての対象レコードがこの値に更新されます',
     'desktop.bulkUpdate.clearValue': '値をクリア',
     'desktop.bulkUpdate.cancel': 'キャンセル',
-    'desktop.bulkUpdate.update': '更新',
     'desktop.bulkUpdate.button': '一括更新',
     'desktop.bulkUpdate.success': '{0}件のレコードを更新しました',
-    'desktop.bulkUpdate.error': 'レコードの更新に失敗しました',
+    'desktop.bulkUpdate.partialFailureWarning':
+      '一部のレコードは更新済みの可能性があります。一覧を再読み込みして最新の状態を確認してください。',
+    'desktop.bulkUpdate.notReady':
+      'レコードの読み込みが完了するまで一括更新は実行できません。対象件数が確定するまでお待ちください。',
+    'desktop.bulkUpdate.reloadRequired':
+      '最新のレコードを取得できなかったため、一括更新を実行できません。一覧を再読み込みしてください。',
+    'desktop.bulkUpdate.confirmMessage':
+      '{0}件のレコードの「{1}」を、次の値に更新します。この操作は元に戻せません。',
+    'desktop.bulkUpdate.confirmClearMessage':
+      '{0}件のレコードの「{1}」を空にします。この操作は元に戻せません。',
+    'desktop.bulkUpdate.confirmButton': '{0}件を更新する',
+    'desktop.bulkUpdate.back': '戻る',
+    'desktop.bulkUpdate.next': '内容を確認',
 
     'common.auth.serverError': 'サーバーエラーが発生しました。管理者へお問い合わせください。',
     'common.auth.licenseExpired': 'ライセンスの有効期限が切れています。',
@@ -381,6 +565,11 @@ export const ui = {
 
     'config.app.root.loading': 'Waiting for screen rendering',
     'config.app.config.loading': 'Retrieving configuration information',
+    'config.app.form.tabs.basic': 'Basic',
+    'config.app.form.tabs.appearance': 'Display & Appearance',
+    'config.app.form.tabs.operations': 'Data Operations',
+    'config.app.form.tabs.search': 'Search',
+    'config.app.form.tabs.advanced': 'Advanced',
     'config.app.form.view-id.title': 'Settings for the list to display the table',
     'config.app.form.view-id.description.1':
       'Please select the list to implement the search function. Only lists with the display format "Customize" can be selected. System administrator privileges are required to change this setting.',
@@ -423,6 +612,15 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       'If this setting is enabled, a form will be displayed that allows you to change the display type of the list.',
     'config.app.form.isViewTypeControlEnabled.label': 'Allow changing display type from list',
+    'config.app.form.table-density.title': 'Table spacing settings',
+    'config.app.form.table-density.description.1':
+      'Set the table spacing layout. Standard keeps the current spacing, while Compact reduces spacing and shows row dividers.',
+    'config.app.form.table-density.label': 'Table spacing',
+    'config.app.form.table-density.default': 'Standard',
+    'config.app.form.table-density.compact': 'Compact',
+    'config.app.form.isTableDensityControlShown.description':
+      'If this setting is enabled, a button for switching table spacing will be displayed on the list.',
+    'config.app.form.isTableDensityControlShown.label': 'Allow changing table spacing from list',
     'config.app.form.paginationChunk.label': 'Number of items displayed per page',
     'config.app.form.isPaginationChunkControlShown.description':
       'If this setting is enabled, a form will be displayed that allows you to change the number of records displayed per page.',
@@ -443,10 +641,21 @@ export const ui = {
     'config.app.form.csvExport.description':
       'If this setting is enabled, a CSV export button will be displayed in the list. The exported list will be filtered by the values entered in the search form. Note that it is not compatible with the standard kintone CSV export function.',
     'config.app.form.isCsvExportEnabled.label': 'Enable CSV export function',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV download restrictions',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      "In addition to the standard app permissions, you can set unique CSV download permissions for the plugin. If this setting is enabled, only specified users can use the plugin's CSV download function.",
+    'config.app.form.isCsvDownloaderControlEnabled.label': 'Restrict users who can download CSV',
+    'config.app.form.csvDownloaders.title': 'Users who can download CSV',
+    'config.app.form.csvDownloaders.description':
+      "Set the users who can download CSV. Only the specified users, groups, and organizations can use the plugin's CSV download function.",
     'config.app.form.editFeatures.title': 'Edit feature settings',
     'config.app.form.isEditable.description':
       'With the exception of some fields, you can edit each field of the record from the list. Only users with edit permissions for the record can edit it.',
     'config.app.form.isEditable.label': 'Enable editing in list',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      'Double-clicking a cell allows you to inline-edit only that field. This setting only works when "Enable editing in list" is enabled.',
+    'config.app.form.isInlineCellEditingEnabled.label':
+      'Enable inline editing by double-clicking a cell',
     'config.app.form.isEditorControlEnabled.title': 'Edit feature restrictions',
     'config.app.form.isEditorControlEnabled.description':
       "In addition to the standard app permissions, you can set unique edit permissions for the plugin. If this setting is enabled, only specified users can use the plugin's edit function. It does not affect editing in the standard kintone detail screen.",
@@ -506,6 +715,8 @@ export const ui = {
       'Distinguish between half-width and full-width Katakana when filtering',
     'config.app.form.isZenkakuEisujiSensitive.label':
       'Distinguish between full-width and half-width alphanumeric characters when filtering',
+    'config.app.form.isHebonSensitive.label':
+      'Distinguish between alphabet (romaji) and kana when filtering',
     'config.app.form.searchSettings.title': 'Search settings',
     'config.app.form.isAllFieldsSearchEnabled.label': 'Search all fields',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -514,8 +725,74 @@ export const ui = {
       'Enable adding/removing display fields on screen',
     'config.app.form.isViewFieldsControlEnabled.description':
       'When enabled, a "Field Settings" button will be displayed on the list screen, allowing users to dynamically change which fields are displayed. Enabling this option will fetch all fields.',
+    'config.app.form.frozenFieldCount.title': 'Frozen columns',
+    'config.app.form.frozenFieldCount.description':
+      'Freeze the specified number of field columns from the left. Frozen columns remain visible during horizontal scrolling.',
+    'config.app.form.frozenFieldCount.label': 'Number of frozen columns',
+    'config.app.form.frozenFieldCount.none': 'None',
+    'config.app.form.formatRules.title': 'Conditional formatting',
+    'config.app.form.formatRules.description':
+      'Set rules to change the background or font color of rows or cells based on field values. When multiple rules apply to the same target, later rules take priority.',
+    'config.app.form.formatRules.fieldCode.label': 'Field to evaluate',
+    'config.app.form.formatRules.conditionType.label': 'Condition',
+    'config.app.form.formatRules.conditionType.always': 'Always',
+    'config.app.form.formatRules.conditionType.empty': 'Is empty',
+    'config.app.form.formatRules.conditionType.full': 'Is not empty',
+    'config.app.form.formatRules.conditionType.equal': 'Equals',
+    'config.app.form.formatRules.conditionType.notEqual': 'Does not equal',
+    'config.app.form.formatRules.conditionType.greater': 'Is greater than',
+    'config.app.form.formatRules.conditionType.less': 'Is less than',
+    'config.app.form.formatRules.conditionType.includes': 'Contains',
+    'config.app.form.formatRules.conditionType.notIncludes': 'Does not contain',
+    'config.app.form.formatRules.conditionValue.label': 'Value',
+    'config.app.form.formatRules.targetType.label': 'Apply to',
+    'config.app.form.formatRules.targetType.row': 'Entire row',
+    'config.app.form.formatRules.targetType.cell': 'Specific cell',
+    'config.app.form.formatRules.targetFieldCode.label': 'Target cell field',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': 'File icon (first column)',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon': 'Edit/Delete icon (last column)',
+    'config.app.form.formatRules.backgroundColor.label': 'Background',
+    'config.app.form.formatRules.fontColor.label': 'Font color',
+    'config.app.form.formatRules.conditionType.dateEqual': 'Date equals',
+    'config.app.form.formatRules.conditionType.dateNotEqual': 'Date does not equal',
+    'config.app.form.formatRules.conditionType.dateBefore': 'Date is before',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': 'Date is on or before',
+    'config.app.form.formatRules.conditionType.dateAfter': 'Date is after',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': 'Date is on or after',
+    'config.app.form.formatRules.dateValueType.label': 'Date specification',
+    'config.app.form.formatRules.dateValueType.fixed': 'Specific date',
+    'config.app.form.formatRules.dateValueType.relative': 'Relative days',
+    'config.app.form.formatRules.dateValueType.preset': 'Preset',
+    'config.app.form.formatRules.dateValue.label': 'Date',
+    'config.app.form.formatRules.dateRelativeValue.label': 'Value',
+    'config.app.form.formatRules.dateRelativeUnit.label': 'Unit',
+    'config.app.form.formatRules.dateRelativeUnit.day': 'Day(s)',
+    'config.app.form.formatRules.dateRelativeUnit.month': 'Month(s)',
+    'config.app.form.formatRules.dateRelativeUnit.year': 'Year(s)',
+    'config.app.form.formatRules.datePreset.label': 'Preset',
+    'config.app.form.formatRules.datePreset.today': 'Today',
+    'config.app.form.formatRules.datePreset.yesterday': 'Yesterday',
+    'config.app.form.formatRules.datePreset.tomorrow': 'Tomorrow',
+    'config.app.form.formatRules.datePreset.lastWeek': 'Last week',
+    'config.app.form.formatRules.datePreset.thisWeek': 'This week',
+    'config.app.form.formatRules.datePreset.nextWeek': 'Next week',
+    'config.app.form.formatRules.datePreset.lastMonth': 'Last month',
+    'config.app.form.formatRules.datePreset.thisMonth': 'This month',
+    'config.app.form.formatRules.datePreset.nextMonth': 'Next month',
+    'config.app.form.formatRules.datePreset.lastYear': 'Last year',
+    'config.app.form.formatRules.datePreset.thisYear': 'This year',
+    'config.app.form.formatRules.datePreset.nextYear': 'Next year',
+    'config.app.form.formatRules.conditionType.selectIncludes': 'Contains any of',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': 'Contains none of',
+    'config.app.form.formatRules.selectValues.label': 'Options',
     'config.app.form.pageTransition.title': 'Page transition settings',
     'config.app.form.isOpenInNewTab.label': 'Open record detail screen in a new tab',
+    'config.app.form.recordCache.title': 'Cache settings',
+    'config.app.form.recordCache.description':
+      'Caches app records, field definitions, and form layout in the browser (IndexedDB) so the list appears instantly on the next visit, then automatically syncs to the latest state in the background. Reduces API calls and improves display speed.',
+    'config.app.form.isRecordCacheEnabled.label': 'Cache records to speed up display',
+    'desktop.recordCache.staleWarning':
+      'The displayed content may be outdated. Reload to check the latest state.',
     'config.app.form.joinConditions.title': 'JOIN - Reference and update records from other apps',
     'config.app.form.joinConditions.description':
       'You can reference and update records from other apps based on specific keys. When you add a join setting, you can add fields from the joined app in the "Settings for fields displayed in the table". In the current version, the first record that matches the key information for each record is referenced.',
@@ -567,9 +844,29 @@ export const ui = {
       'In addition to the search conditions entered, the list filtering conditions are also applied.',
     'desktop.app.empty.description.2':
       'If you cannot find the record you are looking for, please check the filtering conditions.',
+    'config.app.form.hiddenUntilSearched.title': 'Display when opening the view',
+    'config.app.form.hiddenUntilSearched.description':
+      'When enabled, no records are displayed in the view until a value is entered in the search box or an additional search form. CSV export and bulk update are also unavailable until search criteria are entered. If default values are set for additional search forms, the results filtered by those values are displayed. This option only omits the display and does not restrict access to records. To restrict access, configure the app permissions.',
+    'config.app.form.isHiddenUntilSearched.label':
+      'Do not display records until search criteria are entered',
+    'desktop.app.searchPrompt.title': 'Enter search criteria',
+    'desktop.app.searchPrompt.description':
+      'Records matching your search criteria will appear here.',
+    'desktop.app.searchPrompt.loading': 'Preparing search results…',
+    'desktop.app.searchPrompt.reload':
+      'The records required for the search could not be loaded. Please reload the page.',
     'desktop.app.editor.title': 'Edit record',
     'desktop.app.editor.save': 'Save',
     'desktop.app.editor.cancel': 'Cancel',
+    'desktop.app.discardConfirm.title': 'Discard changes?',
+    'desktop.app.discardConfirm.description': 'Any unsaved changes will be lost.',
+    'desktop.app.discardConfirm.continue': 'Keep editing',
+    'desktop.app.discardConfirm.discard': 'Discard and close',
+    'desktop.app.inlineEditor.hint': 'Enter to save / Esc to cancel',
+    'desktop.app.inlineEditor.hintSelect': 'Click outside to save / Esc to cancel',
+    'desktop.app.inlineEditor.saveFailed':
+      'Could not save. Fix the value and save, or press Esc to cancel.',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter to save / Esc to cancel',
     'desktop.app.editor.lookup.success': 'Data has been retrieved from the reference source',
     'desktop.app.toast.recordUpdated': 'Record updated',
     'desktop.app.toast.partialRecordUpdated':
@@ -585,10 +882,31 @@ export const ui = {
     'desktop.app.toast.recordNotFound':
       'CSV could not be exported because the target record does not exist.',
     'desktop.app.tooltip.csvExport': 'Export CSV file with current search conditions',
+    'desktop.app.tableDensity.label': 'Table spacing',
+    'desktop.app.tableDensity.default': 'Standard layout',
+    'desktop.app.tableDensity.compact': 'Compact layout',
     'desktop.error.domainCursorCreationLimitReachedError':
       'The limit for creating cursors in the domain you are using has been reached. Please try again after some time.',
     'desktop.error.appInfoRetrievalFailedError': 'Failed to retrieve app information',
     'desktop.error.unknownError': 'An error occurred. Please try again after some time.',
+    'desktop.error.view.title': 'An error occurred',
+    'desktop.error.view.reload': 'Reload',
+    'desktop.error.view.detailSummary': 'Show error details',
+    'desktop.error.invalidFilterEntity.title':
+      'The filter condition of this list refers to a user that no longer exists',
+    'desktop.error.invalidFilterEntity.description':
+      'Records could not be retrieved because a user, group, or organization specified in the filter condition of this list has been deleted.',
+    'desktop.error.invalidFilterEntity.stepsTitle':
+      'How to fix (app administrator permission required)',
+    'desktop.error.invalidFilterEntity.steps.1':
+      'Open the app settings and open this list from the "List" settings',
+    'desktop.error.invalidFilterEntity.steps.2':
+      'Check the users, groups, and organizations specified in the filter condition',
+    'desktop.error.invalidFilterEntity.steps.3':
+      'Remove the deleted user, group, or organization from the condition, or change the condition',
+    'desktop.error.invalidFilterEntity.steps.4': 'Save the settings and update the app',
+    'desktop.error.invalidFilterEntity.note':
+      'Standard kintone lists do not raise an error in this case, so the invalid condition can easily go unnoticed.',
 
     'desktop.bulkUpdate.title': 'Bulk Update Records',
     'desktop.bulkUpdate.targetRecordsCount': 'Target Records: {0}',
@@ -597,15 +915,32 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': 'All target records will be updated to this value',
     'desktop.bulkUpdate.clearValue': 'Clear value',
     'desktop.bulkUpdate.cancel': 'Cancel',
-    'desktop.bulkUpdate.update': 'Update',
     'desktop.bulkUpdate.button': 'Bulk Update',
     'desktop.bulkUpdate.success': 'Updated {0} record(s)',
-    'desktop.bulkUpdate.error': 'Failed to update records',
+    'desktop.bulkUpdate.partialFailureWarning':
+      'Some records may have already been updated. Please reload the list to check the latest status.',
+    'desktop.bulkUpdate.notReady':
+      'Bulk update is unavailable until all records have loaded. Please wait until the number of target records is final.',
+    'desktop.bulkUpdate.reloadRequired':
+      'Bulk update is unavailable because the latest records could not be loaded. Please reload the list.',
+    'desktop.bulkUpdate.confirmMessage':
+      'The "{1}" field of {0} record(s) will be updated to the following value. This cannot be undone.',
+    'desktop.bulkUpdate.confirmClearMessage':
+      'The "{1}" field of {0} record(s) will be cleared. This cannot be undone.',
+    'desktop.bulkUpdate.confirmButton': 'Update {0} record(s)',
+    'desktop.bulkUpdate.back': 'Back',
+    'desktop.bulkUpdate.next': 'Review',
 
     'common.auth.serverError': 'A server error occurred. Please contact the administrator.',
     'common.auth.licenseExpired': 'The license has expired.',
     'common.auth.licenseInvalid': 'The license is invalid',
     'common.config.plusOnly': 'This feature is available only in the Smart View Plus plugin',
+    'common.config.freeEdition.singleInputOnly':
+      'Only one filter form can be configured in the free edition',
+    'common.config.freeEdition.singleRuleOnly':
+      'Only one format rule can be configured in the free edition',
+    'common.config.freeEdition.singleMinigraphOnly':
+      'Mini graphs can be enabled for only one field in the free edition',
     'config.app.form.view-fields.minigraph.title': 'Minigraph',
     'config.app.form.view-fields.minigraph.description':
       'Display the subtable as a simple graph instead of a table.',
@@ -695,6 +1030,11 @@ export const ui = {
 
     'config.app.root.loading': 'Esperando la renderización de la pantalla',
     'config.app.config.loading': 'Obteniendo información de configuración',
+    'config.app.form.tabs.basic': 'Básico',
+    'config.app.form.tabs.appearance': 'Visualización y apariencia',
+    'config.app.form.tabs.operations': 'Operaciones de datos',
+    'config.app.form.tabs.search': 'Búsqueda',
+    'config.app.form.tabs.advanced': 'Avanzado',
     'config.app.form.view-id.title': 'Configuración de la vista de la tabla',
     'config.app.form.view-id.description.1':
       'Seleccione la vista para implementar la función de búsqueda. Solo se pueden seleccionar vistas con el formato de visualización "Personalizado". Se requieren permisos de administrador del sistema para cambiar esta configuración.',
@@ -738,6 +1078,16 @@ export const ui = {
       'Si habilita esta configuración, se mostrará un formulario que permite cambiar el tipo de visualización de la vista.',
     'config.app.form.isViewTypeControlEnabled.label':
       'Permitir cambiar el tipo de visualización desde la vista',
+    'config.app.form.table-density.title': 'Configuración del espaciado de tabla',
+    'config.app.form.table-density.description.1':
+      'Configure el espaciado de la tabla. Estándar mantiene el espaciado actual, mientras Compacto reduce el espaciado y muestra separadores de fila.',
+    'config.app.form.table-density.label': 'Espaciado de tabla',
+    'config.app.form.table-density.default': 'Estándar',
+    'config.app.form.table-density.compact': 'Compacto',
+    'config.app.form.isTableDensityControlShown.description':
+      'Si habilita esta configuración, se mostrará un botón para cambiar el espaciado de la tabla en la vista.',
+    'config.app.form.isTableDensityControlShown.label':
+      'Permitir cambiar el espaciado de tabla desde la vista',
     'config.app.form.paginationChunk.label': 'Número de registros por página',
     'config.app.form.isPaginationChunkControlShown.description':
       'Si habilita esta configuración, se mostrará un formulario que permite cambiar el número de registros por página.',
@@ -759,10 +1109,22 @@ export const ui = {
     'config.app.form.csvExport.description':
       'Si habilita esta configuración, se mostrará un botón de exportación CSV en la vista. La vista exportada se filtrará según los valores ingresados en el formulario de búsqueda. Tenga en cuenta que no es compatible con la función de exportación CSV estándar de kintone.',
     'config.app.form.isCsvExportEnabled.label': 'Habilitar la función de exportación CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'Restricciones de descarga de CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de descarga CSV específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar la función de descarga CSV del plugin.',
+    'config.app.form.isCsvDownloaderControlEnabled.label':
+      'Restringir usuarios que pueden descargar CSV',
+    'config.app.form.csvDownloaders.title': 'Usuarios que pueden descargar CSV',
+    'config.app.form.csvDownloaders.description':
+      'Establezca los usuarios que pueden descargar CSV. Solo los usuarios, grupos y organizaciones especificados pueden usar la función de descarga CSV.',
     'config.app.form.editFeatures.title': 'Configuración de funciones de edición',
     'config.app.form.isEditable.description':
       'Excepto algunos campos, podrá editar cada campo del registro desde la vista. Solo los usuarios con permisos de edición sobre el registro podrán editar.',
     'config.app.form.isEditable.label': 'Habilitar edición en la vista',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      'Al hacer doble clic en una celda, podrá editar solo ese campo de forma inline. Esta configuración solo funciona cuando "Habilitar edición en la vista" está activado.',
+    'config.app.form.isInlineCellEditingEnabled.label':
+      'Habilitar edición inline al hacer doble clic en una celda',
     'config.app.form.isEditorControlEnabled.title': 'Restricción de funciones de edición',
     'config.app.form.isEditorControlEnabled.description':
       'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de edición específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar las funciones de edición del plugin. No afecta a la edición en la pantalla de detalles estándar de kintone.',
@@ -809,6 +1171,8 @@ export const ui = {
       'Distinguir entre katakana de ancho medio y katakana de ancho completo al filtrar',
     'config.app.form.isZenkakuEisujiSensitive.label':
       'Distinguir entre caracteres alfanuméricos de ancho completo y de ancho medio al filtrar',
+    'config.app.form.isHebonSensitive.label':
+      'Distinguir entre alfabeto (romaji) y kana al filtrar',
     'config.app.form.searchSettings.title': 'Configuración de búsqueda',
     'config.app.form.isAllFieldsSearchEnabled.label': 'Buscar en todos los campos',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -817,9 +1181,77 @@ export const ui = {
       'Permitir agregar/eliminar campos de visualización en la pantalla',
     'config.app.form.isViewFieldsControlEnabled.description':
       'Cuando está habilitado, se mostrará un botón "Configuración de campos" en la pantalla de lista, permitiendo a los usuarios cambiar dinámicamente qué campos se muestran. Habilitar esta opción obtendrá todos los campos.',
+    'config.app.form.frozenFieldCount.title': 'Columnas fijas',
+    'config.app.form.frozenFieldCount.description':
+      'Fija el número especificado de columnas de campo desde la izquierda. Las columnas fijas permanecen visibles durante el desplazamiento horizontal.',
+    'config.app.form.frozenFieldCount.label': 'Número de columnas fijas',
+    'config.app.form.frozenFieldCount.none': 'Ninguna',
+    'config.app.form.formatRules.title': 'Formato condicional',
+    'config.app.form.formatRules.description':
+      'Establezca reglas para cambiar el color de fondo o el color de fuente de filas o celdas según los valores de los campos. Cuando varias reglas se aplican al mismo objetivo, las reglas posteriores tienen prioridad.',
+    'config.app.form.formatRules.fieldCode.label': 'Campo a evaluar',
+    'config.app.form.formatRules.conditionType.label': 'Condición',
+    'config.app.form.formatRules.conditionType.always': 'Siempre',
+    'config.app.form.formatRules.conditionType.empty': 'Está vacío',
+    'config.app.form.formatRules.conditionType.full': 'No está vacío',
+    'config.app.form.formatRules.conditionType.equal': 'Es igual a',
+    'config.app.form.formatRules.conditionType.notEqual': 'No es igual a',
+    'config.app.form.formatRules.conditionType.greater': 'Es mayor que',
+    'config.app.form.formatRules.conditionType.less': 'Es menor que',
+    'config.app.form.formatRules.conditionType.includes': 'Contiene',
+    'config.app.form.formatRules.conditionType.notIncludes': 'No contiene',
+    'config.app.form.formatRules.conditionValue.label': 'Valor',
+    'config.app.form.formatRules.targetType.label': 'Aplicar a',
+    'config.app.form.formatRules.targetType.row': 'Fila completa',
+    'config.app.form.formatRules.targetType.cell': 'Celda específica',
+    'config.app.form.formatRules.targetFieldCode.label': 'Campo de celda objetivo',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': 'Icono de archivo (primera columna)',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon':
+      'Icono de editar/eliminar (última columna)',
+    'config.app.form.formatRules.backgroundColor.label': 'Fondo',
+    'config.app.form.formatRules.fontColor.label': 'Color de fuente',
+    'config.app.form.formatRules.conditionType.dateEqual': 'La fecha es igual a',
+    'config.app.form.formatRules.conditionType.dateNotEqual': 'La fecha no es igual a',
+    'config.app.form.formatRules.conditionType.dateBefore': 'La fecha es anterior a',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': 'La fecha es anterior o igual a',
+    'config.app.form.formatRules.conditionType.dateAfter': 'La fecha es posterior a',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': 'La fecha es posterior o igual a',
+    'config.app.form.formatRules.dateValueType.label': 'Tipo de fecha',
+    'config.app.form.formatRules.dateValueType.fixed': 'Fecha específica',
+    'config.app.form.formatRules.dateValueType.relative': 'Días relativos',
+    'config.app.form.formatRules.dateValueType.preset': 'Preestablecido',
+    'config.app.form.formatRules.dateValue.label': 'Fecha',
+    'config.app.form.formatRules.dateRelativeValue.label': 'Valor',
+    'config.app.form.formatRules.dateRelativeUnit.label': 'Unidad',
+    'config.app.form.formatRules.dateRelativeUnit.day': 'Día(s)',
+    'config.app.form.formatRules.dateRelativeUnit.month': 'Mes(es)',
+    'config.app.form.formatRules.dateRelativeUnit.year': 'Año(s)',
+    'config.app.form.formatRules.datePreset.label': 'Preestablecido',
+    'config.app.form.formatRules.datePreset.today': 'Hoy',
+    'config.app.form.formatRules.datePreset.yesterday': 'Ayer',
+    'config.app.form.formatRules.datePreset.tomorrow': 'Mañana',
+    'config.app.form.formatRules.datePreset.lastWeek': 'Semana pasada',
+    'config.app.form.formatRules.datePreset.thisWeek': 'Esta semana',
+    'config.app.form.formatRules.datePreset.nextWeek': 'Próxima semana',
+    'config.app.form.formatRules.datePreset.lastMonth': 'Mes pasado',
+    'config.app.form.formatRules.datePreset.thisMonth': 'Este mes',
+    'config.app.form.formatRules.datePreset.nextMonth': 'Próximo mes',
+    'config.app.form.formatRules.datePreset.lastYear': 'Año pasado',
+    'config.app.form.formatRules.datePreset.thisYear': 'Este año',
+    'config.app.form.formatRules.datePreset.nextYear': 'Próximo año',
+    'config.app.form.formatRules.conditionType.selectIncludes': 'Contiene alguno de',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': 'No contiene ninguno de',
+    'config.app.form.formatRules.selectValues.label': 'Opciones',
     'config.app.form.pageTransition.title': 'Configuración de transición de página',
     'config.app.form.isOpenInNewTab.label':
       'Abrir la pantalla de detalles del registro en una nueva pestaña',
+    'config.app.form.recordCache.title': 'Configuración de caché',
+    'config.app.form.recordCache.description':
+      'Almacena en caché los registros, las definiciones de campos y el diseño de formulario de la aplicación en el navegador (IndexedDB) para mostrar la lista al instante en la próxima visita, sincronizando automáticamente con el estado más reciente en segundo plano. Reduce las llamadas a la API y mejora la velocidad de visualización.',
+    'config.app.form.isRecordCacheEnabled.label':
+      'Almacenar registros en caché para acelerar la visualización',
+    'desktop.recordCache.staleWarning':
+      'El contenido mostrado puede estar desactualizado. Vuelva a cargar para comprobar el estado más reciente.',
     'config.app.form.joinConditions.title':
       'JOIN - Referenciar y actualizar registros de otras aplicaciones',
     'config.app.form.joinConditions.description':
@@ -861,9 +1293,29 @@ export const ui = {
       'Además de las condiciones de búsqueda ingresadas, también se aplican las condiciones de filtrado de la vista.',
     'desktop.app.empty.description.2':
       'Si no encuentra el registro que busca, verifique las condiciones de filtrado.',
+    'config.app.form.hiddenUntilSearched.title': 'Visualización al abrir la vista',
+    'config.app.form.hiddenUntilSearched.description':
+      'Cuando está habilitado, no se muestran registros en la vista hasta que se introduzca un valor en el cuadro de búsqueda o en un formulario de búsqueda adicional. La exportación CSV y la actualización masiva tampoco están disponibles hasta que se introduzcan criterios de búsqueda. Si se han configurado valores predeterminados en los formularios de búsqueda adicionales, se muestran los resultados filtrados por esos valores. Esta opción solo omite la visualización y no restringe el acceso a los registros. Para restringir el acceso, configure los permisos de la aplicación.',
+    'config.app.form.isHiddenUntilSearched.label':
+      'No mostrar registros hasta que se introduzcan criterios de búsqueda',
+    'desktop.app.searchPrompt.title': 'Introduzca los criterios de búsqueda',
+    'desktop.app.searchPrompt.description':
+      'Los registros que coincidan con los criterios de búsqueda aparecerán aquí.',
+    'desktop.app.searchPrompt.loading': 'Preparando los resultados de búsqueda…',
+    'desktop.app.searchPrompt.reload':
+      'No se pudieron cargar los registros necesarios para la búsqueda. Vuelva a cargar la página.',
     'desktop.app.editor.title': 'Editar registro',
     'desktop.app.editor.save': 'Guardar',
     'desktop.app.editor.cancel': 'Cancelar',
+    'desktop.app.discardConfirm.title': '¿Descartar los cambios?',
+    'desktop.app.discardConfirm.description': 'Se perderán los cambios no guardados.',
+    'desktop.app.discardConfirm.continue': 'Seguir editando',
+    'desktop.app.discardConfirm.discard': 'Descartar y cerrar',
+    'desktop.app.inlineEditor.hint': 'Enter para guardar / Esc para cancelar',
+    'desktop.app.inlineEditor.hintSelect': 'Haga clic fuera para guardar / Esc para cancelar',
+    'desktop.app.inlineEditor.saveFailed':
+      'No se pudo guardar. Corrija el valor y guarde, o pulse Esc para cancelar.',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter para guardar / Esc para cancelar',
     'desktop.app.editor.lookup.success': 'Se obtuvieron los datos de la fuente de referencia',
     'desktop.app.toast.recordUpdated': 'Registro actualizado',
     'desktop.app.toast.partialRecordUpdated':
@@ -880,10 +1332,32 @@ export const ui = {
       'No se pudo exportar el CSV porque no se encontró el registro objetivo.',
     'desktop.app.tooltip.csvExport':
       'Exportar archivo CSV con las condiciones de búsqueda actuales',
+    'desktop.app.tableDensity.label': 'Espaciado de tabla',
+    'desktop.app.tableDensity.default': 'Diseño estándar',
+    'desktop.app.tableDensity.compact': 'Diseño compacto',
     'desktop.error.domainCursorCreationLimitReachedError':
       'Se ha alcanzado el límite de creación de cursores en el dominio que está utilizando. Inténtelo de nuevo más tarde.',
     'desktop.error.appInfoRetrievalFailedError': 'Error al obtener la información de la aplicación',
     'desktop.error.unknownError': 'Ocurrió un error. Inténtelo de nuevo más tarde.',
+    'desktop.error.view.title': 'Ocurrió un error',
+    'desktop.error.view.reload': 'Recargar',
+    'desktop.error.view.detailSummary': 'Mostrar detalles del error',
+    'desktop.error.invalidFilterEntity.title':
+      'La condición de filtro de la lista hace referencia a un usuario que ya no existe',
+    'desktop.error.invalidFilterEntity.description':
+      'No se pudieron obtener los registros porque un usuario, grupo u organización especificado en la condición de filtro de esta lista ha sido eliminado.',
+    'desktop.error.invalidFilterEntity.stepsTitle':
+      'Cómo solucionarlo (se requieren permisos de administrador de la aplicación)',
+    'desktop.error.invalidFilterEntity.steps.1':
+      'Abra la configuración de la aplicación y abra esta lista desde la configuración de «Listas»',
+    'desktop.error.invalidFilterEntity.steps.2':
+      'Revise los usuarios, grupos y organizaciones especificados en la condición de filtro',
+    'desktop.error.invalidFilterEntity.steps.3':
+      'Elimine de la condición el usuario, grupo u organización eliminado, o cambie la condición',
+    'desktop.error.invalidFilterEntity.steps.4':
+      'Guarde la configuración y actualice la aplicación',
+    'desktop.error.invalidFilterEntity.note':
+      'Las listas estándar de kintone no muestran ningún error en este caso, por lo que la condición incorrecta puede pasar desapercibida.',
 
     'desktop.bulkUpdate.title': 'Actualización masiva de registros',
     'desktop.bulkUpdate.targetRecordsCount': 'Registros objetivo: {0}',
@@ -892,16 +1366,33 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': 'Todos los registros objetivo se actualizarán a este valor',
     'desktop.bulkUpdate.clearValue': 'Borrar valor',
     'desktop.bulkUpdate.cancel': 'Cancelar',
-    'desktop.bulkUpdate.update': 'Actualizar',
     'desktop.bulkUpdate.button': 'Actualización masiva',
     'desktop.bulkUpdate.success': 'Se actualizaron {0} registro(s)',
-    'desktop.bulkUpdate.error': 'Error al actualizar los registros',
+    'desktop.bulkUpdate.partialFailureWarning':
+      'Es posible que algunos registros ya se hayan actualizado. Vuelva a cargar la lista para comprobar el estado más reciente.',
+    'desktop.bulkUpdate.notReady':
+      'La actualización masiva no está disponible hasta que se carguen todos los registros. Espere a que se confirme el número de registros objetivo.',
+    'desktop.bulkUpdate.reloadRequired':
+      'La actualización masiva no está disponible porque no se pudieron cargar los registros más recientes. Vuelva a cargar la lista.',
+    'desktop.bulkUpdate.confirmMessage':
+      'El campo "{1}" de {0} registro(s) se actualizará al siguiente valor. Esta acción no se puede deshacer.',
+    'desktop.bulkUpdate.confirmClearMessage':
+      'Se vaciará el campo "{1}" de {0} registro(s). Esta acción no se puede deshacer.',
+    'desktop.bulkUpdate.confirmButton': 'Actualizar {0} registro(s)',
+    'desktop.bulkUpdate.back': 'Volver',
+    'desktop.bulkUpdate.next': 'Revisar',
 
     'common.auth.serverError':
       'Ocurrió un error del servidor. Póngase en contacto con el administrador.',
     'common.auth.licenseExpired': 'La licencia ha expirado.',
     'common.auth.licenseInvalid': 'La licencia es inválida',
     'common.config.plusOnly': 'Esta función solo está disponible en el complemento Smart View Plus',
+    'common.config.freeEdition.singleInputOnly':
+      'En la versión gratuita solo se puede configurar un formulario de filtrado',
+    'common.config.freeEdition.singleRuleOnly':
+      'En la versión gratuita solo se puede configurar una regla de formato',
+    'common.config.freeEdition.singleMinigraphOnly':
+      'En la versión gratuita los minigráficos solo se pueden habilitar en un campo',
     'config.app.form.view-fields.minigraph.title': 'Minigráfico',
     'config.app.form.view-fields.minigraph.description':
       'Muestra la subtabla como un gráfico simple en lugar de una tabla.',
@@ -1010,6 +1501,11 @@ export const ui = {
 
     'config.app.root.loading': '正在等待页面渲染',
     'config.app.config.loading': '正在获取配置信息',
+    'config.app.form.tabs.basic': '基本设置',
+    'config.app.form.tabs.appearance': '显示与外观',
+    'config.app.form.tabs.operations': '数据操作',
+    'config.app.form.tabs.search': '搜索设置',
+    'config.app.form.tabs.advanced': '高级设置',
     'config.app.form.view-id.title': '显示表格的列表设置',
     'config.app.form.view-id.description.1':
       '请选择要实现搜索功能的列表。可选择的列表仅限于显示形式为"自定义"的列表。要更改此设置，需要系统管理权限。',
@@ -1050,6 +1546,15 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       '如果启用此设置，将显示一个表单，可以更改列表的显示类型。',
     'config.app.form.isViewTypeControlEnabled.label': '允许从列表中更改显示类型',
+    'config.app.form.table-density.title': '表格间距设置',
+    'config.app.form.table-density.description.1':
+      '设置表格的间距布局。标准保持当前间距，紧凑减小间距并显示行分隔线。',
+    'config.app.form.table-density.label': '表格间距',
+    'config.app.form.table-density.default': '标准',
+    'config.app.form.table-density.compact': '紧凑',
+    'config.app.form.isTableDensityControlShown.description':
+      '如果启用此设置，列表上会显示用于切换表格间距的按钮。',
+    'config.app.form.isTableDensityControlShown.label': '允许从列表中更改表格间距',
     'config.app.form.paginationChunk.label': '每页显示记录数',
     'config.app.form.isPaginationChunkControlShown.description':
       '如果启用此设置，将显示一个表单，可以更改每页显示的记录数。',
@@ -1069,10 +1574,20 @@ export const ui = {
     'config.app.form.csvExport.description':
       '如果启用此设置，列表中将显示CSV导出按钮。导出的列表将根据搜索表单中输入的值进行筛选。请注意，与kintone标准的CSV导出功能不兼容。',
     'config.app.form.isCsvExportEnabled.label': '启用CSV导出功能',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV下载限制',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      '除了应用标准权限设置外，还可以设置插件独有的CSV下载权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的CSV下载功能。',
+    'config.app.form.isCsvDownloaderControlEnabled.label': '限制可以下载CSV的用户',
+    'config.app.form.csvDownloaders.title': '可以下载CSV的用户',
+    'config.app.form.csvDownloaders.description':
+      '设置可以下载CSV的用户。只有指定的用户、群组和组织才能使用插件的CSV下载功能。',
     'config.app.form.editFeatures.title': '编辑功能设置',
     'config.app.form.isEditable.description':
       '除部分字段外，可以从列表中编辑记录的各个字段。只有对记录具有编辑权限的用户才能进行编辑。',
     'config.app.form.isEditable.label': '启用列表编辑',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      '双击单元格即可对该字段进行内联编辑。此设置仅在启用"启用列表编辑"时有效。',
+    'config.app.form.isInlineCellEditingEnabled.label': '启用双击单元格内联编辑',
     'config.app.form.isEditorControlEnabled.title': '编辑功能限制',
     'config.app.form.isEditorControlEnabled.description':
       '除了应用标准权限设置外，还可以设置插件独有的编辑权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的编辑功能。不会影响kintone标准的详细页面编辑。',
@@ -1116,6 +1631,7 @@ export const ui = {
     'config.app.form.isKatakanaSensitive.label': '筛选时区分片假名和平假名',
     'config.app.form.isHankakuKatakanaSensitive.label': '筛选时区分半角片假名和全角片假名',
     'config.app.form.isZenkakuEisujiSensitive.label': '筛选时区分全角英数字和半角英数字',
+    'config.app.form.isHebonSensitive.label': '筛选时区分字母（罗马字）和假名',
     'config.app.form.searchSettings.title': '搜索设置',
     'config.app.form.isAllFieldsSearchEnabled.label': '搜索所有字段',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -1123,8 +1639,73 @@ export const ui = {
     'config.app.form.isViewFieldsControlEnabled.label': '允许在屏幕上添加/删除显示字段',
     'config.app.form.isViewFieldsControlEnabled.description':
       '启用后，列表屏幕上将显示"字段设置"按钮，允许用户动态更改显示的字段。启用此选项将获取所有字段。',
+    'config.app.form.frozenFieldCount.title': '固定列',
+    'config.app.form.frozenFieldCount.description':
+      '从左侧固定指定数量的字段列。固定列在水平滚动时始终保持可见。',
+    'config.app.form.frozenFieldCount.label': '固定列数',
+    'config.app.form.frozenFieldCount.none': '无',
+    'config.app.form.formatRules.title': '条件格式',
+    'config.app.form.formatRules.description':
+      '设置根据字段值更改行或单元格背景色和字体颜色的规则。当多个规则应用于同一目标时，后面的规则优先。',
+    'config.app.form.formatRules.fieldCode.label': '评估字段',
+    'config.app.form.formatRules.conditionType.label': '条件',
+    'config.app.form.formatRules.conditionType.always': '始终应用',
+    'config.app.form.formatRules.conditionType.empty': '为空时',
+    'config.app.form.formatRules.conditionType.full': '不为空时',
+    'config.app.form.formatRules.conditionType.equal': '等于',
+    'config.app.form.formatRules.conditionType.notEqual': '不等于',
+    'config.app.form.formatRules.conditionType.greater': '大于',
+    'config.app.form.formatRules.conditionType.less': '小于',
+    'config.app.form.formatRules.conditionType.includes': '包含',
+    'config.app.form.formatRules.conditionType.notIncludes': '不包含',
+    'config.app.form.formatRules.conditionValue.label': '比较值',
+    'config.app.form.formatRules.targetType.label': '应用对象',
+    'config.app.form.formatRules.targetType.row': '整行',
+    'config.app.form.formatRules.targetType.cell': '特定单元格',
+    'config.app.form.formatRules.targetFieldCode.label': '目标单元格字段',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': '文件图标（第一列）',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon': '编辑/删除图标（最后一列）',
+    'config.app.form.formatRules.backgroundColor.label': '背景色',
+    'config.app.form.formatRules.fontColor.label': '字体颜色',
+    'config.app.form.formatRules.conditionType.dateEqual': '日期等于',
+    'config.app.form.formatRules.conditionType.dateNotEqual': '日期不等于',
+    'config.app.form.formatRules.conditionType.dateBefore': '日期早于',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': '日期早于或等于',
+    'config.app.form.formatRules.conditionType.dateAfter': '日期晚于',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': '日期晚于或等于',
+    'config.app.form.formatRules.dateValueType.label': '日期指定方式',
+    'config.app.form.formatRules.dateValueType.fixed': '指定日期',
+    'config.app.form.formatRules.dateValueType.relative': '相对天数',
+    'config.app.form.formatRules.dateValueType.preset': '预设',
+    'config.app.form.formatRules.dateValue.label': '日期',
+    'config.app.form.formatRules.dateRelativeValue.label': '值',
+    'config.app.form.formatRules.dateRelativeUnit.label': '单位',
+    'config.app.form.formatRules.dateRelativeUnit.day': '天',
+    'config.app.form.formatRules.dateRelativeUnit.month': '月',
+    'config.app.form.formatRules.dateRelativeUnit.year': '年',
+    'config.app.form.formatRules.datePreset.label': '预设',
+    'config.app.form.formatRules.datePreset.today': '今天',
+    'config.app.form.formatRules.datePreset.yesterday': '昨天',
+    'config.app.form.formatRules.datePreset.tomorrow': '明天',
+    'config.app.form.formatRules.datePreset.lastWeek': '上周',
+    'config.app.form.formatRules.datePreset.thisWeek': '本周',
+    'config.app.form.formatRules.datePreset.nextWeek': '下周',
+    'config.app.form.formatRules.datePreset.lastMonth': '上月',
+    'config.app.form.formatRules.datePreset.thisMonth': '本月',
+    'config.app.form.formatRules.datePreset.nextMonth': '下月',
+    'config.app.form.formatRules.datePreset.lastYear': '去年',
+    'config.app.form.formatRules.datePreset.thisYear': '今年',
+    'config.app.form.formatRules.datePreset.nextYear': '明年',
+    'config.app.form.formatRules.conditionType.selectIncludes': '包含以下任意一项',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': '不包含以下任何一项',
+    'config.app.form.formatRules.selectValues.label': '选项',
     'config.app.form.pageTransition.title': '页面跳转设置',
     'config.app.form.isOpenInNewTab.label': '在新标签页中打开记录详细页面',
+    'config.app.form.recordCache.title': '缓存设置',
+    'config.app.form.recordCache.description':
+      '将应用记录、字段定义和表单布局缓存到浏览器(IndexedDB)中,下次访问时立即显示列表,并在后台自动同步到最新状态。可减少API调用次数并提升显示速度。',
+    'config.app.form.isRecordCacheEnabled.label': '缓存记录以加快显示速度',
+    'desktop.recordCache.staleWarning': '显示内容可能已过期。请重新加载以确认最新状态。',
     'config.app.form.joinConditions.title': 'JOIN - 与其他应用的连接条件设置',
     'config.app.form.joinConditions.description':
       '可以基于特定键引用其他应用的记录。启用连接设置后，可以在"表格中显示字段的设置"中添加连接应用的字段。在当前版本中，每个记录将引用与键信息匹配的第一个记录。',
@@ -1167,9 +1748,25 @@ export const ui = {
     'desktop.app.empty.title': '未找到符合条件的记录。',
     'desktop.app.empty.description.1': '除了输入的搜索条件，还应用了列表的筛选条件。',
     'desktop.app.empty.description.2': '如果找不到您要找的记录，请检查筛选条件。',
+    'config.app.form.hiddenUntilSearched.title': '打开列表时的显示',
+    'config.app.form.hiddenUntilSearched.description':
+      '启用此选项后，在搜索框或附加搜索表单中输入值之前，列表中不会显示记录。在输入搜索条件之前，也无法使用CSV导出和批量更新。如果为附加搜索表单设置了默认值，则会显示按默认值筛选的结果。此选项仅省略显示，并不限制对记录的访问。如需限制访问，请设置应用的访问权限。',
+    'config.app.form.isHiddenUntilSearched.label': '在输入搜索条件之前不显示记录',
+    'desktop.app.searchPrompt.title': '请输入搜索条件',
+    'desktop.app.searchPrompt.description': '输入搜索条件后，将显示符合条件的记录。',
+    'desktop.app.searchPrompt.loading': '正在准备搜索结果…',
+    'desktop.app.searchPrompt.reload': '无法获取搜索所需的记录。请重新加载页面。',
     'desktop.app.editor.title': '编辑记录',
     'desktop.app.editor.save': '保存',
     'desktop.app.editor.cancel': '取消',
+    'desktop.app.discardConfirm.title': '放弃更改？',
+    'desktop.app.discardConfirm.description': '未保存的内容将会丢失。',
+    'desktop.app.discardConfirm.continue': '继续编辑',
+    'desktop.app.discardConfirm.discard': '放弃并关闭',
+    'desktop.app.inlineEditor.hint': 'Enter 保存 / Esc 取消',
+    'desktop.app.inlineEditor.hintSelect': '点击外部保存 / Esc 取消',
+    'desktop.app.inlineEditor.saveFailed': '保存失败。请修改值后保存，或按 Esc 取消。',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter 保存 / Esc 取消',
     'desktop.app.editor.lookup.success': '已从引用源获取数据',
     'desktop.app.toast.recordUpdated': '记录已更新',
     'desktop.app.toast.partialRecordUpdated': '记录已更新，但{0}条记录无法更新（{1}）',
@@ -1182,10 +1779,27 @@ export const ui = {
     'desktop.app.toast.pluginConditionRetrievalError': '获取插件设置信息失败',
     'desktop.app.toast.recordNotFound': '由于目标记录不存在，无法导出CSV。',
     'desktop.app.tooltip.csvExport': '根据当前搜索条件导出CSV文件',
+    'desktop.app.tableDensity.label': '表格间距',
+    'desktop.app.tableDensity.default': '标准布局',
+    'desktop.app.tableDensity.compact': '紧凑布局',
     'desktop.error.domainCursorCreationLimitReachedError':
       '已达到当前域的游标创建上限。请稍后再试。',
     'desktop.error.appInfoRetrievalFailedError': '获取应用信息失败',
     'desktop.error.unknownError': '发生错误。请稍后再试。',
+    'desktop.error.view.title': '发生错误',
+    'desktop.error.view.reload': '重新加载',
+    'desktop.error.view.detailSummary': '显示错误详情',
+    'desktop.error.invalidFilterEntity.title': '列表的筛选条件中指定了不存在的用户',
+    'desktop.error.invalidFilterEntity.description':
+      '由于此列表筛选条件中指定的用户、组织或群组已被删除，无法获取记录。',
+    'desktop.error.invalidFilterEntity.stepsTitle': '解决方法（需要应用的管理权限）',
+    'desktop.error.invalidFilterEntity.steps.1': '打开应用设置，从「列表」中打开此列表的设置',
+    'desktop.error.invalidFilterEntity.steps.2': '确认筛选条件中指定的用户、群组和组织',
+    'desktop.error.invalidFilterEntity.steps.3':
+      '将已删除的用户、群组或组织从条件中移除，或更改为其他条件',
+    'desktop.error.invalidFilterEntity.steps.4': '保存设置并更新应用',
+    'desktop.error.invalidFilterEntity.note':
+      '在 kintone 标准列表中不会出现错误，因此该条件问题不易被察觉，请注意。',
 
     'desktop.bulkUpdate.title': '批量更新记录',
     'desktop.bulkUpdate.targetRecordsCount': '目标记录数: {0}',
@@ -1194,15 +1808,25 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': '所有目标记录将被更新为此值',
     'desktop.bulkUpdate.clearValue': '清除值',
     'desktop.bulkUpdate.cancel': '取消',
-    'desktop.bulkUpdate.update': '更新',
     'desktop.bulkUpdate.button': '批量更新',
     'desktop.bulkUpdate.success': '已更新{0}条记录',
-    'desktop.bulkUpdate.error': '记录更新失败',
+    'desktop.bulkUpdate.partialFailureWarning':
+      '部分记录可能已更新。请重新加载列表以确认最新状态。',
+    'desktop.bulkUpdate.notReady': '在所有记录加载完成之前无法执行批量更新。请等待目标记录数确定。',
+    'desktop.bulkUpdate.reloadRequired': '由于无法获取最新记录，无法执行批量更新。请重新加载列表。',
+    'desktop.bulkUpdate.confirmMessage': '将把 {0} 条记录的「{1}」更新为以下值。此操作无法撤销。',
+    'desktop.bulkUpdate.confirmClearMessage': '将清空 {0} 条记录的「{1}」。此操作无法撤销。',
+    'desktop.bulkUpdate.confirmButton': '更新 {0} 条记录',
+    'desktop.bulkUpdate.back': '返回',
+    'desktop.bulkUpdate.next': '确认内容',
 
     'common.auth.serverError': '发生服务器错误。请联系管理员。',
     'common.auth.licenseExpired': '许可证已过期。',
     'common.auth.licenseInvalid': '许可证无效',
     'common.config.plusOnly': '此功能仅在 Smart View Plus 插件中可用',
+    'common.config.freeEdition.singleInputOnly': '免费版仅可设置 1 个筛选表单',
+    'common.config.freeEdition.singleRuleOnly': '免费版仅可设置 1 条格式规则',
+    'common.config.freeEdition.singleMinigraphOnly': '免费版仅可为 1 个字段启用迷你图表',
     'config.app.form.view-fields.minigraph.title': '迷你图',
     'config.app.form.view-fields.minigraph.description': '将子表显示为简单的图表而不是表格。',
     'config.app.form.view-fields.minigraph.label': '显示迷你图',
@@ -1295,6 +1919,11 @@ export const ui = {
 
     'config.app.root.loading': '正在等待畫面渲染',
     'config.app.config.loading': '正在獲取設置信息',
+    'config.app.form.tabs.basic': '基本設置',
+    'config.app.form.tabs.appearance': '顯示與外觀',
+    'config.app.form.tabs.operations': '數據操作',
+    'config.app.form.tabs.search': '搜索設置',
+    'config.app.form.tabs.advanced': '高級設置',
     'config.app.form.view-id.title': '顯示表格的列表設置',
     'config.app.form.view-id.description.1':
       '請選擇要實現搜索功能的列表。可選擇的列表僅限於顯示形式為「自定義」的列表。要更改此設置，需要系統管理權限。',
@@ -1334,6 +1963,15 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       '如果啟用此設置，將顯示一個表單來更改列表的顯示類型。',
     'config.app.form.isViewTypeControlEnabled.label': '允許從列表中更改顯示類型',
+    'config.app.form.table-density.title': '表格間距設定',
+    'config.app.form.table-density.description.1':
+      '設定表格的間距版面。標準保持目前間距，緊湊會縮小間距並顯示列分隔線。',
+    'config.app.form.table-density.label': '表格間距',
+    'config.app.form.table-density.default': '標準',
+    'config.app.form.table-density.compact': '緊湊',
+    'config.app.form.isTableDensityControlShown.description':
+      '如果啟用此設定，列表上會顯示用於切換表格間距的按鈕。',
+    'config.app.form.isTableDensityControlShown.label': '允許從列表中更改表格間距',
     'config.app.form.paginationChunk.label': '每頁顯示的記錄數',
     'config.app.form.isPaginationChunkControlShown.description':
       '如果啟用此設置，將顯示一個表單來更改每頁顯示的記錄數。',
@@ -1353,10 +1991,20 @@ export const ui = {
     'config.app.form.csvExport.description':
       '如果啟用此設置，列表中將顯示CSV導出按鈕。導出的列表將根據搜索表單中輸入的值進行篩選。請注意，與kintone標準的CSV導出功能不兼容。',
     'config.app.form.isCsvExportEnabled.label': '啟用CSV導出功能',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV下載限制',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      '除了應用的標準權限設置外，還可以設置插件獨有的CSV下載權限。如果啟用此設置，未指定的用戶將無法使用插件的CSV下載功能。',
+    'config.app.form.isCsvDownloaderControlEnabled.label': '限制可以下載CSV的用戶',
+    'config.app.form.csvDownloaders.title': '可以下載CSV的用戶',
+    'config.app.form.csvDownloaders.description':
+      '設置可以下載CSV的用戶。只有指定的用戶、群組和組織才能使用插件的CSV下載功能。',
     'config.app.form.editFeatures.title': '編輯功能設置',
     'config.app.form.isEditable.description':
       '除部分字段外，可以從列表中編輯記錄的各個字段。只有對記錄具有編輯權限的用戶才能進行編輯。',
     'config.app.form.isEditable.label': '啟用列表編輯',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      '雙擊單元格即可對該字段進行內聯編輯。此設置僅在啟用「啟用列表編輯」時有效。',
+    'config.app.form.isInlineCellEditingEnabled.label': '啟用雙擊單元格內聯編輯',
     'config.app.form.isEditorControlEnabled.title': '編輯功能限制',
     'config.app.form.isEditorControlEnabled.description':
       '除了應用的標準權限設置外，還可以設置插件獨有的編輯權限。如果啟用此設置，未指定的用戶將無法使用插件的編輯功能。這不會影響kintone標準的詳細畫面編輯。',
@@ -1400,6 +2048,7 @@ export const ui = {
     'config.app.form.isKatakanaSensitive.label': '篩選時區分片假名和平假名',
     'config.app.form.isHankakuKatakanaSensitive.label': '篩選時區分半角片假名和全角片假名',
     'config.app.form.isZenkakuEisujiSensitive.label': '篩選時區分全角英數字和半角英數字',
+    'config.app.form.isHebonSensitive.label': '篩選時區分字母（羅馬字）和假名',
     'config.app.form.searchSettings.title': '搜索設置',
     'config.app.form.isAllFieldsSearchEnabled.label': '搜索所有字段',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -1407,8 +2056,73 @@ export const ui = {
     'config.app.form.isViewFieldsControlEnabled.label': '允許在螢幕上添加/刪除顯示字段',
     'config.app.form.isViewFieldsControlEnabled.description':
       '啟用後，列表螢幕上將顯示「字段設置」按鈕，允許使用者動態更改顯示的字段。啟用此選項將獲取所有字段。',
+    'config.app.form.frozenFieldCount.title': '固定列',
+    'config.app.form.frozenFieldCount.description':
+      '從左側固定指定數量的字段列。固定列在水平滾動時始終保持可見。',
+    'config.app.form.frozenFieldCount.label': '固定列數',
+    'config.app.form.frozenFieldCount.none': '無',
+    'config.app.form.formatRules.title': '條件格式',
+    'config.app.form.formatRules.description':
+      '設置根據字段值更改行或單元格背景色和字體顏色的規則。當多個規則應用於同一目標時，後面的規則優先。',
+    'config.app.form.formatRules.fieldCode.label': '評估字段',
+    'config.app.form.formatRules.conditionType.label': '條件',
+    'config.app.form.formatRules.conditionType.always': '始終應用',
+    'config.app.form.formatRules.conditionType.empty': '為空時',
+    'config.app.form.formatRules.conditionType.full': '不為空時',
+    'config.app.form.formatRules.conditionType.equal': '等於',
+    'config.app.form.formatRules.conditionType.notEqual': '不等於',
+    'config.app.form.formatRules.conditionType.greater': '大於',
+    'config.app.form.formatRules.conditionType.less': '小於',
+    'config.app.form.formatRules.conditionType.includes': '包含',
+    'config.app.form.formatRules.conditionType.notIncludes': '不包含',
+    'config.app.form.formatRules.conditionValue.label': '比較值',
+    'config.app.form.formatRules.targetType.label': '應用對象',
+    'config.app.form.formatRules.targetType.row': '整行',
+    'config.app.form.formatRules.targetType.cell': '特定單元格',
+    'config.app.form.formatRules.targetFieldCode.label': '目標單元格字段',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': '檔案圖示（第一列）',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon': '編輯/刪除圖示（最後一列）',
+    'config.app.form.formatRules.backgroundColor.label': '背景色',
+    'config.app.form.formatRules.fontColor.label': '字體顏色',
+    'config.app.form.formatRules.conditionType.dateEqual': '日期等於',
+    'config.app.form.formatRules.conditionType.dateNotEqual': '日期不等於',
+    'config.app.form.formatRules.conditionType.dateBefore': '日期早於',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': '日期早於或等於',
+    'config.app.form.formatRules.conditionType.dateAfter': '日期晚於',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': '日期晚於或等於',
+    'config.app.form.formatRules.dateValueType.label': '日期指定方式',
+    'config.app.form.formatRules.dateValueType.fixed': '指定日期',
+    'config.app.form.formatRules.dateValueType.relative': '相對天數',
+    'config.app.form.formatRules.dateValueType.preset': '預設',
+    'config.app.form.formatRules.dateValue.label': '日期',
+    'config.app.form.formatRules.dateRelativeValue.label': '值',
+    'config.app.form.formatRules.dateRelativeUnit.label': '單位',
+    'config.app.form.formatRules.dateRelativeUnit.day': '天',
+    'config.app.form.formatRules.dateRelativeUnit.month': '月',
+    'config.app.form.formatRules.dateRelativeUnit.year': '年',
+    'config.app.form.formatRules.datePreset.label': '預設',
+    'config.app.form.formatRules.datePreset.today': '今天',
+    'config.app.form.formatRules.datePreset.yesterday': '昨天',
+    'config.app.form.formatRules.datePreset.tomorrow': '明天',
+    'config.app.form.formatRules.datePreset.lastWeek': '上週',
+    'config.app.form.formatRules.datePreset.thisWeek': '本週',
+    'config.app.form.formatRules.datePreset.nextWeek': '下週',
+    'config.app.form.formatRules.datePreset.lastMonth': '上月',
+    'config.app.form.formatRules.datePreset.thisMonth': '本月',
+    'config.app.form.formatRules.datePreset.nextMonth': '下月',
+    'config.app.form.formatRules.datePreset.lastYear': '去年',
+    'config.app.form.formatRules.datePreset.thisYear': '今年',
+    'config.app.form.formatRules.datePreset.nextYear': '明年',
+    'config.app.form.formatRules.conditionType.selectIncludes': '包含以下任意一項',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': '不包含以下任何一項',
+    'config.app.form.formatRules.selectValues.label': '選項',
     'config.app.form.pageTransition.title': '頁面跳轉設置',
     'config.app.form.isOpenInNewTab.label': '在新標籤頁中打開記錄詳細畫面',
+    'config.app.form.recordCache.title': '快取設定',
+    'config.app.form.recordCache.description':
+      '將應用記錄、欄位定義和表單版面配置快取到瀏覽器(IndexedDB)中,下次訪問時立即顯示清單,並在背景自動同步到最新狀態。可減少API呼叫次數並提升顯示速度。',
+    'config.app.form.isRecordCacheEnabled.label': '快取記錄以加快顯示速度',
+    'desktop.recordCache.staleWarning': '顯示內容可能已過期。請重新載入以確認最新狀態。',
     'config.app.form.joinConditions.title': 'JOIN - 與其他應用的結合條件設置',
     'config.app.form.joinConditions.description':
       '可以基於特定鍵參考其他應用的記錄。啟用結合設置後，可以在「設置表格中顯示的字段」中添加結合應用的字段。在當前版本中，將參考每個記錄中鍵信息匹配的第一個記錄。',
@@ -1451,9 +2165,25 @@ export const ui = {
     'desktop.app.empty.title': '未找到符合條件的記錄。',
     'desktop.app.empty.description.1': '除了輸入的搜索條件外，還應用了列表的篩選條件。',
     'desktop.app.empty.description.2': '如果找不到您要查找的記錄，請檢查篩選條件。',
+    'config.app.form.hiddenUntilSearched.title': '開啟列表時的顯示',
+    'config.app.form.hiddenUntilSearched.description':
+      '啟用此選項後，在搜尋框或附加搜尋表單中輸入值之前，列表中不會顯示記錄。在輸入搜尋條件之前，也無法使用CSV匯出和批次更新。如果為附加搜尋表單設定了預設值，則會顯示依預設值篩選的結果。此選項僅省略顯示，並不限制對記錄的存取。如需限制存取，請設定應用程式的存取權限。',
+    'config.app.form.isHiddenUntilSearched.label': '在輸入搜尋條件之前不顯示記錄',
+    'desktop.app.searchPrompt.title': '請輸入搜尋條件',
+    'desktop.app.searchPrompt.description': '輸入搜尋條件後，將顯示符合條件的記錄。',
+    'desktop.app.searchPrompt.loading': '正在準備搜尋結果…',
+    'desktop.app.searchPrompt.reload': '無法取得搜尋所需的記錄。請重新載入頁面。',
     'desktop.app.editor.title': '編輯記錄',
     'desktop.app.editor.save': '保存',
     'desktop.app.editor.cancel': '取消',
+    'desktop.app.discardConfirm.title': '放棄變更？',
+    'desktop.app.discardConfirm.description': '未儲存的內容將會遺失。',
+    'desktop.app.discardConfirm.continue': '繼續編輯',
+    'desktop.app.discardConfirm.discard': '放棄並關閉',
+    'desktop.app.inlineEditor.hint': 'Enter 儲存 / Esc 取消',
+    'desktop.app.inlineEditor.hintSelect': '點擊外部儲存 / Esc 取消',
+    'desktop.app.inlineEditor.saveFailed': '儲存失敗。請修改值後儲存，或按 Esc 取消。',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter 儲存 / Esc 取消',
     'desktop.app.toast.recordUpdated': '已更新記錄',
     'desktop.app.toast.recordUpdateFailed': '更新記錄失敗',
     'desktop.app.toast.csvExport': '已導出CSV',
@@ -1461,10 +2191,28 @@ export const ui = {
     'desktop.app.toast.pluginConditionRetrievalError': '獲取插件設置信息失敗',
     'desktop.app.toast.recordNotFound': '由於不存在目標記錄，無法導出CSV。',
     'desktop.app.tooltip.csvExport': '根據當前搜索條件導出CSV文件',
+    'desktop.app.tableDensity.label': '表格間距',
+    'desktop.app.tableDensity.default': '標準版面',
+    'desktop.app.tableDensity.compact': '緊湊版面',
     'desktop.error.domainCursorCreationLimitReachedError':
       '已達到當前域中光標創建數量的上限。請稍後再試。',
     'desktop.error.appInfoRetrievalFailedError': '獲取應用信息失敗',
     'desktop.error.unknownError': '發生錯誤。請稍後再試。',
+    'desktop.error.view.title': '發生錯誤',
+    'desktop.error.view.reload': '重新載入',
+    'desktop.error.view.detailSummary': '顯示錯誤詳細資訊',
+    'desktop.error.invalidFilterEntity.title': '清單的篩選條件中指定了不存在的使用者',
+    'desktop.error.invalidFilterEntity.description':
+      '由於此清單篩選條件中指定的使用者、群組或組織已被刪除，無法取得記錄。',
+    'desktop.error.invalidFilterEntity.stepsTitle': '解決方法（需要應用程式的管理權限）',
+    'desktop.error.invalidFilterEntity.steps.1':
+      '開啟應用程式設定，從「清單」中開啟此清單的設定',
+    'desktop.error.invalidFilterEntity.steps.2': '確認篩選條件中指定的使用者、群組和組織',
+    'desktop.error.invalidFilterEntity.steps.3':
+      '將已刪除的使用者、群組或組織從條件中移除，或變更為其他條件',
+    'desktop.error.invalidFilterEntity.steps.4': '儲存設定並更新應用程式',
+    'desktop.error.invalidFilterEntity.note':
+      '在 kintone 標準清單中不會發生錯誤，因此不易察覺條件的問題，請多加留意。',
 
     'desktop.bulkUpdate.title': '批量更新記錄',
     'desktop.bulkUpdate.targetRecordsCount': '目標記錄數: {0}',
@@ -1473,15 +2221,25 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': '所有目標記錄將被更新為此值',
     'desktop.bulkUpdate.clearValue': '清除值',
     'desktop.bulkUpdate.cancel': '取消',
-    'desktop.bulkUpdate.update': '更新',
     'desktop.bulkUpdate.button': '批量更新',
     'desktop.bulkUpdate.success': '已更新{0}條記錄',
-    'desktop.bulkUpdate.error': '記錄更新失敗',
+    'desktop.bulkUpdate.partialFailureWarning':
+      '部分記錄可能已更新。請重新載入清單以確認最新狀態。',
+    'desktop.bulkUpdate.notReady': '在所有記錄載入完成之前無法執行批量更新。請等待目標記錄數確定。',
+    'desktop.bulkUpdate.reloadRequired': '由於無法取得最新記錄，無法執行批量更新。請重新載入清單。',
+    'desktop.bulkUpdate.confirmMessage': '將把 {0} 筆記錄的「{1}」更新為以下值。此操作無法復原。',
+    'desktop.bulkUpdate.confirmClearMessage': '將清空 {0} 筆記錄的「{1}」。此操作無法復原。',
+    'desktop.bulkUpdate.confirmButton': '更新 {0} 筆記錄',
+    'desktop.bulkUpdate.back': '返回',
+    'desktop.bulkUpdate.next': '確認內容',
 
     'common.auth.serverError': '發生伺服器錯誤。請聯繫管理員。',
     'common.auth.licenseExpired': '授權已過期。',
     'common.auth.licenseInvalid': '授權無效',
     'common.config.plusOnly': '此功能僅在 Smart View Plus 插件中可用',
+    'common.config.freeEdition.singleInputOnly': '免費版僅可設定 1 個篩選表單',
+    'common.config.freeEdition.singleRuleOnly': '免費版僅可設定 1 條格式規則',
+    'common.config.freeEdition.singleMinigraphOnly': '免費版僅可為 1 個欄位啟用迷你圖表',
     'config.app.form.view-id.error.title': '無法獲取列表。請檢查 kintone 的設定。',
     'config.app.form.view-fields.minigraph.title': '迷你圖',
     'config.app.form.view-fields.minigraph.description': '將子表顯示為簡單的圖表而不是表格。',
@@ -1586,6 +2344,11 @@ export const ui = {
 
     'config.app.root.loading': 'Aguardando a renderização da tela',
     'config.app.config.loading': 'Obtendo informações de configuração',
+    'config.app.form.tabs.basic': 'Básico',
+    'config.app.form.tabs.appearance': 'Exibição e aparência',
+    'config.app.form.tabs.operations': 'Operações de dados',
+    'config.app.form.tabs.search': 'Pesquisa',
+    'config.app.form.tabs.advanced': 'Avançado',
     'config.app.form.view-id.title': 'Configurações da lista para exibir a tabela',
     'config.app.form.view-id.description.1':
       'Por favor, selecione a lista para implementar a função de pesquisa. Apenas listas com formato de exibição "Personalizado" podem ser selecionadas. Privilégios de administrador do sistema são necessários para alterar esta configuração.',
@@ -1629,6 +2392,16 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       'Se esta configuração estiver habilitada, um formulário será exibido permitindo alterar o tipo de exibição da lista.',
     'config.app.form.isViewTypeControlEnabled.label': 'Permitir alterar tipo de exibição da lista',
+    'config.app.form.table-density.title': 'Configurações de espaçamento da tabela',
+    'config.app.form.table-density.description.1':
+      'Defina o espaçamento da tabela. Padrão mantém o espaçamento atual, enquanto Compacto reduz o espaçamento e mostra divisores de linha.',
+    'config.app.form.table-density.label': 'Espaçamento da tabela',
+    'config.app.form.table-density.default': 'Padrão',
+    'config.app.form.table-density.compact': 'Compacto',
+    'config.app.form.isTableDensityControlShown.description':
+      'Se esta configuração estiver habilitada, um botão para alterar o espaçamento da tabela será exibido na lista.',
+    'config.app.form.isTableDensityControlShown.label':
+      'Permitir alterar espaçamento da tabela pela lista',
     'config.app.form.paginationChunk.label': 'Número de registros exibidos por página',
     'config.app.form.isPaginationChunkControlShown.description':
       'Se esta configuração estiver habilitada, um formulário será exibido permitindo alterar o número de registros exibidos por página.',
@@ -1649,10 +2422,22 @@ export const ui = {
     'config.app.form.csvExport.description':
       'Se esta configuração estiver habilitada, um botão de exportação CSV será exibido na lista. A lista exportada será filtrada pelos valores inseridos no formulário de pesquisa. Note que não é compatível com a função de exportação CSV padrão do kintone.',
     'config.app.form.isCsvExportEnabled.label': 'Habilitar função de exportação CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'Restrições de download de CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      'Além das configurações de permissão padrão do app, você pode definir permissões de download CSV exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar a função de download CSV do plugin.',
+    'config.app.form.isCsvDownloaderControlEnabled.label':
+      'Restringir usuários que podem baixar CSV',
+    'config.app.form.csvDownloaders.title': 'Usuários que podem baixar CSV',
+    'config.app.form.csvDownloaders.description':
+      'Defina os usuários que podem baixar CSV. Apenas os usuários, grupos e organizações especificados podem usar a função de download CSV.',
     'config.app.form.editFeatures.title': 'Configurações de recursos de edição',
     'config.app.form.isEditable.description':
       'Exceto alguns campos, você pode editar cada campo do registro da lista. Apenas usuários com permissões de edição para o registro podem editar.',
     'config.app.form.isEditable.label': 'Habilitar edição na lista',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      'Clicar duas vezes em uma célula permite editar apenas aquele campo de forma inline. Esta configuração só funciona quando "Habilitar edição na lista" está ativo.',
+    'config.app.form.isInlineCellEditingEnabled.label':
+      'Habilitar edição inline ao clicar duas vezes em uma célula',
     'config.app.form.isEditorControlEnabled.title': 'Restrições de recursos de edição',
     'config.app.form.isEditorControlEnabled.description':
       'Além das configurações de permissão padrão do app, você pode definir permissões de edição exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar os recursos de edição do plugin. Não afeta a edição na tela de detalhes padrão do kintone.',
@@ -1698,6 +2483,8 @@ export const ui = {
       'Distinguir entre Katakana de meia largura e largura completa ao filtrar',
     'config.app.form.isZenkakuEisujiSensitive.label':
       'Distinguir entre caracteres alfanuméricos de largura completa e meia largura ao filtrar',
+    'config.app.form.isHebonSensitive.label':
+      'Distinguir entre alfabeto (romaji) e kana ao filtrar',
     'config.app.form.searchSettings.title': 'Configurações de pesquisa',
     'config.app.form.isAllFieldsSearchEnabled.label': 'Pesquisar em todos os campos',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -1706,8 +2493,76 @@ export const ui = {
       'Permitir adicionar/remover campos de exibição na tela',
     'config.app.form.isViewFieldsControlEnabled.description':
       'Quando ativado, um botão "Configurações de campos" será exibido na tela de lista, permitindo aos usuários alterar dinamicamente quais campos são exibidos. Ativar esta opção irá buscar todos os campos.',
+    'config.app.form.frozenFieldCount.title': 'Colunas fixas',
+    'config.app.form.frozenFieldCount.description':
+      'Fixa o número especificado de colunas de campo a partir da esquerda. As colunas fixas permanecem visíveis durante a rolagem horizontal.',
+    'config.app.form.frozenFieldCount.label': 'Número de colunas fixas',
+    'config.app.form.frozenFieldCount.none': 'Nenhuma',
+    'config.app.form.formatRules.title': 'Formatação condicional',
+    'config.app.form.formatRules.description':
+      'Defina regras para alterar a cor de fundo ou a cor da fonte de linhas ou células com base nos valores dos campos. Quando várias regras se aplicam ao mesmo alvo, as regras posteriores têm prioridade.',
+    'config.app.form.formatRules.fieldCode.label': 'Campo a avaliar',
+    'config.app.form.formatRules.conditionType.label': 'Condição',
+    'config.app.form.formatRules.conditionType.always': 'Sempre',
+    'config.app.form.formatRules.conditionType.empty': 'Está vazio',
+    'config.app.form.formatRules.conditionType.full': 'Não está vazio',
+    'config.app.form.formatRules.conditionType.equal': 'É igual a',
+    'config.app.form.formatRules.conditionType.notEqual': 'Não é igual a',
+    'config.app.form.formatRules.conditionType.greater': 'É maior que',
+    'config.app.form.formatRules.conditionType.less': 'É menor que',
+    'config.app.form.formatRules.conditionType.includes': 'Contém',
+    'config.app.form.formatRules.conditionType.notIncludes': 'Não contém',
+    'config.app.form.formatRules.conditionValue.label': 'Valor',
+    'config.app.form.formatRules.targetType.label': 'Aplicar a',
+    'config.app.form.formatRules.targetType.row': 'Linha inteira',
+    'config.app.form.formatRules.targetType.cell': 'Célula específica',
+    'config.app.form.formatRules.targetFieldCode.label': 'Campo da célula alvo',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': 'Ícone de arquivo (primeira coluna)',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon':
+      'Ícone de editar/excluir (última coluna)',
+    'config.app.form.formatRules.backgroundColor.label': 'Fundo',
+    'config.app.form.formatRules.fontColor.label': 'Cor da fonte',
+    'config.app.form.formatRules.conditionType.dateEqual': 'A data é igual a',
+    'config.app.form.formatRules.conditionType.dateNotEqual': 'A data não é igual a',
+    'config.app.form.formatRules.conditionType.dateBefore': 'A data é anterior a',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': 'A data é anterior ou igual a',
+    'config.app.form.formatRules.conditionType.dateAfter': 'A data é posterior a',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': 'A data é posterior ou igual a',
+    'config.app.form.formatRules.dateValueType.label': 'Tipo de data',
+    'config.app.form.formatRules.dateValueType.fixed': 'Data específica',
+    'config.app.form.formatRules.dateValueType.relative': 'Dias relativos',
+    'config.app.form.formatRules.dateValueType.preset': 'Predefinido',
+    'config.app.form.formatRules.dateValue.label': 'Data',
+    'config.app.form.formatRules.dateRelativeValue.label': 'Valor',
+    'config.app.form.formatRules.dateRelativeUnit.label': 'Unidade',
+    'config.app.form.formatRules.dateRelativeUnit.day': 'Dia(s)',
+    'config.app.form.formatRules.dateRelativeUnit.month': 'Mês(es)',
+    'config.app.form.formatRules.dateRelativeUnit.year': 'Ano(s)',
+    'config.app.form.formatRules.datePreset.label': 'Predefinido',
+    'config.app.form.formatRules.datePreset.today': 'Hoje',
+    'config.app.form.formatRules.datePreset.yesterday': 'Ontem',
+    'config.app.form.formatRules.datePreset.tomorrow': 'Amanhã',
+    'config.app.form.formatRules.datePreset.lastWeek': 'Semana passada',
+    'config.app.form.formatRules.datePreset.thisWeek': 'Esta semana',
+    'config.app.form.formatRules.datePreset.nextWeek': 'Próxima semana',
+    'config.app.form.formatRules.datePreset.lastMonth': 'Mês passado',
+    'config.app.form.formatRules.datePreset.thisMonth': 'Este mês',
+    'config.app.form.formatRules.datePreset.nextMonth': 'Próximo mês',
+    'config.app.form.formatRules.datePreset.lastYear': 'Ano passado',
+    'config.app.form.formatRules.datePreset.thisYear': 'Este ano',
+    'config.app.form.formatRules.datePreset.nextYear': 'Próximo ano',
+    'config.app.form.formatRules.conditionType.selectIncludes': 'Contém algum de',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': 'Não contém nenhum de',
+    'config.app.form.formatRules.selectValues.label': 'Opções',
     'config.app.form.pageTransition.title': 'Configurações de transição de página',
     'config.app.form.isOpenInNewTab.label': 'Abrir tela de detalhes do registro em nova aba',
+    'config.app.form.recordCache.title': 'Configurações de cache',
+    'config.app.form.recordCache.description':
+      'Armazena em cache os registros, as definições de campos e o layout do formulário do aplicativo no navegador (IndexedDB) para que a lista apareça instantaneamente na próxima visita, sincronizando automaticamente com o estado mais recente em segundo plano. Reduz chamadas de API e melhora a velocidade de exibição.',
+    'config.app.form.isRecordCacheEnabled.label':
+      'Armazenar registros em cache para acelerar a exibição',
+    'desktop.recordCache.staleWarning':
+      'O conteúdo exibido pode estar desatualizado. Recarregue para verificar o estado mais recente.',
     'config.app.form.joinConditions.title':
       'JOIN - Referenciar e atualizar registros de outros apps',
     'config.app.form.joinConditions.description':
@@ -1748,9 +2603,29 @@ export const ui = {
       'Além das condições de pesquisa inseridas, as condições de filtragem da lista também são aplicadas.',
     'desktop.app.empty.description.2':
       'Se você não conseguir encontrar o registro que procura, verifique as condições de filtragem.',
+    'config.app.form.hiddenUntilSearched.title': 'Exibição ao abrir a visualização',
+    'config.app.form.hiddenUntilSearched.description':
+      'Quando habilitado, nenhum registro é exibido na visualização até que um valor seja inserido na caixa de pesquisa ou em um formulário de pesquisa adicional. A exportação CSV e a atualização em massa também ficam indisponíveis até que critérios de pesquisa sejam inseridos. Se valores padrão estiverem definidos nos formulários de pesquisa adicionais, os resultados filtrados por esses valores serão exibidos. Esta opção apenas omite a exibição e não restringe o acesso aos registros. Para restringir o acesso, configure as permissões do aplicativo.',
+    'config.app.form.isHiddenUntilSearched.label':
+      'Não exibir registros até que critérios de pesquisa sejam inseridos',
+    'desktop.app.searchPrompt.title': 'Insira os critérios de pesquisa',
+    'desktop.app.searchPrompt.description':
+      'Os registros que correspondem aos critérios de pesquisa aparecerão aqui.',
+    'desktop.app.searchPrompt.loading': 'Preparando os resultados da pesquisa…',
+    'desktop.app.searchPrompt.reload':
+      'Não foi possível carregar os registros necessários para a pesquisa. Recarregue a página.',
     'desktop.app.editor.title': 'Editar registro',
     'desktop.app.editor.save': 'Salvar',
     'desktop.app.editor.cancel': 'Cancelar',
+    'desktop.app.discardConfirm.title': 'Descartar as alterações?',
+    'desktop.app.discardConfirm.description': 'As alterações não salvas serão perdidas.',
+    'desktop.app.discardConfirm.continue': 'Continuar editando',
+    'desktop.app.discardConfirm.discard': 'Descartar e fechar',
+    'desktop.app.inlineEditor.hint': 'Enter para salvar / Esc para cancelar',
+    'desktop.app.inlineEditor.hintSelect': 'Clique fora para salvar / Esc para cancelar',
+    'desktop.app.inlineEditor.saveFailed':
+      'Não foi possível salvar. Corrija o valor e salve, ou pressione Esc para cancelar.',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter para salvar / Esc para cancelar',
     'desktop.app.editor.lookup.success': 'Dados foram obtidos da fonte de referência',
     'desktop.app.toast.recordUpdated': 'Registro atualizado',
     'desktop.app.toast.partialRecordUpdated':
@@ -1766,10 +2641,31 @@ export const ui = {
     'desktop.app.toast.recordNotFound':
       'CSV não pôde ser exportado porque o registro alvo não existe.',
     'desktop.app.tooltip.csvExport': 'Exportar arquivo CSV com condições de pesquisa atuais',
+    'desktop.app.tableDensity.label': 'Espaçamento da tabela',
+    'desktop.app.tableDensity.default': 'Layout padrão',
+    'desktop.app.tableDensity.compact': 'Layout compacto',
     'desktop.error.domainCursorCreationLimitReachedError':
       'O limite de criação de cursores no domínio que você está usando foi atingido. Tente novamente após algum tempo.',
     'desktop.error.appInfoRetrievalFailedError': 'Falha ao obter informações do app',
     'desktop.error.unknownError': 'Ocorreu um erro. Tente novamente após algum tempo.',
+    'desktop.error.view.title': 'Ocorreu um erro',
+    'desktop.error.view.reload': 'Recarregar',
+    'desktop.error.view.detailSummary': 'Exibir detalhes do erro',
+    'desktop.error.invalidFilterEntity.title':
+      'A condição de filtro da lista faz referência a um usuário que não existe mais',
+    'desktop.error.invalidFilterEntity.description':
+      'Não foi possível obter os registros porque um usuário, grupo ou organização especificado na condição de filtro desta lista foi excluído.',
+    'desktop.error.invalidFilterEntity.stepsTitle':
+      'Como resolver (é necessária permissão de administrador do app)',
+    'desktop.error.invalidFilterEntity.steps.1':
+      'Abra as configurações do app e abra esta lista nas configurações de "Listas"',
+    'desktop.error.invalidFilterEntity.steps.2':
+      'Verifique os usuários, grupos e organizações especificados na condição de filtro',
+    'desktop.error.invalidFilterEntity.steps.3':
+      'Remova da condição o usuário, grupo ou organização excluído, ou altere a condição',
+    'desktop.error.invalidFilterEntity.steps.4': 'Salve as configurações e atualize o app',
+    'desktop.error.invalidFilterEntity.note':
+      'As listas padrão do kintone não apresentam erro nesse caso, portanto a condição inválida pode passar despercebida.',
 
     'desktop.bulkUpdate.title': 'Atualização em massa de registros',
     'desktop.bulkUpdate.targetRecordsCount': 'Registros alvo: {0}',
@@ -1778,15 +2674,32 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': 'Todos os registros alvo serão atualizados para este valor',
     'desktop.bulkUpdate.clearValue': 'Limpar valor',
     'desktop.bulkUpdate.cancel': 'Cancelar',
-    'desktop.bulkUpdate.update': 'Atualizar',
     'desktop.bulkUpdate.button': 'Atualização em massa',
     'desktop.bulkUpdate.success': '{0} registro(s) atualizado(s)',
-    'desktop.bulkUpdate.error': 'Falha ao atualizar registros',
+    'desktop.bulkUpdate.partialFailureWarning':
+      'Alguns registros podem já ter sido atualizados. Recarregue a lista para verificar o estado mais recente.',
+    'desktop.bulkUpdate.notReady':
+      'A atualização em massa não está disponível até que todos os registros sejam carregados. Aguarde até que o número de registros alvo seja definido.',
+    'desktop.bulkUpdate.reloadRequired':
+      'A atualização em massa não está disponível porque não foi possível carregar os registros mais recentes. Recarregue a lista.',
+    'desktop.bulkUpdate.confirmMessage':
+      'O campo "{1}" de {0} registro(s) será atualizado para o valor a seguir. Esta ação não pode ser desfeita.',
+    'desktop.bulkUpdate.confirmClearMessage':
+      'O campo "{1}" de {0} registro(s) será esvaziado. Esta ação não pode ser desfeita.',
+    'desktop.bulkUpdate.confirmButton': 'Atualizar {0} registro(s)',
+    'desktop.bulkUpdate.back': 'Voltar',
+    'desktop.bulkUpdate.next': 'Revisar',
 
     'common.auth.serverError': 'Ocorreu um erro do servidor. Entre em contato com o administrador.',
     'common.auth.licenseExpired': 'A licença expirou.',
     'common.auth.licenseInvalid': 'A licença é inválida',
     'common.config.plusOnly': 'Este recurso está disponível apenas no plugin Smart View Plus',
+    'common.config.freeEdition.singleInputOnly':
+      'Na versão gratuita, apenas um formulário de filtro pode ser configurado',
+    'common.config.freeEdition.singleRuleOnly':
+      'Na versão gratuita, apenas uma regra de formatação pode ser configurada',
+    'common.config.freeEdition.singleMinigraphOnly':
+      'Na versão gratuita, minigráficos podem ser habilitados em apenas um campo',
     'common.tooltip.add': 'Adicionar',
     'common.tooltip.delete': 'Excluir',
     'config.app.form.view-fields.minigraph.title': 'Minigráfico',
@@ -1896,6 +2809,11 @@ export const ui = {
 
     'config.app.root.loading': 'กำลังรอการเรนเดอร์หน้าจอ',
     'config.app.config.loading': 'กำลังดึงข้อมูลการกำหนดค่า',
+    'config.app.form.tabs.basic': 'การตั้งค่าพื้นฐาน',
+    'config.app.form.tabs.appearance': 'การแสดงผลและรูปลักษณ์',
+    'config.app.form.tabs.operations': 'การดำเนินการข้อมูล',
+    'config.app.form.tabs.search': 'การค้นหา',
+    'config.app.form.tabs.advanced': 'ขั้นสูง',
     'config.app.form.view-id.title': 'การตั้งค่ารายการสำหรับแสดงตาราง',
     'config.app.form.view-id.description.1':
       'โปรดเลือกรายการเพื่อใช้งานฟังก์ชันการค้นหา สามารถเลือกได้เฉพาะรายการที่มีรูปแบบการแสดงผล "กำหนดเอง" เท่านั้น การเปลี่ยนแปลงการตั้งค่านี้ต้องใช้สิทธิ์ผู้ดูแลระบบ',
@@ -1931,6 +2849,15 @@ export const ui = {
     'config.app.form.isViewTypeControlEnabled.description':
       'หากเปิดใช้งานการตั้งค่านี้ จะแสดงแบบฟอร์มที่อนุญาตให้เปลี่ยนประเภทการแสดงผลของรายการ',
     'config.app.form.isViewTypeControlEnabled.label': 'อนุญาตให้เปลี่ยนประเภทการแสดงผลจากรายการ',
+    'config.app.form.table-density.title': 'การตั้งค่าระยะห่างของตาราง',
+    'config.app.form.table-density.description.1':
+      'ตั้งค่าระยะห่างของตาราง มาตรฐานจะคงระยะห่างปัจจุบัน ส่วนกะทัดรัดจะลดระยะห่างและแสดงเส้นแบ่งแถว',
+    'config.app.form.table-density.label': 'ระยะห่างของตาราง',
+    'config.app.form.table-density.default': 'มาตรฐาน',
+    'config.app.form.table-density.compact': 'กะทัดรัด',
+    'config.app.form.isTableDensityControlShown.description':
+      'หากเปิดใช้งานการตั้งค่านี้ จะแสดงปุ่มสำหรับเปลี่ยนระยะห่างของตารางในรายการ',
+    'config.app.form.isTableDensityControlShown.label': 'อนุญาตให้เปลี่ยนระยะห่างของตารางจากรายการ',
     'config.app.form.paginationChunk.label': 'จำนวนเรคคอร์ดที่แสดงต่อหน้า',
     'config.app.form.isPaginationChunkControlShown.description':
       'หากเปิดใช้งานการตั้งค่านี้ จะแสดงแบบฟอร์มที่อนุญาตให้เปลี่ยนจำนวนเรคคอร์ดที่แสดงต่อหน้า',
@@ -1950,10 +2877,21 @@ export const ui = {
     'config.app.form.csvExport.description':
       'หากเปิดใช้งานการตั้งค่านี้ ปุ่มส่งออก CSV จะแสดงในรายการ รายการที่ส่งออกจะถูกกรองตามค่าที่ป้อนในแบบฟอร์มการค้นหา โปรดทราบว่าไม่เข้ากันกับฟังก์ชันการส่งออก CSV มาตรฐานของ kintone',
     'config.app.form.isCsvExportEnabled.label': 'เปิดใช้งานฟังก์ชันการส่งออก CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.title': 'ข้อจำกัดการดาวน์โหลด CSV',
+    'config.app.form.isCsvDownloaderControlEnabled.description':
+      'นอกจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณยังสามารถตั้งค่าสิทธิ์การดาวน์โหลด CSV เฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟังก์ชันการดาวน์โหลด CSV ของปลั๊กอินได้',
+    'config.app.form.isCsvDownloaderControlEnabled.label': 'จำกัดผู้ใช้ที่สามารถดาวน์โหลด CSV ได้',
+    'config.app.form.csvDownloaders.title': 'ผู้ใช้ที่สามารถดาวน์โหลด CSV ได้',
+    'config.app.form.csvDownloaders.description':
+      'กำหนดผู้ใช้ที่สามารถดาวน์โหลด CSV ได้ เฉพาะผู้ใช้ กลุ่ม และองค์กรที่ระบุเท่านั้นที่สามารถใช้ฟังก์ชันการดาวน์โหลด CSV ได้',
     'config.app.form.editFeatures.title': 'การตั้งค่าฟีเจอร์การแก้ไข',
     'config.app.form.isEditable.description':
       'ยกเว้นฟิลด์บางประเภท คุณสามารถแก้ไขแต่ละฟิลด์ของเรคคอร์ดจากรายการได้ เฉพาะผู้ใช้ที่มีสิทธิ์แก้ไขเรคคอร์ดเท่านั้นที่สามารถแก้ไขได้',
     'config.app.form.isEditable.label': 'เปิดใช้งานการแก้ไขในรายการ',
+    'config.app.form.isInlineCellEditingEnabled.description':
+      'การดับเบิลคลิกที่เซลล์จะทำให้สามารถแก้ไขเฉพาะฟิลด์นั้นแบบ inline ได้ การตั้งค่านี้จะทำงานเฉพาะเมื่อเปิดใช้งาน "เปิดใช้งานการแก้ไขในรายการ" เท่านั้น',
+    'config.app.form.isInlineCellEditingEnabled.label':
+      'เปิดใช้งานการแก้ไข inline ด้วยการดับเบิลคลิกที่เซลล์',
     'config.app.form.isEditorControlEnabled.title': 'ข้อจำกัดฟีเจอร์การแก้ไข',
     'config.app.form.isEditorControlEnabled.description':
       'นอกเหนือจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณสามารถตั้งค่าสิทธิ์การแก้ไขเฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟีเจอร์การแก้ไขของปลั๊กอินได้ ไม่มีผลต่อการแก้ไขในหน้าจอรายละเอียดมาตรฐานของ kintone',
@@ -1999,6 +2937,7 @@ export const ui = {
       'แยกคาตาคานะครึ่งความกว้างและเต็มความกว้างเมื่อกรอง',
     'config.app.form.isZenkakuEisujiSensitive.label':
       'แยกตัวอักษรและตัวเลขเต็มความกว้างและครึ่งความกว้างเมื่อกรอง',
+    'config.app.form.isHebonSensitive.label': 'แยกตัวอักษร (โรมาจิ) และคานะเมื่อกรอง',
     'config.app.form.searchSettings.title': 'การตั้งค่าการค้นหา',
     'config.app.form.isAllFieldsSearchEnabled.label': 'ค้นหาทุกฟิลด์',
     'config.app.form.isAllFieldsSearchEnabled.description':
@@ -2006,8 +2945,73 @@ export const ui = {
     'config.app.form.isViewFieldsControlEnabled.label': 'อนุญาตให้เพิ่ม/ลบฟิลด์การแสดงผลบนหน้าจอ',
     'config.app.form.isViewFieldsControlEnabled.description':
       'เมื่อเปิดใช้งาน ปุ่ม "การตั้งค่าฟิลด์" จะแสดงบนหน้าจอรายการ ทำให้ผู้ใช้สามารถเปลี่ยนฟิลด์ที่แสดงได้แบบไดนามิก การเปิดใช้งานตัวเลือกนี้จะดึงข้อมูลฟิลด์ทั้งหมด',
+    'config.app.form.frozenFieldCount.title': 'คอลัมน์คงที่',
+    'config.app.form.frozenFieldCount.description':
+      'คงที่จำนวนคอลัมน์ฟิลด์ที่ระบุจากด้านซ้าย คอลัมน์คงที่จะยังคงมองเห็นได้ระหว่างการเลื่อนในแนวนอน',
+    'config.app.form.frozenFieldCount.label': 'จำนวนคอลัมน์คงที่',
+    'config.app.form.frozenFieldCount.none': 'ไม่มี',
+    'config.app.form.formatRules.title': 'การจัดรูปแบบตามเงื่อนไข',
+    'config.app.form.formatRules.description':
+      'ตั้งกฎเพื่อเปลี่ยนสีพื้นหลังหรือสีตัวอักษรของแถวหรือเซลล์ตามค่าของฟิลด์ เมื่อกฎหลายข้อถูกนำไปใช้กับเป้าหมายเดียวกัน กฎหลังจะมีความสำคัญมากกว่า',
+    'config.app.form.formatRules.fieldCode.label': 'ฟิลด์ที่ต้องการประเมิน',
+    'config.app.form.formatRules.conditionType.label': 'เงื่อนไข',
+    'config.app.form.formatRules.conditionType.always': 'เสมอ',
+    'config.app.form.formatRules.conditionType.empty': 'ว่างเปล่า',
+    'config.app.form.formatRules.conditionType.full': 'ไม่ว่างเปล่า',
+    'config.app.form.formatRules.conditionType.equal': 'เท่ากับ',
+    'config.app.form.formatRules.conditionType.notEqual': 'ไม่เท่ากับ',
+    'config.app.form.formatRules.conditionType.greater': 'มากกว่า',
+    'config.app.form.formatRules.conditionType.less': 'น้อยกว่า',
+    'config.app.form.formatRules.conditionType.includes': 'ประกอบด้วย',
+    'config.app.form.formatRules.conditionType.notIncludes': 'ไม่ประกอบด้วย',
+    'config.app.form.formatRules.conditionValue.label': 'ค่า',
+    'config.app.form.formatRules.targetType.label': 'นำไปใช้กับ',
+    'config.app.form.formatRules.targetType.row': 'ทั้งแถว',
+    'config.app.form.formatRules.targetType.cell': 'เซลล์เฉพาะ',
+    'config.app.form.formatRules.targetFieldCode.label': 'ฟิลด์เซลล์เป้าหมาย',
+    'config.app.form.formatRules.targetFieldCode.fileIcon': 'ไอคอนไฟล์ (คอลัมน์แรก)',
+    'config.app.form.formatRules.targetFieldCode.editDeleteIcon': 'ไอคอนแก้ไข/ลบ (คอลัมน์สุดท้าย)',
+    'config.app.form.formatRules.backgroundColor.label': 'พื้นหลัง',
+    'config.app.form.formatRules.fontColor.label': 'สีตัวอักษร',
+    'config.app.form.formatRules.conditionType.dateEqual': 'วันที่เท่ากับ',
+    'config.app.form.formatRules.conditionType.dateNotEqual': 'วันที่ไม่เท่ากับ',
+    'config.app.form.formatRules.conditionType.dateBefore': 'วันที่ก่อน',
+    'config.app.form.formatRules.conditionType.dateBeforeOrEqual': 'วันที่ก่อนหรือเท่ากับ',
+    'config.app.form.formatRules.conditionType.dateAfter': 'วันที่หลัง',
+    'config.app.form.formatRules.conditionType.dateAfterOrEqual': 'วันที่หลังหรือเท่ากับ',
+    'config.app.form.formatRules.dateValueType.label': 'ประเภทการระบุวันที่',
+    'config.app.form.formatRules.dateValueType.fixed': 'ระบุวันที่',
+    'config.app.form.formatRules.dateValueType.relative': 'จำนวนวันสัมพัทธ์',
+    'config.app.form.formatRules.dateValueType.preset': 'ค่าที่กำหนดไว้',
+    'config.app.form.formatRules.dateValue.label': 'วันที่',
+    'config.app.form.formatRules.dateRelativeValue.label': 'ค่า',
+    'config.app.form.formatRules.dateRelativeUnit.label': 'หน่วย',
+    'config.app.form.formatRules.dateRelativeUnit.day': 'วัน',
+    'config.app.form.formatRules.dateRelativeUnit.month': 'เดือน',
+    'config.app.form.formatRules.dateRelativeUnit.year': 'ปี',
+    'config.app.form.formatRules.datePreset.label': 'ค่าที่กำหนดไว้',
+    'config.app.form.formatRules.datePreset.today': 'วันนี้',
+    'config.app.form.formatRules.datePreset.yesterday': 'เมื่อวาน',
+    'config.app.form.formatRules.datePreset.tomorrow': 'พรุ่งนี้',
+    'config.app.form.formatRules.datePreset.lastWeek': 'สัปดาห์ที่แล้ว',
+    'config.app.form.formatRules.datePreset.thisWeek': 'สัปดาห์นี้',
+    'config.app.form.formatRules.datePreset.nextWeek': 'สัปดาห์หน้า',
+    'config.app.form.formatRules.datePreset.lastMonth': 'เดือนที่แล้ว',
+    'config.app.form.formatRules.datePreset.thisMonth': 'เดือนนี้',
+    'config.app.form.formatRules.datePreset.nextMonth': 'เดือนหน้า',
+    'config.app.form.formatRules.datePreset.lastYear': 'ปีที่แล้ว',
+    'config.app.form.formatRules.datePreset.thisYear': 'ปีนี้',
+    'config.app.form.formatRules.datePreset.nextYear': 'ปีหน้า',
+    'config.app.form.formatRules.conditionType.selectIncludes': 'มีค่าใดค่าหนึ่งจาก',
+    'config.app.form.formatRules.conditionType.selectNotIncludes': 'ไม่มีค่าใดเลยจาก',
+    'config.app.form.formatRules.selectValues.label': 'ตัวเลือก',
     'config.app.form.pageTransition.title': 'การตั้งค่าการเปลี่ยนหน้า',
     'config.app.form.isOpenInNewTab.label': 'เปิดหน้าจอรายละเอียดเรคคอร์ดในแท็บใหม่',
+    'config.app.form.recordCache.title': 'การตั้งค่าแคช',
+    'config.app.form.recordCache.description':
+      'แคชเรคคอร์ด นิยามฟิลด์ และเลย์เอาต์ฟอร์มของแอปไว้ในเบราว์เซอร์ (IndexedDB) เพื่อแสดงรายการทันทีในการเข้าชมครั้งถัดไป แล้วซิงค์กับสถานะล่าสุดโดยอัตโนมัติในเบื้องหลัง ช่วยลดจำนวนการเรียก API และเพิ่มความเร็วในการแสดงผล',
+    'config.app.form.isRecordCacheEnabled.label': 'แคชเรคคอร์ดเพื่อเพิ่มความเร็วในการแสดงผล',
+    'desktop.recordCache.staleWarning': 'เนื้อหาที่แสดงอาจล้าสมัย โปรดโหลดใหม่เพื่อตรวจสอบสถานะล่าสุด',
     'config.app.form.joinConditions.title': 'JOIN - อ้างอิงและอัปเดตเรคคอร์ดจากแอปอื่น',
     'config.app.form.joinConditions.description':
       'คุณสามารถอ้างอิงและอัปเดตเรคคอร์ดจากแอปอื่นโดยใช้คีย์เฉพาะ เมื่อเพิ่มการตั้งค่าการเชื่อม คุณสามารถเพิ่มฟิลด์จากแอปที่เชื่อมในการตั้งค่าฟิลด์ที่แสดงในตาราง ในเวอร์ชันปัจจุบัน เรคคอร์ดแรกที่ตรงกับข้อมูลคีย์สำหรับแต่ละเรคคอร์ดจะถูกอ้างอิง',
@@ -2040,9 +3044,25 @@ export const ui = {
     'desktop.app.empty.title': 'ไม่พบเรคคอร์ดที่ตรงกับเงื่อนไข',
     'desktop.app.empty.description.1': 'นอกจากเงื่อนไขการค้นหาที่ป้อน เงื่อนไขการกรองของรายการยังถูกใช้ด้วย',
     'desktop.app.empty.description.2': 'หากคุณไม่พบเรคคอร์ดที่ต้องการ โปรดตรวจสอบเงื่อนไขการกรอง',
+    'config.app.form.hiddenUntilSearched.title': 'การแสดงผลเมื่อเปิดมุมมอง',
+    'config.app.form.hiddenUntilSearched.description':
+      'เมื่อเปิดใช้งาน จะไม่แสดงเรคคอร์ดในมุมมองจนกว่าจะป้อนค่าในช่องค้นหาหรือฟอร์มค้นหาเพิ่มเติม การส่งออก CSV และการอัปเดตจำนวนมากก็จะใช้งานไม่ได้จนกว่าจะป้อนเงื่อนไขการค้นหา หากตั้งค่าเริ่มต้นไว้ในฟอร์มค้นหาเพิ่มเติม จะแสดงผลลัพธ์ที่กรองด้วยค่าเริ่มต้นนั้น ตัวเลือกนี้เพียงละเว้นการแสดงผลเท่านั้น และไม่ได้จำกัดการเข้าถึงเรคคอร์ด หากต้องการจำกัดการเข้าถึง โปรดตั้งค่าสิทธิ์การเข้าถึงของแอป',
+    'config.app.form.isHiddenUntilSearched.label': 'ไม่แสดงเรคคอร์ดจนกว่าจะป้อนเงื่อนไขการค้นหา',
+    'desktop.app.searchPrompt.title': 'โปรดป้อนเงื่อนไขการค้นหา',
+    'desktop.app.searchPrompt.description': 'เรคคอร์ดที่ตรงกับเงื่อนไขการค้นหาจะแสดงที่นี่',
+    'desktop.app.searchPrompt.loading': 'กำลังเตรียมผลการค้นหา…',
+    'desktop.app.searchPrompt.reload': 'ไม่สามารถดึงเรคคอร์ดที่จำเป็นสำหรับการค้นหาได้ โปรดโหลดหน้าใหม่',
     'desktop.app.editor.title': 'แก้ไขเรคคอร์ด',
     'desktop.app.editor.save': 'บันทึก',
     'desktop.app.editor.cancel': 'ยกเลิก',
+    'desktop.app.discardConfirm.title': 'ยกเลิกการเปลี่ยนแปลงหรือไม่?',
+    'desktop.app.discardConfirm.description': 'การเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะสูญหาย',
+    'desktop.app.discardConfirm.continue': 'แก้ไขต่อ',
+    'desktop.app.discardConfirm.discard': 'ยกเลิกและปิด',
+    'desktop.app.inlineEditor.hint': 'Enter เพื่อบันทึก / Esc เพื่อยกเลิก',
+    'desktop.app.inlineEditor.hintSelect': 'คลิกด้านนอกเพื่อบันทึก / Esc เพื่อยกเลิก',
+    'desktop.app.inlineEditor.saveFailed': 'บันทึกไม่สำเร็จ แก้ไขค่าแล้วบันทึก หรือกด Esc เพื่อยกเลิก',
+    'desktop.app.inlineEditor.hintMultiline': 'Ctrl+Enter เพื่อบันทึก / Esc เพื่อยกเลิก',
     'desktop.app.editor.lookup.success': 'ดึงข้อมูลจากแหล่งอ้างอิงแล้ว',
     'desktop.app.toast.recordUpdated': 'อัปเดตเรคคอร์ดแล้ว',
     'desktop.app.toast.partialRecordUpdated': 'อัปเดตเรคคอร์ดแล้ว แต่ไม่สามารถอัปเดต {0} เรคคอร์ดได้ ({1})',
@@ -2055,10 +3075,30 @@ export const ui = {
     'desktop.app.toast.pluginConditionRetrievalError': 'ไม่สามารถดึงข้อมูลการตั้งค่าปลั๊กอินได้',
     'desktop.app.toast.recordNotFound': 'ไม่สามารถส่งออก CSV ได้เนื่องจากไม่มีเรคคอร์ดเป้าหมาย',
     'desktop.app.tooltip.csvExport': 'ส่งออกไฟล์ CSV ด้วยเงื่อนไขการค้นหาปัจจุบัน',
+    'desktop.app.tableDensity.label': 'ระยะห่างของตาราง',
+    'desktop.app.tableDensity.default': 'เลย์เอาต์มาตรฐาน',
+    'desktop.app.tableDensity.compact': 'เลย์เอาต์กะทัดรัด',
     'desktop.error.domainCursorCreationLimitReachedError':
       'ถึงขีดจำกัดการสร้างเคอร์เซอร์ในโดเมนที่คุณใช้งานแล้ว โปรดลองอีกครั้งหลังจากผ่านไปสักพัก',
     'desktop.error.appInfoRetrievalFailedError': 'ไม่สามารถดึงข้อมูลแอปได้',
     'desktop.error.unknownError': 'เกิดข้อผิดพลาด โปรดลองอีกครั้งหลังจากผ่านไปสักพัก',
+    'desktop.error.view.title': 'เกิดข้อผิดพลาด',
+    'desktop.error.view.reload': 'โหลดใหม่',
+    'desktop.error.view.detailSummary': 'แสดงรายละเอียดข้อผิดพลาด',
+    'desktop.error.invalidFilterEntity.title':
+      'เงื่อนไขการกรองของรายการอ้างอิงถึงผู้ใช้ที่ไม่มีอยู่แล้ว',
+    'desktop.error.invalidFilterEntity.description':
+      'ไม่สามารถดึงเรคคอร์ดได้ เนื่องจากผู้ใช้ กลุ่ม หรือองค์กรที่ระบุไว้ในเงื่อนไขการกรองของรายการนี้ถูกลบไปแล้ว',
+    'desktop.error.invalidFilterEntity.stepsTitle': 'วิธีแก้ไข (ต้องมีสิทธิ์ผู้ดูแลระบบของแอป)',
+    'desktop.error.invalidFilterEntity.steps.1':
+      'เปิดการตั้งค่าแอป และเปิดการตั้งค่าของรายการนี้จาก "รายการ"',
+    'desktop.error.invalidFilterEntity.steps.2':
+      'ตรวจสอบผู้ใช้ กลุ่ม และองค์กรที่ระบุไว้ในเงื่อนไขการกรอง',
+    'desktop.error.invalidFilterEntity.steps.3':
+      'นำผู้ใช้ กลุ่ม หรือองค์กรที่ถูกลบออกจากเงื่อนไข หรือเปลี่ยนเป็นเงื่อนไขอื่น',
+    'desktop.error.invalidFilterEntity.steps.4': 'บันทึกการตั้งค่าและอัปเดตแอป',
+    'desktop.error.invalidFilterEntity.note':
+      'รายการมาตรฐานของ kintone จะไม่แสดงข้อผิดพลาดในกรณีนี้ จึงสังเกตเห็นปัญหาของเงื่อนไขได้ยาก',
 
     'desktop.bulkUpdate.title': 'อัปเดตเรคคอร์ดเป็นกลุ่ม',
     'desktop.bulkUpdate.targetRecordsCount': 'เรคคอร์ดเป้าหมาย: {0}',
@@ -2067,15 +3107,29 @@ export const ui = {
     'desktop.bulkUpdate.valueHint': 'เรคคอร์ดเป้าหมายทั้งหมดจะถูกอัปเดตเป็นค่านี้',
     'desktop.bulkUpdate.clearValue': 'ล้างค่า',
     'desktop.bulkUpdate.cancel': 'ยกเลิก',
-    'desktop.bulkUpdate.update': 'อัปเดต',
     'desktop.bulkUpdate.button': 'อัปเดตเป็นกลุ่ม',
     'desktop.bulkUpdate.success': 'อัปเดต {0} เรคคอร์ดแล้ว',
-    'desktop.bulkUpdate.error': 'ไม่สามารถอัปเดตเรคคอร์ดได้',
+    'desktop.bulkUpdate.partialFailureWarning':
+      'บางเรคคอร์ดอาจได้รับการอัปเดตไปแล้ว โปรดโหลดรายการใหม่เพื่อตรวจสอบสถานะล่าสุด',
+    'desktop.bulkUpdate.notReady':
+      'ไม่สามารถอัปเดตเป็นกลุ่มได้จนกว่าจะโหลดเรคคอร์ดทั้งหมดเสร็จ โปรดรอจนกว่าจำนวนเรคคอร์ดเป้าหมายจะแน่นอน',
+    'desktop.bulkUpdate.reloadRequired':
+      'ไม่สามารถอัปเดตเป็นกลุ่มได้ เนื่องจากโหลดเรคคอร์ดล่าสุดไม่สำเร็จ โปรดโหลดรายการใหม่',
+    'desktop.bulkUpdate.confirmMessage':
+      'ฟิลด์ "{1}" ของ {0} เรคคอร์ดจะถูกอัปเดตเป็นค่าต่อไปนี้ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'desktop.bulkUpdate.confirmClearMessage':
+      'ฟิลด์ "{1}" ของ {0} เรคคอร์ดจะถูกล้างค่า การดำเนินการนี้ไม่สามารถย้อนกลับได้',
+    'desktop.bulkUpdate.confirmButton': 'อัปเดต {0} เรคคอร์ด',
+    'desktop.bulkUpdate.back': 'ย้อนกลับ',
+    'desktop.bulkUpdate.next': 'ตรวจสอบ',
 
     'common.auth.serverError': 'เกิดข้อผิดพลาดของเซิร์ฟเวอร์ โปรดติดต่อผู้ดูแลระบบ',
     'common.auth.licenseExpired': 'ใบอนุญาตหมดอายุแล้ว',
     'common.auth.licenseInvalid': 'ใบอนุญาตไม่ถูกต้อง',
     'common.config.plusOnly': 'ฟีเจอร์นี้ใช้ได้เฉพาะในปลั๊กอิน Smart View Plus เท่านั้น',
+    'common.config.freeEdition.singleInputOnly': 'เวอร์ชันฟรีสามารถตั้งค่าฟอร์มค้นหาแบบกรองได้เพียง 1 รายการ',
+    'common.config.freeEdition.singleRuleOnly': 'เวอร์ชันฟรีสามารถตั้งค่ากฎการจัดรูปแบบได้เพียง 1 รายการ',
+    'common.config.freeEdition.singleMinigraphOnly': 'เวอร์ชันฟรีสามารถเปิดใช้มินิกราฟได้เพียง 1 ฟิลด์',
     'common.tooltip.add': 'เพิ่ม',
     'common.tooltip.delete': 'ลบ',
     'config.app.form.view-fields.maxHeight.title': 'ขีดจำกัดความสูงของเซลล์',
@@ -2129,11 +3183,10 @@ const isSupportedLang = (lang: string): lang is Language => lang in ui;
  * @param lang - 言語のキー
  * @returns 指定された言語に対応する翻訳関数
  */
-export function useTranslations(lang: string = defaultLang) {
+export function getTranslations(lang: string = defaultLang) {
   const validLang = isSupportedLang(lang) ? lang : defaultLang;
 
   return function t(key: keyof (typeof ui)[typeof defaultLang], ...args: string[]): string {
-    /* eslint @typescript-eslint/ban-ts-comment: 0 */
     // @ts-expect-error デフォルト言語以外の設定が不十分な場合は、デフォルト言語の設定を使用します
     let translation: string = ui[validLang][key] ?? ui[defaultLang][key];
 
@@ -2145,4 +3198,4 @@ export function useTranslations(lang: string = defaultLang) {
   };
 }
 
-export const t = useTranslations(LANGUAGE);
+export const t = getTranslations(LANGUAGE);

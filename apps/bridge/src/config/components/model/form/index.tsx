@@ -1,13 +1,10 @@
+import { bridgeEdition } from '#edition';
 import { JotaiSwitch, QueryBuilder } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import Tooltip from '@mui/material/Tooltip';
 import { useAtomValue } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { type FC, useState } from 'react';
 import { bindableAppFieldsAtom, dstAppFieldsState } from '@/config/states/kintone';
 import {
@@ -92,15 +89,22 @@ const Component: FC = () => {
         <FormKeyFieldCode />
         <FormCreateIfNotExists />
         <div className='mt-4'>
-          <Tooltip title='この機能はアプリ間連携プラグイン プラスでのみ利用可能です'>
-            <span>
-              <JotaiSwitch
-                label={t('config.condition.deleteRelatedRecords.label')}
-                atom={deleteRelatedRecordsAtom}
-                disabled
-              />
-            </span>
-          </Tooltip>
+          {bridgeEdition.features.deleteRelatedRecords ? (
+            <JotaiSwitch
+              label={t('config.condition.deleteRelatedRecords.label')}
+              atom={deleteRelatedRecordsAtom}
+            />
+          ) : (
+            <Tooltip title={t('common.config.plusOnly')}>
+              <span>
+                <JotaiSwitch
+                  label={t('config.condition.deleteRelatedRecords.label')}
+                  atom={deleteRelatedRecordsAtom}
+                  disabled
+                />
+              </span>
+            </Tooltip>
+          )}
         </div>
       </PluginFormSection>
       {!deleteRelatedRecords && (

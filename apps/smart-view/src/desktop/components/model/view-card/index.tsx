@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { useAtomValue } from '@repo/jotai';
+import { getRecordId } from '@/lib/kintone';
 import { displayingTableRowsAtom } from '../../../states/records';
 import ViewCard from './card';
 
@@ -8,9 +9,9 @@ export default function ViewCardList({ className }: { className?: string }) {
 
   return (
     <Container className={className}>
-      {records.map((record, i) => {
+      {records.map((record) => {
         return (
-          <div key={i}>
+          <div key={getRecordId(record.record)}>
             <ViewCard record={record} />
           </div>
         );

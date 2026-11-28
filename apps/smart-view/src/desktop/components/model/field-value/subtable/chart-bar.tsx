@@ -1,25 +1,10 @@
 import styled from '@emotion/styled';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { Fragment, ReactNode } from 'react';
+import { Fragment } from 'react';
 import type { ResolvedTableColumnProps } from '@/desktop/states/plugin';
 import { createChartData } from '@/lib/chart';
 import { ChartContainer } from './chart-container';
 import { SubtableChartLabels } from './chart-labels';
-
-const Total = styled.div`
-  position: relative;
-  width: 100%;
-  font-size: 11px;
-  line-height: 1.1;
-  margin-bottom: 4px;
-  display: grid;
-  place-items: center;
-
-  > div {
-    padding: 0 8px;
-    z-index: 1;
-  }
-`;
 
 const StyledBarChart = styled.div`
   display: grid;

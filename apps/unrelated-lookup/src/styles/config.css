@@ -1,0 +1,39 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+
+@import "./theme.css";
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /*
+   * 設定画面は Shadow Root の中に描画し、そこには body がないため、描画先の要素に当てる。
+   * フォントは Ribbit のトークンが未定義のとき、ブラウザ既定のフォントに落ちないよう共通の値に戻す
+   */
+  .rb-root,
+  .rb-portal {
+    @apply text-foreground;
+    font-family: var(--default-font-family, var(--rb-font-family));
+  }
+  .rb-root {
+    @apply bg-background;
+  }
+
+  .MuiAutocomplete-popper[role="presentation"],
+  .MuiPaper-root,
+  .MuiDialogContent-root {
+    ::-webkit-scrollbar {
+      @apply w-1 h-1 md:w-2 md:h-2;
+    }
+    ::-webkit-scrollbar-thumb {
+      @apply rounded-full bg-foreground/30;
+    }
+    ::-webkit-scrollbar-track {
+      @apply bg-transparent;
+    }
+  }
+}

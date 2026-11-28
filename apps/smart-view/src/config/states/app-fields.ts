@@ -5,12 +5,33 @@ import { clone } from 'remeda';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
 import { getFieldsWithoutIgnores } from '@/lib/kintone';
 import { allKintoneAppsAtom, dstAppFieldsAtom } from './kintone';
-import { validJoinConditionsAtom, viewFieldsAtom } from './plugin';
+import { validJoinConditionsAtom } from './plugin';
 
 export type ViewFieldProperty = kintoneAPI.FieldProperty & {
   appName: string | null;
   joinConditionId: string | null;
 };
+
+/**
+ * SUBTABLE フィールドはそれ自体(1 セル内表示・ミニグラフ用途)に加え、
+ * 子フィールドを「親ラベル / 子ラベル」表記の独立した選択肢としても展開する。
+ */
+const expandSubtableFields = (fields: ViewFieldProperty[]): ViewFieldProperty[] =>
+  fields.flatMap((field) => {
+    if (field.type !== 'SUBTABLE') {
+      return [field];
+    }
+    const subtableChildren = Object.values(field.fields).map<ViewFieldProperty>(
+      (subtableField) => ({
+        ...(subtableField as kintoneAPI.FieldProperty),
+        id: nanoid(),
+        label: `${field.label} / ${subtableField.label}`,
+        appName: field.appName,
+        joinConditionId: field.joinConditionId,
+      })
+    );
+    return [field, ...subtableChildren];
+  });
 
 export const appFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async () => {
   const properties = await getFieldsWithoutIgnores({
@@ -29,7 +50,7 @@ export const appFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async () => {
 
 export const selectableViewFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async (get) => {
   const rawViewFields = await get(appFieldsAtom);
-  const viewFields = clone(rawViewFields);
+  const viewFields = expandSubtableFields(clone(rawViewFields));
   const allKintoneApps = await get(allKintoneAppsAtom);
   const joinConditions = get(validJoinConditionsAtom);
 
@@ -37,13 +58,15 @@ export const selectableViewFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async
     const dstApp = allKintoneApps.find((app) => app.appId === joinCondition.dstAppId);
     const dstFields = await get(dstAppFieldsAtom(joinCondition.dstAppId));
     viewFields.push(
-      ...dstFields.map((field) => ({
-        ...field,
-        id: nanoid(),
-        label: dstApp ? `${field.label}` : field.label,
-        appName: dstApp ? dstApp.name : null,
-        joinConditionId: joinCondition.id,
-      }))
+      ...expandSubtableFields(
+        dstFields.map((field) => ({
+          ...field,
+          id: nanoid(),
+          label: dstApp ? `${field.label}` : field.label,
+          appName: dstApp ? dstApp.name : null,
+          joinConditionId: joinCondition.id,
+        }))
+      )
     );
   }
 
@@ -52,24 +75,48 @@ export const selectableViewFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async
   return viewFields;
 });
 
-export const extractedInputFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
-  const viewFields = get(viewFieldsAtom);
-  const fields = await get(appFieldsAtom);
+/** 追加の検索フォームの対象として選択できるフィールドタイプ */
+const EXTRACTED_INPUT_FIELD_TYPES: ReadonlySet<kintoneAPI.FieldPropertyType> = new Set([
+  'SINGLE_LINE_TEXT',
+  'MULTI_LINE_TEXT',
+  'RADIO_BUTTON',
+  'DROP_DOWN',
+  'CHECK_BOX',
+  'MULTI_SELECT',
+  'CALC',
+  'NUMBER',
+  'DATE',
+  'DATETIME',
+]);
 
-  return fields.filter((field) => {
-    if (viewFields.every((viewField) => viewField.fieldCode !== field.code)) {
-      return false;
-    }
+const isExtractedInputField = (field: kintoneAPI.FieldProperty): boolean =>
+  EXTRACTED_INPUT_FIELD_TYPES.has(field.type);
 
-    return (
-      field.type === 'SINGLE_LINE_TEXT' ||
-      field.type === 'MULTI_LINE_TEXT' ||
-      field.type === 'RADIO_BUTTON' ||
-      field.type === 'DROP_DOWN' ||
-      field.type === 'CALC' ||
-      field.type === 'NUMBER' ||
-      field.type === 'DATE' ||
-      field.type === 'DATETIME'
+/**
+ * 追加の検索フォームの対象として選択できるフィールド一覧
+ *
+ * 自アプリのフィールドに加え、結合設定で追加した結合先アプリのフィールドも含む。
+ * 結合先アプリのフィールドには、表示フィールドと同様に appName / joinConditionId を付与する。
+ */
+export const extractedInputFieldsAtom = atom<Promise<ViewFieldProperty[]>>(async (get) => {
+  const appFields = await get(appFieldsAtom);
+  const fields = appFields.filter(isExtractedInputField);
+
+  const allKintoneApps = await get(allKintoneAppsAtom);
+  const joinConditions = get(validJoinConditionsAtom);
+
+  for (const joinCondition of joinConditions) {
+    const dstApp = allKintoneApps.find((app) => app.appId === joinCondition.dstAppId);
+    const dstFields = await get(dstAppFieldsAtom(joinCondition.dstAppId));
+    fields.push(
+      ...dstFields.filter(isExtractedInputField).map<ViewFieldProperty>((field) => ({
+        ...field,
+        id: nanoid(),
+        appName: dstApp ? dstApp.name : null,
+        joinConditionId: joinCondition.id,
+      }))
     );
-  });
+  }
+
+  return fields;
 });

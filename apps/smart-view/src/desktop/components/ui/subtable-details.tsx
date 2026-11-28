@@ -2,10 +2,16 @@ import styled from '@emotion/styled';
 
 export const SubtableDetails = styled.details`
   cursor: pointer;
-  summary {
+  > summary {
+    list-style: none;
     position: relative;
     padding-left: 24px;
-    &:before {
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
       color: #1976d2;
       content: '▶';
       transition: all 150ms ease;
@@ -14,11 +20,7 @@ export const SubtableDetails = styled.details`
       top: 0;
     }
   }
-  &[open] {
-    summary {
-      &:before {
-        transform: rotate(90deg);
-      }
-    }
+  &[open] > summary::before {
+    transform: rotate(90deg);
   }
 `;

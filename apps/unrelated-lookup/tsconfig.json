@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/kintone.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "#edition": ["./src/edition/oss.ts"],
+      "#edition-desktop": ["./src/edition/desktop-oss.ts"]
+    }
+  },
+  "files": [
+    "./node_modules/@kintone/dts-gen/kintone.d.ts",
+    "./node_modules/@konomi-app/k2/types.d.ts"
+  ],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "plugin.config.mjs",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ],
+  "exclude": ["node_modules", "dist", ".plugin"]
+}

@@ -12,21 +12,27 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import styled from '@emotion/styled';
+import { toast } from '@konomi-app/ui';
 import { store, useAtomValue } from '@repo/jotai';
-import { type FC, useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getCategoryFieldCodes } from '@/lib/plugin';
+import { getGanttRecordFieldCodes } from '@/lib/plugin';
+import { ganttEdition } from '#edition';
 import type { GanttScale } from '@/schema/plugin-config';
 import {
   COLUMN_WIDTH,
+  type FlatRow,
   type GanttTask,
+  GROUP_HEADER_HEIGHT,
   HEADER_HEIGHT,
+  TASK_ROW_HEIGHT,
   useGanttLayout,
 } from '../hooks/use-gantt-layout';
 import {
   allGroupKeysAtom,
+  collapsedGroupsAtom,
   currentConditionAtom,
   ganttAppIdAtom,
   ganttFormFieldTypeMapAtom,
@@ -35,7 +41,9 @@ import {
   ganttScaleAtom,
   ganttScrollMaxAtom,
   ganttScrollXAtom,
+  ganttSearchQueryAtom,
   ganttViewDateAtom,
+  hoveredTaskIdAtom,
   sidebarWidthAtom,
 } from '../public-state';
 import {
@@ -60,7 +68,43 @@ const ChartWrapper = styled.div`
   flex-direction: row;
   overflow: hidden;
   position: relative;
-  border-top: 1px solid #e0e0e0;
+`;
+
+const StickyChartHeader = styled.div`
+  position: sticky;
+  top: calc(48px + var(--gantt-toolbar-height, 47px));
+  z-index: 9;
+  display: flex;
+  flex-direction: row;
+  background-color: #fafafa;
+  border-bottom: 1px solid #e0e0e0;
+`;
+
+const StickyChartSidebarSection = styled.div<{ width: number }>`
+  width: ${({ width }) => width}px;
+  min-width: ${({ width }) => width}px;
+  flex-shrink: 0;
+  height: ${HEADER_HEIGHT}px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-weight: 600;
+  font-size: 12px;
+  color: #666;
+  border-right: 1px solid #e0e0e0;
+  background-color: #fafafa;
+`;
+
+const StickyChartTimelineSection = styled.div`
+  flex: 1;
+  overflow: hidden;
+  height: ${HEADER_HEIGHT}px;
+`;
+
+const StickyChartTimelineInner = styled.div<{ width: number }>`
+  width: ${({ width }) => width}px;
+  min-width: ${({ width }) => width}px;
+  height: 100%;
 `;
 
 const SidebarContainer = styled.div<{ width: number }>`
@@ -73,36 +117,18 @@ const SidebarContainer = styled.div<{ width: number }>`
   position: relative;
 `;
 
-const SidebarHeader = styled.div`
-  height: ${HEADER_HEIGHT}px;
-  min-height: ${HEADER_HEIGHT}px;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  border-bottom: 1px solid #e0e0e0;
-  font-weight: 600;
-  font-size: 12px;
-  color: #666;
-  background-color: #fafafa;
-`;
-
 const SidebarBody = styled.div`
   flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  &::-webkit-scrollbar {
-    width: 0;
-  }
+  overflow: hidden;
 `;
 
 const TimelineContainer = styled.div`
   flex: 1;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   position: relative;
 
   &::-webkit-scrollbar {
-    width: 6px;
     height: 6px;
   }
 
@@ -116,8 +142,9 @@ const TimelineContainer = styled.div`
   }
 `;
 
-const TimelineInner = styled.div<{ width: number }>`
+const TimelineInner = styled.div<{ width: number; height: number }>`
   min-width: ${({ width }) => width}px;
+  height: ${({ height }) => height}px;
   position: relative;
 `;
 
@@ -243,7 +270,10 @@ export const GanttChart: FC = () => {
   const viewDate = useAtomValue(ganttViewDateAtom);
   const groupBy = useAtomValue(ganttGroupByAtom);
   const appId = useAtomValue(ganttAppIdAtom);
+  const searchQuery = useAtomValue(ganttSearchQueryAtom);
   const formFieldTypeMap = useAtomValue(ganttFormFieldTypeMapAtom);
+  const collapsedGroups = useAtomValue(collapsedGroupsAtom);
+  const hoveredTaskId = useAtomValue(hoveredTaskIdAtom);
 
   const layout = useGanttLayout({
     records,
@@ -251,6 +281,7 @@ export const GanttChart: FC = () => {
     scale,
     viewDate,
     groupBy,
+    searchQuery,
     formFieldTypeMap,
   });
 
@@ -262,8 +293,85 @@ export const GanttChart: FC = () => {
     );
   }, [layout.groups]);
 
-  const sidebarBodyRef = useRef<HTMLDivElement>(null);
+  // フラット行モデル: グループヘッダーとタスク行を1次元配列にまとめる
+  const flatRows = useMemo<FlatRow[]>(() => {
+    const rows: FlatRow[] = [];
+    const groups = layout.groups;
+
+    // 折りたたまれた親の子グループを非表示にする
+    const isGroupVisible = (group: (typeof groups)[number], index: number): boolean => {
+      for (let i = index - 1; i >= 0; i--) {
+        const ancestor = groups[i];
+        if (!ancestor) {
+          continue;
+        }
+        if (ancestor.depth < group.depth) {
+          if (collapsedGroups.has(ancestor.key)) {
+            return false;
+          }
+          if (ancestor.depth === 0) {
+            break;
+          }
+        }
+      }
+      return true;
+    };
+
+    for (let i = 0; i < groups.length; i++) {
+      const group = groups[i];
+      if (!group) {
+        continue;
+      }
+      if (!isGroupVisible(group, i)) {
+        continue;
+      }
+      rows.push({ type: 'group-header', group });
+      const isCollapsed = collapsedGroups.has(group.key);
+      if (!isCollapsed && !group.isParent) {
+        for (const task of group.tasks) {
+          rows.push({ type: 'task', task, group });
+        }
+      }
+    }
+    return rows;
+  }, [layout.groups, collapsedGroups]);
+
   const timelineRef = useRef<HTMLDivElement>(null);
+  const stickyTimelineInnerRef = useRef<HTMLDivElement>(null);
+  const chartWrapperRef = useRef<HTMLDivElement>(null);
+
+  // ChartWrapperのページ内オフセットを算出（ウィンドウスクロールベースの仮想化用）
+  const [scrollMargin, setScrollMargin] = useState(0);
+  useEffect(() => {
+    const el = chartWrapperRef.current;
+    if (!el) return;
+    const updateMargin = () => {
+      setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
+    };
+    updateMargin();
+    const ro = new ResizeObserver(updateMargin);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // 仮想スクロール（ウィンドウスクロールベース）
+  const rowVirtualizer = useWindowVirtualizer({
+    count: flatRows.length,
+    estimateSize: (index) => {
+      const row = flatRows[index];
+      return row?.type === 'group-header' ? GROUP_HEADER_HEIGHT : TASK_ROW_HEIGHT;
+    },
+    overscan: 15,
+    scrollMargin,
+  });
+
+  const virtualItems = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
+  const dependencyArrows = ganttEdition.useDependencyArrows(
+    flatRows,
+    layout.dateToX,
+    layout.colorMap
+  );
 
   const [activeTask, setActiveTask] = useState<GanttTask | null>(null);
   const [activeDragType, setActiveDragType] = useState<string | null>(null);
@@ -307,23 +415,17 @@ export const GanttChart: FC = () => {
   });
   const sensors = useSensors(mouseSensor, touchSensor);
 
-  // 縦スクロール同期 + 横スクロール位置をatomに同期
+  // 横スクロール位置をatomに同期 + スティッキーヘッダー横位置同期
   // isApplyingFromAtom フラグが立っている間はatom更新をスキップ（ループ防止）
   const isApplyingFromAtom = useRef(false);
   const handleTimelineScroll = useCallback(() => {
     const el = timelineRef.current;
     if (!el) return;
-    if (sidebarBodyRef.current) {
-      sidebarBodyRef.current.scrollTop = el.scrollTop;
+    if (stickyTimelineInnerRef.current) {
+      stickyTimelineInnerRef.current.style.transform = `translateX(${-el.scrollLeft}px)`;
     }
     if (!isApplyingFromAtom.current) {
       store.set(ganttScrollXAtom, el.scrollLeft);
-    }
-  }, []);
-
-  const handleSidebarScroll = useCallback(() => {
-    if (sidebarBodyRef.current && timelineRef.current) {
-      timelineRef.current.scrollTop = sidebarBodyRef.current.scrollTop;
     }
   }, []);
 
@@ -339,6 +441,10 @@ export const GanttChart: FC = () => {
         isApplyingFromAtom.current = false;
       });
     }
+    // スティッキーヘッダーの横位置を直接同期（スクロールイベントが非同期の場合のフォールバック）
+    if (stickyTimelineInnerRef.current) {
+      stickyTimelineInnerRef.current.style.transform = `translateX(${-scrollXAtomValue}px)`;
+    }
   }, [scrollXAtomValue]);
 
   // scrollMax を更新（タイムライン幅変化時）
@@ -346,7 +452,10 @@ export const GanttChart: FC = () => {
     const el = timelineRef.current;
     if (!el) return;
     const updateMax = () => {
-      store.set(ganttScrollMaxAtom, Math.max(0, el.scrollWidth - el.clientWidth));
+      store.set(
+        ganttScrollMaxAtom,
+        Math.max(0, Math.max(el.scrollWidth, layout.totalWidth) - el.clientWidth)
+      );
     };
     updateMax();
     const ro = new ResizeObserver(updateMax);
@@ -443,14 +552,7 @@ export const GanttChart: FC = () => {
             : t('desktop.field.endDate');
 
         const resizePromise = (async () => {
-          const fields = [
-            condition.titleFieldCode,
-            condition.startDateFieldCode,
-            condition.endDateFieldCode,
-            condition.assigneeFieldCode,
-            ...getCategoryFieldCodes(condition),
-            condition.progressFieldCode,
-          ].filter(Boolean);
+          const fields = getGanttRecordFieldCodes(condition);
 
           if (currentDragType === 'RESIZE_START') {
             const newStart = new Date(task.startDate);
@@ -503,14 +605,21 @@ export const GanttChart: FC = () => {
           });
         })();
 
-        toast.promise(resizePromise, {
-          loading: t('desktop.toast.dateUpdateLoading', resizeLabel),
-          success: t('desktop.toast.dateUpdateSuccess', resizeLabel),
-          error: () => {
+        const toastId = toast.loading(t('desktop.toast.dateUpdateLoading', resizeLabel));
+        resizePromise
+          .then(() => {
+            toast.update(toastId, {
+              type: 'success',
+              message: t('desktop.toast.dateUpdateSuccess', resizeLabel),
+            });
+          })
+          .catch(() => {
             restoreRecordsSnapshot(snapshot);
-            return t('desktop.toast.dateUpdateError');
-          },
-        });
+            toast.update(toastId, {
+              type: 'error',
+              message: t('desktop.toast.dateUpdateError', resizeLabel),
+            });
+          });
         return;
       }
 
@@ -622,14 +731,7 @@ export const GanttChart: FC = () => {
 
           await Promise.all(updates);
 
-          const fields = [
-            condition.titleFieldCode,
-            condition.startDateFieldCode,
-            condition.endDateFieldCode,
-            condition.assigneeFieldCode,
-            ...getCategoryFieldCodes(condition),
-            condition.progressFieldCode,
-          ].filter(Boolean);
+          const fields = getGanttRecordFieldCodes(condition);
 
           await refreshRecords({
             appId,
@@ -649,14 +751,21 @@ export const GanttChart: FC = () => {
         }
         const label = messages.join(', ');
 
-        toast.promise(updatePromise, {
-          loading: t('desktop.toast.taskUpdateLoading', label),
-          success: t('desktop.toast.taskUpdateSuccess', label),
-          error: () => {
+        const toastId = toast.loading(t('desktop.toast.taskUpdateLoading', label));
+        updatePromise
+          .then(() => {
+            toast.update(toastId, {
+              type: 'success',
+              message: t('desktop.toast.taskUpdateSuccess', label),
+            });
+          })
+          .catch(() => {
             restoreRecordsSnapshot(snapshot);
-            return t('desktop.toast.taskUpdateError');
-          },
-        });
+            toast.update(toastId, {
+              type: 'error',
+              message: t('desktop.toast.taskUpdateError', label),
+            });
+          });
       }
     },
     [condition, appId, scale, groupBy, layout.groups, activeTask, activeDragType, overGroupKey]
@@ -678,24 +787,44 @@ export const GanttChart: FC = () => {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <ChartWrapper>
+      <StickyChartHeader>
+        <StickyChartSidebarSection width={sidebarWidth}>
+          {t('desktop.sidebar.header')}
+        </StickyChartSidebarSection>
+        <StickyChartTimelineSection>
+          <StickyChartTimelineInner ref={stickyTimelineInnerRef} width={layout.totalWidth}>
+            <GanttHeader columns={layout.columns} columnWidth={layout.columnWidth} />
+          </StickyChartTimelineInner>
+        </StickyChartTimelineSection>
+      </StickyChartHeader>
+      <ChartWrapper ref={chartWrapperRef}>
         <SidebarContainer width={sidebarWidth}>
-          <SidebarHeader>{t('desktop.sidebar.header')}</SidebarHeader>
-          <SidebarBody ref={sidebarBodyRef} onScroll={handleSidebarScroll}>
-            <GanttSidebar groups={layout.groups} />
+          <SidebarBody>
+            <GanttSidebar
+              groups={layout.groups}
+              flatRows={flatRows}
+              virtualItems={virtualItems}
+              totalSize={totalSize}
+              scrollMargin={scrollMargin}
+            />
           </SidebarBody>
           <ResizeDivider isDragging={isResizingSidebar} onMouseDown={handleResizeStart} />
         </SidebarContainer>
         <TimelineContainer ref={timelineRef} onScroll={handleTimelineScroll}>
-          <TimelineInner width={layout.totalWidth}>
-            <GanttHeader columns={layout.columns} columnWidth={layout.columnWidth} />
+          <TimelineInner width={layout.totalWidth} height={totalSize}>
             <GanttBody
-              groups={layout.groups}
+              flatRows={flatRows}
+              virtualItems={virtualItems}
+              totalSize={totalSize}
+              scrollMargin={scrollMargin}
               dateToX={layout.dateToX}
               todayX={layout.todayX}
               columnWidth={layout.columnWidth}
               columns={layout.columns}
               colorMap={layout.colorMap}
+              dependencyArrows={dependencyArrows}
+              hoveredTaskId={hoveredTaskId}
+              totalWidth={layout.totalWidth}
             />
           </TimelineInner>
         </TimelineContainer>

@@ -1,3 +1,4 @@
+import { ganttEdition } from '#edition';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { atom } from '@repo/jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
@@ -6,14 +7,9 @@ import type { CategoryPathEntry } from './hooks/use-gantt-layout';
 
 const { config: initialConfig, error: configError } = restorePluginConfig();
 
-export const pluginConfigAtom = atom<PluginConfig>({
-  ...initialConfig,
-  conditions: initialConfig.conditions.map((condition) => ({
-    ...condition,
-    categories: condition.categories.slice(0, 1),
-    tooltipFieldCodes: condition.tooltipFieldCodes.slice(0, 1),
-  })),
-});
+export const pluginConfigAtom = atom<PluginConfig>(
+  ganttEdition.normalizePluginConfig(initialConfig)
+);
 
 /**
  * プラグイン設定の読み込み時に発生したエラーを保持するatom
@@ -41,8 +37,15 @@ export const ganttGroupByAtom = atom<'category' | 'assignee'>('category');
 /** 表示基準日 */
 export const ganttViewDateAtom = atom<Date>(new Date());
 
-/** レコード読み込み中フラグ */
-export const ganttLoadingAtom = atom<boolean>(false);
+/** レコードの読み込みが完了しているか */
+export const isRecordLoadedAtom = atom<boolean>(false);
+
+/** レコードが存在しない状態のフラグ */
+export const isNoRecordsAtom = atom<boolean>((get) => {
+  const records = get(ganttRecordsAtom);
+  const isRecordLoaded = get(isRecordLoadedAtom);
+  return isRecordLoaded && records.length === 0;
+});
 
 /** 現在のアプリID */
 export const ganttAppIdAtom = atom<number>(0);
@@ -61,6 +64,9 @@ export const collapsedGroupsAtom = atom<Set<string>>(new Set<string>());
 
 /** 現在表示中の全グループキー（ツールバーの全展開/折りたたみ用） */
 export const allGroupKeysAtom = atom<string[]>([]);
+
+/** タスク検索クエリ */
+export const ganttSearchQueryAtom = atom<string>('');
 
 /** サイドバーの幅 */
 export const sidebarWidthAtom = atom<number>(240);
@@ -87,3 +93,6 @@ export const ganttScrollMaxAtom = atom<number>(0);
 
 /** レコード編集ダイアログの状態（null = 閉じている） */
 export const editRecordDialogAtom = atom<{ taskId: string; taskTitle: string } | null>(null);
+
+/** ホバー中のタスクID（依存関係矢印のハイライト用） */
+export const hoveredTaskIdAtom = atom<string | null>(null);

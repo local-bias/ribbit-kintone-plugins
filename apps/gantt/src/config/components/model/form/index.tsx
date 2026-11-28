@@ -1,27 +1,29 @@
+import { ganttEdition } from '#edition';
 import styled from '@emotion/styled';
 import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
 import { atom, useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { produce } from 'immer';
 import { type ChangeEventHandler, type FC, Suspense, useCallback } from 'react';
 import {
   categorySortFieldsAtom,
   customViewsAtom,
   dateFieldsAtom,
+  dependencyFieldsAtom,
   groupableFieldsAtom,
   numberFieldsAtom,
   titleFieldsAtom,
   tooltipSelectableFieldsAtom,
   userFieldsAtom,
 } from '@/config/states/kintone';
-import { getConditionPropertyAtom } from '@/config/states/plugin';
+import {
+  getConditionPropertyAtom,
+  pluginConditionsAtom,
+  selectedConditionIdAtom,
+} from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import type { CategorySetting, GanttScale } from '@/schema/plugin-config';
+import type { CategorySetting, GanttScale, RecordCreateMode } from '@/schema/plugin-config';
 import DeleteButton from './condition-delete-button';
 
 const viewIdAtom = getConditionPropertyAtom('viewId');
@@ -34,6 +36,11 @@ const progressFieldCodeAtom = getConditionPropertyAtom('progressFieldCode');
 const categorySortFieldCodeAtom = getConditionPropertyAtom('categorySortFieldCode');
 const defaultScaleAtom = getConditionPropertyAtom('defaultScale');
 const tooltipFieldCodesAtom = getConditionPropertyAtom('tooltipFieldCodes');
+const dependencyFieldCodeAtom = getConditionPropertyAtom('dependencyFieldCode');
+const recordCreateModeAtom = getConditionPropertyAtom('recordCreateMode');
+
+const isRecordCreateMode = (value: string): value is RecordCreateMode =>
+  value === 'standard' || value === 'simple';
 
 const handleTitleFieldCodeChangeAtom = atom(null, (_, set, value: string) => {
   set(titleFieldCodeAtom, value);
@@ -52,6 +59,9 @@ const handleProgressFieldCodeChangeAtom = atom(null, (_, set, value: string) => 
 });
 const handleCategorySortFieldCodeChangeAtom = atom(null, (_, set, value: string) => {
   set(categorySortFieldCodeAtom, value);
+});
+const handleDependencyFieldCodeChangeAtom = atom(null, (_, set, value: string) => {
+  set(dependencyFieldCodeAtom, value);
 });
 
 const ViewIdSelect: FC = () => {
@@ -382,7 +392,9 @@ const CategoriesEditor: FC = () => {
     [setCategories]
   );
 
-  const addDisabled = categories.length >= 1;
+  const addDisabled =
+    ganttEdition.limits.maxCategories !== null &&
+    (categories as CategorySetting[]).length >= ganttEdition.limits.maxCategories;
 
   const handleAdd = useCallback(() => {
     if (addDisabled) {
@@ -397,7 +409,7 @@ const CategoriesEditor: FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {categories.map((category, index) => (
+      {(categories as CategorySetting[]).map((category, index) => (
         <CategoryEntry
           key={index}
           index={index}
@@ -445,6 +457,30 @@ const CategorySortFieldSelect: FC = () => {
   );
 };
 
+const DependencyFieldSelect: FC = () => {
+  const fieldCode = useAtomValue(dependencyFieldCodeAtom);
+  const onChange = useSetAtom(handleDependencyFieldCodeChangeAtom);
+  const disabled = !ganttEdition.features.dependencies;
+  const select = (
+    <JotaiFieldSelect
+      fieldPropertiesAtom={dependencyFieldsAtom}
+      fieldCode={fieldCode}
+      onChange={disabled ? () => undefined : onChange}
+      label={t('config.condition.dependencyFieldCode.label')}
+      placeholder={t('config.condition.fieldPlaceholder')}
+      disabled={disabled}
+    />
+  );
+  if (!disabled) {
+    return select;
+  }
+  return (
+    <Tooltip title={t('config.condition.dependencyFieldCode.plusOnly')} placement='top' arrow>
+      <span style={{ display: 'inline-block' }}>{select}</span>
+    </Tooltip>
+  );
+};
+
 const DefaultScaleSelect: FC = () => {
   const [defaultScale, setDefaultScale] = useAtom(defaultScaleAtom);
 
@@ -463,6 +499,41 @@ const DefaultScaleSelect: FC = () => {
       <MenuItem value='day'>{t('desktop.scale.day')}</MenuItem>
       <MenuItem value='week'>{t('desktop.scale.week')}</MenuItem>
       <MenuItem value='month'>{t('desktop.scale.month')}</MenuItem>
+    </TextField>
+  );
+};
+
+const RecordCreateModeSelect: FC = () => {
+  const selectedConditionId = useAtomValue(selectedConditionIdAtom);
+  const recordCreateMode = useAtomValue(recordCreateModeAtom);
+  const setConditions = useSetAtom(pluginConditionsAtom);
+  const safeRecordCreateMode = isRecordCreateMode(recordCreateMode) ? recordCreateMode : 'standard';
+
+  const onChange: ChangeEventHandler<HTMLInputElement> = (event) => {
+    const value = event.target.value;
+    if (!selectedConditionId || !isRecordCreateMode(value)) {
+      return;
+    }
+
+    setConditions((currentConditions) =>
+      currentConditions.map((currentCondition) =>
+        currentCondition.id === selectedConditionId
+          ? { ...currentCondition, recordCreateMode: value }
+          : currentCondition
+      )
+    );
+  };
+
+  return (
+    <TextField
+      select
+      label={t('config.condition.recordCreateMode.label')}
+      value={safeRecordCreateMode}
+      onChange={onChange}
+      sx={{ width: 250 }}
+    >
+      <MenuItem value='standard'>{t('config.recordCreateMode.standard')}</MenuItem>
+      <MenuItem value='simple'>{t('config.recordCreateMode.simple')}</MenuItem>
     </TextField>
   );
 };
@@ -507,12 +578,11 @@ const AddTooltipFieldButton = styled.button<{ disabled?: boolean }>`
   border-radius: 6px;
   color: ${({ disabled }) => (disabled ? '#bbb' : '#555')};
   font-size: 13px;
-  cursor: ${({ disabled }) => (disabled ? 'default' : 'pointer')};
+  cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
   transition:
     border-color 0.15s,
     background 0.15s;
   margin-top: 4px;
-  opacity: ${({ disabled }) => (disabled ? 0.6 : 1)};
 
   &:hover {
     border-color: ${({ disabled }) => (disabled ? '#bdbdbd' : '#1976d2')};
@@ -584,7 +654,9 @@ const TooltipFieldsEditor: FC = () => {
     [tooltipFieldCodes, setTooltipFieldCodes]
   );
 
-  const addDisabled = (tooltipFieldCodes as string[]).length >= 1;
+  const addDisabled =
+    ganttEdition.limits.maxTooltipFields !== null &&
+    (tooltipFieldCodes as string[]).length >= ganttEdition.limits.maxTooltipFields;
 
   const handleAdd = useCallback(() => {
     if (addDisabled) {
@@ -626,8 +698,10 @@ const TooltipFieldsEditor: FC = () => {
 const FieldSelectFallback: FC = () => <Skeleton variant='rounded' width={400} height={56} />;
 
 const FormContent: FC = () => {
+  const selectedConditionId = useAtomValue(selectedConditionIdAtom);
+
   return (
-    <div style={{ padding: 16 }}>
+    <div key={selectedConditionId ?? 'unselected'} style={{ padding: 16 }}>
       <PluginFormSection>
         <PluginFormTitle>{t('config.form.section.basic')}</PluginFormTitle>
         <PluginFormDescription last>{t('config.form.description.viewId')}</PluginFormDescription>
@@ -673,11 +747,27 @@ const FormContent: FC = () => {
         </div>
       </PluginFormSection>
       <PluginFormSection>
+        <PluginFormTitle>{t('config.form.section.dependencies')}</PluginFormTitle>
+        <PluginFormDescription last>
+          {t('config.form.description.dependencyFieldCode')}
+        </PluginFormDescription>
+        <Suspense fallback={<FieldSelectFallback />}>
+          <DependencyFieldSelect />
+        </Suspense>
+      </PluginFormSection>
+      <PluginFormSection>
         <PluginFormTitle>{t('config.form.section.display')}</PluginFormTitle>
         <PluginFormDescription last>
           {t('config.form.description.defaultScale')}
         </PluginFormDescription>
         <DefaultScaleSelect />
+      </PluginFormSection>
+      <PluginFormSection>
+        <PluginFormTitle>{t('config.form.section.recordCreateMode')}</PluginFormTitle>
+        <PluginFormDescription last>
+          {t('config.form.description.recordCreateMode')}
+        </PluginFormDescription>
+        <RecordCreateModeSelect />
       </PluginFormSection>
       <PluginFormSection>
         <PluginFormTitle>{t('config.form.section.tooltipFields')}</PluginFormTitle>

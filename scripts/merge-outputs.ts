@@ -1,9 +1,15 @@
-import { access, copyFile, mkdir, readdir, stat } from 'fs/promises';
-import { dirname, join } from 'path';
+import { execFile } from 'node:child_process';
+import { access, copyFile, mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 const APPS_DIR = join(process.cwd(), 'apps');
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
+const requireFromRoot = createRequire(join(process.cwd(), 'package.json'));
+const cli = requireFromRoot.resolve('@kintone/cli/cli.js');
+const run = promisify(execFile);
 
 const TARGET_FILES = [
   {
@@ -26,17 +32,7 @@ const TARGET_FILES = [
     src: '.plugin/contents/config.css',
     dst: `config.css`,
   },
-  {
-    src: '.plugin/version',
-    dst: `version`,
-  },
 ] as const satisfies { src: string; dst: string | ((params: { appName: string }) => string) }[];
-
-async function ensureDir(dir: string) {
-  try {
-    await mkdir(dir, { recursive: true });
-  } catch (e) {}
-}
 
 async function fileExists(path: string): Promise<boolean> {
   try {
@@ -61,14 +57,30 @@ async function main() {
       continue;
     }
 
+    const { stdout } = await run(process.execPath, [
+      cli,
+      'plugin',
+      'info',
+      '--input',
+      pluginZipPath,
+      '--format',
+      'json',
+    ]);
+    const { version } = JSON.parse(stdout) as { version?: string | number };
+    if (version === undefined || version === '') {
+      throw new Error(`署名済み ZIP のバージョンを取得できません: ${appName}`);
+    }
+
+    const publicAppDir = join(PUBLIC_DIR, appName);
+    await mkdir(publicAppDir, { recursive: true });
     for (const { src, dst } of TARGET_FILES) {
       const srcPath = join(appPath, src);
       if (await fileExists(srcPath)) {
-        const dest = join(PUBLIC_DIR, appName, typeof dst === 'function' ? dst({ appName }) : dst);
-        await ensureDir(dirname(dest));
+        const dest = join(publicAppDir, typeof dst === 'function' ? dst({ appName }) : dst);
         await copyFile(srcPath, dest);
       }
     }
+    await writeFile(join(publicAppDir, 'version'), String(version));
     console.log(`🚚 Plugin files have been copied: ${appName}`);
   }
 }

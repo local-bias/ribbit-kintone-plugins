@@ -4,11 +4,15 @@
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
-    "init": "plugin init && plugin genkey",
-    "build": "plugin build && touch ./.plugin/contents/desktop.css && touch ./.plugin/contents/config.css && plugin zip",
-    "standalone": "plugin build && touch ./.plugin/contents/desktop.css && touch ./.plugin/contents/config.css && plugin zip --env standalone",
-    "dev": "plugin dev --cert-dir ~/config/cert",
-    "check-types": "tsc --noEmit"
+    "init": "plugin genkey --output ~/config/cert",
+    "build": "pnpm run build:assets && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin.zip",
+    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-standalone.zip",
+    "dev": "mkdir -p .plugin/dev && touch .plugin/dev/desktop.css .plugin/dev/config.css && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/config/cert",
+    "check-types": "tsc --noEmit",
+    "build:assets": "plugin build && touch ./.plugin/contents/desktop.css && touch ./.plugin/contents/config.css && plugin manifest --env prod",
+    "dev:pack": "tsx ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-dev.zip",
+    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=.env --run upload:dev",
+    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip"
   },
   "browser": {
     "path": false
@@ -16,7 +20,7 @@
   "dependencies": {
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@emotion/css": "^11.13.5",
+    "@emotion/css": "catalog:",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@kintone/rest-api-client": "6.1.3",
@@ -31,7 +35,7 @@
     "@repo/utils": "workspace:*",
     "immer": "11.1.4",
     "jotai": "catalog:",
-    "lucide-react": "^1.8.0",
+    "lucide-react": "catalog:",
     "luxon": "3.7.2",
     "nanoid": "^5.1.7",
     "notistack": "3.0.2",
@@ -57,6 +61,8 @@
     "@types/react-dom": "catalog:",
     "dotenv": "17.3.1",
     "ts-loader": "^9.5.4",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@kintone/cli": "catalog:",
+    "cross-env": "catalog:"
   }
 }

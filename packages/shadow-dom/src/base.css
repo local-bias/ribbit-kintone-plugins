@@ -1,0 +1,74 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: ホスト要素は外側のスタイルが通常の宣言より優先されるため、!important を付けた宣言でしか内側を優先させられない */
+/*
+ * Shadow Root に共通で入れるスタイル。
+ *
+ * emotion が挿入するスタイルはレイヤーの外に置かれるため、ここで定義したものより常に優先される。
+ * 各プラグインの見た目はコンポーネント側で指定し、ここには外側の影響を断つための最小限だけを書く。
+ */
+@layer reset, tokens, base;
+
+@layer reset {
+  /*
+   * 外側から継承されるプロパティ（font / color / line-height など）を断つ。
+   * 外側の `div {}` や `* {}` はホスト要素にも当たるため、!important で内側を優先させる。
+   */
+  :host {
+    all: initial !important;
+    display: block !important;
+    /*
+     * 祖先の表示状態と操作可否だけは受け継ぐ。
+     * kintone が祖先を visibility: hidden で隠したときや、Radix のモーダルなメニューが
+     * body に pointer-events: none を付けたときに、プラグインだけが取り残されないようにする。
+     */
+    visibility: inherit !important;
+    pointer-events: inherit !important;
+    /*
+     * 文字のフォントは周囲（kintone の画面）と揃える。
+     * kintone のフォントは表示言語などで変わるため、名前を書かずに祖先から受け継ぐ。
+     * 受け継ぐのはフォントの種類だけで、大きさや行の高さは下の .rb-root で固定する
+     * （字幅が変わるため、折り返しの位置などは変わりうる）。
+     * 設定画面はウェブフォントで上書きする（web-font.ts）。
+     * 上の all: initial と重要度も詳細度も同じで、後に書いたほうが勝つため、必ず all より後ろに置く
+     */
+    font-family: inherit !important;
+  }
+}
+
+@layer tokens {
+  /* CSS 変数は Shadow DOM の境界を越えて継承されるため、接頭辞 --rb- を付けて衝突を避ける */
+  :host {
+    /* rem は外側の html の font-size に左右されるため px で指定する */
+    --rb-font-size-md: 14px;
+    --rb-line-height: 1.5;
+    --rb-color-text: #1e293b;
+  }
+}
+
+@layer base {
+  /*
+   * ポータル用の要素は .rb-root の外（Shadow Root の直下）にあるため、同じ基本スタイルを当てる。
+   *
+   * container-type はここでは指定しない。layout containment が働き、
+   * position: fixed の子孫（オーバーレイやトーストなど）の基準が画面ではなくこの要素になってしまうため。
+   * コンテナクエリが必要なら、固定配置の要素を含まない内側の要素に指定する。
+   */
+  /* font-family は指定せず、ホスト要素（= kintone の画面）から受け継ぐ */
+  .rb-root,
+  .rb-portal {
+    font-size: var(--rb-font-size-md);
+    line-height: var(--rb-line-height);
+    color: var(--rb-color-text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :where(.rb-root, .rb-portal) :where(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+
+  /* フォーム部品はブラウザ既定のフォントを使うため、周囲と揃える */
+  :where(.rb-root, .rb-portal) :where(button, input, select, textarea) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+}

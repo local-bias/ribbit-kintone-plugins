@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/kintone.json",
+  "files": ["./node_modules/@konomi-app/k2/types.d.ts"],
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -40,7 +40,8 @@ export const createIdbStore = (params: {
         db.onversionchange = () => db.close();
         resolve(db);
       };
-      request.onerror = () => reject(request.error ?? new Error('IndexedDBのオープンに失敗しました'));
+      request.onerror = () =>
+        reject(request.error ?? new Error('IndexedDBのオープンに失敗しました'));
       request.onblocked = () =>
         reject(
           new Error(

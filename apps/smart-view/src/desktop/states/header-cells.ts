@@ -1,9 +1,20 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { atom } from '@repo/jotai';
 import { fieldPropertiesAtom, propertiesReadyAtom } from './kintone';
+import { paginationIndexAtom } from './pagination';
 import { resolvedTableColumnsAtom } from './plugin';
+import { type Sorting, sortingAtom } from './sorting';
 
-export type HeaderCell = { label: string; property: kintoneAPI.FieldProperty | null };
+export type HeaderCell = {
+  label: string;
+  property: kintoneAPI.FieldProperty | null;
+  isExternalAppField: boolean;
+  /**
+   * 結合先アプリのフィールドの場合の結合条件ID。
+   * 自アプリのフィールドの場合は undefined。
+   */
+  joinConditionId?: string;
+};
 
 export const headerCellsAtom = atom<HeaderCell[]>((get) => {
   const tableColumns = get(resolvedTableColumnsAtom);
@@ -14,18 +25,63 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
       label: field.fieldCode,
       property: null,
       isExternalAppField: false,
+      joinConditionId: field.joinConditionId || undefined,
     }));
   }
 
-  const cells = tableColumns.map<HeaderCell>(({ appId, fieldCode, displayName }) => {
-    const properties = get(fieldPropertiesAtom(appId));
-    const found = Object.values(properties).find((property) => property.code === fieldCode);
+  const cells = tableColumns.map<HeaderCell>(
+    ({ appId, fieldCode, joinConditionId, displayName, subtableField }) => {
+      const isExternalAppField = !!joinConditionId;
+      const joinId = joinConditionId || undefined;
+      if (subtableField) {
+        return {
+          label: displayName || `${subtableField.subtableLabel} / ${subtableField.fieldLabel}`,
+          property: null,
+          isExternalAppField,
+          joinConditionId: joinId,
+        };
+      }
+      const properties = get(fieldPropertiesAtom(appId));
+      const found = Object.values(properties).find((property) => property.code === fieldCode);
 
-    if (found) {
-      return { label: displayName || found.label, property: found };
+      if (found) {
+        return {
+          label: displayName || found.label,
+          property: found,
+          isExternalAppField,
+          joinConditionId: joinId,
+        };
+      }
+      return {
+        label: displayName || fieldCode,
+        property: null,
+        isExternalAppField,
+        joinConditionId: joinId,
+      };
     }
-    return { label: displayName || fieldCode, property: null };
-  });
+  );
 
   return cells;
 });
+
+export const handleHeaderCellClickAtom = atom(
+  null,
+  (_, set, cell: Pick<HeaderCell, 'label' | 'property' | 'joinConditionId'>) => {
+    const { label, property, joinConditionId } = cell;
+
+    set(paginationIndexAtom, 1);
+    set(sortingAtom, (_sorting) => {
+      const fieldCode = property?.code || label;
+
+      // 同一の結合条件・フィールドを再度クリックした場合のみ昇順・降順を切り替える
+      const isSameColumn =
+        _sorting.field === fieldCode && _sorting.joinConditionId === joinConditionId;
+
+      const order = (
+        isSameColumn ? (_sorting.order === 'desc' ? 'asc' : 'desc') : 'desc'
+      ) as Sorting['order'];
+
+      return { field: fieldCode, order, joinConditionId };
+    });
+  }
+);

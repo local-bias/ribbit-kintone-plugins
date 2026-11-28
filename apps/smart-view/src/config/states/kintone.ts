@@ -1,7 +1,8 @@
 import { getAppId, getFormFields, getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { atom } from '@repo/jotai';
-import { atomFamily, atomWithDefault, loadable } from '@repo/jotai/utils';
+import { atomWithDefault, unwrap } from '@repo/jotai/utils';
 import { eagerAtom } from 'jotai-eager';
+import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID, isDev, isProd } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { joinConditionsAtom } from './plugin';
@@ -21,6 +22,23 @@ export const currentAppIdAtom = atom(() => {
  */
 export const allKintoneAppsAtom = atom<kintoneAPI.App[]>([]);
 
+/**
+ * 結合先アプリとして選択可能なアプリのリスト
+ */
+export const joinableKintoneAppsAtom = eagerAtom((get) => {
+  const currentAppId = get(currentAppIdAtom);
+  const currentApp = String(currentAppId);
+
+  const joinConditions = get(joinConditionsAtom);
+  const selectedApps = joinConditions.map((condition) => condition.dstAppId);
+
+  // 現在のアプリと、既に選択されているアプリを除外
+  const apps = get(allKintoneAppsAtom);
+  return apps.filter((app) => {
+    return app.appId !== currentApp && !selectedApps.includes(app.appId);
+  });
+});
+
 export const kintoneSpacesAtom = atom<kintoneAPI.rest.space.GetSpaceResponse[]>([]);
 
 export const allAppViewsAtom = atomWithDefault<
@@ -37,7 +55,12 @@ export const allAppViewsAtom = atomWithDefault<
   return views;
 });
 
-const privateAllAppViewsErrorMessageAtom = loadable(
+/**
+ * 一覧の取得に失敗した場合のエラーメッセージ。取得中は `null`
+ *
+ * 内側の atom は失敗を捕捉してメッセージに変換するため、reject しない
+ */
+export const allAppViewsErrorMessageAtom = unwrap(
   atom<Promise<string | null>>(async (get) => {
     try {
       await get(allAppViewsAtom);
@@ -60,13 +83,9 @@ const privateAllAppViewsErrorMessageAtom = loadable(
       }
       return t('config.error.appViewsRetrievalFailedError');
     }
-  })
+  }),
+  () => null
 );
-
-export const allAppViewsErrorMessageAtom = atom((get) => {
-  const errorMessage = get(privateAllAppViewsErrorMessageAtom);
-  return errorMessage.state === 'hasData' ? errorMessage.data : null;
-});
 
 export const safeAllAppViewsAtom = atom(async (get) => {
   try {
@@ -111,29 +130,9 @@ export const dstAppFieldsAtom = atomFamily((appId: string) =>
 
     const fields = Object.values(properties);
 
-    const allowedFields: kintoneAPI.FieldPropertyType[] = [
-      'SINGLE_LINE_TEXT',
-      'MULTI_LINE_TEXT',
-      'RICH_TEXT',
-      'CALC',
-      'NUMBER',
-      'DATE',
-      'DATETIME',
-      'TIME',
-      'RECORD_NUMBER',
-      'CREATOR',
-      'MODIFIER',
-      'LINK',
-      'CHECK_BOX',
-      'DROP_DOWN',
-      'MULTI_SELECT',
-      'USER_SELECT',
-      'GROUP_SELECT',
-      'ORGANIZATION_SELECT',
-      'STATUS',
-    ];
+    const notAllowedTypes: kintoneAPI.FieldPropertyType[] = ['REFERENCE_TABLE', 'GROUP'];
 
-    const filteredFields = fields.filter((field) => allowedFields.includes(field.type));
+    const filteredFields = fields.filter((field) => !notAllowedTypes.includes(field.type));
 
     return filteredFields.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
   })

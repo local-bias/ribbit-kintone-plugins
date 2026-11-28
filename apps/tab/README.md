@@ -177,14 +177,17 @@ pnpm --filter tab check-types
 # ユニットテスト
 pnpm --filter tab test
 
-# ローカル開発(JS・CSSの監視ビルドとkintoneへの自動アップロード)
+# ローカルで JS/CSS を配信
 pnpm --filter tab dev
+
+# 開発先への反映（別のターミナルで実行）
+pnpm --filter tab dev:upload
 
 # 本番ビルド(JS・CSS・署名済みZIPの生成)
 pnpm --filter tab build
 ```
 
-`pnpm --filter tab dev` には、リポジトリルートではなく`apps/tab/.env`にkintone環境の接続情報が必要です。
+`pnpm --filter tab dev:upload` には、リポジトリルートではなく`apps/tab/.env`にkintone環境の接続情報が必要です。
 
 ## 🎨 スタイリング方針(重要)
 

@@ -59,7 +59,6 @@ export const updatePluginConfig = atom(null, async (get, set, actionComponent: R
 
     const pluginConfig = get(pluginConfigAtom);
     storePluginConfig(pluginConfig, {
-      callback: () => true,
       flatProperties: ['conditions'],
       debug: true,
     });

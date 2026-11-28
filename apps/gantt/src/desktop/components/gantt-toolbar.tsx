@@ -14,6 +14,7 @@ import {
   ToolbarSeparator,
   ToolbarSpacer,
 } from '@repo/ui';
+import { ganttEdition } from '#edition';
 import { ListChevronsDownUp, ListChevronsUpDown } from 'lucide-react';
 import { type FC, useCallback, useRef } from 'react';
 import { t } from '@/lib/i18n';
@@ -26,6 +27,7 @@ import {
   ganttScaleAtom,
   ganttScrollMaxAtom,
   ganttScrollXAtom,
+  ganttSearchQueryAtom,
   ganttViewDateAtom,
 } from '../public-state';
 
@@ -128,11 +130,13 @@ export const GanttToolbar: FC = () => {
   const [scale, setScale] = useAtom(ganttScaleAtom);
   const [groupBy, setGroupBy] = useAtom(ganttGroupByAtom);
   const [viewDate, setViewDate] = useAtom(ganttViewDateAtom);
+  const [searchQuery, setSearchQuery] = useAtom(ganttSearchQueryAtom);
   const [scrollX, setScrollX] = useAtom(ganttScrollXAtom);
   const scrollMax = useAtomValue(ganttScrollMaxAtom);
   const setDialogOpen = useSetAtom(addTaskDialogOpenAtom);
   const setCollapsedGroups = useSetAtom(collapsedGroupsAtom);
   const allGroupKeys = useAtomValue(allGroupKeysAtom);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const handleToday = () => {
     setViewDate(new Date());
@@ -159,6 +163,11 @@ export const GanttToolbar: FC = () => {
   const handleCollapseAll = useCallback(() => {
     setCollapsedGroups(new Set(allGroupKeys));
   }, [setCollapsedGroups, allGroupKeys]);
+
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+  }, [setSearchQuery]);
 
   return (
     <ToolbarContainer>
@@ -209,7 +218,20 @@ export const GanttToolbar: FC = () => {
       )}
       <ToolbarSearchWrapper>
         <ToolbarSearchIcon>🔍</ToolbarSearchIcon>
-        <ToolbarSearchInput disabled type='text' placeholder={t('desktop.search.placeholder')} />
+        {ganttEdition.features.search ? (
+          <>
+            <ToolbarSearchInput
+              ref={searchInputRef}
+              type='text'
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('desktop.search.placeholder')}
+            />
+            {searchQuery && <ToolbarSearchClear onClick={handleClearSearch}>×</ToolbarSearchClear>}
+          </>
+        ) : (
+          <ToolbarSearchInput disabled type='text' placeholder={t('desktop.search.placeholder')} />
+        )}
       </ToolbarSearchWrapper>
       <ToolbarAddButton onClick={() => setDialogOpen(true)}>
         {t('desktop.toolbar.addTask')}

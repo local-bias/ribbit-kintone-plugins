@@ -349,8 +349,9 @@ deployモード:
 
 - ポート: 5821
 - 証明書ディレクトリ: `~/config/cert`
-- ホットリロード: `plugin dev` コマンド
-- ビルド: `plugin build && plugin zip`
+- ローカル開発: `pnpm --filter tag dev`
+- 開発先への反映: `pnpm --filter tag dev:upload`
+- ビルド: `pnpm --filter tag build`
 
 ## デバッグポイント
 

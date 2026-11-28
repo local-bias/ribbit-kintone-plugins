@@ -1,17 +1,12 @@
-# AGENTS.md
+このプロジェクトは、ブラウザ向けにビルドされた後、kintoneカスタマイズとしてkintoneのウェブページに`script`タグで読み込まれる。
 
-- パッケージ管理はpnpmを使用する。
-- コードはTypeScriptで記述する。
-- コードフォーマットにはbiomeを使用する。
+## CSS
 
-## スキル
+既存のkintoneスタイルと衝突する可能性を考慮する。
 
-詳細なドメイン知識は必要に応じて参照すること。
+## React
 
-| スキル | 内容 |
-|--------|------|
-| `kintone-api` | kintoneグローバル変数・REST API・外部APIのリクエストパターン |
-| `kintone-plugin` | プラグイン構造（設定画面/操作画面）・ストレージ |
-| `react-kintone` | React状態管理（jotai）・スタイリング（emotion）・コンポーネント配置 |
-| `kintone-file-download` | kintone添付ファイルのダウンロード実装 |
-| `kintone-styling` | kintone標準スタイルとの競合対策・スタイリング注意点 |
+- 状態管理はJotaiを使用する。パフォーマンス最適化のため、atom内で定義できるロジックはできる限りatom内で完結させる。また、atomを細分化して、必要な部分だけが再レンダリングされるようにする。
+- propsによるバケツリレーを避け、各コンポーネントが必要なatomを直接使用するようにする。
+- Reactコンポーネントはできる限り細分化し、必要な部分だけが再レンダリングされるようにする。
+- `useLayoutEffect`の使用は禁止。`useEffect`も非推奨で、可能な限りJotaiのatom派生で完結させる。

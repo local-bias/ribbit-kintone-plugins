@@ -4,17 +4,21 @@
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
-    "init": "plugin init && plugin genkey",
-    "build:css-desktop": "pnpm dlx @tailwindcss/cli -i ./src/styles/desktop.css -o ./.plugin/contents/desktop.css --minify",
-    "build:css-config": "pnpm dlx @tailwindcss/cli -i ./src/styles/config.css -o ./.plugin/contents/config.css --minify",
+    "init": "plugin genkey --output .plugin",
+    "build:css-desktop": "tailwindcss -i ./src/styles/desktop.css -o ./.plugin/contents/desktop.css --minify",
+    "build:css-config": "tailwindcss -i ./src/styles/config.css -o ./.plugin/contents/config.css --minify",
     "build:js": "plugin build",
-    "build": "pnpm run build:js && concurrently \"pnpm:build:css-*\" && plugin zip",
-    "standalone": "concurrently \"pnpm:build:*\" && plugin zip --env standalone",
-    "dev:js": "plugin dev",
-    "dev:css-desktop": "pnpm dlx @tailwindcss/cli -i ./src/styles/desktop.css -o ./.plugin/dev/desktop.css --watch",
-    "dev:css-config": "pnpm dlx @tailwindcss/cli -i ./src/styles/config.css -o ./.plugin/dev/config.css --watch",
-    "dev": "concurrently \"pnpm:dev:*\"",
-    "check-types": "tsc --noEmit"
+    "build": "pnpm run build:assets && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin.zip",
+    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-standalone.zip",
+    "dev:js": "mkdir -p .plugin/dev && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir .plugin",
+    "dev:css-desktop": "tailwindcss -i ./src/styles/desktop.css -o ./.plugin/dev/desktop.css --watch=always",
+    "dev:css-config": "tailwindcss -i ./src/styles/config.css -o ./.plugin/dev/config.css --watch=always",
+    "dev": "concurrently \"pnpm:dev:js\" \"pnpm:dev:css-*\"",
+    "check-types": "tsc --noEmit",
+    "build:assets": "pnpm run build:js && concurrently \"pnpm:build:css-*\" && plugin manifest --env prod",
+    "dev:pack": "tsx ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-dev.zip",
+    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=.env --run upload:dev",
+    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip"
   },
   "browser": {
     "path": false
@@ -53,7 +57,7 @@
     "@konomi-app/k2": "catalog:",
     "@repo/k2": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@tailwindcss/cli": "^4.1.18",
+    "@tailwindcss/cli": "catalog:",
     "@types/luxon": "3.7.1",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -63,6 +67,8 @@
     "ts-loader": "^9.5.4",
     "tw-animate-css": "^1.4.0",
     "typescript": "catalog:",
-    "utility-types": "^3.11.0"
+    "utility-types": "^3.11.0",
+    "@kintone/cli": "catalog:",
+    "cross-env": "catalog:"
   }
 }

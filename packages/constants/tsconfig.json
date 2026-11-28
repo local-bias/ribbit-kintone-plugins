@@ -1,8 +1,6 @@
 {
-  "extends": "@repo/typescript-config/base.json",
-  "compilerOptions": {
-    "outDir": "dist"
-  },
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/kintone.json",
   "include": ["src"],
   "exclude": ["node_modules", "dist"]
 }

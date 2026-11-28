@@ -1,19 +1,39 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  // 署名鍵を含み得る旧キャッシュから切り替える。
+  "cacheDir": ".turbo/cache-v2",
   "globalEnv": ["NODE_ENV"],
   "tasks": {
     "dev": {
       "cache": false,
       "persistent": true
     },
+    // `^build` は現状 no-op。packages/* はビルド成果物ではなく exports から
+    // ソース (./src/index.ts) をそのまま公開する方針で、build スクリプトを持つ
+    // パッケージが 1 つも無いため。将来 packages 側をビルド生成物公開に切り替えた
+    // ときにそのまま効くよう、依存関係の宣言として残している。
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".plugin/**", "!.plugin/dev/**"]
+      // 各アプリのビルドは署名付き ZIP を生成するため、キャッシュを無効にする。
+      "cache": false
+    },
+    "build:assets": {
+      "cache": false
     },
     "check-types": {
       "dependsOn": ["^check-types"]
+    },
+    // 同上。packages/* に build スクリプトが無いため実質 no-op。
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    // ルートの tsconfig.json (scripts/**/*.ts) を検査するルートタスク。
+    // ルートパッケージのタスクは `//#` 接頭辞が必須で、`turbo run check-types` では
+    // 起動しないため、呼び出し側で明示的に `check-types:root` を並べる必要がある。
+    "//#check-types:root": {
+      "inputs": ["scripts/**", "tsconfig.json", "package.json"]
     }
   }
 }

@@ -5,11 +5,11 @@ import {
   storePluginConfig,
   updateViews,
 } from '@konomi-app/kintone-utilities';
+import { toast } from '@konomi-app/ui';
 import { atom, handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
 import { saveAsJson } from '@repo/utils';
 import { produce } from 'immer';
 import type { ChangeEvent, ReactNode } from 'react';
-import { toast } from 'sonner';
 import invariant from 'tiny-invariant';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { GUEST_SPACE_ID } from '@/lib/global';
@@ -55,7 +55,7 @@ export const handlePluginConditionDeleteAtom = atom(null, (get, set) => {
   toast.success(t('common.config.toast.onConditionDelete'));
 });
 
-export const updatePluginConfig = atom(null, async (get, set, actionComponent: ReactNode) => {
+export const updatePluginConfig = atom(null, async (get, set, _actionComponent: ReactNode) => {
   try {
     set(handleLoadingStartAtom);
     const pluginConfig = get(pluginConfigAtom);
@@ -99,7 +99,12 @@ export const updatePluginConfig = atom(null, async (get, set, actionComponent: R
       debug: true,
     });
     toast.success(t('common.config.toast.save'), {
-      action: actionComponent,
+      description: 'アプリ設定に戻り、「アプリを更新」ボタンを押すと、設定が反映されます。',
+      action: {
+        label: 'プラグイン一覧へ戻る',
+        onClick: () => history.back(),
+      },
+      duration: 6000,
     });
   } finally {
     set(handleLoadingEndAtom);

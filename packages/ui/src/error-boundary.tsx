@@ -13,6 +13,8 @@ type FallbackComponentProps = FallbackProps & {
 function ErrorFallbackComponent(props: FallbackComponentProps) {
   const { error, resetErrorBoundary, className, config } = props;
   const [loading, setLoading] = useState(false);
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  const errorStack = error instanceof Error ? error.stack : undefined;
 
   const onRetry = () => {
     setLoading(true);
@@ -29,9 +31,7 @@ function ErrorFallbackComponent(props: FallbackComponentProps) {
   return (
     <div className={className}>
       <Alert severity='error'>
-        <AlertTitle title={error instanceof Error ? error.message : '不明なエラー'}>
-          エラーが発生しました
-        </AlertTitle>
+        <AlertTitle title={errorMessage}>エラーが発生しました</AlertTitle>
         <h2>エラー解決のヒント</h2>
         <ol>
           <li>
@@ -62,18 +62,18 @@ function ErrorFallbackComponent(props: FallbackComponentProps) {
             <h3>プラグイン設定を更新</h3>
             <p>
               保存されているプラグイン設定情報が古くなっている可能性があります。以下の手順でプラグイン設定を更新してください。
-              <ul>
-                <li>プラグイン設定画面を開く</li>
-                <li>設定を変更せず、「保存」 ボタンをクリック</li>
-                <li>アプリを更新</li>
-                <li>動作が改善されているか確認</li>
-                <li>-- 動作が改善されない場合は加えて以下の手順 --</li>
-                <li>再度プラグイン設定画面を開き、設定画面右下のリセットボタンをクリック</li>
-                <li>必要な設定を行い、「保存」 ボタンをクリック</li>
-                <li>アプリを更新</li>
-                <li>動作が改善されているか確認</li>
-              </ul>
             </p>
+            <ul>
+              <li>プラグイン設定画面を開く</li>
+              <li>設定を変更せず、「保存」 ボタンをクリック</li>
+              <li>アプリを更新</li>
+              <li>動作が改善されているか確認</li>
+              <li>-- 動作が改善されない場合は加えて以下の手順 --</li>
+              <li>再度プラグイン設定画面を開き、設定画面右下のリセットボタンをクリック</li>
+              <li>必要な設定を行い、「保存」 ボタンをクリック</li>
+              <li>アプリを更新</li>
+              <li>動作が改善されているか確認</li>
+            </ul>
           </li>
           <li>
             <h3>お問い合わせ</h3>
@@ -87,8 +87,8 @@ function ErrorFallbackComponent(props: FallbackComponentProps) {
                     プラグインID: config.id,
                     プラグイン名: config.manifest.base.name.ja,
                     バージョン: config.manifest.base.version,
-                    エラーメッセージ: error instanceof Error ? error.message : '不明なエラー',
-                    エラースタック: error instanceof Error ? error.stack : undefined,
+                    エラーメッセージ: errorMessage,
+                    エラースタック: errorStack,
                     エラー詳細: error,
                   },
                   null,

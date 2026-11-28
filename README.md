@@ -1,36 +1,15 @@
-# 🐸 Ribbit kintone plugins
+# Ribbit kintone plugins (OSS)
 
-## 概要
+このリポジトリは統合開発モノレポから自動同期される公開 OSS ミラーです（全 33 プラグイン、うち 5 製品はデュアルエディション製品の OSS 版: bridge, gantt, kanban, unrelated-lookup, smart-view）。
 
-turborepoを使用して、複数のkintoneプラグインを管理するためのリポジトリです。
-
-## 🍳 インストール
+## インストールと検証
 
 ```bash
 pnpm install
+pnpm release:audit
+pnpm release:build --app apps/gantt --edition oss
 ```
 
-## 🔧 開発
+## ライセンス
 
-```bash
-pnpm dev
-```
-
-### 特定のプラグインを開発する場合
-
-```bash
-pnpx turbo dev --filter=tooltip
-```
-
-## 📦 ビルド
-
-```bash
-pnpm build
-```
-
-各プラグインがビルドされ、`public` ディレクトリに出力されます。
-
-## 📝 メモ
-
-- 開発用のプラグインはローカルサーバーのリソースを参照するため、一度でもご利用のkintoneにプラグインファイルをアップロードしていれば、`.env`ファイルの設定は必須ではありません。
-  - k2からアラートが出ますが、無視しても問題ありません。
+MIT License（[LICENSE](./LICENSE) を参照）

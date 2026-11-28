@@ -4,6 +4,7 @@ import { Alert, AlertTitle, Button } from '@mui/material';
 import { type PropsWithChildren, useState } from 'react';
 import { type FallbackProps, ErrorBoundary as PrimitiveErrorBoundary } from 'react-error-boundary';
 import config from '@/../plugin.config.mjs';
+import { getKintoneErrorMessage } from '../error';
 import { t } from '../i18n';
 import { URL_INQUIRY } from '../statics';
 
@@ -14,6 +15,12 @@ type FallbackComponentProps = FallbackProps & {
 function ErrorFallbackComponent(props: FallbackComponentProps) {
   const { error, resetErrorBoundary, className } = props;
   const [loading, setLoading] = useState(false);
+  // kintone REST APIは`Error`ではなく`{ code, id, message }`形式のプレーンオブジェクトで
+  // rejectされるため、`String(error)`では`[object Object]`になってしまう
+  const errorMessage =
+    (error instanceof Error ? error.message : getKintoneErrorMessage(error)) ||
+    t('common.error.unknownError');
+  const errorStack = error instanceof Error ? error.stack : undefined;
 
   const onRetry = () => {
     setLoading(true);
@@ -30,7 +37,7 @@ function ErrorFallbackComponent(props: FallbackComponentProps) {
   return (
     <div className={className}>
       <Alert severity='error'>
-        <AlertTitle title={error.message}>{t('common.error.occurred')}</AlertTitle>
+        <AlertTitle title={errorMessage}>{t('common.error.occurred')}</AlertTitle>
         <h2>{t('common.error.hints')}</h2>
         <ol>
           <li>
@@ -84,9 +91,8 @@ function ErrorFallbackComponent(props: FallbackComponentProps) {
                     [t('common.error.pluginId')]: config.id,
                     [t('common.error.pluginName')]: config.manifest.base.name.ja,
                     [t('common.error.version')]: config.manifest.base.version,
-                    [t('common.error.errorMessage')]:
-                      error?.message ?? t('common.error.unknownError'),
-                    [t('common.error.errorStack')]: error?.stack,
+                    [t('common.error.errorMessage')]: errorMessage,
+                    [t('common.error.errorStack')]: errorStack,
                     [t('common.error.errorDetails')]: error,
                   },
                   null,

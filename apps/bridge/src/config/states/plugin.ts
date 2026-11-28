@@ -1,4 +1,5 @@
 import { atom, type PrimitiveAtom, type WritableAtom } from '@repo/jotai';
+import type { SetStateAction } from 'react';
 import { restorePluginConfig } from '@/lib/plugin';
 import { usePluginAtoms } from '@/lib/w-plugin';
 import type { PluginConfig } from '@/schema/plugin-config';
@@ -31,30 +32,49 @@ export const {
 
 const commonPropertyStateCache = new Map<string, any>();
 
+type CommonPropertyAtom<K extends keyof PluginConfig['common']> = WritableAtom<
+  PluginConfig['common'][K],
+  [SetStateAction<PluginConfig['common'][K]>],
+  void
+>;
+
 const commonPropertyState = <K extends keyof PluginConfig['common']>(
   key: K
-): WritableAtom<PluginConfig['common'][K], [PluginConfig['common'][K]], void> => {
+): CommonPropertyAtom<K> => {
   if (commonPropertyStateCache.has(key)) {
     return commonPropertyStateCache.get(key)!;
   }
   const a = atom(
     (get) => get(pluginConfigAtom).common[key],
-    (get, set, newValue: PluginConfig['common'][K]) => {
+    (_get, set, newValue: SetStateAction<PluginConfig['common'][K]>) => {
       set(pluginConfigAtom, (current) => ({
         ...current,
         common: {
           ...current.common,
-          [key]: newValue,
+          // `PrimitiveAtom` として公開しているため、更新関数を渡された場合は
+          // 現在の値へ適用する(そのまま格納すると値が関数になってしまう)
+          [key]:
+            typeof newValue === 'function'
+              ? (newValue as (prev: PluginConfig['common'][K]) => PluginConfig['common'][K])(
+                  current.common[key]
+                )
+              : newValue,
         },
       }));
     }
   );
   commonPropertyStateCache.set(key, a as any);
-  return a as WritableAtom<PluginConfig['common'][K], [PluginConfig['common'][K]], void>;
+  return a as CommonPropertyAtom<K>;
 };
 
 export const getCommonPropertyState = <T extends keyof PluginConfig['common']>(property: T) =>
   commonPropertyState(property) as PrimitiveAtom<PluginConfig['common'][T]>;
+
+export const isBulkBridgeEnabledAtom = getCommonPropertyState('isBulkBridgeEnabled');
+export const isBulkBridgeUserControlEnabledAtom = getCommonPropertyState(
+  'isBulkBridgeUserControlEnabled'
+);
+export const bulkBridgeUsersAtom = getCommonPropertyState('bulkBridgeUsers');
 
 export const dstAppIdAtom = getConditionPropertyAtom('dstAppId');
 export const dstSpaceIdAtom = getConditionPropertyAtom('dstSpaceId');

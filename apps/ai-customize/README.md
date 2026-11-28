@@ -53,5 +53,9 @@ kintone.events.on('app.record.create.show', (event) => {
 pnpm test          # 単体テスト + 起動処理の結合テスト
 pnpm check-types   # 型チェック
 pnpm build:js      # desktop.js / config.js のビルド
-pnpm run init      # 初回のみ: 署名鍵(.plugin/private.ppk)の生成。プラグインIDが決まるため、リリース担当者が行う
+pnpm run init      # ローカル HTTPS 証明書の準備
+pnpm dev           # ローカルで JS/CSS を配信
+pnpm dev:upload    # アプリの .env を使って開発用 ZIP を反映
 ```
+
+署名鍵は[リポジトリの開発手順](../../README.md#-開発)を参照してください。

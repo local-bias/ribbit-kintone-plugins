@@ -185,8 +185,16 @@ describe('永続化ガードの共有', () => {
     const guard = createPersistenceGuard();
     const idbStoreA = createIdbStore({ dbName: 'test-db-shared', storeName: 'a' });
     const idbStoreB = createIdbStore({ dbName: 'test-db-shared', storeName: 'b' });
-    const cacheA = createRecordCache({ idbStore: idbStoreA, keyPrefix: 'a', persistenceGuard: guard });
-    const cacheB = createRecordCache({ idbStore: idbStoreB, keyPrefix: 'b', persistenceGuard: guard });
+    const cacheA = createRecordCache({
+      idbStore: idbStoreA,
+      keyPrefix: 'a',
+      persistenceGuard: guard,
+    });
+    const cacheB = createRecordCache({
+      idbStore: idbStoreB,
+      keyPrefix: 'b',
+      persistenceGuard: guard,
+    });
 
     cacheA.disablePersistence();
 

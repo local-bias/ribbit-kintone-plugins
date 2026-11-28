@@ -1,8 +1,8 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
+import { toast } from '@konomi-app/ui';
 import { Skeleton } from '@mui/material';
 import { useAtom, useAtomValue } from '@repo/jotai';
+import { BundledSidebar } from '@repo/kintone-react';
 import { type FC, Suspense, useCallback } from 'react';
-import { toast } from 'sonner';
 import { customViewsAtom } from '@/config/states/kintone';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

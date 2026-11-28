@@ -5,9 +5,12 @@ import {
   LatestPluginConditionSchema,
   type PluginCondition,
   type PluginConfig,
+  type PluginExtractedInput,
+  type PluginFormatRule,
   type PluginJoinCondition,
   type PluginViewField,
 } from '@/schema/plugin-config';
+import { smartViewEdition } from '#edition';
 import { PLUGIN_ID } from './global';
 
 export const validatePluginCondition = (condition: unknown): boolean => {
@@ -19,11 +22,15 @@ export const validatePluginCondition = (condition: unknown): boolean => {
   }
 };
 
+type LegacyFormatRule = Record<string, unknown>;
+
+type LegacyFormatRulesCondition = { formatRules: LegacyFormatRule[] };
+
 /**
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 15,
+  version: 27,
   conditions: [getNewCondition()],
 });
 
@@ -52,7 +59,7 @@ export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
             isEditable: condition.editable ?? true,
             isDeletable: condition.deletable ?? true,
             isSortable: condition.sortable ?? true,
-            paginationChunk: condition.paginationChunk ?? 100,
+            paginationChunk: condition.paginationChunk ?? smartViewEdition.defaultPaginationChunk,
             isPaginationChunkControlShown: condition.enablesPaginationChunkControl ?? false,
             isCaseSensitive: !(condition.ignoresLetterCase ?? true),
             isKatakanaSensitive: !(condition.ignoresKatakana ?? true),
@@ -184,7 +191,9 @@ export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
         return migrateConfig({
           version: 15,
           conditions: config.conditions.map((condition) => {
-            const { isCsvDownloadButtonHidden, ...rest } = condition as any;
+            const { isCsvDownloadButtonHidden, ...rest } = condition as typeof condition & {
+              isCsvDownloadButtonHidden: boolean;
+            };
             return {
               ...rest,
               isCsvExportEnabled: !isCsvDownloadButtonHidden,
@@ -192,7 +201,196 @@ export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
           }),
         });
       }
-      case 15:
+      case 15: {
+        return migrateConfig({
+          version: 16,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            frozenFieldCount: 0,
+            formatRules: [],
+          })),
+        });
+      }
+      case 16: {
+        return migrateConfig({
+          version: 17,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            formatRules: (
+              condition as typeof condition & LegacyFormatRulesCondition
+            ).formatRules.map((rule) => ({
+              ...rule,
+              dateValueType: 'fixed',
+              dateValue: '',
+              dateRelativeValue: '0',
+              dateRelativeUnit: 'day',
+              datePreset: 'today',
+            })),
+          })),
+        });
+      }
+      case 17: {
+        const NO_VALUE_TYPES = new Set(['always', 'empty', 'full']);
+        const GENERAL_VALUE_TYPES = new Set([
+          'equal',
+          'notEqual',
+          'greaterOrEqual',
+          'greater',
+          'lessOrEqual',
+          'less',
+          'includes',
+          'notIncludes',
+        ]);
+        const DATE_CONDITION_TYPES = new Set([
+          'dateEqual',
+          'dateNotEqual',
+          'dateBefore',
+          'dateBeforeOrEqual',
+          'dateAfter',
+          'dateAfterOrEqual',
+        ]);
+
+        return migrateConfig({
+          version: 18,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            formatRules: (
+              condition as typeof condition & LegacyFormatRulesCondition
+            ).formatRules.map((rule) => {
+              const {
+                conditionType,
+                conditionValue,
+                dateValueType,
+                dateValue,
+                dateRelativeValue,
+                dateRelativeUnit,
+                datePreset,
+                ...rest
+              } = rule;
+              const conditionTypeText = typeof conditionType === 'string' ? conditionType : '';
+
+              let conditionObj: Record<string, unknown>;
+              if (NO_VALUE_TYPES.has(conditionTypeText)) {
+                conditionObj = { conditionType: conditionTypeText };
+              } else if (GENERAL_VALUE_TYPES.has(conditionTypeText)) {
+                conditionObj = { conditionType: conditionTypeText, conditionValue };
+              } else if (DATE_CONDITION_TYPES.has(conditionTypeText)) {
+                conditionObj = {
+                  conditionType: conditionTypeText,
+                  dateValueType,
+                  dateValue,
+                  dateRelativeValue,
+                  dateRelativeUnit,
+                  datePreset,
+                };
+              } else {
+                // selectIncludes, selectNotIncludes
+                conditionObj = { conditionType: conditionTypeText, conditionValue };
+              }
+
+              return { ...rest, condition: conditionObj };
+            }),
+          })),
+        } as AnyPluginConfig);
+      }
+      case 18: {
+        return migrateConfig({
+          version: 19,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            viewFields: condition.viewFields.map((field) => ({
+              ...field,
+              isEditOnly: false,
+            })),
+            isInlineCellEditingEnabled: true,
+            isCsvDownloaderControlEnabled: false,
+            csvDownloaders: [{ type: 'user', code: '' }],
+          })),
+        });
+      }
+      case 19: {
+        return migrateConfig({
+          version: 20,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            isHebonSensitive: false,
+          })),
+        });
+      }
+      case 20: {
+        return migrateConfig({
+          version: 21,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            editMode: 'simple',
+          })),
+        });
+      }
+      case 21: {
+        return migrateConfig({
+          version: 22,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            isRecordCreateReplaced: false,
+          })),
+        });
+      }
+      case 22: {
+        return migrateConfig({
+          version: 23,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            defaultTableDensity: 'default',
+            isTableDensityControlShown: true,
+          })),
+        });
+      }
+      case 23: {
+        return migrateConfig({
+          version: 24,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            extractedInputs: condition.extractedInputs.map((input) => ({
+              ...input,
+              defaultValueType: 'none',
+              defaultStaticValue: '',
+              defaultStaticValues: [],
+              defaultRelativeAmount: 0,
+              defaultRelativeUnit: 'month',
+            })),
+          })),
+        });
+      }
+      case 24: {
+        return migrateConfig({
+          version: 25,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            isRecordCacheEnabled: false,
+          })),
+        });
+      }
+      case 25: {
+        return migrateConfig({
+          version: 26,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            extractedInputs: condition.extractedInputs.map((input) => ({
+              ...input,
+              joinConditionId: null,
+            })),
+          })),
+        });
+      }
+      case 26: {
+        return migrateConfig({
+          version: 27,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            isHiddenUntilSearched: false,
+          })),
+        });
+      }
       default:
         return config;
     }
@@ -201,7 +399,8 @@ export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
     throw new Error(
       `プラグイン設定のマイグレーションに失敗しました: ${
         error instanceof Error ? error.message : String(error)
-      }`
+      }`,
+      { cause: error }
     );
   }
 };
@@ -246,11 +445,23 @@ export const getNewJoinCondition = (): PluginJoinCondition => ({
   dstKeyFieldCode: '',
 });
 
+export const getNewExtractedInput = (): PluginExtractedInput => ({
+  type: 'text',
+  fieldCode: '',
+  joinConditionId: null,
+  defaultValueType: 'none',
+  defaultStaticValue: '',
+  defaultStaticValues: [],
+  defaultRelativeAmount: 0,
+  defaultRelativeUnit: 'month',
+});
+
 export const getNewViewField = (): PluginViewField => ({
   id: nanoid(),
   fieldCode: '',
   width: 0,
   isEditable: true,
+  isEditOnly: false,
   joinConditionId: null,
   displayName: null,
   nowrap: false,
@@ -261,10 +472,14 @@ export const getNewCondition = (): PluginCondition => ({
   id: nanoid(),
   viewId: '',
   viewFields: [getNewViewField()],
-  extractedInputs: [{ type: 'text', fieldCode: '' }],
+  extractedInputs: [getNewExtractedInput()],
   joinConditions: [getNewJoinCondition()],
   isCsvExportEnabled: true,
+  isCsvDownloaderControlEnabled: false,
+  csvDownloaders: [{ type: 'user', code: '' }],
   isEditable: true,
+  editMode: 'simple',
+  isInlineCellEditingEnabled: true,
   isEditorControlEnabled: false,
   editors: [{ type: 'user', code: '' }],
   isDeletable: true,
@@ -275,16 +490,47 @@ export const getNewCondition = (): PluginCondition => ({
   bulkUpdaters: [{ type: 'user', code: '' }],
   isViewSortConditionEnabled: true,
   isSortable: true,
-  paginationChunk: 100,
+  paginationChunk: smartViewEdition.defaultPaginationChunk,
   isPaginationChunkControlShown: false,
   isCaseSensitive: false,
   isKatakanaSensitive: false,
   isZenkakuEisujiSensitive: false,
   isHankakuKatakanaSensitive: false,
+  isHebonSensitive: false,
   isCursorAPIEnabled: true,
   isOpenInNewTab: false,
   viewType: 'table',
   isViewTypeControlEnabled: false,
+  defaultTableDensity: 'default',
+  isTableDensityControlShown: true,
   isAllFieldsSearchEnabled: false,
   isViewFieldsControlEnabled: false,
+  frozenFieldCount: 0,
+  formatRules: [],
+  isRecordCreateReplaced: false,
+  // 新規作成時のみ既定で有効にする。マイグレーション(case 24)は既存挙動を変えないためfalseのまま
+  isRecordCacheEnabled: true,
+  isHiddenUntilSearched: false,
 });
+
+export const getNewFormatRule = (): PluginFormatRule => ({
+  id: nanoid(),
+  fieldCode: '',
+  condition: { conditionType: 'always' },
+  targetType: 'row',
+  targetFieldCode: '',
+  backgroundColor: '#ffffff',
+  fontColor: '#000000',
+});
+
+/**
+ * 条件付き書式の適用先として使用する特殊な固定値。
+ * ファイルアイコン（詳細リンク）列（先頭列）を対象とする。
+ */
+export const TARGET_FILE_ICON = '__file_icon__';
+
+/**
+ * 条件付き書式の適用先として使用する特殊な固定値。
+ * 編集・削除アイコン列（最終列）を対象とする。
+ */
+export const TARGET_EDIT_DELETE_ICON = '__edit_delete_icon__';

@@ -20,6 +20,9 @@ export const usePluginStorage = () => {
           return;
         }
         const [file] = Array.from(files);
+        if (!file) {
+          return;
+        }
         const fileEvent = await onFileLoad(file);
         const text = (fileEvent.target?.result ?? '') as string;
         setStorage(migrateConfig(JSON.parse(text)));

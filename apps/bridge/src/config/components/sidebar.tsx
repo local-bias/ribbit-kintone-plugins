@@ -1,6 +1,6 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
 import { toast } from '@konomi-app/ui';
 import { useAtom, useAtomValue } from '@repo/jotai';
+import { BundledSidebar } from '@repo/kintone-react';
 import { useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -53,7 +53,7 @@ function Sidebar() {
           toast.success(t('common.config.sidebar.context.onPaste'));
           return null;
         },
-        onPasteValidation: (condition) => true, // WIP
+        onPasteValidation: (_condition) => true, // WIP
         onPasteValidationError: () => {
           toast.error(t('common.config.sidebar.context.onPasteFailure'));
         },

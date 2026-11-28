@@ -6,9 +6,11 @@ import { pluginConditionAtom } from './plugin';
 /**
  * 画面上で表示するフィールドの配列
  * ユーザーが変更した場合はその値を、そうでない場合はプラグイン設定のviewFieldsを返す
+ * isEditOnly: true のフィールドは一覧に表示しないため除外する
  */
 export const visibleFieldsAtom = atomWithDefault<PluginViewField[]>((get) => {
-  return get(pluginConditionAtom)?.viewFields ?? [];
+  const viewFields = get(pluginConditionAtom)?.viewFields ?? [];
+  return viewFields.filter((f) => !f.isEditOnly);
 });
 
 /**

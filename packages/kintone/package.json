@@ -1,0 +1,8 @@
+{
+  "name": "@repo/kintone",
+  "version": "1.0.0",
+  "description": "kintone utility functions for plugin development",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {}
+}

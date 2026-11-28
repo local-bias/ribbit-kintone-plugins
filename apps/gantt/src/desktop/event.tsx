@@ -8,15 +8,21 @@ import { store } from '@repo/jotai';
 import { createRoot, type Root } from 'react-dom/client';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { getCategoryFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
+import { getGanttRecordFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
+import { ganttEdition } from '#edition';
 import GanttApp from './app';
+import {
+  applyGanttInlineCreateInitialValues,
+  isGanttInlineCreatePage,
+  postGanttInlineCreateSubmitSuccess,
+} from './inline-create';
 import {
   currentConditionAtom,
   ganttAppIdAtom,
   ganttFormFieldsAtom,
-  ganttLoadingAtom,
   ganttRecordsAtom,
   ganttScaleAtom,
+  isRecordLoadedAtom,
   pluginConditionsAtom,
 } from './public-state';
 
@@ -33,7 +39,6 @@ manager.add(['app.record.index.show'], async (event) => {
 
   store.set(currentConditionAtom, targetCondition);
   store.set(ganttScaleAtom, targetCondition.defaultScale);
-  store.set(ganttLoadingAtom, true);
   store.set(ganttAppIdAtom, event.appId);
 
   const rootElement =
@@ -52,19 +57,21 @@ manager.add(['app.record.index.show'], async (event) => {
     cachedRoot = root;
   }
 
+  const auth = await store.get(ganttEdition.authAtom);
+
+  if (!auth.authorized) {
+    root.render(
+      <div style={{ padding: '20px', color: 'red' }}>
+        {auth.errorMessage || 'Authentication failed'}
+      </div>
+    );
+    return event;
+  }
+
   root.render(<GanttApp />);
 
   try {
-    const fields = [
-      targetCondition.titleFieldCode,
-      targetCondition.startDateFieldCode,
-      targetCondition.endDateFieldCode,
-      targetCondition.assigneeFieldCode,
-      ...getCategoryFieldCodes(targetCondition),
-      targetCondition.progressFieldCode,
-      targetCondition.categorySortFieldCode,
-      ...targetCondition.tooltipFieldCodes,
-    ].filter(Boolean);
+    const fields = getGanttRecordFieldCodes(targetCondition);
 
     const condition = getQueryCondition() ?? undefined;
 
@@ -92,7 +99,7 @@ manager.add(['app.record.index.show'], async (event) => {
   } catch (error) {
     console.error('[gantt] Failed to fetch records:', error);
   } finally {
-    store.set(ganttLoadingAtom, false);
+    store.set(isRecordLoadedAtom, true);
   }
 
   return event;
@@ -113,6 +120,17 @@ if (new URLSearchParams(location.search).has(INLINE_EDIT_PARAM)) {
   // キャンセル時は詳細画面に遷移するため、detail.show で検知して閉じる
   manager.add(['app.record.detail.show'], (event) => {
     window.parent.postMessage({ type: 'gantt-edit-cancelled' }, location.origin);
+    return event;
+  });
+}
+
+if (isGanttInlineCreatePage()) {
+  manager.add(['app.record.create.show'], (event) => {
+    return applyGanttInlineCreateInitialValues(event);
+  });
+
+  manager.add(['app.record.create.submit.success'], (event) => {
+    postGanttInlineCreateSubmitSuccess();
     return event;
   });
 }

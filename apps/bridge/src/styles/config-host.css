@@ -1,0 +1,7 @@
+/*!
+ * マニフェストで kintone の設定画面（外側の document）に読み込まれる CSS。
+ *
+ * 設定画面は Shadow Root の中に描画し、Tailwind などのスタイルは config.js から Shadow Root に入れる
+ * （src/styles/config.css を ?inline で読み込む）。外側のページのスタイルを変えないよう、ここには何も書かない。
+ * マニフェストと CDN の構成を変えずに済むよう、ファイルだけを残している。
+ */

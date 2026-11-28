@@ -1,4 +1,5 @@
 import { atom } from '@repo/jotai';
+import { smartViewEdition } from '#edition';
 
 export const paginationIndexAtom = atom(1);
 
@@ -6,4 +7,4 @@ export const handlePaginationIndexChangeAtom = atom(null, (_, set, __: unknown, 
   set(paginationIndexAtom, index);
 });
 
-export const paginationChunkAtom = atom(100);
+export const paginationChunkAtom = atom(smartViewEdition.defaultPaginationChunk);

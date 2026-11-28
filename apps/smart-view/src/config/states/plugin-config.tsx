@@ -5,10 +5,9 @@ import {
   storePluginConfig,
   updateViews,
 } from '@konomi-app/kintone-utilities';
-import { Button } from '@mui/material';
+import { toast } from '@konomi-app/ui';
 import { atom } from '@repo/jotai';
 import { produce } from 'immer';
-import { enqueueSnackbar } from 'notistack';
 import type { ChangeEvent } from 'react';
 import invariant from 'tiny-invariant';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
@@ -61,27 +60,13 @@ export const updatePluginConfigAtom = atom(null, async (get, set) => {
     }
 
     storePluginConfig(storage!, {
-      callback: () => true,
       flatProperties: ['conditions'],
     });
+    const backToPluginList = { label: 'プラグイン一覧に戻る', onClick: () => history.back() };
     if (warning) {
-      enqueueSnackbar(warning, {
-        variant: 'warning',
-        action: (
-          <Button color='inherit' size='small' variant='outlined' onClick={() => history.back()}>
-            プラグイン一覧に戻る
-          </Button>
-        ),
-      });
+      toast.warning(warning, { action: backToPluginList });
     } else {
-      enqueueSnackbar('設定を保存しました', {
-        variant: 'success',
-        action: (
-          <Button color='inherit' size='small' variant='outlined' onClick={() => history.back()}>
-            プラグイン一覧に戻る
-          </Button>
-        ),
-      });
+      toast.success('設定を保存しました', { action: backToPluginList });
     }
   } finally {
     set(loadingCountAtom, (c) => c - 1);
@@ -99,9 +84,9 @@ export const importPluginConfigAtom = atom(
       const fileEvent = await onFileLoad(file!);
       const text = (fileEvent.target?.result ?? '') as string;
       set(pluginConfigAtom, migrateConfig(JSON.parse(text)));
-      enqueueSnackbar(t('config.toast.import'), { variant: 'success' });
+      toast.success(t('config.toast.import'));
     } catch (error) {
-      enqueueSnackbar(t('config.error.import'), { variant: 'error' });
+      toast.error(t('config.error.import'));
       throw error;
     } finally {
       set(loadingCountAtom, (c) => c - 1);
@@ -123,9 +108,9 @@ export const exportPluginConfigAtom = atom(null, (get, set) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    enqueueSnackbar(t('config.toast.export'), { variant: 'success' });
+    toast.success(t('config.toast.export'));
   } catch (error) {
-    enqueueSnackbar(t('config.error.export'), { variant: 'error' });
+    toast.error(t('config.error.export'));
     throw error;
   } finally {
     set(loadingCountAtom, (c) => c - 1);

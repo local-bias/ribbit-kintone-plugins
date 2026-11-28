@@ -59,7 +59,7 @@ export function createChartData(params: {
       .sort((a, b) => b.value - a.value)
       .map((item, i) => ({
         ...item,
-        color: CHART_COLORS[i % CHART_COLORS.length],
+        color: CHART_COLORS[i % CHART_COLORS.length] ?? '',
       })),
   };
 }

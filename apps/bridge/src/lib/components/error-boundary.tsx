@@ -13,6 +13,8 @@ const Component: FC<FallbackProps & { className?: string }> = ({
   resetErrorBoundary,
 }) => {
   const [loading, setLoading] = useState(false);
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  const errorStack = error instanceof Error ? error.stack : undefined;
 
   const onRetry = () => {
     setLoading(true);
@@ -29,7 +31,7 @@ const Component: FC<FallbackProps & { className?: string }> = ({
   return (
     <div className={className}>
       <Alert severity='error'>
-        <AlertTitle title={error.message}>エラーが発生しました</AlertTitle>
+        <AlertTitle title={errorMessage}>エラーが発生しました</AlertTitle>
         <h2>解決方法</h2>
         <ol>
           <li>
@@ -76,8 +78,8 @@ const Component: FC<FallbackProps & { className?: string }> = ({
                     プラグインID: config.id,
                     プラグイン名: config.manifest.base.name.ja,
                     バージョン: config.manifest.base.version,
-                    エラーメッセージ: error?.message ?? '不明なエラー ',
-                    エラースタック: error?.stack,
+                    エラーメッセージ: errorMessage,
+                    エラースタック: errorStack,
                     エラー詳細: error,
                   },
                   null,

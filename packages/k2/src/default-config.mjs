@@ -9,27 +9,9 @@ export const manifestBase = /** @type { const } */ ({
   manifest_version: 1,
   type: 'APP',
   icon: 'icon.png',
-  homepage_url: {
-    ja: hp,
-    en: hp,
-    zh: hp,
-    'zh-TW': hp,
-    es: hp,
-    'pt-BR': hp,
-    th: hp,
-  },
-  desktop: {
-    js: [`${cdn}/common/desktop.js`],
-    css: [`${cdn}/common/desktop.css`],
-  },
-  mobile: {
-    js: [`${cdn}/common/desktop.js`],
-    css: [`${cdn}/common/desktop.css`],
-  },
+  homepage_url: { ja: hp, en: hp, zh: hp, 'zh-TW': hp, es: hp, 'pt-BR': hp, th: hp },
   config: {
     html: 'config.html',
-    js: [`${cdn}/common/config.js`],
-    css: [`${cdn}/common/config.css`],
     required_params: [],
   },
 });
@@ -49,16 +31,16 @@ export const defaultStandalone = {
 export function createProdManifest(key) {
   return {
     desktop: {
-      js: [`${cdn}/${key}/desktop.js`],
-      css: [`${cdn}/${key}/desktop.css`],
+      js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+      css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
     },
     mobile: {
-      js: [`${cdn}/${key}/desktop.js`],
-      css: [`${cdn}/${key}/desktop.css`],
+      js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+      css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
     },
     config: {
-      js: [`${cdn}/${key}/config.js`],
-      css: [`${cdn}/${key}/config.css`],
+      js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+      css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
     },
   };
 }
@@ -72,49 +54,31 @@ export function defineConfig(key) {
     id: `ribbit-kintone-plugin-${key}`,
     pluginReleasePageUrl,
     lint: {
-      build: false,
+      build: true,
     },
     manifest: {
       base: /** @satisfies { Partial<Plugin.Meta.Config["manifest"]["base"]> } */ ({
         manifest_version: 1,
         type: 'APP',
         icon: 'icon.png',
-        homepage_url: {
-          ja: hp,
-          en: hp,
-          zh: hp,
-          'zh-TW': hp,
-          es: hp,
-          'pt-BR': hp,
-          th: hp,
-        },
-        desktop: {
-          js: [`${cdn}/common/desktop.js`],
-          css: [`${cdn}/common/desktop.css`],
-        },
-        mobile: {
-          js: [`${cdn}/common/desktop.js`],
-          css: [`${cdn}/common/desktop.css`],
-        },
+        homepage_url: { ja: hp, en: hp, zh: hp, 'zh-TW': hp, es: hp, 'pt-BR': hp, th: hp },
         config: {
           html: 'config.html',
-          js: [`${cdn}/common/config.js`],
-          css: [`${cdn}/common/config.css`],
           required_params: [],
         },
       }),
       prod: {
         desktop: {
-          js: [`${cdn}/${key}/desktop.js`],
-          css: [`${cdn}/${key}/desktop.css`],
+          js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+          css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
         },
         mobile: {
-          js: [`${cdn}/${key}/desktop.js`],
-          css: [`${cdn}/${key}/desktop.css`],
+          js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+          css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
         },
         config: {
-          js: [`${cdn}/${key}/config.js`],
-          css: [`${cdn}/${key}/config.css`],
+          js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+          css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
         },
       },
       standalone: {

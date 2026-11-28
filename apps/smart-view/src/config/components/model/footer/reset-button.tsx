@@ -1,3 +1,4 @@
+import { toast } from '@konomi-app/ui';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import {
   Button,
@@ -10,14 +11,12 @@ import {
   Tooltip,
 } from '@mui/material';
 import { useAtomCallback } from '@repo/jotai/utils';
-import { useSnackbar } from 'notistack';
 import { type FC, useCallback, useState } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';
 import { pluginConfigAtom } from '../../../states/plugin';
 
 const Component: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
   const [open, setOpen] = useState<boolean>(false);
 
   const onIconButtonClick = useCallback(() => {
@@ -25,10 +24,10 @@ const Component: FC = () => {
   }, []);
 
   const onDecisionButtonClick = useAtomCallback(
-    useCallback((get, set) => {
+    useCallback((_get, set) => {
       set(pluginConfigAtom, createConfig());
       setOpen(false);
-      enqueueSnackbar(t('common.config.resetSuccess'), { variant: 'success' });
+      toast.success(t('common.config.resetSuccess'));
     }, [])
   );
 
@@ -61,5 +60,4 @@ const Component: FC = () => {
   );
 };
 
-// React 19: Component will be automatically optimized by React Compiler
 export default Component;

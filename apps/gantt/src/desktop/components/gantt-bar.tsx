@@ -1,8 +1,8 @@
 import { useDndMonitor, useDraggable } from '@dnd-kit/core';
 import styled from '@emotion/styled';
-import { getFieldValueAsString } from '@konomi-app/kintone-utilities';
+import { getFieldValueAsString, isMobile } from '@konomi-app/kintone-utilities';
 import { Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { type FC, useCallback, useState } from 'react';
 import { t } from '@/lib/i18n';
 import type { GanttScale } from '@/schema/plugin-config';
@@ -12,7 +12,12 @@ import {
   type GanttTask,
   TASK_ROW_HEIGHT,
 } from '../hooks/use-gantt-layout';
-import { currentConditionAtom, ganttFormFieldsAtom, ganttScaleAtom } from '../public-state';
+import {
+  currentConditionAtom,
+  ganttFormFieldsAtom,
+  ganttScaleAtom,
+  hoveredTaskIdAtom,
+} from '../public-state';
 import { TaskContextMenu } from './task-context-menu';
 
 const BAR_HEIGHT = 22;
@@ -79,8 +84,8 @@ const ResizeHandle = styled.div<{ side: 'left' | 'right' }>`
     background-color: rgba(0, 0, 0, 0.3);
   }
 
-  ${BarWrapper}:hover &,
-  ${BarWrapper}[data-resizing] & {
+  .gantt-bar-wrapper:hover &,
+  .gantt-bar-wrapper[data-resizing] & {
     opacity: 1;
   }
 `;
@@ -154,10 +159,11 @@ const BarLabel = styled.div`
 `;
 
 function getColor(colorValue: string, colorMap: Map<string, string>): string {
+  const fallbackColor = COLOR_PALETTE[0] ?? '#4285F4';
   if (!colorValue) {
-    return COLOR_PALETTE[0]!;
+    return fallbackColor;
   }
-  return colorMap.get(colorValue) ?? COLOR_PALETTE[0]!;
+  return colorMap.get(colorValue) ?? fallbackColor;
 }
 
 function formatDate(date: Date): string {
@@ -214,6 +220,7 @@ export const GanttBar: FC<GanttBarProps> = ({ task, left, width, colorMap }) => 
   const scale = useAtomValue(ganttScaleAtom);
   const condition = useAtomValue(currentConditionAtom);
   const formFields = useAtomValue(ganttFormFieldsAtom);
+  const setHoveredTaskId = useSetAtom(hoveredTaskIdAtom);
 
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `bar-${task.id}`,
@@ -306,10 +313,10 @@ export const GanttBar: FC<GanttBarProps> = ({ task, left, width, colorMap }) => 
       {condition &&
         condition.tooltipFieldCodes.length > 0 &&
         condition.tooltipFieldCodes.map((fieldCode) => {
-          if (!fieldCode || !task.record || !task.record[fieldCode]) {
+          if (!fieldCode || !task.record?.[fieldCode]) {
             return null;
           }
-          const fieldValue = getFieldValueAsString(task.record![fieldCode]);
+          const fieldValue = getFieldValueAsString(task.record[fieldCode]);
           if (!fieldValue) {
             return null;
           }
@@ -326,10 +333,18 @@ export const GanttBar: FC<GanttBarProps> = ({ task, left, width, colorMap }) => 
 
   const handleDoubleClick = useCallback(() => {
     if (task.id) {
-      const url = `${location.pathname}show#record=${task.id}`;
+      const url = `${location.pathname}show${isMobile() ? '?' : '#'}record=${task.id}`;
       window.open(url, '_blank');
     }
   }, [task.id]);
+
+  const handleMouseEnter = useCallback(() => {
+    setHoveredTaskId(task.id || null);
+  }, [setHoveredTaskId, task.id]);
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredTaskId(null);
+  }, [setHoveredTaskId]);
 
   return (
     <TaskContextMenu task={task}>
@@ -337,7 +352,10 @@ export const GanttBar: FC<GanttBarProps> = ({ task, left, width, colorMap }) => 
         <BarWrapper
           left={visualLeft}
           width={visualWidth}
+          className='gantt-bar-wrapper'
           {...(isResizing ? { 'data-resizing': '' } : {})}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
         >
           <BarContainer
             ref={setNodeRef}

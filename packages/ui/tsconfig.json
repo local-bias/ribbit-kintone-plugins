@@ -1,14 +1,8 @@
 {
-  "extends": "@repo/typescript-config/react-library.json",
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/kintone.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": ["es2023", "DOM", "DOM.Iterable"],
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-    "rootDir": "./src",
-    "outDir": "./dist"
+    "paths": { "@/*": ["./src/*"] }
   },
   "files": ["./node_modules/@konomi-app/k2/types.d.ts"],
   "include": ["src"],

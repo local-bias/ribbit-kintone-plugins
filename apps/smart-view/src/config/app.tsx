@@ -1,19 +1,20 @@
+import { LoaderWithLabel } from '@konomi-app/ui-react';
+import { Provider } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider, store } from '@repo/jotai';
-import { SnackbarProvider } from 'notistack';
+} from '@repo/kintone-react';
 import { type FC, Suspense } from 'react';
+import { smartViewEdition } from '#edition';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { ThemeProvider } from '@/lib/components/theme-provider';
 import { t } from '@/lib/i18n';
 import { URL_PROMOTION } from '@/lib/statics';
+import { store } from '@/lib/store';
 import Footer from './components/model/footer';
 import Form from './components/model/form';
 import Sidebar from './components/sidebar';
@@ -29,7 +30,7 @@ const Component: FC = () => {
           <Form />
         </PluginErrorBoundary>
       </PluginContent>
-      <PluginBanner url='https://promotion.konomi.app/kintone-plugin/sidebar' />
+      <PluginBanner url={smartViewEdition.bannerUrl} />
       <Footer />
     </>
   );
@@ -42,16 +43,11 @@ const Container: FC = () => (
         <PluginErrorBoundary>
           <PluginConfigProvider config={config}>
             <Notification />
-            <SnackbarProvider
-              maxSnack={1}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-              <Suspense fallback={<LoaderWithLabel label={t('config.app.config.loading')} />}>
-                <PluginLayout>
-                  <Component />
-                </PluginLayout>
-              </Suspense>
-            </SnackbarProvider>
+            <Suspense fallback={<LoaderWithLabel label={t('config.app.config.loading')} />}>
+              <PluginLayout>
+                <Component />
+              </PluginLayout>
+            </Suspense>
           </PluginConfigProvider>
         </PluginErrorBoundary>
       </ThemeProvider>

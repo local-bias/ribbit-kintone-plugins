@@ -106,20 +106,51 @@ export const PluginConfigV3Schema = z.object({
   conditions: z.array(PluginConditionV3Schema),
 });
 
+// ─── V4 ──────────────────────────────
+
+export const PluginConditionV4Schema = PluginConditionV3Schema.extend({
+  /** 先行タスクIDを保存するフィールドコード（SINGLE_LINE_TEXT、任意） */
+  dependencyFieldCode: z.string(),
+});
+
+export const PluginConfigV4Schema = z.object({
+  version: z.literal(4),
+  common: z.object({ memo: z.string() }),
+  conditions: z.array(PluginConditionV4Schema),
+});
+
+// ─── V5 ──────────────────────────────
+
+export const RecordCreateModeSchema = z.enum(['simple', 'standard']);
+
+export const PluginConditionV5Schema = PluginConditionV4Schema.extend({
+  /** レコード新規作成時の動作モード */
+  recordCreateMode: RecordCreateModeSchema,
+});
+
+export const PluginConfigV5Schema = z.object({
+  version: z.literal(5),
+  common: z.object({ memo: z.string() }),
+  conditions: z.array(PluginConditionV5Schema),
+});
+
 // ─── 共通型定義 ──────────────────────────────────────
 
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,
   PluginConfigV2Schema,
   PluginConfigV3Schema,
+  PluginConfigV4Schema,
+  PluginConfigV5Schema,
 ]);
 
-export const LatestPluginConditionSchema = PluginConditionV3Schema;
+export const LatestPluginConditionSchema = PluginConditionV5Schema;
 
 export type AnyPluginConfig = z.infer<typeof AnyPluginConfigSchema>;
-export type PluginConfig = z.infer<typeof PluginConfigV3Schema>;
+export type PluginConfig = z.infer<typeof PluginConfigV5Schema>;
 export type PluginCondition = PluginConfig['conditions'][number];
 export type GanttScale = PluginCondition['defaultScale'];
+export type RecordCreateMode = PluginCondition['recordCreateMode'];
 export type CategorySetting = z.infer<typeof CategorySettingSchema>;
 export type CategoryColor = z.infer<typeof CategoryColorSchema>;
 
@@ -136,10 +167,12 @@ export const getNewCondition = (): PluginCondition => ({
   categorySortFieldCode: '',
   defaultScale: 'day',
   tooltipFieldCodes: [],
+  dependencyFieldCode: '',
+  recordCreateMode: 'standard',
 });
 
 export const createConfig = (): PluginConfig => ({
-  version: 3,
+  version: 5,
   common: { memo: '' },
   conditions: [getNewCondition()],
 });
@@ -178,8 +211,29 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
         })),
       });
     }
-    case 3:
-    default:
+    case 3: {
+      const v3 = anyConfig;
+      return migrateConfig({
+        version: 4,
+        common: v3.common,
+        conditions: v3.conditions.map((c) => ({
+          ...c,
+          dependencyFieldCode: '',
+        })),
+      });
+    }
+    case 4: {
+      const v4 = anyConfig;
+      return migrateConfig({
+        version: 5,
+        common: v4.common,
+        conditions: v4.conditions.map((c) => ({
+          ...c,
+          recordCreateMode: 'simple',
+        })),
+      });
+    }
+    case 5:
       return anyConfig;
   }
 };

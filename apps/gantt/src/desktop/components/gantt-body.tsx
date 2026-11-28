@@ -1,22 +1,21 @@
 import { useDroppable } from '@dnd-kit/core';
 import styled from '@emotion/styled';
-import { useAtomValue } from '@repo/jotai';
-import { type FC, Fragment, useCallback } from 'react';
+import type { VirtualItem } from '@tanstack/react-virtual';
+import { type FC, Fragment } from 'react';
+import { ganttEdition } from '#edition';
+import type { DependencyArrow } from '@/edition/contract';
 import {
   type DateColumn,
+  type FlatRow,
   type GanttGroup,
   GROUP_HEADER_HEIGHT,
   TASK_ROW_HEIGHT,
 } from '../hooks/use-gantt-layout';
-import { collapsedGroupsAtom } from '../public-state';
 import { GanttBar } from './gantt-bar';
 
 const BodyContainer = styled.div`
   position: relative;
-`;
-
-const GroupSection = styled.div`
-  position: relative;
+  width: 100%;
 `;
 
 const GroupHeaderRow = styled.div<{ isParent: boolean }>`
@@ -82,68 +81,87 @@ const WeekendBg = styled.div<{ left: number; width: number }>`
   pointer-events: none;
 `;
 
+const VirtualRow = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+`;
+
 interface GanttBodyProps {
-  groups: GanttGroup[];
+  flatRows: FlatRow[];
+  virtualItems: VirtualItem[];
+  totalSize: number;
+  scrollMargin: number;
   dateToX: (date: Date) => number;
   todayX: number;
   columnWidth: number;
   columns: DateColumn[];
   colorMap: Map<string, string>;
+  dependencyArrows: DependencyArrow[];
+  hoveredTaskId: string | null;
+  totalWidth: number;
 }
 
-const DroppableGroupSection: FC<{
+/** グループヘッダー行のドロップターゲット */
+const DroppableGroupHeaderRow: FC<{
   group: GanttGroup;
   children: React.ReactNode;
 }> = ({ group, children }) => {
   const { setNodeRef, isOver } = useDroppable({
-    id: `timeline-group-${group.key}`,
+    id: `timeline-group-header-${group.key}`,
     data: { type: 'GROUP', group },
     disabled: group.isParent,
   });
 
   return (
-    <GroupSection
+    <div
       ref={setNodeRef}
       style={
         isOver && !group.isParent ? { backgroundColor: 'rgba(66, 133, 244, 0.04)' } : undefined
       }
     >
       {children}
-    </GroupSection>
+    </div>
+  );
+};
+
+/** タスク行のドロップターゲット */
+const DroppableTaskRow: FC<{
+  group: GanttGroup;
+  taskId: string;
+  groupKey: string;
+  children: React.ReactNode;
+}> = ({ group, taskId, groupKey, children }) => {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `timeline-task-${groupKey}-${taskId}`,
+    data: { type: 'TASK_ROW', groupKey: group.key, group },
+    disabled: group.isParent,
+  });
+
+  return (
+    <TaskRow ref={setNodeRef} isOver={isOver}>
+      {children}
+    </TaskRow>
   );
 };
 
 export const GanttBody: FC<GanttBodyProps> = ({
-  groups,
+  flatRows,
+  virtualItems,
+  totalSize,
+  scrollMargin,
   dateToX,
   todayX,
   columnWidth,
   columns,
   colorMap,
+  dependencyArrows,
+  hoveredTaskId,
+  totalWidth,
 }) => {
-  const collapsedGroups = useAtomValue(collapsedGroupsAtom);
-
-  // 折りたたまれた親の子グループを非表示にする
-  const isGroupVisible = useCallback(
-    (group: GanttGroup, index: number): boolean => {
-      for (let i = index - 1; i >= 0; i--) {
-        const ancestor = groups[i]!;
-        if (ancestor.depth < group.depth) {
-          if (collapsedGroups.has(ancestor.key)) {
-            return false;
-          }
-          if (ancestor.depth === 0) {
-            break;
-          }
-        }
-      }
-      return true;
-    },
-    [groups, collapsedGroups]
-  );
-
   return (
-    <BodyContainer>
+    <BodyContainer style={{ height: totalSize }}>
       {/* グリッド線と週末背景 */}
       <div
         style={{
@@ -156,7 +174,7 @@ export const GanttBody: FC<GanttBodyProps> = ({
         }}
       >
         {columns.map((col, i) => (
-          <Fragment key={i}>
+          <Fragment key={col.date.toISOString()}>
             <GridLine left={i * columnWidth} isWeekend={col.isWeekend} />
             {col.isWeekend && <WeekendBg left={i * columnWidth} width={columnWidth} />}
           </Fragment>
@@ -164,44 +182,70 @@ export const GanttBody: FC<GanttBodyProps> = ({
         {todayX > 0 && <TodayLine left={todayX} />}
       </div>
 
-      {/* グループとタスク */}
-      {groups.map((group, index) => {
-        if (!isGroupVisible(group, index)) {
+      {/* 仮想スクロール行 */}
+      {virtualItems.map((virtualItem) => {
+        const row = flatRows[virtualItem.index];
+        if (!row) {
           return null;
         }
-        const isCollapsed = collapsedGroups.has(group.key);
-        return (
-          <DroppableGroupSection key={group.key} group={group}>
-            <GroupHeaderRow isParent={group.isParent}>
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 8,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: '#555',
-                  zIndex: 2,
-                }}
-              >
-                {group.label}
-              </div>
-            </GroupHeaderRow>
-            {!isCollapsed &&
-              !group.isParent &&
-              group.tasks.map((task) => {
-                const barLeft = dateToX(task.startDate);
-                const barRight = dateToX(task.endDate);
-                const barWidth = Math.max(barRight - barLeft, 4);
+        const offsetTop = virtualItem.start - scrollMargin;
 
-                return (
-                  <TaskRow key={task.id}>
-                    <GanttBar task={task} left={barLeft} width={barWidth} colorMap={colorMap} />
-                  </TaskRow>
-                );
-              })}
-          </DroppableGroupSection>
+        if (row.type === 'group-header') {
+          return (
+            <VirtualRow
+              key={`gh-${row.group.key}`}
+              style={{
+                height: virtualItem.size,
+                transform: `translateY(${offsetTop}px)`,
+              }}
+            >
+              <DroppableGroupHeaderRow group={row.group}>
+                <GroupHeaderRow isParent={row.group.isParent}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 8,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: '#555',
+                      zIndex: 2,
+                    }}
+                  >
+                    {row.group.label}
+                  </div>
+                </GroupHeaderRow>
+              </DroppableGroupHeaderRow>
+            </VirtualRow>
+          );
+        }
+
+        // task row
+        const task = row.task;
+        const barLeft = dateToX(task.startDate);
+        const barRight = dateToX(task.endDate);
+        const barWidth = Math.max(barRight - barLeft, 4);
+
+        return (
+          <VirtualRow
+            key={`t-${row.group.key}-${task.id}`}
+            style={{
+              height: virtualItem.size,
+              transform: `translateY(${offsetTop}px)`,
+            }}
+          >
+            <DroppableTaskRow group={row.group} taskId={task.id} groupKey={row.group.key}>
+              <GanttBar task={task} left={barLeft} width={barWidth} colorMap={colorMap} />
+            </DroppableTaskRow>
+          </VirtualRow>
         );
       })}
+
+      <ganttEdition.DependencyArrowLayer
+        arrows={dependencyArrows}
+        hoveredTaskId={hoveredTaskId}
+        totalHeight={totalSize}
+        totalWidth={totalWidth}
+      />
     </BodyContainer>
   );
 };

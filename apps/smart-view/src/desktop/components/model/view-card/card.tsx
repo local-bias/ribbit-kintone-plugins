@@ -1,7 +1,10 @@
 import styled from '@emotion/styled';
-import { isMobile, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Card, IconButton, Tooltip } from '@mui/material';
 import { useAtomValue } from '@repo/jotai';
+import { smartViewEdition } from '#edition';
+import { smartViewDesktopEdition } from '#edition-desktop';
+import { useRecordNavigationDetailLink } from '@/desktop/hooks/use-record-navigation-detail-link';
 import {
   cardImageFieldCodeAtom,
   cardViewFieldsAtom,
@@ -9,9 +12,12 @@ import {
 } from '@/desktop/states/plugin';
 import type { TableRow } from '@/desktop/static';
 import { getQueryString } from '@/lib/cybozu';
+import { getRecordId } from '@/lib/kintone';
 import { DocumentIcon } from '../../ui/document-icon';
 import ViewCardField from './field';
 import ViewCardImage from './image';
+
+const { ViewCardCellActions } = smartViewDesktopEdition;
 
 type FileInfo = kintoneAPI.field.File['value'][number];
 
@@ -24,6 +30,16 @@ function ViewCardComponent({ className, record }: Props) {
   const condition = useAtomValue(pluginConditionAtom)!;
   const imageFieldCode = useAtomValue(cardImageFieldCodeAtom);
   const viewFields = useAtomValue(cardViewFieldsAtom) ?? [];
+  const recordId = getRecordId(record.record);
+  const detailLink = useRecordNavigationDetailLink({
+    condition,
+    queryString: getQueryString(),
+    recordId,
+  });
+
+  const showActionCell =
+    (smartViewEdition.features.edit && condition.isEditable) ||
+    (smartViewEdition.features.delete && condition.isDeletable);
 
   const files = imageFieldCode ? ((record.record[imageFieldCode]?.value as FileInfo[]) ?? []) : [];
 
@@ -41,10 +57,17 @@ function ViewCardComponent({ className, record }: Props) {
       <ViewCardImage file={image} />
       <div className='🐸right'>
         <div className='🐸fields'>
-          {viewFields.map((field, i) => {
+          {viewFields.map((field) => {
+            if (field.joinConditionId) {
+              const f = record.joined?.[field.joinConditionId]?.[field.fieldCode];
+              if (!f) {
+                return null;
+              }
+              return <ViewCardField key={field.id} field={f} fieldCode={field.fieldCode} />;
+            }
             return (
               <ViewCardField
-                key={i}
+                key={field.id}
                 field={record.record[field.fieldCode]}
                 fieldCode={field.fieldCode}
               />
@@ -52,18 +75,14 @@ function ViewCardComponent({ className, record }: Props) {
           })}
         </div>
         <div className='🐸actions'>
-          <a
-            href={`${location.pathname}show${isMobile() ? '?' : '#'}record=${
-              record.record.$id.value
-            }&l.view=${condition.viewId}&l.q${getQueryString() ? `=${getQueryString()}` : ''}`}
-            {...(condition.isOpenInNewTab ? { target: '_blank' } : {})}
-          >
+          <a {...detailLink} {...(condition.isOpenInNewTab ? { target: '_blank' } : {})}>
             <Tooltip title='レコード詳細'>
               <IconButton>
                 <DocumentIcon className='rad:w-5 rad:h-5' />
               </IconButton>
             </Tooltip>
           </a>
+          {showActionCell && <ViewCardCellActions recordId={recordId} tableRow={record} />}
         </div>
       </div>
     </Card>

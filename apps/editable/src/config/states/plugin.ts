@@ -44,7 +44,6 @@ export const handlePluginConfigUpdateAtom = atom(null, (get, set, actionComponen
     set(handleLoadingStartAtom);
     const pluginConfig = get(pluginConfigAtom);
     storePluginConfig(pluginConfig, {
-      callback: () => true,
       flatProperties: ['conditions'],
       debug: true,
     });

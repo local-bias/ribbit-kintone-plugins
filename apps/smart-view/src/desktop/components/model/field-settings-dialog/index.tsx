@@ -32,7 +32,7 @@ import {
 } from '@mui/material';
 import { useAtom, useAtomValue } from '@repo/jotai';
 import { nanoid } from 'nanoid';
-import { type FC, memo, useCallback, useMemo } from 'react';
+import { type FC, memo, useCallback, useMemo, useState } from 'react';
 import { currentAppFieldPropertiesAtom } from '@/desktop/states/kintone';
 import { isFieldSettingsDialogOpenAtom, visibleFieldsAtom } from '@/desktop/states/visible-fields';
 
@@ -167,7 +167,10 @@ const AvailableFieldCard = styled(Paper)`
   border: 1px solid #e0e0e0;
   background: #fafafa;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
     background: #f5f5f5;
@@ -239,6 +242,8 @@ const FieldSettingsDialog: FC = () => {
   const [open, setOpen] = useAtom(isFieldSettingsDialogOpenAtom);
   const [visibleFields, setVisibleFields] = useAtom(visibleFieldsAtom);
   const appFields = useAtomValue(currentAppFieldPropertiesAtom);
+  // 並べ替えの読み上げ用の説明の置き場所（DndContext の accessibility.container）
+  const [a11yContainer, setA11yContainer] = useState<HTMLDivElement | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -281,6 +286,7 @@ const FieldSettingsDialog: FC = () => {
             fieldCode,
             width: 0,
             isEditable: true,
+            isEditOnly: false,
             joinConditionId: null,
             displayName: null,
             nowrap: false,
@@ -322,6 +328,7 @@ const FieldSettingsDialog: FC = () => {
         </Typography>
       </DialogTitle>
       <DialogContent dividers>
+        <div ref={setA11yContainer} />
         <Section>
           <SectionTitle variant='subtitle1'>
             表示中のフィールド
@@ -335,6 +342,10 @@ const FieldSettingsDialog: FC = () => {
             </EmptyState>
           ) : (
             <DndContext
+              // 読み上げ用の説明（aria-describedby の参照先）をダイアログの中に置く。
+              // 既定の document.body では Shadow Root の中のハンドルから ID で参照できず、
+              // ポータル用の要素の直下ではダイアログを開いたときに aria-hidden が付いて読み上げられない
+              accessibility={{ container: a11yContainer ?? undefined }}
               sensors={sensors}
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}

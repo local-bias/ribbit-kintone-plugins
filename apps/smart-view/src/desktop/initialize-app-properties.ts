@@ -1,10 +1,11 @@
-import { store } from '@repo/jotai';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
-import { getFieldsWithoutIgnores } from '@/lib/kintone';
 import { PLUGIN_NAME } from '@/lib/statics';
-import { currentAppIdAtom, fieldPropertiesAtom, propertiesReadyAtom } from './states/kintone';
+import { store } from '@/lib/store';
+import type { PluginCondition } from '@/schema/plugin-config';
+import { ensureFieldProperties } from './ensure-field-properties';
+import { currentAppIdAtom, propertiesReadyAtom } from './states/kintone';
 
-export const initializeAppProperties = async () => {
+export const initializeAppProperties = async (condition: PluginCondition) => {
   try {
     const isReady = store.get(propertiesReadyAtom);
     if (isReady) {
@@ -12,8 +13,11 @@ export const initializeAppProperties = async () => {
     }
 
     const appId = store.get(currentAppIdAtom);
-    const properties = await getFieldsWithoutIgnores({ guestSpaceId: GUEST_SPACE_ID });
-    store.set(fieldPropertiesAtom(appId), properties);
+    const properties = await ensureFieldProperties({
+      appId,
+      guestSpaceId: GUEST_SPACE_ID,
+      isCacheEnabled: condition.isRecordCacheEnabled ?? false,
+    });
     !isProd && console.log(`✨ App properties initialized:`, properties);
   } catch (error) {
     console.error(`[${PLUGIN_NAME}] Failed to initialize app properties:`, error);

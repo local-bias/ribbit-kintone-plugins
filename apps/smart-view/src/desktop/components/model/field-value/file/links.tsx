@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { useSnackbar } from 'notistack';
+import { toast } from '@konomi-app/ui';
 import type { MouseEvent } from 'react';
 
 type Props = { files: kintoneAPI.field.File['value'] };
@@ -127,7 +127,6 @@ function openFilePreview(
 }
 
 function Link({ availablePreviews, file }: LinkProps) {
-  const { enqueueSnackbar } = useSnackbar();
   const previewType = getFilePreviewType(file, availablePreviews);
 
   const onClick = async (event: MouseEvent<HTMLButtonElement>) => {
@@ -140,9 +139,9 @@ function Link({ availablePreviews, file }: LinkProps) {
       link.download = file.name;
       link.href = fileUrl;
       link.click();
-      enqueueSnackbar('ファイルをダウンロードしました', { variant: 'success' });
+      toast.success('ファイルをダウンロードしました');
     } catch {
-      enqueueSnackbar('ファイルのダウンロードに失敗しました', { variant: 'error' });
+      toast.error('ファイルのダウンロードに失敗しました');
     } finally {
       if (fileUrl) {
         URL.revokeObjectURL(fileUrl);
@@ -158,7 +157,7 @@ function Link({ availablePreviews, file }: LinkProps) {
     }
     const opened = openFilePreview(file, previewType);
     if (!opened) {
-      enqueueSnackbar('プレビュープラグインが有効ではありません', { variant: 'warning' });
+      toast.warning('プレビュープラグインが有効ではありません');
     }
   };
 

@@ -1,15 +1,14 @@
+import { LoaderWithLabel } from '@konomi-app/ui-react';
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { Provider, store } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
-import { Provider, store } from '@repo/jotai';
+} from '@repo/kintone-react';
 import { Suspense } from 'react';
-import { Toaster } from 'sonner';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -37,7 +36,6 @@ export default function App() {
                   <Footer />
                 </PluginLayout>
               </Suspense>
-              <Toaster position='bottom-right' richColors />
             </PluginConfigProvider>
           </PluginErrorBoundary>
         </ThemeProvider>

@@ -1,5 +1,7 @@
 import styled from '@emotion/styled';
 import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
+import { usePortalContainer } from '@repo/shadow-dom';
+import type * as React from 'react';
 
 /**
  * Radix UI ベースのコンテキストメニュー共通スタイルコンポーネント。
@@ -9,7 +11,14 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 
 export const ContextMenuRoot = ContextMenuPrimitive.Root;
 export const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
-export const ContextMenuPortal = ContextMenuPrimitive.Portal;
+/** Shadow Root の中で使うと、出力先を Shadow Root 内のポータル用の要素にする */
+export function ContextMenuPortal({
+  container,
+  ...props
+}: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
+  const portalContainer = usePortalContainer();
+  return <ContextMenuPrimitive.Portal container={container ?? portalContainer} {...props} />;
+}
 export const ContextMenuSub = ContextMenuPrimitive.Sub;
 
 export const ContextMenuContent = styled(ContextMenuPrimitive.Content)`

@@ -3,9 +3,11 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import styled from '@emotion/styled';
 import { useAtom, useSetAtom } from '@repo/jotai';
+import type { VirtualItem } from '@tanstack/react-virtual';
 import { type FC, type ReactNode, useCallback, useState } from 'react';
 import { t } from '@/lib/i18n';
 import {
+  type FlatRow,
   type GanttGroup,
   type GanttTask,
   GROUP_HEADER_HEIGHT,
@@ -19,8 +21,6 @@ import {
 import { TaskContextMenu } from './task-context-menu';
 
 const INDENT_PER_LEVEL = 16;
-
-const SidebarGroup = styled.div``;
 
 const GroupHeader = styled.div<{ depth: number; isParent: boolean }>`
   height: ${GROUP_HEADER_HEIGHT}px;
@@ -112,13 +112,28 @@ const TaskItem = styled.div<{ depth: number }>`
   }
 `;
 
+const VirtualRow = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+`;
+
 interface GanttSidebarProps {
   groups: GanttGroup[];
+  flatRows: FlatRow[];
+  virtualItems: VirtualItem[];
+  totalSize: number;
+  scrollMargin: number;
 }
 
-const SortableTaskItem: FC<{ task: GanttTask; depth: number }> = ({ task, depth }) => {
+const SortableTaskItem: FC<{ task: GanttTask; depth: number; groupKey: string }> = ({
+  task,
+  depth,
+  groupKey,
+}) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: `sort-${task.id}`,
+    id: `sort-${groupKey}-${task.id}`,
     data: { type: 'SORT_TASK', task },
   });
 
@@ -152,7 +167,7 @@ const DroppableGroup: FC<{ group: GanttGroup; children: ReactNode }> = ({ group,
     data: { type: 'GROUP', group },
     disabled: group.isParent,
   });
-  return <SidebarGroup ref={setNodeRef}>{children}</SidebarGroup>;
+  return <div ref={setNodeRef}>{children}</div>;
 };
 
 /** タスク数をカウント（親グループの場合は再帰的にカウント） */
@@ -160,7 +175,6 @@ function countGroupTasks(group: GanttGroup, allGroups: GanttGroup[]): number {
   if (!group.isParent) {
     return group.tasks.length;
   }
-  // 親グループの直下の子グループのタスク数を合計
   let count = 0;
   let foundSelf = false;
   for (const g of allGroups) {
@@ -180,7 +194,37 @@ function countGroupTasks(group: GanttGroup, allGroups: GanttGroup[]): number {
   return count;
 }
 
-export const GanttSidebar: FC<GanttSidebarProps> = ({ groups }) => {
+/**
+ * 仮想スクロール内で、あるグループに属する連続したタスク行のvirtualItemsを収集し、
+ * SortableContext を構成するためのヘルパー。
+ * グループヘッダーの次の行から走査し、グループ全体のタスクIDを返す。
+ */
+function collectGroupTaskIds(flatRows: FlatRow[], groupKey: string): string[] {
+  const ids: string[] = [];
+  let inGroup = false;
+  for (const row of flatRows) {
+    if (row.type === 'group-header' && row.group.key === groupKey) {
+      inGroup = true;
+      continue;
+    }
+    if (inGroup) {
+      if (row.type === 'task' && row.group.key === groupKey) {
+        ids.push(`sort-${row.group.key}-${row.task.id}`);
+      } else {
+        break;
+      }
+    }
+  }
+  return ids;
+}
+
+export const GanttSidebar: FC<GanttSidebarProps> = ({
+  groups,
+  flatRows,
+  virtualItems,
+  totalSize,
+  scrollMargin,
+}) => {
   const [collapsedGroups, setCollapsedGroups] = useAtom(collapsedGroupsAtom);
   const setAddTaskDialogOpen = useSetAtom(addTaskDialogOpenAtom);
   const setInitialCategoryPath = useSetAtom(addTaskInitialCategoryPathAtom);
@@ -210,69 +254,78 @@ export const GanttSidebar: FC<GanttSidebarProps> = ({ groups }) => {
     [setInitialCategoryPath, setAddTaskDialogOpen]
   );
 
-  // 折りたたまれた親の子グループを非表示にする
-  const isGroupVisible = useCallback(
-    (group: GanttGroup, index: number): boolean => {
-      // 親グループの折りたたみチェック
-      for (let i = index - 1; i >= 0; i--) {
-        const ancestor = groups[i]!;
-        if (ancestor.depth < group.depth) {
-          if (collapsedGroups.has(ancestor.key)) {
-            return false;
-          }
-          if (ancestor.depth === 0) {
-            break;
-          }
-        }
-      }
-      return true;
-    },
-    [groups, collapsedGroups]
-  );
-
   return (
-    <div>
-      {groups.map((group, index) => {
-        if (!isGroupVisible(group, index)) {
+    <div style={{ height: totalSize, position: 'relative' }}>
+      {virtualItems.map((virtualItem) => {
+        const row = flatRows[virtualItem.index];
+        if (!row) {
           return null;
         }
-        const isCollapsed = collapsedGroups.has(group.key);
-        const taskCount = countGroupTasks(group, groups);
-        const isHovered = hoveredGroupKey === group.key;
-        return (
-          <DroppableGroup key={group.key} group={group}>
-            <GroupHeader
-              depth={group.depth}
-              isParent={group.isParent}
-              title={group.label}
-              onClick={() => toggleCollapse(group.key)}
-              onMouseEnter={() => setHoveredGroupKey(group.key)}
-              onMouseLeave={() => setHoveredGroupKey(null)}
+        const offsetTop = virtualItem.start - scrollMargin;
+
+        if (row.type === 'group-header') {
+          const group = row.group;
+          const isCollapsed = collapsedGroups.has(group.key);
+          const taskCount = countGroupTasks(group, groups);
+          const isHovered = hoveredGroupKey === group.key;
+
+          return (
+            <VirtualRow
+              key={`gh-${group.key}`}
+              style={{
+                height: virtualItem.size,
+                transform: `translateY(${offsetTop}px)`,
+              }}
             >
-              <CollapseIcon collapsed={isCollapsed}>▼</CollapseIcon>
-              <GroupLabelText>
-                {group.label}（{taskCount}）
-              </GroupLabelText>
-              <AddTaskButton
-                isVisible={isHovered}
-                title={t('desktop.sidebar.addTaskToGroup')}
-                onClick={(e) => handleAddTask(group, e)}
-              >
-                ＋
-              </AddTaskButton>
-            </GroupHeader>
-            {!isCollapsed && !group.isParent && (
-              <SortableContext
-                id={group.key}
-                items={group.tasks.map((task) => `sort-${task.id}`)}
-                strategy={verticalListSortingStrategy}
-              >
-                {group.tasks.map((task) => (
-                  <SortableTaskItem key={task.id} task={task} depth={group.depth} />
-                ))}
-              </SortableContext>
-            )}
-          </DroppableGroup>
+              <DroppableGroup group={group}>
+                <GroupHeader
+                  depth={group.depth}
+                  isParent={group.isParent}
+                  title={group.label}
+                  onClick={() => toggleCollapse(group.key)}
+                  onMouseEnter={() => setHoveredGroupKey(group.key)}
+                  onMouseLeave={() => setHoveredGroupKey(null)}
+                >
+                  <CollapseIcon collapsed={isCollapsed}>▼</CollapseIcon>
+                  <GroupLabelText>
+                    {group.label}（{taskCount}）
+                  </GroupLabelText>
+                  <AddTaskButton
+                    isVisible={isHovered}
+                    title={t('desktop.sidebar.addTaskToGroup')}
+                    onClick={(e) => handleAddTask(group, e)}
+                  >
+                    ＋
+                  </AddTaskButton>
+                </GroupHeader>
+              </DroppableGroup>
+            </VirtualRow>
+          );
+        }
+
+        // task row
+        const task = row.task;
+        const group = row.group;
+
+        // SortableContext用にこのグループに属するタスクIDを収集
+        const taskIds = collectGroupTaskIds(flatRows, group.key);
+
+        return (
+          <VirtualRow
+            key={`t-${group.key}-${task.id}`}
+            style={{
+              height: virtualItem.size,
+              transform: `translateY(${offsetTop}px)`,
+            }}
+          >
+            <SortableContext
+              id={`${group.key}-${task.id}`}
+              items={taskIds}
+              strategy={verticalListSortingStrategy}
+            >
+              <SortableTaskItem task={task} depth={group.depth} groupKey={group.key} />
+            </SortableContext>
+          </VirtualRow>
         );
       })}
     </div>

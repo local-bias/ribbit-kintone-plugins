@@ -6,7 +6,7 @@ import FieldValueSubtable from '../field-value/subtable';
 type Props = Readonly<{
   col?: ResolvedTableColumnProps;
   code: string;
-  field: kintoneAPI.Field;
+  field: kintoneAPI.Field | undefined;
   appId?: string;
 }>;
 

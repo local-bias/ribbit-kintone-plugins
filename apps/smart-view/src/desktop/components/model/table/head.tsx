@@ -1,18 +1,58 @@
+import styled from '@emotion/styled';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import { Skeleton } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { Suspense } from 'react';
-import { headerCellsAtom } from '../../../states/header-cells';
-import { errorAtom, pluginConditionAtom } from '../../../states/plugin';
+import { smartViewEdition } from '#edition';
+import { handleHeaderCellClickAtom, headerCellsAtom } from '../../../states/header-cells';
+import { errorAtom, isActionCellShownAtom, pluginConditionAtom } from '../../../states/plugin';
+import { sortingAtom } from '../../../states/sorting';
+import { SORTABLE_FIELDS } from '../../../static';
 import { MyTableHead } from './layout';
+
+const ActionsHeaderCell = styled.th`
+  z-index: 20 !important;
+  position: sticky;
+  right: 0;
+  border-left: 1px solid var(--ribbit-svp-table-border-color, #0002);
+`;
 
 function RecordTableHeaderComponent() {
   const cells = useAtomValue(headerCellsAtom);
+  const sorting = useAtomValue(sortingAtom);
+  const condition = useAtomValue(pluginConditionAtom);
+  const onCellClick = useSetAtom(handleHeaderCellClickAtom);
+  const isActionCellShown = useAtomValue(isActionCellShownAtom);
+
+  const sortable = smartViewEdition.features.sortable && !!condition?.isSortable;
 
   return (
     <>
-      {cells.map(({ label }, i) => (
-        <th key={i}>{label}</th>
-      ))}
+      {cells.map(({ label, property, joinConditionId }, i) => {
+        const isSortable = sortable && !!property && SORTABLE_FIELDS.includes(property.type);
+        const isActiveSort =
+          sorting.field === property?.code && sorting.joinConditionId === joinConditionId;
+        return (
+          <th
+            key={i}
+            className={isSortable ? 'sortable' : ''}
+            onClick={
+              isSortable ? () => onCellClick({ label, property, joinConditionId }) : () => null
+            }
+          >
+            {label}
+            {!isActiveSort ? (
+              ''
+            ) : sorting.order === 'desc' ? (
+              <ArrowDropDownIcon color='primary' />
+            ) : (
+              <ArrowDropUpIcon color='primary' />
+            )}
+          </th>
+        );
+      })}
+      {isActionCellShown && <ActionsHeaderCell />}
     </>
   );
 }
@@ -20,7 +60,14 @@ function RecordTableHeaderComponent() {
 function RecordTableHeaderPlaceholder() {
   const condition = useAtomValue(pluginConditionAtom);
 
-  const colCount = condition?.viewFields.length ?? 6;
+  const showsActionCell =
+    (smartViewEdition.features.edit && condition?.isEditable) ||
+    (smartViewEdition.features.delete && condition?.isDeletable);
+
+  let colCount = condition?.viewFields.length ?? 6;
+  if (showsActionCell) {
+    colCount++;
+  }
 
   return (
     <>

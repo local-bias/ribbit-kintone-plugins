@@ -1,8 +1,8 @@
+import { toast } from '@konomi-app/ui';
 import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { DialogContent, List, ListItem, ListItemButton, Skeleton } from '@mui/material';
 import { useAtomValue } from '@repo/jotai';
 import { useAtomCallback } from '@repo/jotai/utils';
-import { useSnackbar } from 'notistack';
 import { type FC, type FCX, Suspense, useCallback } from 'react';
 import type { DeepReadonly } from 'utility-types';
 import { getNewViewField } from '@/lib/plugin';
@@ -39,8 +39,6 @@ const Component: FCX<Props> = (props) => {
 };
 
 const Container: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
-
   const onListItemClick = useAtomCallback(
     useCallback(async (get, set, id: string) => {
       try {
@@ -53,7 +51,7 @@ const Container: FC = () => {
         const selectedView = Object.values(viewsSnapshot).find((view) => view.id === id);
 
         if (!selectedView) {
-          enqueueSnackbar('フィールド情報の取得に失敗しました', { variant: 'error' });
+          toast.error('フィールド情報の取得に失敗しました');
           return;
         }
 

@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { toast } from '@konomi-app/ui';
 import {
   Box,
   Button,
@@ -11,11 +12,16 @@ import {
   Typography,
 } from '@mui/material';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
-import { type FC, useCallback, useState } from 'react';
-import { toast } from 'sonner';
+import { EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
+import { type FC, useCallback, useMemo, useState } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getCategoryFieldCodes } from '@/lib/plugin';
+import { getGanttRecordFieldCodes } from '@/lib/plugin';
+import {
+  buildGanttInlineCreateUrl,
+  GANTT_INLINE_CREATE_CANCELLED_MESSAGE,
+  GANTT_INLINE_CREATE_SUBMIT_SUCCESS_MESSAGE,
+} from '../inline-create';
 import {
   addTaskDialogOpenAtom,
   addTaskInitialCategoryPathAtom,
@@ -27,6 +33,11 @@ import { createNewTask, refreshRecords } from '../record-operations';
 const FormField = styled.div`
   margin-bottom: 16px;
 `;
+
+const CLOSE_MESSAGE_TYPES = [
+  GANTT_INLINE_CREATE_SUBMIT_SUCCESS_MESSAGE,
+  GANTT_INLINE_CREATE_CANCELLED_MESSAGE,
+];
 
 function formatToday(): string {
   const d = new Date();
@@ -49,13 +60,38 @@ export const AddTaskDialog: FC = () => {
   const [endDate, setEndDate] = useState(formatToday());
   const [saving, setSaving] = useState(false);
 
-  const handleClose = useCallback(() => {
+  const resetDialogState = useCallback(() => {
     setOpen(false);
     setInitialCategoryPath(null);
     setTitle('');
     setStartDate(formatToday());
     setEndDate(formatToday());
   }, [setOpen, setInitialCategoryPath]);
+
+  const handleClose = useCallback(() => {
+    resetDialogState();
+  }, [resetDialogState]);
+
+  const handleStandardClose = useCallback(async () => {
+    resetDialogState();
+
+    if (!condition || !appId) {
+      return;
+    }
+
+    try {
+      const fields = getGanttRecordFieldCodes(condition);
+
+      await refreshRecords({
+        appId,
+        fields,
+        guestSpaceId: GUEST_SPACE_ID,
+      });
+    } catch (error) {
+      console.error('[gantt] Failed to refresh records after create:', error);
+      toast.error(t('desktop.toast.addTaskRefreshError'));
+    }
+  }, [condition, appId, resetDialogState]);
 
   const handleSave = useCallback(async () => {
     if (!condition || !appId) {
@@ -92,14 +128,7 @@ export const AddTaskDialog: FC = () => {
         guestSpaceId: GUEST_SPACE_ID,
       });
 
-      const fields = [
-        condition.titleFieldCode,
-        condition.startDateFieldCode,
-        condition.endDateFieldCode,
-        condition.assigneeFieldCode,
-        ...getCategoryFieldCodes(condition),
-        condition.progressFieldCode,
-      ].filter(Boolean);
+      const fields = getGanttRecordFieldCodes(condition);
 
       await refreshRecords({
         appId,
@@ -122,9 +151,30 @@ export const AddTaskDialog: FC = () => {
     initialCategoryPath && initialCategoryPath.length > 0
       ? t(
           'desktop.addTask.titleWithCategory',
-          initialCategoryPath[initialCategoryPath.length - 1]!.value || t('desktop.noGroup')
+          initialCategoryPath[initialCategoryPath.length - 1]?.value || t('desktop.noGroup')
         )
       : t('desktop.addTask.title');
+
+  const standardCreateUrl = useMemo(() => {
+    if (!open || !condition || condition.recordCreateMode !== 'standard') {
+      return '';
+    }
+
+    return buildGanttInlineCreateUrl({ condition, categoryPath: initialCategoryPath });
+  }, [open, condition, initialCategoryPath]);
+
+  if (condition?.recordCreateMode === 'standard') {
+    return (
+      <SharedEditRecordDialog
+        open={open && Boolean(appId)}
+        title={dialogTitle}
+        loadingText={t('desktop.addTask.loading')}
+        editUrl={standardCreateUrl}
+        closeMessageTypes={CLOSE_MESSAGE_TYPES}
+        onClose={handleStandardClose}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>

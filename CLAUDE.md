@@ -1,1 +1,1 @@
-../ai/CLAUDE.md
+@AGENTS.md

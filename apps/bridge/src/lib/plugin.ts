@@ -22,6 +22,24 @@ export const isUsagePluginConditionMet = (condition: PluginCondition) => {
   return !!condition.dstAppId && !!condition.dstKeyFieldCode && !!condition.srcKeyFieldCode;
 };
 
+/**
+ * 一括連携の対象とする設定を示すトリガーイベント値
+ *
+ * `triggerEvents` にこの値が含まれる設定のみ、レコード一覧画面の一括連携ボタンから実行されます。
+ * レコードの作成・更新などの通常イベントでは使用されません。
+ */
+export const BULK_TRIGGER_EVENT = 'bulk';
+
+/**
+ * 設定が一括連携の対象かどうかを判定します
+ *
+ * @param condition - 検証する条件オブジェクト
+ * @returns 一括連携の対象であれば`true`
+ */
+export const isBulkBridgeConditionMet = (condition: PluginCondition): boolean => {
+  return isUsagePluginConditionMet(condition) && !!condition.triggerEvents?.includes(BULK_TRIGGER_EVENT);
+};
+
 export const getNewBinding = (type: BindingType = 'field'): Binding => {
   const base = { id: nanoid(), dstFieldCode: '' };
   switch (type) {
@@ -66,9 +84,12 @@ export const getNewCondition = (): PluginCondition => ({
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 3,
+  version: 4,
   common: {
     showResult: false,
+    isBulkBridgeEnabled: false,
+    isBulkBridgeUserControlEnabled: false,
+    bulkBridgeUsers: [{ type: 'user', code: '' }],
   },
   conditions: [getNewCondition()],
 });
@@ -110,9 +131,24 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
         })),
       });
     case 3:
+      return migrateConfig({
+        version: 4,
+        common: {
+          ...anyConfig.common,
+          isBulkBridgeEnabled: false,
+          isBulkBridgeUserControlEnabled: false,
+          bulkBridgeUsers: [{ type: 'user', code: '' }],
+        },
+        conditions: anyConfig.conditions,
+      });
+    case 4:
     default:
       return {
         ...anyConfig,
+        common: {
+          ...anyConfig.common,
+          bulkBridgeUsers: anyConfig.common.bulkBridgeUsers ?? [{ type: 'user', code: '' }],
+        },
         conditions: anyConfig.conditions.map((condition) => ({
           ...condition,
           bindings: condition.bindings.map((binding) => ({
@@ -166,7 +202,11 @@ export const getUpdatedStorage = <T extends keyof PluginCondition>(
 ) => {
   const { conditionIndex, key, value } = props;
   return produce(storage, (draft) => {
-    draft.conditions[conditionIndex][key] = value;
+    const target = draft.conditions[conditionIndex];
+    if (!target) {
+      return;
+    }
+    target[key] = value;
   });
 };
 

@@ -1,6 +1,7 @@
 import { atom, type SetStateAction } from '@repo/jotai';
 import { atomWithDefault } from '@repo/jotai/utils';
 import { produce } from 'immer';
+import { smartViewEdition } from '#edition';
 import { restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
 import type { ViewFieldProperty } from './app-fields';
@@ -33,7 +34,8 @@ export const tabIndexAtom = atom<number>(0);
 
 export const selectedConditionIdAtom = atomWithDefault<string>((get) => {
   const config = get(pluginConfigAtom);
-  return config.conditions[0].id;
+  const [firstCondition] = config.conditions;
+  return firstCondition?.id ?? '';
 });
 
 export const selectedConditionAtom = atom(
@@ -51,8 +53,12 @@ export const selectedConditionAtom = atom(
     }
     set(pluginConfigAtom, (current) =>
       produce(current, (draft) => {
+        const draftCondition = draft.conditions[index];
+        if (!draftCondition) {
+          return;
+        }
         draft.conditions[index] =
-          typeof newValue === 'function' ? newValue(draft.conditions[index]) : newValue;
+          typeof newValue === 'function' ? newValue(draftCondition) : newValue;
       })
     );
   }
@@ -81,12 +87,16 @@ export const handleViewFieldChangeAtom = atom(
   (_, set, rowIndex: number, value: ViewFieldProperty | null) => {
     set(viewFieldsAtom, (current) =>
       produce(current, (draft) => {
+        const draftItem = draft[rowIndex];
+        if (!draftItem) {
+          return;
+        }
         if (value === null) {
-          draft[rowIndex].fieldCode = '';
-          draft[rowIndex].joinConditionId = null;
+          draftItem.fieldCode = '';
+          draftItem.joinConditionId = null;
         } else {
-          draft[rowIndex].fieldCode = value.code;
-          draft[rowIndex].joinConditionId = value.joinConditionId;
+          draftItem.fieldCode = value.code;
+          draftItem.joinConditionId = value.joinConditionId;
         }
       })
     );
@@ -95,9 +105,16 @@ export const handleViewFieldChangeAtom = atom(
 export const handleViewFieldWidthChangeAtom = atom(
   null,
   (_, set, rowIndex: number, value: string) => {
+    const parsedWidth = Number(value);
+    // 列幅に負の値やInfinity等が指定されると一覧のグリッド表示が崩れるため、0未満は許可しない
+    const width = Number.isFinite(parsedWidth) ? Math.max(parsedWidth, 0) : 0;
     set(viewFieldsAtom, (current) =>
       produce(current, (draft) => {
-        draft[rowIndex].width = Number(value);
+        const draftItem = draft[rowIndex];
+        if (!draftItem) {
+          return;
+        }
+        draftItem.width = width;
       })
     );
   }
@@ -106,8 +123,40 @@ export const handleViewFieldWidthChangeAtom = atom(
 export const paginationChunkAtom = getConditionPropertyAtom('paginationChunk');
 export const extractedInputsAtom = getConditionPropertyAtom('extractedInputs');
 export const joinConditionsAtom = getConditionPropertyAtom('joinConditions');
+export const formatRulesAtom = getConditionPropertyAtom('formatRules');
+export const handleJoinConditionSrcKeyFieldCodeChangeAtom = atom(
+  null,
+  (_, set, rowIndex: number, value: string) => {
+    set(joinConditionsAtom, (current) =>
+      produce(current, (draft) => {
+        const draftItem = draft[rowIndex];
+        if (!draftItem) {
+          return;
+        }
+        draftItem.srcKeyFieldCode = value;
+      })
+    );
+  }
+);
+export const handleJoinConditionDstKeyFieldCodeChangeAtom = atom(
+  null,
+  (_, set, rowIndex: number, value: string) => {
+    set(joinConditionsAtom, (current) =>
+      produce(current, (draft) => {
+        const draftItem = draft[rowIndex];
+        if (!draftItem) {
+          return;
+        }
+        draftItem.dstKeyFieldCode = value;
+      })
+    );
+  }
+);
 
 export const validJoinConditionsAtom = atom((get) => {
+  if (!smartViewEdition.features.join) {
+    return [];
+  }
   const joinConditions = get(joinConditionsAtom);
   return joinConditions.filter(
     (condition) => condition.dstAppId && condition.srcKeyFieldCode && condition.dstKeyFieldCode
@@ -115,3 +164,13 @@ export const validJoinConditionsAtom = atom((get) => {
 });
 
 export const selectedViewFieldDetailSettingIndexAtom = atom<number | null>(null);
+
+export const FORM_CATEGORY_IDS = [
+  'basic',
+  'appearance',
+  'operations',
+  'search',
+  'advanced',
+] as const;
+export type FormCategoryId = (typeof FORM_CATEGORY_IDS)[number];
+export const activeFormCategoryAtom = atom<FormCategoryId>('basic');

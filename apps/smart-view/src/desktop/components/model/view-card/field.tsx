@@ -7,7 +7,7 @@ import { FieldValue } from '../field-value';
 
 type Props = {
   fieldCode: string;
-  field: kintoneAPI.Field;
+  field: kintoneAPI.Field | undefined;
   className?: string;
 };
 

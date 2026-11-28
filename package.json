@@ -3,25 +3,39 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "postbuild": "tsx scripts/merge-outputs.ts",
+    "postbuild": "tsx scripts/merge-outputs.ts && tsx scripts/build-web-fonts.ts",
     "dev": "turbo run dev",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
-    "check-types": "turbo run check-types"
+    "check-types": "turbo run check-types check-types:root",
+    "check-types:root": "tsc --noEmit",
+    "test": "turbo run test",
+    "release:audit": "node --import tsx scripts/release/cli.ts audit",
+    "release:build": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts build",
+    "release:check": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts check",
+    "release:plugin": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts release",
+    "release:rollback": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts rollback",
+    "release:ppk-sync": "node --import tsx scripts/release/sync-ppk-bundle.ts",
+    "build:fonts": "tsx scripts/build-web-fonts.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "@changesets/cli": "^2.29.8",
+    "@fontsource-variable/noto-sans-jp": "catalog:",
+    "@kintone/cli": "catalog:",
     "@konomi-app/biome-config": "catalog:",
+    "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "prettier": "catalog:",
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "turbo": "catalog:",
     "typesafe-i18n": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@11.22.0",
+  "packageManager": "pnpm@11.20.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13.0"
   }
 }

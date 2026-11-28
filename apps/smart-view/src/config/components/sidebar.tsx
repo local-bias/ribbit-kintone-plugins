@@ -1,7 +1,7 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
+import { toast } from '@konomi-app/ui';
 import { Skeleton } from '@mui/material';
 import { useAtom, useAtomValue } from '@repo/jotai';
-import { useSnackbar } from 'notistack';
+import { BundledSidebar } from '@repo/kintone-react';
 import { type FC, Suspense } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -32,17 +32,16 @@ const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, i
 };
 
 const Sidebar: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
   const [conditions, setConditions] = useAtom(pluginConditionsAtom);
   const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const label = (params: { condition: PluginCondition; index: number }) => <Label {...params} />;
 
   const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? conditions[0].id);
+    setSelectedConditionId(condition?.id ?? conditions[0]?.id ?? '');
   };
 
   const onConditionDelete = () => {
-    enqueueSnackbar(t('config.app.sidebar.toast.delete'), { variant: 'success' });
+    toast.success(t('config.app.sidebar.toast.delete'));
   };
 
   return (
@@ -58,27 +57,25 @@ const Sidebar: FC = () => {
       context={{
         onCopy: () => {
           console.log('copied');
-          enqueueSnackbar(t('config.app.sidebar.toast.copy'), { variant: 'success' });
+          toast.success(t('config.app.sidebar.toast.copy'));
         },
         onPaste: () => {
-          enqueueSnackbar(t('config.app.sidebar.toast.paste'), { variant: 'success' });
+          toast.success(t('config.app.sidebar.toast.paste'));
           return null;
         },
         onPasteFailure: () => {
-          enqueueSnackbar(t('config.app.sidebar.toast.paste.failure'), { variant: 'error' });
+          toast.error(t('config.app.sidebar.toast.paste.failure'));
         },
         onPasteValidation: (condition) => {
           try {
             validatePluginCondition(condition);
-          } catch (_error) {
+          } catch (error) {
             return false;
           }
           return true;
         },
         onPasteValidationError: () => {
-          enqueueSnackbar(t('config.app.sidebar.toast.paste.error.validation'), {
-            variant: 'error',
-          });
+          toast.error(t('config.app.sidebar.toast.paste.error.validation'));
         },
       }}
     />

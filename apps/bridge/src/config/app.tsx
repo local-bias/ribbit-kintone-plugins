@@ -1,12 +1,12 @@
+import { LoaderWithLabel } from '@konomi-app/ui-react';
+import { Provider } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider } from '@repo/jotai';
+} from '@repo/kintone-react';
 import { Suspense } from 'react';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';

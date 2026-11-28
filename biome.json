@@ -1,7 +1,15 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.13/schema.json",
-  "extends": ["@konomi-app/biome-config/base"],
+  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "extends": ["@konomi-app/biome-config"],
   "overrides": [
+    {
+      "includes": ["turbo.json"],
+      "json": {
+        "parser": {
+          "allowComments": true
+        }
+      }
+    },
     {
       "includes": ["apps/**"],
       "linter": {

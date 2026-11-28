@@ -3,6 +3,7 @@ import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 export type TableRow = {
   record: kintoneAPI.RecordData;
   __quickSearch: string;
+  joined: Record<string, kintoneAPI.RecordData | null>;
 };
 
 export const SORTABLE_FIELDS: kintoneAPI.FieldPropertyType[] = [

@@ -1,15 +1,23 @@
-import { Provider, store } from '@repo/jotai';
-import { SnackbarProvider } from 'notistack';
+import { Provider } from '@repo/jotai';
 import type { FC } from 'react';
+import { smartViewDesktopEdition } from '#edition-desktop';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
+import { DesktopThemeProvider } from '@/lib/components/theme-provider';
+import { store } from '@/lib/store';
 import FieldSettingsDialog from './components/model/field-settings-dialog';
 import Footer from './components/model/footer';
 import Header from './components/model/header';
+import IframeCreate from './components/model/iframe-create';
 import Layout from './components/model/layout';
+import NativeAddButtonReplacer from './components/model/native-add-button-replacer';
 import View from './components/model/view';
 import { DocumentIconSymbol } from './components/ui/document-icon';
 
+const { AppIconSymbols, AppOverlays } = smartViewDesktopEdition;
+
 const App: FC = () => {
+  smartViewDesktopEdition.useInitializeJoinedData();
+
   return (
     <>
       <Layout className='🐸'>
@@ -17,6 +25,9 @@ const App: FC = () => {
         <View />
         <Footer />
       </Layout>
+      <AppOverlays />
+      <IframeCreate />
+      <NativeAddButtonReplacer />
       <FieldSettingsDialog />
     </>
   );
@@ -25,11 +36,12 @@ const App: FC = () => {
 const AppContainer: FC = () => (
   <Provider store={store}>
     <DocumentIconSymbol />
-    <SnackbarProvider maxSnack={1}>
+    <AppIconSymbols />
+    <DesktopThemeProvider>
       <PluginErrorBoundary>
         <App />
       </PluginErrorBoundary>
-    </SnackbarProvider>
+    </DesktopThemeProvider>
   </Provider>
 );
 

@@ -25,5 +25,4 @@ const Container: FC = () => {
   );
 };
 
-// React 19: Component will be automatically optimized by React Compiler
 export default Container;

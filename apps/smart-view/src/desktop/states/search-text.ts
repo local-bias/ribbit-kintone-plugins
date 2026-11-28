@@ -1,7 +1,8 @@
-import { atom, store } from '@repo/jotai';
+import { atom } from '@repo/jotai';
 import { observe } from 'jotai-effect';
 import type { ChangeEvent } from 'react';
-import { URL_SEARCH_PARAMS_TEXT } from '@/lib/statics';
+import { URL_SEARCH_PARAMS_TEXT, URL_SYNC_DEBOUNCE_MS } from '@/lib/statics';
+import { store } from '@/lib/store';
 import { paginationIndexAtom } from './pagination';
 
 export const searchTextAtom = atom(
@@ -16,13 +17,18 @@ export const handleSearchInputChangeAtom = atom(
   }
 );
 
+let urlSyncTimerId: number | undefined;
+
 observe((get) => {
   const text = get(searchTextAtom);
-  const url = new URL(location.href);
-  if (!text) {
-    url.searchParams.delete(URL_SEARCH_PARAMS_TEXT);
-  } else {
-    url.searchParams.set(URL_SEARCH_PARAMS_TEXT, text);
-  }
-  history.replaceState(null, '', url.toString());
+  window.clearTimeout(urlSyncTimerId);
+  urlSyncTimerId = window.setTimeout(() => {
+    const url = new URL(location.href);
+    if (!text) {
+      url.searchParams.delete(URL_SEARCH_PARAMS_TEXT);
+    } else {
+      url.searchParams.set(URL_SEARCH_PARAMS_TEXT, text);
+    }
+    history.replaceState(null, '', url.toString());
+  }, URL_SYNC_DEBOUNCE_MS);
 }, store);

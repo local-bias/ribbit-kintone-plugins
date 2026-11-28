@@ -1,3 +1,4 @@
+import { ganttEdition } from '#edition';
 import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
 import {
   type AnyPluginConfig,
@@ -67,4 +68,21 @@ export const VIEW_ROOT_ID = 'ribbit-gantt-root';
 /** 条件からカテゴリのフィールドコード一覧を取得 */
 export function getCategoryFieldCodes(condition: PluginCondition): string[] {
   return condition.categories.map((c) => c.fieldCode).filter(Boolean);
+}
+
+/** ガント表示に必要なレコード取得フィールドコード一覧を取得 */
+export function getGanttRecordFieldCodes(condition: PluginCondition): string[] {
+  const fields = [
+    condition.titleFieldCode,
+    condition.startDateFieldCode,
+    condition.endDateFieldCode,
+    condition.assigneeFieldCode,
+    ...getCategoryFieldCodes(condition),
+    condition.progressFieldCode,
+    condition.categorySortFieldCode,
+    ganttEdition.features.dependencies ? condition.dependencyFieldCode : '',
+    ...condition.tooltipFieldCodes,
+  ].filter(Boolean);
+
+  return Array.from(new Set(fields));
 }

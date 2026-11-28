@@ -1,10 +1,10 @@
+import { toast } from '@konomi-app/ui';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
 import { type FC, useCallback, useMemo } from 'react';
-import { toast } from 'sonner';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getCategoryFieldCodes } from '@/lib/plugin';
+import { getGanttRecordFieldCodes } from '@/lib/plugin';
 import { currentConditionAtom, editRecordDialogAtom, ganttAppIdAtom } from '../public-state';
 import { refreshSingleRecord } from '../record-operations';
 
@@ -27,16 +27,7 @@ export const EditRecordDialog: FC = () => {
     // 閉じるときに編集対象レコードを再取得して最新化
     if (closingTaskId && condition && appId) {
       try {
-        const fields = [
-          condition.titleFieldCode,
-          condition.startDateFieldCode,
-          condition.endDateFieldCode,
-          condition.assigneeFieldCode,
-          ...getCategoryFieldCodes(condition),
-          condition.progressFieldCode,
-          condition.categorySortFieldCode,
-          ...(condition.tooltipFieldCodes ?? []),
-        ].filter(Boolean);
+        const fields = getGanttRecordFieldCodes(condition);
 
         await refreshSingleRecord({
           appId,

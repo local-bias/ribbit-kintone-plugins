@@ -1,12 +1,8 @@
 @import "./theme.css";
 
 /*
- * Tailwind v4の自動ソース検出は`node_modules`を除外するため、
- * ワークスペースパッケージ(シンボリックリンク経由で解決される)のクラスは検出されません。
- * 設定画面のフッターやサイドバーは`@repo/plugin`が提供しているため、
- * その実装をスキャン対象として明示します。
- *
- * `@source`のパスは、このファイル自身からの相対パスとして解決されます。
+ * Tailwind v4の自動ソース検出はnode_modulesを除外するため、
+ * ワークスペースパッケージ(@repo/plugin)のクラスをスキャン対象として明示する。
  */
 @source "../../plugin/src";
 
@@ -16,5 +12,16 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /*
+   * 設定画面は Shadow Root の中に描画するアプリでは body がないため、描画先の要素にも当てる。
+   */
+  .rb-root,
+  .rb-portal {
+    @apply text-foreground;
+    font-family: var(--default-font-family, var(--rb-font-family));
+  }
+  .rb-root {
+    @apply bg-background;
   }
 }

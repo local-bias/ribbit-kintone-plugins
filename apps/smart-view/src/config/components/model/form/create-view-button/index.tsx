@@ -1,8 +1,8 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
+import { toast } from '@konomi-app/ui';
 import { Button } from '@mui/material';
 import { useAtomValue } from '@repo/jotai';
 import { useAtomCallback } from '@repo/jotai/utils';
-import { useSnackbar } from 'notistack';
 import { type FC, useCallback } from 'react';
 import invariant from 'tiny-invariant';
 import { allAppViewsAtom } from '@/config/states/kintone';
@@ -13,7 +13,6 @@ import { VIEW_ROOT_ID } from '@/lib/statics';
 
 const ViewCreateButton: FC = () => {
   const loading = useAtomValue(loadingAtom);
-  const { enqueueSnackbar } = useSnackbar();
 
   const onClick = useAtomCallback(
     useCallback(async (get, set) => {
@@ -48,14 +47,16 @@ const ViewCreateButton: FC = () => {
         await updateViews({ app, views: newViews, debug: isDev, guestSpaceId });
         const latestViews = await getViews({ app, preview: true, guestSpaceId, debug: isDev });
 
-        const viewId = latestViews.views[viewName].id;
+        const createdView = latestViews.views[viewName];
+        invariant(createdView, '作成した一覧が見つかりませんでした');
+        const viewId = createdView.id;
 
         set(allAppViewsAtom, latestViews.views);
         set(viewIdAtom, viewId);
-        enqueueSnackbar(t('config.app.toast.createView'), { variant: 'success' });
+        toast.success(t('config.app.toast.createView'));
       } catch (error) {
         isDev && console.error(error);
-        enqueueSnackbar(t('config.app.toast.createViewFailed'), { variant: 'error' });
+        toast.error(t('config.app.toast.createViewFailed'));
       } finally {
         set(loadingCountAtom, (c) => c - 1);
       }

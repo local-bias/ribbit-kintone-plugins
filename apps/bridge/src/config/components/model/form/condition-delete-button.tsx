@@ -1,6 +1,6 @@
-import { PluginConditionDeleteButton } from '@konomi-app/kintone-utilities-react';
 import { toast } from '@konomi-app/ui';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { PluginConditionDeleteButton } from '@repo/kintone-react';
 import { produce } from 'immer';
 import { type FC, memo } from 'react';
 import { pluginConfigAtom, selectedConditionIdState } from '../../../states/plugin';

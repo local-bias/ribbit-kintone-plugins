@@ -10,9 +10,6 @@ export default /** @type { const } */ ({
   server: {
     port: 26560,
   },
-  lint: {
-    build: false,
-  },
   manifest: {
     base: {
       manifest_version: 1,
@@ -47,33 +44,23 @@ export default /** @type { const } */ ({
         'pt-BR': hp,
         th: hp,
       },
-      desktop: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
       config: {
         html: 'config.html',
-        js: [`${cdn}/common/config.js`],
-        css: [`${cdn}/common/config.css`],
         required_params: [],
       },
     },
     prod: {
       desktop: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       mobile: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       config: {
-        js: [`${cdn}/${key}/config.js`],
-        css: [`${cdn}/${key}/config.css`],
+        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
       },
     },
     standalone: {

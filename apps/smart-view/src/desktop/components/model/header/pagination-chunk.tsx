@@ -1,12 +1,20 @@
 import { MenuItem, TextField } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
 import type { ChangeEvent } from 'react';
-import { paginationChunkAtom } from '../../../states/pagination';
+import { paginationChunkAtom, paginationIndexAtom } from '../../../states/pagination';
 import { pluginConditionAtom } from '../../../states/plugin';
+import { currentPaginationIndexAtom } from '../../../states/records';
 
-const handleChunkChangeAtom = atom(null, (_, set, event: ChangeEvent<HTMLInputElement>) => {
-  set(paginationChunkAtom, Number(event.target.value));
-});
+export const handleChunkChangeAtom = atom(
+  null,
+  (get, set, event: ChangeEvent<HTMLInputElement>) => {
+    const chunk = Number(event.target.value);
+    // 表示件数を変えても、表示していたページの先頭の行が含まれるページを表示する
+    const firstRowIndex = (get(currentPaginationIndexAtom) - 1) * get(paginationChunkAtom);
+    set(paginationChunkAtom, chunk);
+    set(paginationIndexAtom, Math.floor(firstRowIndex / chunk) + 1);
+  }
+);
 
 function PaginationChunkComponent() {
   const paginationChunk = useAtomValue(paginationChunkAtom);

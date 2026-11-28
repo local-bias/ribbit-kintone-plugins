@@ -20,7 +20,7 @@ const ViewTypeForm: FC = () => {
   };
 
   return (
-    <div style={{ marginTop: '.75rem' }}>
+    <div style={{ marginTop: '12px' }}>
       <TextField
         label={t('config.app.form.view-type.label')}
         select

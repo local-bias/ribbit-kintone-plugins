@@ -137,7 +137,7 @@ export const PluginConfigV2Schema = z.object({
 
 /**
  * FieldConditionValue の Zod スキーマ。
- * 外部ライブラリ (@konomi-app/kintone-utilities-react) の型と対応する。
+ * @repo/kintone-react（@konomi-app/kintone-utilities-react から移植）の型と対応する。
  * passthrough により conditionType ごとの追加フィールドを保持する。
  */
 export const FieldConditionValueSchema = z
@@ -197,18 +197,56 @@ export const PluginConfigV3Schema = z.object({
   }),
   conditions: z.array(PluginConditionV3Schema),
 });
-type PluginConfigV3 = z.infer<typeof PluginConfigV3Schema>;
+
+/**
+ * 一括連携を許可するユーザー・グループ・組織を表すスキーマ
+ */
+export const BulkBridgeUserSchema = z.object({
+  type: z.enum(['user', 'group', 'organization']),
+  code: z.string(),
+});
+export type BulkBridgeUser = z.infer<typeof BulkBridgeUserSchema>;
+
+/**
+ * バージョン4
+ *
+ * - 一括連携機能を追加
+ *    - isBulkBridgeEnabled: レコード一覧画面に一括連携ボタンを表示するかどうか
+ *    - isBulkBridgeUserControlEnabled: 一括連携を実行できるユーザーを制限するかどうか
+ *    - bulkBridgeUsers: 一括連携を許可するユーザー・グループ・組織のリスト
+ *
+ * 個々の設定を一括連携の対象とするかどうかは、`triggerEvents` に `'bulk'` を
+ * 含めるかどうかで制御するため、条件のスキーマ自体はV3から変更していない。
+ */
+export const PluginConditionV4Schema = PluginConditionV3Schema;
+
+export const PluginConfigV4Schema = z.object({
+  version: z.literal(4),
+  common: z.object({
+    /** 更新結果を表示するかどうか */
+    showResult: z.boolean(),
+    /** レコード一覧画面に一括連携ボタンを表示するかどうか */
+    isBulkBridgeEnabled: z.boolean(),
+    /** 一括連携を実行できるユーザーを制限するかどうか */
+    isBulkBridgeUserControlEnabled: z.boolean(),
+    /** 一括連携を許可するユーザー・グループ・組織のリスト */
+    bulkBridgeUsers: z.array(BulkBridgeUserSchema),
+  }),
+  conditions: z.array(PluginConditionV4Schema),
+});
+type PluginConfigV4 = z.infer<typeof PluginConfigV4Schema>;
 
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,
   PluginConfigV2Schema,
   PluginConfigV3Schema,
+  PluginConfigV4Schema,
 ]);
 
-export const LatestPluginConditionSchema = PluginConditionV3Schema;
+export const LatestPluginConditionSchema = PluginConditionV4Schema;
 
 /** 🔌 プラグインがアプリ単位で保存する設定情報 */
-export type PluginConfig = PluginConfigV3;
+export type PluginConfig = PluginConfigV4;
 
 /** 🔌 プラグインの共通設定 */
 export type PluginCommonConfig = PluginConfig['common'];

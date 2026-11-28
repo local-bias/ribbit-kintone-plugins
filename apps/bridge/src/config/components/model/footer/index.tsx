@@ -1,14 +1,14 @@
 import { storePluginConfig } from '@konomi-app/kintone-utilities';
-import {
-  PluginConfigExportButton,
-  PluginConfigImportButton,
-  PluginFooter,
-} from '@konomi-app/kintone-utilities-react';
 import { toast } from '@konomi-app/ui';
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import { Button, CircularProgress } from '@mui/material';
 import { useAtomValue, useSetAtom } from '@repo/jotai';
+import {
+  PluginConfigExportButton,
+  PluginConfigImportButton,
+  PluginFooter,
+} from '@repo/kintone-react';
 import { type FC, useCallback } from 'react';
 import { usePluginStorage } from '@/config/hooks/use-plugin-storage';
 import { t } from '@/lib/i18n';
@@ -78,7 +78,7 @@ const Container: FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [storage, setLoading, onBackButtonClick]);
+  }, [storage, setLoading]);
 
   return <Component {...{ onSaveButtonClick, onBackButtonClick }} />;
 };

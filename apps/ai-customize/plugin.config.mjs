@@ -44,17 +44,14 @@ export default /** @type { const } */ ({
       },
       icon: 'icon.png',
       homepage_url: { ja: hp, en: hp },
-      desktop: { js: [`${cdn}/common/desktop.js`], css: [`${cdn}/common/desktop.css`] },
       config: {
         html: 'config.html',
-        js: [`${cdn}/common/config.js`],
-        css: [`${cdn}/common/config.css`],
         required_params: [],
       },
     },
     prod: {
-      desktop: { js: [`${cdn}/${key}/desktop.js`], css: [`${cdn}/${key}/desktop.css`] },
-      config: { js: [`${cdn}/${key}/config.js`], css: [`${cdn}/${key}/config.css`] },
+      desktop: { js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`], css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`] },
+      config: { js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`], css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`] },
     },
     standalone: {
       desktop: { js: ['desktop.js'], css: ['desktop.css'] },

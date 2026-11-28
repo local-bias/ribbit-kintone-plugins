@@ -4,6 +4,12 @@ import type { IdbStore } from './idb';
 
 export const CACHE_ENVELOPE_VERSION = 1;
 export const DEFAULT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/**
+ * 全件取得したキャッシュを差分同期だけで使い続けてよい期間。
+ * 差分同期(更新日時と件数の突き合わせ)では、件数の変わらないアクセス権の変化など
+ * 検知できない変化があるため、この期間を超えたら全件取得し直す
+ */
+export const DEFAULT_BASELINE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const CacheRecordSchema = z.custom<kintoneAPI.RecordData>((value) => {
   if (typeof value !== 'object' || value === null) {
@@ -29,6 +35,26 @@ export const CacheEnvelopeSchema = z.object({
   configHash: z.string(),
   maxUpdatedTime: z.string().refine((value) => value === '' || UPDATED_TIME_PATTERN.test(value)),
   updatedFieldCode: z.string(),
+  /**
+   * このエンベロープの内容をサーバーと同期し始めた時刻(エポックミリ秒)。
+   * 差分取得の起点をずらせるかの判定に用いる(sync.tsのgetStrictBoundaryStart)。
+   * 旧形式・利用しない呼び出し側との互換のため省略可能
+   */
+  syncStartedAt: z.number().int().nonnegative().optional(),
+  /**
+   * 差分同期の基準となる全件取得を行った時刻(エポックミリ秒)。差分同期では更新せず引き継ぐ。
+   * 旧形式・利用しない呼び出し側との互換のため省略可能
+   */
+  baselineFetchedAt: z.number().int().nonnegative().optional(),
+  /**
+   * 同期開始時点のサーバー上の最大更新日時(基準時刻)。次回の差分取得の起点に用いる。
+   * 同期開始以降の更新は必ずこの時刻以降になるため、取得中に更新されたレコードも取りこぼさない。
+   * 一致するレコードが無かった場合は空文字。旧形式・利用しない呼び出し側との互換のため省略可能
+   */
+  syncWatermark: z
+    .string()
+    .refine((value) => value === '' || UPDATED_TIME_PATTERN.test(value))
+    .optional(),
   count: z.number(),
   records: z.array(CacheRecordSchema),
 });

@@ -1,7 +1,7 @@
 // @ts-check
 const hp = 'https://konomi.app';
 const cdn = 'https://kintone-plugin.konomi.app';
-const key = 'template';
+const key = 'version-migration';
 
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
@@ -10,61 +10,35 @@ export default /** @type { const } */ ({
   server: {
     port: 1111,
   },
-  lint: {
-    build: false,
-  },
   manifest: {
     base: {
       manifest_version: 1,
       version: '0.1.0',
       type: 'APP',
-      name: {
-        en: '',
-        ja: 'バージョン更新通知用プラグイン',
-        zh: '',
-        'zh-TW': '',
-        es: '',
-        'pt-BR': '',
-        th: '',
-      },
+      name: { en: 'Plugin Version Update Reminder', ja: 'バージョン更新通知用プラグイン' },
       description: {
-        en: '',
+        en: 'Reminds users when a plugin update is available.',
         ja: 'プラグインの説明をここに記載します',
-        zh: '',
-        'zh-TW': '',
-        es: '',
-        'pt-BR': '',
-        th: '',
       },
       icon: 'icon.png',
       homepage_url: { ja: hp, en: hp },
-      desktop: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
-      },
       config: {
         html: 'config.html',
-        js: [`${cdn}/common/config.js`],
-        css: [`${cdn}/common/config.css`],
         required_params: [],
       },
     },
     prod: {
       desktop: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       mobile: {
-        js: [`${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/${key}/desktop.css`],
+        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       config: {
-        js: [`${cdn}/${key}/config.js`],
-        css: [`${cdn}/${key}/config.css`],
+        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
+        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
       },
     },
     standalone: {

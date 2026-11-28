@@ -1,11 +1,32 @@
 import styled from '@emotion/styled';
-import { PluginCondition } from '@/schema/plugin-config';
+import { smartViewEdition } from '#edition';
+import type { PluginCondition } from '@/schema/plugin-config';
 
-const StyledComponent = styled.div`
+const StyledComponent = styled.div<{ condition: PluginCondition }>`
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  ${({ condition }) => {
+    const maxInputs = smartViewEdition.limits.maxExtractedInputs;
+    const effectiveCount =
+      maxInputs !== null
+        ? Math.min(condition.extractedInputs.length, maxInputs)
+        : condition.extractedInputs.length;
+    return (
+      effectiveCount > 2 &&
+      `
+    display: grid;
+    justify-content: stretch;
+    gap: 8px;
+    
+    & > div:nth-of-type(2) {
+      justify-self: end;
+    }
+  `
+    );
+  }}
 
   position: sticky;
   left: 0;
