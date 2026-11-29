@@ -1,18 +1,18 @@
 {
   "name": "xlsx",
-  "version": "1.1.0",
+  "version": "1.7.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
-    "init": "plugin genkey --output ~/config/cert",
-    "build": "pnpm run build:assets && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin.zip",
-    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-standalone.zip",
-    "dev": "mkdir -p .plugin/dev && touch .plugin/dev/desktop.css .plugin/dev/config.css && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/config/cert",
+    "init": "plugin genkey --output ~/.config/kintone-plugin-cert",
+    "build": "pnpm run build:assets",
+    "dev": "mkdir -p .plugin/dev && touch .plugin/dev/desktop.css .plugin/dev/config.css && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/.config/kintone-plugin-cert",
     "check-types": "tsc --noEmit",
     "build:assets": "plugin build && touch ./.plugin/contents/desktop.css && touch ./.plugin/contents/config.css && plugin manifest --env prod",
-    "dev:pack": "tsx ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-dev.zip",
-    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=.env --run upload:dev",
-    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip"
+    "dev:pack": "node ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-dev.zip",
+    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=../../.env --env-file-if-exists=.env --run upload:dev",
+    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip",
+    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-standalone.zip"
   },
   "browser": {
     "path": false

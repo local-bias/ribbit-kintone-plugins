@@ -1,25 +1,25 @@
 {
   "name": "unrelated-lookup",
-  "version": "1.0.0",
+  "version": "3.1.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
-    "init": "plugin genkey --output ~/config/cert",
+    "init": "plugin genkey --output ~/.config/kintone-plugin-cert",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "build:css-desktop": "tailwindcss -i ./src/styles/desktop.css -o ./.plugin/contents/desktop.css --minify",
     "build:css-config": "tailwindcss -i ./src/styles/config-host.css -o ./.plugin/contents/config.css --minify",
-    "build": "pnpm run build:assets && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin.zip",
-    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key .plugin/private.ppk --output .plugin/plugin-standalone.zip",
-    "dev:js": "mkdir -p .plugin/dev && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/config/cert",
+    "build": "pnpm run build:assets",
+    "dev:js": "mkdir -p .plugin/dev && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/.config/kintone-plugin-cert",
     "dev:css-desktop": "tailwindcss -i ./src/styles/desktop.css -o ./.plugin/dev/desktop.css --watch=always",
     "dev:css-config": "tailwindcss -i ./src/styles/config-host.css -o ./.plugin/dev/config.css --watch=always",
     "dev": "concurrently \"pnpm:dev:js\" \"pnpm:dev:css-*\"",
     "build:assets": "plugin build && concurrently \"pnpm:build:css-*\" && plugin manifest --env prod",
-    "dev:pack": "node ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key ~/config/kintone-plugin-dev.ppk --output .plugin/plugin-dev.zip",
-    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=.env --run upload:dev",
-    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip"
+    "dev:pack": "node ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-dev.zip",
+    "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=../../.env --env-file-if-exists=.env --run upload:dev",
+    "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip",
+    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-standalone.zip"
   },
   "dependencies": {
     "@dnd-kit/sortable": "^10.0.0",

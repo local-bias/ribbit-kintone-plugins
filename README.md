@@ -1,6 +1,6 @@
-# Ribbit kintone plugins (OSS)
+# 🐸 Ribbit kintone plugins 🐇
 
-このリポジトリは統合開発モノレポから自動同期される公開 OSS ミラーです（全 33 プラグイン、うち 5 製品はデュアルエディション製品の OSS 版: bridge, gantt, kanban, unrelated-lookup, smart-view）。
+全 33 プラグイン
 
 ## インストールとビルド検証
 

@@ -16,7 +16,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      // 各アプリのビルドは署名付き ZIP を生成するため、キャッシュを無効にする。
+      // 各アプリの未署名アセットビルドは .plugin/contents へ直接出力するためキャッシュを無効にする。
       "cache": false
     },
     "build:assets": {

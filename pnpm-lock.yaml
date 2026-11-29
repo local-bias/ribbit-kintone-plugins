@@ -86,7 +86,7 @@ catalogs:
       version: 0.4.0
     lucide-react:
       specifier: ^1.78.0
-      version: 1.82.0
+      version: 1.83.0
     prettier:
       specifier: ^3.10.1
       version: 3.10.1
@@ -193,7 +193,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -256,7 +256,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.7
         version: 5.1.16
@@ -386,7 +386,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -455,7 +455,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -597,7 +597,7 @@ importers:
         version: 3.0.0(45d065f4c98dc8ee1321c3a5b8c08c16)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(8073cdca2bba1c6b360032e51fe68e6e)
+        version: 4.0.0(bcd22d8e6a323690104d330d949f1476)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -739,7 +739,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -808,7 +808,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.6
         version: 5.1.16
@@ -914,7 +914,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -977,7 +977,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1086,7 +1086,7 @@ importers:
         version: 3.0.0(80c11c948ecf11b212dbcdebe534c895)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(698c07665f10a260f94886be284c367d)
+        version: 4.0.0(f3ccb9275c26b5053b544b9b1c682ff6)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -1152,7 +1152,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1324,7 +1324,7 @@ importers:
         version: 0.3.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1454,7 +1454,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -1523,7 +1523,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.6
         version: 5.1.16
@@ -1647,7 +1647,7 @@ importers:
         version: 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui-react':
         specifier: 'catalog:'
         version: 3.0.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
@@ -1707,7 +1707,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1834,7 +1834,7 @@ importers:
         version: 3.0.0(80c11c948ecf11b212dbcdebe534c895)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(698c07665f10a260f94886be284c367d)
+        version: 4.0.0(f3ccb9275c26b5053b544b9b1c682ff6)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -1964,7 +1964,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -2018,7 +2018,7 @@ importers:
         version: 0.3.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -2130,7 +2130,7 @@ importers:
         version: 3.0.0(82456a388bb32ddc6f073168885deba5)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/kintone-utility-component':
         specifier: ^1.3.1
         version: 1.3.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(supports-color@10.2.2)
@@ -2347,7 +2347,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -2462,7 +2462,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -2528,7 +2528,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.7
         version: 5.1.16
@@ -2646,7 +2646,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -2709,7 +2709,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.7
         version: 5.1.16
@@ -2821,7 +2821,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -2887,7 +2887,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -3059,7 +3059,7 @@ importers:
         version: 0.3.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3172,7 +3172,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -3235,7 +3235,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -3347,7 +3347,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -3416,7 +3416,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -3537,7 +3537,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -3600,7 +3600,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.7
         version: 5.1.16
@@ -3772,7 +3772,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -4004,7 +4004,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -4152,7 +4152,7 @@ importers:
         version: 3.0.0(3d3fefcaa487f5809b85dc7601f6d40d)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(698c07665f10a260f94886be284c367d)
+        version: 4.0.0(f3ccb9275c26b5053b544b9b1c682ff6)
       '@konomi-app/kintone-utility-component':
         specifier: ^1.3.1
         version: 1.3.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(supports-color@10.2.2)
@@ -4203,7 +4203,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -4297,7 +4297,7 @@ importers:
         version: 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(698c07665f10a260f94886be284c367d)
+        version: 4.0.0(f3ccb9275c26b5053b544b9b1c682ff6)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -4333,7 +4333,7 @@ importers:
         version: 0.1.3(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -4436,7 +4436,7 @@ importers:
         version: 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(5de6dea82141e11d0880b311154c6df0)
+        version: 4.0.0(0210156e67c2838705c6befec34cbc54)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -4475,7 +4475,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -4596,7 +4596,7 @@ importers:
         version: 3.0.0(5ac006da85c8f81e322c4f9879601bbb)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(db005e1d30f9cfdeb0a14a5664e85a74)
+        version: 4.0.0(926dd5f4d160ad1ee87a74072fb95e74)
       '@konomi-app/ui-react':
         specifier: 'catalog:'
         version: 3.0.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
@@ -4665,7 +4665,7 @@ importers:
         version: 3.0.2(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -4777,7 +4777,7 @@ importers:
         version: 3.0.0(da7999f8e4e46b542bd970ee81386320)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(202ee9151d27c47a0ecfa60a8d29c733)
+        version: 4.0.0(bc5fcb79ac8a0ae2122a4ef507b914ed)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -4822,7 +4822,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -4979,7 +4979,7 @@ importers:
         version: 1.1.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -5112,7 +5112,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -5178,7 +5178,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.6
         version: 5.1.16
@@ -5302,7 +5302,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -5365,7 +5365,7 @@ importers:
         version: 0.4.0(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^5.1.7
         version: 5.1.16
@@ -5477,7 +5477,7 @@ importers:
         version: 3.0.0(b7ba2492d2667d250d9edea3067c6036)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(99c32880cbe6e9a82048544dc549bf62)
+        version: 4.0.0(eefedc2741b12ae71821e24fb48e8f9e)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -5504,7 +5504,7 @@ importers:
         version: 3.0.2(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -5616,7 +5616,7 @@ importers:
         version: 3.0.0(2477065eac00b4800ed3b2faebd456e2)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(1f3e931a9739ae1592a5e3666390abd7)
+        version: 4.0.0(4a9e78549876c74399a179ef41f01ffe)
       '@konomi-app/ui':
         specifier: 'catalog:'
         version: 8.2.0(lit@3.3.3)(zod@4.6.7)
@@ -5682,7 +5682,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -5939,7 +5939,7 @@ importers:
         version: 2.1.1
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -5963,7 +5963,7 @@ importers:
         version: 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
       '@konomi-app/kintone-utilities-react':
         specifier: 'catalog:'
-        version: 4.0.0(2d012822aba3223bbcdaffd09b1ed9e6)
+        version: 4.0.0(9a2b11b52b6bc1b35ba6815c4f1cb7ea)
       '@mui/icons-material':
         specifier: ^7.3.6
         version: 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
@@ -6151,7 +6151,7 @@ importers:
         version: 21.0.4
       lucide-react:
         specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -11257,8 +11257,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lucide-react@1.82.0:
-    resolution: {integrity: sha512-6jSApJxVZnyOGO5q7ygxiaVmzt87OtkfzpU5aD14ph32W78hBtmwEkVj2ehGyhfEynSM6TEEnFhPq24QhSOz6g==}
+  lucide-react@1.83.0:
+    resolution: {integrity: sha512-bYosQeQphbbNtdWT4DvY1/wlen2CcsZEQI/pMykcQ8twiu+T7m7cY7s8hOTJiMEAs3nUxCkeCxTe4ohczS5jhA==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -14625,85 +14625,7 @@ snapshots:
       remeda: 2.62.4
       tiny-invariant: 1.3.3
 
-  '@konomi-app/kintone-utilities-react@4.0.0(1f3e931a9739ae1592a5e3666390abd7)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm': 3.35.1
-      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      clsx: 2.1.1
-      date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      nanoid: 5.1.16
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-invariant: 1.3.3
-
-  '@konomi-app/kintone-utilities-react@4.0.0(202ee9151d27c47a0ecfa60a8d29c733)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@mui/material': 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm': 3.35.1
-      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      clsx: 2.1.1
-      date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      nanoid: 5.1.16
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-invariant: 1.3.3
-
-  '@konomi-app/kintone-utilities-react@4.0.0(2d012822aba3223bbcdaffd09b1ed9e6)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm': 3.35.1
-      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      clsx: 2.1.1
-      date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      nanoid: 6.0.2
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-invariant: 1.3.3
-
-  '@konomi-app/kintone-utilities-react@4.0.0(5de6dea82141e11d0880b311154c6df0)':
+  '@konomi-app/kintone-utilities-react@4.0.0(0210156e67c2838705c6befec34cbc54)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -14723,13 +14645,13 @@ snapshots:
       '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
       date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid: 6.0.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       tiny-invariant: 1.3.3
 
-  '@konomi-app/kintone-utilities-react@4.0.0(698c07665f10a260f94886be284c367d)':
+  '@konomi-app/kintone-utilities-react@4.0.0(4a9e78549876c74399a179ef41f01ffe)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -14738,7 +14660,7 @@ snapshots:
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
       '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 7.3.6(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/icons-material': 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
       '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
@@ -14749,65 +14671,13 @@ snapshots:
       '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
       date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid: 5.1.16
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       tiny-invariant: 1.3.3
 
-  '@konomi-app/kintone-utilities-react@4.0.0(8073cdca2bba1c6b360032e51fe68e6e)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 9.6.0(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm': 3.35.1
-      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      clsx: 2.1.1
-      date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      nanoid: 6.0.2
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-invariant: 1.3.3
-
-  '@konomi-app/kintone-utilities-react@4.0.0(99c32880cbe6e9a82048544dc549bf62)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
-      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
-      '@mui/icons-material': 7.3.9(@mui/material@7.3.9(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
-      '@mui/material': 7.3.9(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
-      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
-      '@tiptap/pm': 3.35.1
-      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      clsx: 2.1.1
-      date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
-      nanoid: 5.1.16
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-invariant: 1.3.3
-
-  '@konomi-app/kintone-utilities-react@4.0.0(db005e1d30f9cfdeb0a14a5664e85a74)':
+  '@konomi-app/kintone-utilities-react@4.0.0(926dd5f4d160ad1ee87a74072fb95e74)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -14827,7 +14697,137 @@ snapshots:
       '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
       date-fns: 4.4.0
-      lucide-react: 1.82.0(@types/react@19.3.3)(react@19.3.1)
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+      nanoid: 5.1.16
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tiny-invariant: 1.3.3
+
+  '@konomi-app/kintone-utilities-react@4.0.0(9a2b11b52b6bc1b35ba6815c4f1cb7ea)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
+      '@mui/icons-material': 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/pm': 3.35.1
+      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      date-fns: 4.4.0
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+      nanoid: 6.0.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tiny-invariant: 1.3.3
+
+  '@konomi-app/kintone-utilities-react@4.0.0(bc5fcb79ac8a0ae2122a4ef507b914ed)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
+      '@mui/icons-material': 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/material': 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/pm': 3.35.1
+      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      date-fns: 4.4.0
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+      nanoid: 5.1.16
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tiny-invariant: 1.3.3
+
+  '@konomi-app/kintone-utilities-react@4.0.0(bcd22d8e6a323690104d330d949f1476)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
+      '@mui/icons-material': 9.6.0(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/pm': 3.35.1
+      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      date-fns: 4.4.0
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+      nanoid: 6.0.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tiny-invariant: 1.3.3
+
+  '@konomi-app/kintone-utilities-react@4.0.0(eefedc2741b12ae71821e24fb48e8f9e)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
+      '@mui/icons-material': 7.3.9(@mui/material@7.3.9(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/material': 7.3.9(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/pm': 3.35.1
+      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      date-fns: 4.4.0
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+      nanoid: 5.1.16
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tiny-invariant: 1.3.3
+
+  '@konomi-app/kintone-utilities-react@4.0.0(f3ccb9275c26b5053b544b9b1c682ff6)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
+      '@konomi-app/kintone-utilities': 6.3.0(@emotion/css@11.13.5(supports-color@10.2.2))(zod@4.6.7)
+      '@mui/icons-material': 7.3.6(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)
+      '@mui/material': 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/core': 3.35.1(@tiptap/pm@3.35.1)
+      '@tiptap/extension-document': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-paragraph': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/extension-text': 3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))
+      '@tiptap/pm': 3.35.1
+      '@tiptap/react': 3.35.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      date-fns: 4.4.0
+      lucide-react: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       nanoid: 5.1.16
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -19276,7 +19276,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lucide-react@1.82.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.83.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
