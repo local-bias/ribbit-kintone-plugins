@@ -11,16 +11,10 @@
     "check-types": "turbo run check-types check-types:root",
     "check-types:root": "tsc --noEmit",
     "test": "turbo run test",
-    "release:audit": "node --import tsx scripts/release/cli.ts audit",
-    "release:build": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts build",
-    "release:check": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts check",
-    "release:plugin": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts release",
-    "release:rollback": "node --env-file-if-exists=.env --import tsx scripts/release/cli.ts rollback",
     "build:fonts": "tsx scripts/build-web-fonts.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
-    "@changesets/cli": "^2.29.8",
     "@fontsource-variable/noto-sans-jp": "catalog:",
     "@kintone/cli": "catalog:",
     "@konomi-app/biome-config": "catalog:",
