@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process';
-import { access, readdir } from 'node:fs/promises';
+import { access, appendFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { auditWorkspaceApps } from './audit';
 import { buildAppForEdition } from './build-app';
 import { executeRelease, executeRollback, loadPluginConfig, loadReleaseAppConfig } from './engine';
 import { buildVariantManifests } from './manifest';
 import { createR2ObjectStore } from './r2-client';
-import { loadReleaseNoteForVersion } from './release-notes';
+import { isFeatureReleaseVersion, loadReleaseNoteForVersion } from './release-notes';
 import type { PluginEdition } from './types';
 
 function runPnpmCommand(cwd: string, args: string[]): Promise<void> {
@@ -192,11 +192,28 @@ async function main(): Promise<void> {
     }
 
     console.log(`✅ 公開完了: ${result.key}@${result.version} (pluginId=${result.pluginId})`);
-    const versionParts = result.version.split('.');
-    if (versionParts.length === 3 && versionParts[2] === '0') {
-      console.log(
-        '📣 機能追加リリース（minor / major）です。必要に応じて media-v3 の記事本文・features・qa・動画・多言語翻訳（zh-TW 等）の更新を確認してください。'
-      );
+    if (edition !== 'plus' && isFeatureReleaseVersion(result.version)) {
+      const reminder =
+        '機能追加リリース（minor / major）です。必要に応じて media-v3 の記事本文・features・qa・動画・多言語翻訳（zh-TW 等）の更新を確認してください。';
+      console.log(`📣 ${reminder}`);
+      if (process.env.GITHUB_ACTIONS === 'true') {
+        console.log(
+          `::notice title=media-v3 更新確認 (${result.key}@${result.version})::${reminder}`
+        );
+      }
+      if (process.env.GITHUB_STEP_SUMMARY) {
+        try {
+          await appendFile(
+            process.env.GITHUB_STEP_SUMMARY,
+            `\n### 📣 media-v3 更新確認 (${result.key}@${result.version})\n\n${reminder}\n`,
+            'utf8'
+          );
+        } catch (error) {
+          console.warn(
+            `⚠️ GITHUB_STEP_SUMMARY への追記に失敗しましたが、公開処理は完了しています: ${error instanceof Error ? error.message : String(error)}`
+          );
+        }
+      }
     }
     if (result.checkedUrls.length > 0) {
       console.log(`🔍 公開 URL 照合済み (${result.checkedUrls.length} 件):`);

@@ -2,6 +2,22 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ReleaseNoteEntry } from './types';
 
+/**
+ * kintone プラグインのバージョン（1〜3セグメント）が機能追加リリース（major / minor）か判定する。
+ * 例: "2", "1.7", "1.7.0", "2.0.0" -> true / "1.7.1", "9.0.1" -> false
+ */
+export function isFeatureReleaseVersion(version: string): boolean {
+  const trimmed = version.trim();
+  if (!/^\d{1,9}(?:\.\d{1,9}){0,2}$/.test(trimmed)) {
+    return false;
+  }
+  const parts = trimmed.split('.').map((n) => Number.parseInt(n, 10));
+  if (parts.every((n) => n === 0)) {
+    return false;
+  }
+  return parts.length < 3 || parts[2] === 0;
+}
+
 export function validateReleaseNotes(raw: unknown): ReleaseNoteEntry[] {
   if (!Array.isArray(raw)) {
     throw new Error('release-notes.json は配列である必要があります');

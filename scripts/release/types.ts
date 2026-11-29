@@ -83,6 +83,7 @@ export type ReleaseIndexEntry = {
   releasedAt: string;
   pluginId: string;
   notes: ReleaseNoteEntry;
+  rolledBack?: boolean;
   artifacts: {
     standard: string;
     pinned: string;

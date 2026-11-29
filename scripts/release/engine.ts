@@ -444,13 +444,40 @@ export async function executeRollback(params: ExecuteRollbackParams): Promise<{
     { contentType: 'application/json; charset=utf-8' }
   );
 
-  // index.json の latest ポインタも同期する
+  // index.json の latest ポインタと撤回済み（rolledBack）フラグを同期する
   const indexKey = `releases/${key}/index.json`;
   const prevIndex = await readJsonOrNull<ReleaseIndexJson>(params.store, indexKey);
   if (prevIndex) {
+    const compareNumericVersionDesc = (a: string, b: string): number => {
+      const partsA = a.split('.').map((n) => Number.parseInt(n, 10) || 0);
+      const partsB = b.split('.').map((n) => Number.parseInt(n, 10) || 0);
+      const len = Math.max(partsA.length, partsB.length);
+      for (let i = 0; i < len; i++) {
+        const diff = (partsB[i] ?? 0) - (partsA[i] ?? 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    };
+
+    const nextVersions = prevIndex.versions.map((entry) => {
+      if (params.toLegacy) {
+        return { ...entry, rolledBack: true };
+      }
+      const target = params.targetVersion as string;
+      if (compareNumericVersionDesc(entry.version, target) < 0) {
+        return { ...entry, rolledBack: true };
+      }
+      if (compareNumericVersionDesc(entry.version, target) === 0 && entry.rolledBack) {
+        const { rolledBack: _removed, ...rest } = entry;
+        return rest;
+      }
+      return entry;
+    });
+
     const nextIndex: ReleaseIndexJson = {
       ...prevIndex,
       latest: params.toLegacy ? null : (params.targetVersion ?? null),
+      versions: nextVersions,
     };
     await params.store.put(
       indexKey,
