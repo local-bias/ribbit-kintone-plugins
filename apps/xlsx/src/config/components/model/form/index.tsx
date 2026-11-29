@@ -25,12 +25,14 @@ import {
 import { GripVertical } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { type FC, Suspense } from 'react';
-import { getConditionPropertyAtom } from '@/config/states/plugin';
+import { getConditionPropertyAtom, isConditionIdUnselectedAtom } from '@/config/states/plugin';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import type { PluginCondition } from '@/schema/plugin-config';
+import CommonSettings from './common';
 
 /* ---- Atoms ---------------------------------------------------------------- */
 
+const labelAtom = getConditionPropertyAtom('label');
 const allRecordsAtom = getConditionPropertyAtom('allRecords');
 const allFieldsAtom = getConditionPropertyAtom('allFields');
 const unionAtom = getConditionPropertyAtom('union');
@@ -41,6 +43,31 @@ const targetViewsEnabledAtom = getConditionPropertyAtom('targetViewsEnabled');
 const targetViewsAtom = getConditionPropertyAtom('targetViews');
 const targetFieldsEnabledAtom = getConditionPropertyAtom('targetFieldsEnabled');
 const targetFieldsAtom = getConditionPropertyAtom('targetFields');
+
+/* ---- プリセット名セクション ------------------------------------------------ */
+
+const PresetLabelSection: FC = () => {
+  const label = useAtomValue(labelAtom);
+  const setLabel = useSetAtom(labelAtom);
+
+  return (
+    <PluginFormSection>
+      <PluginFormTitle>プリセット名（ボタン表示名）</PluginFormTitle>
+      <PluginFormDescription last>
+        一覧画面のドロップダウンメニューやボタンに表示される名称を設定します。未入力の場合、複数表示時はファイル名テンプレートなどが自動表示され、1件のみ表示時はアイコンのみのコンパクトボタンになります。
+      </PluginFormDescription>
+      <div className='preset-label-section'>
+        <TextField
+          label='プリセット名'
+          placeholder='例: 経理提出用'
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          fullWidth
+        />
+      </div>
+    </PluginFormSection>
+  );
+};
 
 /* ---- targetViews セクション ------------------------------------------------ */
 
@@ -272,6 +299,7 @@ const Component: FC<{ className?: string }> = ({ className }) => {
 
   return (
     <div {...{ className }}>
+      <PresetLabelSection />
       <TargetViewsSection />
       <PluginFormSection>
         <PluginFormTitle>出力オプション</PluginFormTitle>
@@ -350,6 +378,9 @@ const StyledComponent = styled(Component)`
     gap: 8px;
     align-items: flex-start;
   }
+  .preset-label-section {
+    max-width: 480px;
+  }
   .file-name-section {
     max-width: 480px;
     display: flex;
@@ -363,4 +394,9 @@ const StyledComponent = styled(Component)`
   }
 `;
 
-export default StyledComponent;
+const PluginForm: FC = () => {
+  const commonSettingsShown = useAtomValue(isConditionIdUnselectedAtom);
+  return commonSettingsShown ? <CommonSettings /> : <StyledComponent />;
+};
+
+export default PluginForm;

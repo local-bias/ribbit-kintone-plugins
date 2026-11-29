@@ -54,14 +54,42 @@ export const PluginConfigV1Schema = z.object({
   common: z.object({}),
   conditions: z.array(PluginConditionV1Schema),
 });
-type PluginConfigV1 = z.infer<typeof PluginConfigV1Schema>;
 
-export const AnyPluginConfigSchema = z.discriminatedUnion('version', [PluginConfigV1Schema]);
+export const MultiplePresetDisplayModeSchema = z.enum(['dropdown', 'buttons']);
+export type MultiplePresetDisplayMode = z.infer<typeof MultiplePresetDisplayModeSchema>;
 
-export const LatestPluginConditionSchema = PluginConditionV1Schema;
+export const PluginCommonConfigV2Schema = z.object({
+  /**
+   * 同じ一覧に2つ以上の設定が一致した場合の表示方法
+   * - `dropdown`: 1つのボタンからドロップダウンメニューで選択
+   * - `buttons`: 一致した設定ごとにボタンを横並びで表示
+   */
+  multiplePresetDisplayMode: MultiplePresetDisplayModeSchema,
+});
+
+export const PluginConditionV2Schema = PluginConditionV1Schema.extend({
+  /**
+   * プリセット名（一覧画面のドロップダウンメニューやボタンの表示名）
+   */
+  label: z.string(),
+});
+
+export const PluginConfigV2Schema = z.object({
+  version: z.literal(2),
+  common: PluginCommonConfigV2Schema,
+  conditions: z.array(PluginConditionV2Schema),
+});
+type PluginConfigV2 = z.infer<typeof PluginConfigV2Schema>;
+
+export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
+  PluginConfigV1Schema,
+  PluginConfigV2Schema,
+]);
+
+export const LatestPluginConditionSchema = PluginConditionV2Schema;
 
 /** 🔌 プラグインがアプリ単位で保存する設定情報 */
-export type PluginConfig = PluginConfigV1;
+export type PluginConfig = PluginConfigV2;
 
 /** 🔌 プラグインの共通設定 */
 export type PluginCommonConfig = PluginConfig['common'];

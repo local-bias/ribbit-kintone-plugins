@@ -13,7 +13,7 @@ export default /** @type { const } */ ({
   manifest: {
     base: {
       manifest_version: 1,
-      version: '1.7.0',
+      version: '1.8.0',
       type: 'APP',
       name: {
         en: 'Excel Export Plugin',

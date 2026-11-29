@@ -16,12 +16,16 @@ export const {
   selectedConditionIdAtom,
   selectedConditionAtom,
   getConditionPropertyAtom,
+  commonConfigAtom,
+  isConditionIdUnselectedAtom,
+  getCommonPropertyAtom,
 } = usePluginAtoms(pluginConfigAtom, {
-  enableCommonCondition: false,
+  enableCommonCondition: true,
 });
 
 export const handlePluginConfigResetAtom = atom(null, (_, set) => {
   set(pluginConfigAtom, createConfig());
+  set(selectedConditionIdAtom, null);
   toast.success(t('common.config.toast.reset'));
 });
 
@@ -60,6 +64,7 @@ export const handlePluginConfigImportAtom = atom(
         reader.readAsText(file!);
       });
       set(pluginConfigAtom, migrateConfig(JSON.parse(text)));
+      set(selectedConditionIdAtom, null);
       toast.success(t('common.config.toast.import'));
     } catch (error) {
       toast.error(t('common.config.error.import'));

@@ -1,6 +1,6 @@
 {
   "name": "xlsx",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "pnpm run build:assets",
     "dev": "mkdir -p .plugin/dev && touch .plugin/dev/desktop.css .plugin/dev/config.css && k2 dev --input src --outdir .plugin/dev --config plugin.config.mjs --certdir ~/.config/kintone-plugin-cert",
     "check-types": "tsc --noEmit",
+    "test": "node --import tsx --test 'src/**/*.test.ts'",
     "build:assets": "plugin build && touch ./.plugin/contents/desktop.css && touch ./.plugin/contents/config.css && plugin manifest --env prod",
     "dev:pack": "node ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-dev.zip",
     "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=../../.env --env-file-if-exists=.env --run upload:dev",

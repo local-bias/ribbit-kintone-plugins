@@ -77,14 +77,19 @@ function formatLocalDatetime(isoString: string): string {
 
 /* ---- メイン関数 ----------------------------------------------------------- */
 
+export type DownloadResult = 'downloaded' | 'empty';
+
 /**
  * 受け取ったkintoneレコードを変換し、XLSX形式でダウンロードします
  */
-export async function download(event: kintoneAPI.js.Event, condition: PluginCondition) {
+export async function download(
+  event: kintoneAPI.js.Event,
+  condition: PluginCondition
+): Promise<DownloadResult> {
   const appId = getAppId();
 
   if (!appId) {
-    return;
+    return 'empty';
   }
 
   const query = (condition.allRecords ? getQueryCondition() : getQuery()) || '';
@@ -97,7 +102,7 @@ export async function download(event: kintoneAPI.js.Event, condition: PluginCond
   });
 
   if (!targetRecords.length) {
-    return;
+    return 'empty';
   }
 
   const [app, { views }, { properties }, { layout }] = await Promise.all([
@@ -145,8 +150,10 @@ export async function download(event: kintoneAPI.js.Event, condition: PluginCond
       const subtableFieldCodes = orderedKeys.length > 0 ? orderedKeys : Object.keys(field.fields);
 
       subtableFieldCodes.forEach((key, j) => {
-        setCell(sheet, row + 1, col + j, field.fields[key].label);
-        trackWidth(col + j, field.fields[key].label);
+        const subField = field.fields[key];
+        const label = subField?.label ?? key;
+        setCell(sheet, row + 1, col + j, label);
+        trackWidth(col + j, label);
       });
 
       merges.push({
@@ -175,11 +182,11 @@ export async function download(event: kintoneAPI.js.Event, condition: PluginCond
     col = 0;
 
     let rowCount = 1;
-    tableFields.map((tf) => {
-      const subtable = record[tf.code] as kintoneAPI.field.Subtable;
-      const len = subtable.value.length;
+    for (const tf of tableFields) {
+      const subtable = record[tf.code] as kintoneAPI.field.Subtable | undefined;
+      const len = subtable?.value.length ?? 0;
       if (rowCount < len) rowCount = len;
-    });
+    }
 
     for (const field of fields) {
       const targetField = record[field.code];
@@ -198,7 +205,8 @@ export async function download(event: kintoneAPI.js.Event, condition: PluginCond
 
         subValue.value.forEach((tableRow, j) => {
           subtableFieldCodes.forEach((key, k) => {
-            const value = getFieldValue(tableRow.value[key], condition.dateAsExcel);
+            const subField = tableRow.value[key];
+            const value = subField ? getFieldValue(subField, condition.dateAsExcel) : '';
             setCell(sheet, row + j, col + k, value);
             trackWidth(col + k, value);
           });
@@ -246,6 +254,7 @@ export async function download(event: kintoneAPI.js.Event, condition: PluginCond
 
   const fileName = buildFileName(condition.fileNameTemplate ?? '{appName}_{date}', app.name, appId);
   writeFile(workbook, `${fileName}.xlsx`);
+  return 'downloaded';
 }
 
 /* ---- スタイル適用 --------------------------------------------------------- */
@@ -316,7 +325,7 @@ function getSubtableFieldCodesFromLayout(
 ): string[] {
   for (const section of layout) {
     if (section.type === 'SUBTABLE' && section.code === subtableCode) {
-      return section.fields.map((f) => f.code);
+      return section.fields.map((f: { code: string }) => f.code);
     }
     if (section.type === 'GROUP') {
       for (const item of section.layout) {
@@ -444,7 +453,7 @@ const getFieldValue = (field: kintoneAPI.Field, dateAsExcel = false): CellValue 
 
     case 'TIME':
       if (dateAsExcel && field.value) {
-        const [h, m] = field.value.split(':').map(Number);
+        const [h = 0, m = 0] = field.value.split(':').map(Number);
         return { __isDate: true, serial: (h * 60 + m) / 1440, format: 'hh:mm' };
       }
       return field.value || '';

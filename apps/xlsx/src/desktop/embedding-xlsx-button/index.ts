@@ -2,49 +2,73 @@ import { getHeaderSpace } from '@konomi-app/kintone-utilities';
 import { toast } from '@konomi-app/ui';
 import { listener } from '@/common/listener';
 import { restorePluginConfig } from '@/lib/plugin';
-import { getButton } from './button-creation';
+import { getMatchingConditions } from '@/lib/presets';
+import type { PluginCondition } from '@/schema/plugin-config';
+import {
+  createButtonGroupWidget,
+  createDropdownWidget,
+  createSingleButtonWidget,
+  type PresetWidget,
+} from './button-creation';
 import { download } from './conversion';
 
-const BUTTON_ID = 'ribbit-plugin-xlsx';
+const CONTAINER_ID = 'ribbit-plugin-xlsx';
+let activeWidget: PresetWidget | null = null;
 
 listener.add(['app.record.index.show'], async (event) => {
-  // 既に設置済みの場合は処理しません
-  if (document.querySelector(`#${BUTTON_ID}`)) {
-    return event;
-  }
+  activeWidget?.cleanup();
+  activeWidget = null;
+  document.querySelector(`#${CONTAINER_ID}`)?.remove();
 
   const pluginConfig = restorePluginConfig();
   const viewId = String(event.viewId);
+  const matchingConditions = getMatchingConditions(pluginConfig.conditions, viewId);
 
-  // 現在の一覧に適用する条件を選択します（優先度: 配列の後ろほど高い）
-  const matchingCondition = [...pluginConfig.conditions].reverse().find((condition) => {
-    if (!condition.targetViewsEnabled) return true;
-    return condition.targetViews.includes(viewId);
-  });
-
-  if (!matchingCondition) {
+  if (matchingConditions.length === 0) {
     return event;
   }
 
-  const button = getButton(BUTTON_ID);
   const headerMenuSpace = getHeaderSpace(event.type);
-  if (headerMenuSpace) {
-    headerMenuSpace.append(button);
+  if (!headerMenuSpace) {
+    return event;
   }
 
-  // クリック時のイベントを作成します
-  button.onclick = async () => {
-    button.disabled = true;
+  const handleDownload = async (condition: PluginCondition) => {
     try {
-      await download(event, matchingCondition);
-      toast.success('Excelファイルをダウンロードしました');
+      const result = await download(event, condition);
+      if (result === 'downloaded') {
+        toast.success('Excelファイルをダウンロードしました');
+      } else {
+        toast.warning('出力対象のレコードがありません');
+      }
     } catch (error) {
       console.error(error);
       toast.error('ダウンロードに失敗しました');
-    } finally {
-      button.disabled = false;
     }
   };
+
+  const firstCondition = matchingConditions[0];
+  if (matchingConditions.length === 1 && firstCondition) {
+    activeWidget = createSingleButtonWidget({
+      containerId: CONTAINER_ID,
+      condition: firstCondition,
+      onDownload: handleDownload,
+    });
+  } else if (pluginConfig.common.multiplePresetDisplayMode === 'buttons') {
+    activeWidget = createButtonGroupWidget({
+      containerId: CONTAINER_ID,
+      conditions: matchingConditions,
+      onDownload: handleDownload,
+    });
+  } else {
+    activeWidget = createDropdownWidget({
+      containerId: CONTAINER_ID,
+      conditions: matchingConditions,
+      onDownload: handleDownload,
+    });
+  }
+
+  headerMenuSpace.append(activeWidget.element);
 
   return event;
 });
