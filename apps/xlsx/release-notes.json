@@ -1,0 +1,9 @@
+[
+  {
+    "version": "1.7.0",
+    "date": "2026-11-29",
+    "emoji": "🔒",
+    "content": ["依存ライブラリ（zod）の脆弱性に対応"],
+    "requiresZipReload": false
+  }
+]
