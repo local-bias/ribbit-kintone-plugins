@@ -6,12 +6,35 @@ import {
   type PluginCondition,
   type PluginConfig,
   type PluginConfigV0,
+  type SheetSplitDateUnit,
+  type SheetSplitMultiValueMode,
+  type SheetSplitSortOrder,
 } from '@/schema/plugin-config';
 
 const DEFAULT_DISPLAY_MODE: MultiplePresetDisplayMode = 'dropdown';
+const DEFAULT_SHEET_SPLIT_DATE_UNIT: SheetSplitDateUnit = 'yearMonth';
+const DEFAULT_SHEET_SPLIT_MULTI_VALUE_MODE: SheetSplitMultiValueMode = 'split';
+const DEFAULT_SHEET_SPLIT_SORT_ORDER: SheetSplitSortOrder = 'asc';
+export const DEFAULT_SHEET_SPLIT_EMPTY_LABEL = '未設定';
 
 const normalizeDisplayMode = (mode: unknown): MultiplePresetDisplayMode => {
   return mode === 'buttons' || mode === 'dropdown' ? mode : DEFAULT_DISPLAY_MODE;
+};
+
+const normalizeSheetSplitDateUnit = (unit: unknown): SheetSplitDateUnit => {
+  return unit === 'yearMonth' || unit === 'year' || unit === 'date'
+    ? unit
+    : DEFAULT_SHEET_SPLIT_DATE_UNIT;
+};
+
+const normalizeSheetSplitMultiValueMode = (mode: unknown): SheetSplitMultiValueMode => {
+  return mode === 'split' || mode === 'join' ? mode : DEFAULT_SHEET_SPLIT_MULTI_VALUE_MODE;
+};
+
+const normalizeSheetSplitSortOrder = (order: unknown): SheetSplitSortOrder => {
+  return order === 'asc' || order === 'desc' || order === 'appearance'
+    ? order
+    : DEFAULT_SHEET_SPLIT_SORT_ORDER;
 };
 
 const normalizeTargetFields = (targetFields: unknown): { id: string; fieldCode: string }[] => {
@@ -62,13 +85,20 @@ export const getNewCondition = (): PluginCondition => ({
   targetViews: [],
   targetFieldsEnabled: false,
   targetFields: [],
+  sheetSplitEnabled: false,
+  sheetSplitFieldCode: '',
+  sheetSplitDateUnit: DEFAULT_SHEET_SPLIT_DATE_UNIT,
+  sheetSplitMultiValueMode: DEFAULT_SHEET_SPLIT_MULTI_VALUE_MODE,
+  sheetSplitSortOrder: DEFAULT_SHEET_SPLIT_SORT_ORDER,
+  sheetSplitEmptyLabel: DEFAULT_SHEET_SPLIT_EMPTY_LABEL,
+  sheetSplitIncludeAllSheet: false,
 });
 
 /**
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 2,
+  version: 3,
   common: {
     multiplePresetDisplayMode: DEFAULT_DISPLAY_MODE,
   },
@@ -108,6 +138,23 @@ const normalizeCondition = (raw: unknown): PluginCondition => {
         ? c.targetFieldsEnabled
         : defaults.targetFieldsEnabled,
     targetFields: normalizeTargetFields(c.targetFields),
+    sheetSplitEnabled:
+      typeof c.sheetSplitEnabled === 'boolean' ? c.sheetSplitEnabled : defaults.sheetSplitEnabled,
+    sheetSplitFieldCode:
+      typeof c.sheetSplitFieldCode === 'string'
+        ? c.sheetSplitFieldCode
+        : defaults.sheetSplitFieldCode,
+    sheetSplitDateUnit: normalizeSheetSplitDateUnit(c.sheetSplitDateUnit),
+    sheetSplitMultiValueMode: normalizeSheetSplitMultiValueMode(c.sheetSplitMultiValueMode),
+    sheetSplitSortOrder: normalizeSheetSplitSortOrder(c.sheetSplitSortOrder),
+    sheetSplitEmptyLabel:
+      typeof c.sheetSplitEmptyLabel === 'string'
+        ? c.sheetSplitEmptyLabel
+        : defaults.sheetSplitEmptyLabel,
+    sheetSplitIncludeAllSheet:
+      typeof c.sheetSplitIncludeAllSheet === 'boolean'
+        ? c.sheetSplitIncludeAllSheet
+        : defaults.sheetSplitIncludeAllSheet,
   };
 };
 
@@ -153,12 +200,25 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
           : [],
       });
     }
+    case 2: {
+      return migrateConfig({
+        version: 3,
+        common: {
+          multiplePresetDisplayMode: normalizeDisplayMode(
+            anyConfig.common?.multiplePresetDisplayMode
+          ),
+        },
+        conditions: Array.isArray(anyConfig.conditions)
+          ? anyConfig.conditions.map((condition) => normalizeCondition(condition))
+          : [],
+      });
+    }
     default: {
-      // `default` (v2 および将来のバージョンを含む) -> `config.js`と`desktop.js`のバージョンが一致していない場合に通る可能性があるため必要
+      // `default` (v3 および将来のバージョンを含む) -> `config.js`と`desktop.js`のバージョンが一致していない場合に通る可能性があるため必要
       const config = anyConfig as PluginConfig;
       return {
         ...config,
-        version: 2,
+        version: 3,
         common: {
           ...config.common,
           multiplePresetDisplayMode: normalizeDisplayMode(config.common?.multiplePresetDisplayMode),

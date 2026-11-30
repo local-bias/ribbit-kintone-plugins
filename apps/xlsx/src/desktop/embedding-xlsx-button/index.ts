@@ -36,8 +36,12 @@ listener.add(['app.record.index.show'], async (event) => {
   const handleDownload = async (condition: PluginCondition) => {
     try {
       const result = await download(event, condition);
-      if (result === 'downloaded') {
-        toast.success('Excelファイルをダウンロードしました');
+      if (result.status === 'downloaded') {
+        const message =
+          result.sheetCount > 1
+            ? `Excelファイルをダウンロードしました（${result.sheetCount}シート）`
+            : 'Excelファイルをダウンロードしました';
+        toast.success(message);
       } else {
         toast.warning('出力対象のレコードがありません');
       }

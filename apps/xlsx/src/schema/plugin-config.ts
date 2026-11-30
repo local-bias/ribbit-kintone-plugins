@@ -79,17 +79,72 @@ export const PluginConfigV2Schema = z.object({
   common: PluginCommonConfigV2Schema,
   conditions: z.array(PluginConditionV2Schema),
 });
-type PluginConfigV2 = z.infer<typeof PluginConfigV2Schema>;
+
+export const SheetSplitDateUnitSchema = z.enum(['yearMonth', 'year', 'date']);
+export type SheetSplitDateUnit = z.infer<typeof SheetSplitDateUnitSchema>;
+
+export const SheetSplitMultiValueModeSchema = z.enum(['split', 'join']);
+export type SheetSplitMultiValueMode = z.infer<typeof SheetSplitMultiValueModeSchema>;
+
+export const SheetSplitSortOrderSchema = z.enum(['asc', 'desc', 'appearance']);
+export type SheetSplitSortOrder = z.infer<typeof SheetSplitSortOrderSchema>;
+
+export const PluginConditionV3Schema = PluginConditionV2Schema.extend({
+  /**
+   * 特定フィールドの値ごとにシートを自動分割するか
+   */
+  sheetSplitEnabled: z.boolean(),
+  /**
+   * シート分割のキーとなるフィールドコード
+   */
+  sheetSplitFieldCode: z.string(),
+  /**
+   * 日付・日時系フィールドで分割する場合の集計単位
+   * - `yearMonth`: 年月別 (YYYY-MM)
+   * - `year`: 年別 (YYYY)
+   * - `date`: 日別 (YYYY-MM-DD)
+   */
+  sheetSplitDateUnit: SheetSplitDateUnitSchema,
+  /**
+   * 複数値フィールド（ユーザー選択・組織選択・チェックボックス等）で分割する場合の扱い
+   * - `split`: 選択されている値ごとに各シートへ振り分け（レコードは該当する各シートに出力）
+   * - `join`: 選択されている値を結合して1つのシートにまとめる（レコードを重複出力しない）
+   */
+  sheetSplitMultiValueMode: SheetSplitMultiValueModeSchema,
+  /**
+   * 分割されたシートの並び順
+   * - `asc`: 昇順
+   * - `desc`: 降順
+   * - `appearance`: レコードの出現順
+   */
+  sheetSplitSortOrder: SheetSplitSortOrderSchema,
+  /**
+   * 分割キーフィールドの値が空のレコードをまとめるシート名
+   */
+  sheetSplitEmptyLabel: z.string(),
+  /**
+   * 全レコードをまとめたシートを先頭に追加するか
+   */
+  sheetSplitIncludeAllSheet: z.boolean(),
+});
+
+export const PluginConfigV3Schema = z.object({
+  version: z.literal(3),
+  common: PluginCommonConfigV2Schema,
+  conditions: z.array(PluginConditionV3Schema),
+});
+type PluginConfigV3 = z.infer<typeof PluginConfigV3Schema>;
 
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,
   PluginConfigV2Schema,
+  PluginConfigV3Schema,
 ]);
 
-export const LatestPluginConditionSchema = PluginConditionV2Schema;
+export const LatestPluginConditionSchema = PluginConditionV3Schema;
 
 /** 🔌 プラグインがアプリ単位で保存する設定情報 */
-export type PluginConfig = PluginConfigV2;
+export type PluginConfig = PluginConfigV3;
 
 /** 🔌 プラグインの共通設定 */
 export type PluginCommonConfig = PluginConfig['common'];

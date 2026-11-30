@@ -29,6 +29,7 @@ import { getConditionPropertyAtom, isConditionIdUnselectedAtom } from '@/config/
 import { GUEST_SPACE_ID } from '@/lib/global';
 import type { PluginCondition } from '@/schema/plugin-config';
 import CommonSettings from './common';
+import { SheetSplitSection } from './sheet-split-section';
 
 /* ---- Atoms ---------------------------------------------------------------- */
 
@@ -43,6 +44,8 @@ const targetViewsEnabledAtom = getConditionPropertyAtom('targetViewsEnabled');
 const targetViewsAtom = getConditionPropertyAtom('targetViews');
 const targetFieldsEnabledAtom = getConditionPropertyAtom('targetFieldsEnabled');
 const targetFieldsAtom = getConditionPropertyAtom('targetFields');
+const sheetSplitEnabledAtom = getConditionPropertyAtom('sheetSplitEnabled');
+const sheetSplitIncludeAllSheetAtom = getConditionPropertyAtom('sheetSplitIncludeAllSheet');
 
 /* ---- プリセット名セクション ------------------------------------------------ */
 
@@ -282,6 +285,37 @@ const TargetFieldsSection: FC = () => {
   );
 };
 
+/* ---- シート名テンプレート入力 ---------------------------------------------- */
+
+const SheetNameTemplateField: FC = () => {
+  const sheetName = useAtomValue(sheetNameAtom);
+  const setSheetName = useSetAtom(sheetNameAtom);
+  const sheetSplitEnabled = useAtomValue(sheetSplitEnabledAtom);
+  const sheetSplitIncludeAllSheet = useAtomValue(sheetSplitIncludeAllSheetAtom);
+
+  const isDisabled = sheetSplitEnabled && !sheetSplitIncludeAllSheet;
+  const label =
+    sheetSplitEnabled && sheetSplitIncludeAllSheet
+      ? '全件シート名テンプレート'
+      : 'シート名テンプレート';
+  const helperText = isDisabled
+    ? 'シート自動分割が有効なため、各シートには分割キーの値が使用されます（「全レコードをまとめたシートを先頭に追加する」を有効にすると、そのシート名に利用されます）。'
+    : sheetSplitEnabled && sheetSplitIncludeAllSheet
+      ? '先頭に追加される全件シートの名前です。最大31文字。\\ / : * ? [ ] は自動的に _ に置換されます。例: 全件'
+      : '最大31文字。\\ / : * ? [ ] は自動的に _ に置換されます。例: {appName}';
+
+  return (
+    <TextField
+      label={label}
+      value={sheetName}
+      onChange={(e) => setSheetName(e.target.value)}
+      helperText={helperText}
+      disabled={isDisabled}
+      fullWidth
+    />
+  );
+};
+
 /* ---- メインフォーム --------------------------------------------------------- */
 
 const Component: FC<{ className?: string }> = ({ className }) => {
@@ -289,13 +323,11 @@ const Component: FC<{ className?: string }> = ({ className }) => {
   const union = useAtomValue(unionAtom);
   const dateAsExcel = useAtomValue(dateAsExcelAtom);
   const fileNameTemplate = useAtomValue(fileNameTemplateAtom);
-  const sheetName = useAtomValue(sheetNameAtom);
 
   const setAllRecords = useSetAtom(allRecordsAtom);
   const setUnion = useSetAtom(unionAtom);
   const setDateAsExcel = useSetAtom(dateAsExcelAtom);
   const setFileNameTemplate = useSetAtom(fileNameTemplateAtom);
-  const setSheetName = useSetAtom(sheetNameAtom);
 
   return (
     <div {...{ className }}>
@@ -323,6 +355,7 @@ const Component: FC<{ className?: string }> = ({ className }) => {
         </div>
       </PluginFormSection>
       <TargetFieldsSection />
+      <SheetSplitSection />
       <PluginFormSection>
         <PluginFormTitle>ファイル名・シート名設定</PluginFormTitle>
         <PluginFormDescription last>
@@ -350,13 +383,7 @@ const Component: FC<{ className?: string }> = ({ className }) => {
             helperText='例: {appName}_{date}'
             fullWidth
           />
-          <TextField
-            label='シート名テンプレート'
-            value={sheetName}
-            onChange={(e) => setSheetName(e.target.value)}
-            helperText='最大31文字。\ / : * ? [ ] は自動的に _ に置換されます。例: {appName}'
-            fullWidth
-          />
+          <SheetNameTemplateField />
         </div>
       </PluginFormSection>
     </div>
