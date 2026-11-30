@@ -3,7 +3,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 
-@import "./theme.css";
+@import "@repo/tailwindcss/theme.css";
 
 /** preflight */
 @layer base {

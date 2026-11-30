@@ -1,8 +1,10 @@
 import { css } from '@emotion/css';
+import { DEFAULT_MAX_WIDTH, sanitizeMaxWidth } from '@/lib/plugin';
 import { sanitizeTooltipHtml } from '@/lib/tooltip-html';
 
 type Props = {
   html: string;
+  maxWidth?: number;
   className?: string;
 };
 
@@ -165,9 +167,11 @@ const contentClassName = css`
 `;
 
 export function TooltipHtmlContent(props: Props) {
+  const resolvedMaxWidth = sanitizeMaxWidth(props.maxWidth ?? DEFAULT_MAX_WIDTH);
   return (
     <div
       className={props.className ? `${contentClassName} ${props.className}` : contentClassName}
+      style={{ maxWidth: `min(${resolvedMaxWidth}px, calc(100vw - 48px))` }}
       dangerouslySetInnerHTML={{ __html: sanitizeTooltipHtml(props.html) }}
     />
   );

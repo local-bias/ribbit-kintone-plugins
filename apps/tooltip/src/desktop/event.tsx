@@ -2,16 +2,21 @@ import { css } from '@emotion/css';
 import {
   getMetaSubtable_UNSTABLE,
   getMetaTable_UNSTABLE,
+  isMobile,
 } from '@konomi-app/kintone-utilities';
 import { createRoot } from 'react-dom/client';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
-import { restorePluginConfig } from '@/lib/plugin';
+import { resolveTooltipDesign, restorePluginConfig } from '@/lib/plugin';
 import { PLUGIN_NAME } from '@/lib/static';
+import { ICON_SIZE_SPECS } from '@/lib/tooltip-presets';
 import TooltipContainer from './components';
+import { registerWatchedFocusField, resetWatchedFocusFields } from './focus-tracker';
 
 /** ツールチップを設置済みのラベル要素に付与し、重複設置を防ぐための目印クラス */
 const TOOLTIP_INSTALLED_CLASS = 'ribbit-tooltip-installed';
+/** フォーカストリガーが有効な既設ラベル要素へ付与する属性 */
+const TOOLTIP_FOCUS_FIELD_ID_ATTR = 'data-ribbit-tooltip-focus-field-id';
 
 type ResolvedMetaField = {
   /** kintoneが内部的に使用する一意なフィールドID */
@@ -91,6 +96,7 @@ manager.add(
   ],
   (event) => {
     const config = restorePluginConfig();
+    resetWatchedFocusFields();
 
     const metaTable = getMetaTable_UNSTABLE();
     const metaSubtable = getMetaSubtable_UNSTABLE();
@@ -102,7 +108,14 @@ manager.add(
       return event;
     }
 
+    const supportsFocusTrigger =
+      !isMobile() && (event.type.includes('create') || event.type.includes('edit'));
+
     for (const condition of config.conditions) {
+      if (!condition.enabled) {
+        continue;
+      }
+
       const { fieldCode, targetEvents } = condition;
       if (targetEvents.every((targetEvent) => !event.type.includes(targetEvent))) {
         continue;
@@ -127,11 +140,20 @@ manager.add(
       }
 
       if (target.classList.contains(TOOLTIP_INSTALLED_CLASS)) {
+        const existingFocusFieldId = target.getAttribute(TOOLTIP_FOCUS_FIELD_ID_ATTR);
+        if (supportsFocusTrigger && existingFocusFieldId) {
+          registerWatchedFocusField(existingFocusFieldId);
+        }
         continue;
       }
 
+      const design = resolveTooltipDesign(condition, config.common);
+      const paddingRightPx =
+        ICON_SIZE_SPECS[design.iconSize]?.labelPaddingRightPx ??
+        ICON_SIZE_SPECS.md.labelPaddingRightPx;
+
       target.classList.add(css`
-        padding-right: 36px !important;
+        padding-right: ${paddingRightPx}px !important;
         position: relative !important;
       `);
 
@@ -139,10 +161,22 @@ manager.add(
       target.append(root);
 
       try {
-        createRoot(root).render(<TooltipContainer condition={condition} />);
+        if (supportsFocusTrigger && design.trigger === 'focus') {
+          registerWatchedFocusField(metaField.id);
+          target.setAttribute(TOOLTIP_FOCUS_FIELD_ID_ATTR, metaField.id);
+        }
+        createRoot(root).render(
+          <TooltipContainer
+            condition={condition}
+            design={design}
+            fieldId={metaField.id}
+            supportsFocusTrigger={supportsFocusTrigger}
+          />
+        );
         target.classList.add(TOOLTIP_INSTALLED_CLASS);
       } catch (error) {
         root.remove();
+        target.removeAttribute(TOOLTIP_FOCUS_FIELD_ID_ATTR);
         !isProd && console.error(`[${PLUGIN_NAME}] ツールチップの描画に失敗しました`, error);
       }
     }

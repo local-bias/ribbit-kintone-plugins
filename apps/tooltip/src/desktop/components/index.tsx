@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
+import { Provider, useAtomValue } from '@repo/jotai';
 import {
   Popover,
   PopoverContent,
@@ -10,16 +11,32 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@repo/ui';
-import type { FC } from 'react';
+import { type FC, useMemo } from 'react';
 import { TooltipHtmlContent } from '@/lib/components/tooltip-html-content';
+import { sanitizeMaxWidth } from '@/lib/plugin';
 import { getTooltipContentHtml } from '@/lib/tooltip-content';
-import type { PluginCondition } from '@/schema/plugin-config';
+import type { PluginCondition, TooltipDesign, TooltipPlacement } from '@/schema/plugin-config';
+import {
+  focusStore,
+  getFieldOpenAtom,
+  setFocusTooltipOpen,
+  TOOLTIP_FIELD_ATTR,
+} from '../focus-tracker';
 import TooltipEmojiContainer from './emoji';
 import TooltipIconContainer from './icon';
 
 type Props = {
   condition: PluginCondition;
+  design: TooltipDesign;
+  fieldId: string;
+  supportsFocusTrigger: boolean;
 };
+
+type RadixSide = 'top' | 'bottom' | 'left' | 'right';
+
+function toRadixSide(placement: TooltipPlacement): RadixSide | undefined {
+  return placement === 'auto' ? undefined : placement;
+}
 
 const TriggerContainer = styled.span`
   position: relative;
@@ -48,56 +65,170 @@ const StyledTooltipTrigger = styled(TooltipTrigger)`
   ${triggerStyles}
 `;
 
-const MobileTooltipContainer: FC<Props> = ({ condition }) => {
+function createPopoverContentClassName(design: TooltipDesign) {
+  const safeMaxWidth = sanitizeMaxWidth(design.maxWidth);
+  return css`
+    width: fit-content !important;
+    max-width: min(${safeMaxWidth + 28}px, calc(100vw - 32px));
+    padding: 10px 14px !important;
+    background-color: ${design.backgroundColor} !important;
+    color: ${design.foregroundColor} !important;
+    border: 1px solid rgb(0 0 0 / 12%) !important;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 16%) !important;
+  `;
+}
+
+function createTooltipContentClassName(design: TooltipDesign) {
+  return css`
+    background-color: ${design.backgroundColor};
+    color: ${design.foregroundColor};
+    border: 1px solid rgb(0 0 0 / 12%);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+
+    svg {
+      fill: ${design.backgroundColor};
+      background-color: transparent;
+    }
+  `;
+}
+
+const TriggerVisual: FC<{ design: TooltipDesign }> = ({ design }) => (
+  <>
+    <TooltipIconContainer design={design} />
+    <TooltipEmojiContainer design={design} />
+  </>
+);
+
+const PopoverTooltipContainer: FC<{
+  condition: PluginCondition;
+  design: TooltipDesign;
+  fieldId: string;
+}> = ({ condition, design, fieldId }) => {
   const tooltipHtml = getTooltipContentHtml(condition);
+  const side = toRadixSide(design.placement);
 
   return (
     <TriggerContainer>
       <Popover>
-        <StyledPopoverTrigger tabIndex={-1}>
-          <TooltipIconContainer condition={condition} />
-          <TooltipEmojiContainer condition={condition} />
+        <StyledPopoverTrigger
+          type='button'
+          tabIndex={-1}
+          aria-label='ヒントを表示'
+          onClick={(event) => event.stopPropagation()}
+        >
+          <TriggerVisual design={design} />
         </StyledPopoverTrigger>
         <PopoverContent
+          {...{ [TOOLTIP_FIELD_ATTR]: fieldId }}
+          tabIndex={-1}
+          side={side}
+          avoidCollisions
+          className={createPopoverContentClassName(design)}
           style={{
-            backgroundColor: condition.backgroundColor,
-            color: condition.foregroundColor,
+            backgroundColor: design.backgroundColor,
+            color: design.foregroundColor,
           }}
         >
-          <TooltipHtmlContent html={tooltipHtml} />
+          <TooltipHtmlContent html={tooltipHtml} maxWidth={design.maxWidth} />
         </PopoverContent>
       </Popover>
     </TriggerContainer>
   );
 };
 
-const DesktopTooltipContainer: FC<Props> = ({ condition }) => {
+const FocusTooltipInner: FC<{
+  condition: PluginCondition;
+  design: TooltipDesign;
+  fieldId: string;
+}> = ({ condition, design, fieldId }) => {
   const tooltipHtml = getTooltipContentHtml(condition);
+  const side = toRadixSide(design.placement);
+  const openAtom = useMemo(() => getFieldOpenAtom(fieldId), [fieldId]);
+  const open = useAtomValue(openAtom);
+
+  return (
+    <TriggerContainer>
+      <Popover
+        modal={false}
+        open={open}
+        onOpenChange={(nextOpen) => {
+          setFocusTooltipOpen(fieldId, nextOpen);
+        }}
+      >
+        <StyledPopoverTrigger
+          {...{ [TOOLTIP_FIELD_ATTR]: fieldId }}
+          type='button'
+          tabIndex={-1}
+          aria-label='ヒントを表示'
+          onClick={(event) => event.stopPropagation()}
+        >
+          <TriggerVisual design={design} />
+        </StyledPopoverTrigger>
+        <PopoverContent
+          {...{ [TOOLTIP_FIELD_ATTR]: fieldId }}
+          tabIndex={-1}
+          side={side}
+          avoidCollisions
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => {
+            const target = event.target;
+            if (target instanceof Element && target.closest(`.value-${CSS.escape(fieldId)}`)) {
+              event.preventDefault();
+            }
+          }}
+          className={createPopoverContentClassName(design)}
+          style={{
+            backgroundColor: design.backgroundColor,
+            color: design.foregroundColor,
+          }}
+        >
+          <TooltipHtmlContent html={tooltipHtml} maxWidth={design.maxWidth} />
+        </PopoverContent>
+      </Popover>
+    </TriggerContainer>
+  );
+};
+
+const FocusTooltipContainer: FC<{
+  condition: PluginCondition;
+  design: TooltipDesign;
+  fieldId: string;
+}> = (props) => (
+  <Provider store={focusStore}>
+    <FocusTooltipInner {...props} />
+  </Provider>
+);
+
+const HoverTooltipContainer: FC<{
+  condition: PluginCondition;
+  design: TooltipDesign;
+}> = ({ condition, design }) => {
+  const tooltipHtml = getTooltipContentHtml(condition);
+  const side = toRadixSide(design.placement);
 
   return (
     <TooltipProvider>
       <TriggerContainer>
         <Tooltip delayDuration={0}>
-          <StyledTooltipTrigger tabIndex={-1}>
-            <TooltipIconContainer condition={condition} />
-            <TooltipEmojiContainer condition={condition} />
+          <StyledTooltipTrigger
+            type='button'
+            tabIndex={-1}
+            aria-label='ヒントを表示'
+            onClick={(event) => event.stopPropagation()}
+          >
+            <TriggerVisual design={design} />
           </StyledTooltipTrigger>
           <TooltipContent
+            side={side}
+            avoidCollisions
             style={{
-              backgroundColor: condition.backgroundColor,
-              color: condition.foregroundColor,
+              backgroundColor: design.backgroundColor,
+              color: design.foregroundColor,
             }}
-            className={css`
-              background-color: ${condition.backgroundColor};
-              color: ${condition.foregroundColor};
-
-              svg {
-                fill: ${condition.backgroundColor};
-                background-color: ${condition.backgroundColor};
-              }
-            `}
+            className={createTooltipContentClassName(design)}
           >
-            <TooltipHtmlContent html={tooltipHtml} />
+            <TooltipHtmlContent html={tooltipHtml} maxWidth={design.maxWidth} />
           </TooltipContent>
         </Tooltip>
       </TriggerContainer>
@@ -105,12 +236,23 @@ const DesktopTooltipContainer: FC<Props> = ({ condition }) => {
   );
 };
 
-const TooltipContainer: FC<Props> = (props) => {
-  return isMobile() ? (
-    <MobileTooltipContainer {...props} />
-  ) : (
-    <DesktopTooltipContainer {...props} />
-  );
+const TooltipContainer: FC<Props> = ({ condition, design, fieldId, supportsFocusTrigger }) => {
+  if (isMobile()) {
+    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+  }
+
+  if (design.trigger === 'click') {
+    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+  }
+
+  if (design.trigger === 'focus') {
+    if (supportsFocusTrigger) {
+      return <FocusTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+    }
+    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+  }
+
+  return <HoverTooltipContainer condition={condition} design={design} />;
 };
 
 export default TooltipContainer;

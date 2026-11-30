@@ -78,6 +78,7 @@
   "devDependencies": {
     "@kintone/dts-gen": "^9.0.2",
     "@konomi-app/k2": "catalog:",
+    "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/luxon": "^3.7.1",
     "@types/marked": "^6.0.0",

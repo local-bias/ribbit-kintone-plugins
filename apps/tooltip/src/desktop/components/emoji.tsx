@@ -1,13 +1,19 @@
 import type { FC } from 'react';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { ICON_SIZE_SPECS } from '@/lib/tooltip-presets';
+import type { TooltipDesign } from '@/schema/plugin-config';
 
-type Props = { condition: PluginCondition };
+type Props = { design: TooltipDesign };
 
-const TooltipEmojiContainer: FC<Props> = ({ condition }) => {
-  if (condition.type !== 'emoji') {
+const TooltipEmojiContainer: FC<Props> = ({ design }) => {
+  if (design.type !== 'emoji') {
     return null;
   }
-  return <span className='rad:text-lg rad:cursor-default'>{condition.emoji}</span>;
+  const fontSize = ICON_SIZE_SPECS[design.iconSize]?.emojiPx ?? ICON_SIZE_SPECS.md.emojiPx;
+  return (
+    <span className='rad:cursor-pointer' style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}>
+      {design.emoji}
+    </span>
+  );
 };
 
 export default TooltipEmojiContainer;

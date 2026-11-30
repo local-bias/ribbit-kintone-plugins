@@ -3,21 +3,110 @@ import {
   PluginFormSection,
   PluginFormTitle,
 } from '@konomi-app/kintone-utilities-react';
-import { JotaiColorPicker } from '@/lib/components/jotai-color-picker';
-import { getConditionPropertyAtom } from '../../states/plugin';
+import { Alert, AlertTitle, Button, FormControlLabel, Switch } from '@mui/material';
+import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import {
+  conditionDesignAtom,
+  conditionEnabledAtom,
+  conditionUseCommonDesignAtom,
+  isCommonSettingsSelectedAtom,
+  selectedConditionIdAtom,
+  selectedConditionWarningsAtom,
+} from '@/config/states/plugin';
+import CommonForm from './common-form';
 import DeleteButton from './condition-delete-button';
-import EmojiForm from './form-emoji';
+import { DesignEditor } from './design-editor';
 import FieldCodeForm from './form-fieldcode';
-import IconColorForm from './form-icon-color';
-import IconTypeForm from './form-icon-type';
 import TargetEventsForm from './form-target-events';
-import TypeForm from './form-type';
 import { HintEditor } from './hint-editor';
 import Preview from './preview';
 
-export default function ConfigForm() {
+function ConditionStatusBanner() {
+  const [enabled, setEnabled] = useAtom(conditionEnabledAtom);
+  const warnings = useAtomValue(selectedConditionWarningsAtom);
+
+  return (
+    <div className='mb-4 flex flex-col gap-3'>
+      <div className='flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5'>
+        <div>
+          <div className='text-sm font-medium text-gray-800'>この設定を有効にする</div>
+          <div className='text-xs text-gray-500'>
+            無効にすると設定を残したままアプリ画面での表示を一時停止できます。
+          </div>
+        </div>
+        <FormControlLabel
+          sx={{ m: 0 }}
+          control={
+            <Switch
+              checked={enabled}
+              onChange={(_, checked) => setEnabled(checked)}
+              color='primary'
+            />
+          }
+          label={enabled ? '有効' : '無効'}
+        />
+      </div>
+
+      {!enabled && (
+        <Alert severity='info'>
+          この設定は現在無効です。アプリ画面にツールチップは表示されません。
+        </Alert>
+      )}
+
+      {warnings.length > 0 && (
+        <Alert severity='warning'>
+          <AlertTitle>設定の確認が必要です</AlertTitle>
+          <ul className='m-0 pl-4 list-disc space-y-1 text-sm'>
+            {warnings.map((warning) => (
+              <li key={warning.code}>{warning.message}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+function ConditionDesignSection() {
+  const [useCommonDesign, setUseCommonDesign] = useAtom(conditionUseCommonDesignAtom);
+  const setSelectedConditionId = useSetAtom(selectedConditionIdAtom);
+
+  return (
+    <>
+      <PluginFormSection>
+        <PluginFormTitle>デザイン設定</PluginFormTitle>
+        <PluginFormDescription last>
+          共通設定のデフォルトデザインをそのまま使うか、このフィールド専用のデザインを個別設定するかを選択できます。
+        </PluginFormDescription>
+        <div className='flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5'>
+          <FormControlLabel
+            sx={{ m: 0 }}
+            control={
+              <Switch
+                checked={useCommonDesign}
+                onChange={(_, checked) => setUseCommonDesign(checked)}
+                color='primary'
+              />
+            }
+            label='共通設定のデザインを使用する'
+          />
+          {useCommonDesign && (
+            <Button size='small' variant='outlined' onClick={() => setSelectedConditionId(null)}>
+              共通設定を編集する
+            </Button>
+          )}
+        </div>
+      </PluginFormSection>
+
+      {!useCommonDesign && <DesignEditor designAtom={conditionDesignAtom} />}
+    </>
+  );
+}
+
+function ConditionForm() {
   return (
     <div className='p-4'>
+      <ConditionStatusBanner />
       <PluginFormSection>
         <PluginFormTitle>フィールドコード</PluginFormTitle>
         <PluginFormDescription last>
@@ -28,7 +117,7 @@ export default function ConfigForm() {
       <PluginFormSection>
         <PluginFormTitle>表示するヒント</PluginFormTitle>
         <PluginFormDescription>
-          フィールドに表示されたアイコンにカーソルを合わせると表示されるヒントの内容を入力してください。
+          フィールドに表示されたアイコンを操作した際に表示されるヒントの内容を入力してください。
         </PluginFormDescription>
         <PluginFormDescription last>
           リッチエディタ、またはHTMLの直接入力から編集方法を選択できます。
@@ -43,43 +132,9 @@ export default function ConfigForm() {
         </PluginFormDescription>
         <TargetEventsForm />
       </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>アイコンタイプ</PluginFormTitle>
-        <PluginFormDescription>
-          フィールドに表示されるアイコンのタイプを選択してください。
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          プラグイン既定のアイコン、もしくは任意の絵文字を選択することができます。
-        </PluginFormDescription>
-        <TypeForm />
-      </PluginFormSection>
-      <IconTypeForm />
-      <IconColorForm />
-      <EmojiForm />
-      <PluginFormSection>
-        <PluginFormTitle>ツールチップのデザイン: 背景色</PluginFormTitle>
-        <PluginFormDescription last>
-          アイコンをフォーカスした際に表示されるツールチップの背景色を設定してください。
-        </PluginFormDescription>
-        <JotaiColorPicker
-          atom={getConditionPropertyAtom('backgroundColor')}
-          variant='outlined'
-          color='primary'
-          label='背景色'
-        />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>ツールチップのデザイン: テキストの色</PluginFormTitle>
-        <PluginFormDescription last>
-          アイコンをフォーカスした際に表示されるツールチップのテキストの色を設定してください。
-        </PluginFormDescription>
-        <JotaiColorPicker
-          atom={getConditionPropertyAtom('foregroundColor')}
-          variant='outlined'
-          color='primary'
-          label='テキストの色'
-        />
-      </PluginFormSection>
+
+      <ConditionDesignSection />
+
       <PluginFormSection>
         <PluginFormTitle>プレビュー</PluginFormTitle>
         <PluginFormDescription>以下に設定した内容をプレビューします。</PluginFormDescription>
@@ -91,4 +146,9 @@ export default function ConfigForm() {
       <DeleteButton />
     </div>
   );
+}
+
+export default function ConfigForm() {
+  const isCommonSelected = useAtomValue(isCommonSettingsSelectedAtom);
+  return isCommonSelected ? <CommonForm /> : <ConditionForm />;
 }

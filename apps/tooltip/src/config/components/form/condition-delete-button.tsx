@@ -15,17 +15,22 @@ function ConditionDeleteButton() {
   const conditionsLength = useAtomValue(conditionsLengthAtom);
 
   const onClick = useAtomCallback(
-    useCallback(async (get, set) => {
-      const id = get(selectedConditionIdAtom);
-      set(pluginConfigAtom, (_, _storage = _!) =>
-        produce(_storage, (draft) => {
-          const index = draft.conditions.findIndex((condition) => condition.id === id);
-          draft.conditions.splice(index, 1);
-        })
-      );
-      set(selectedConditionIdAtom, RESET);
-      enqueueSnackbar('設定を削除しました', { variant: 'success' });
-    }, [])
+    useCallback(
+      async (get, set) => {
+        const id = get(selectedConditionIdAtom);
+        set(pluginConfigAtom, (current) =>
+          produce(current, (draft) => {
+            const index = draft.conditions.findIndex((condition) => condition.id === id);
+            if (index !== -1) {
+              draft.conditions.splice(index, 1);
+            }
+          })
+        );
+        set(selectedConditionIdAtom, RESET);
+        enqueueSnackbar('設定を削除しました', { variant: 'success' });
+      },
+      [enqueueSnackbar]
+    )
   );
 
   if (conditionsLength < 2) {

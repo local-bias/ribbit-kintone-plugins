@@ -1,5 +1,46 @@
 import { z } from 'zod';
 
+const TargetEventSchema = z.union([
+  z.literal('create'),
+  z.literal('edit'),
+  z.literal('index'),
+  z.literal('detail'),
+]);
+
+const IconTypeV2ToV5Schema = z.union([
+  z.literal('info'),
+  z.literal('warning'),
+  z.literal('error'),
+  z.literal('success'),
+]);
+
+const IconTypeV6Schema = z.union([
+  z.literal('info'),
+  z.literal('help'),
+  z.literal('warning'),
+  z.literal('error'),
+  z.literal('success'),
+]);
+
+const IconSizeSchema = z.union([z.literal('sm'), z.literal('md'), z.literal('lg')]);
+
+const TooltipTriggerSchema = z.union([z.literal('hover'), z.literal('click'), z.literal('focus')]);
+
+const TooltipPlacementSchema = z.union([
+  z.literal('auto'),
+  z.literal('top'),
+  z.literal('bottom'),
+  z.literal('left'),
+  z.literal('right'),
+]);
+
+const ConditionTypeSchema = z.union([z.literal('icon'), z.literal('emoji')]);
+const ContentModeSchema = z.union([z.literal('richText'), z.literal('html')]);
+const HexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+
 const PluginConditionV1Schema = z.object({
   field: z.string(),
   label: z.string(),
@@ -15,14 +56,9 @@ const PluginConditionV2Schema = z.object({
   fieldCode: z.string(),
   label: z.string(),
   // - 追加 ---------------
-  type: z.union([z.literal('icon'), z.literal('emoji')]),
+  type: ConditionTypeSchema,
   emoji: z.string(),
-  iconType: z.union([
-    z.literal('info'),
-    z.literal('warning'),
-    z.literal('error'),
-    z.literal('success'),
-  ]),
+  iconType: IconTypeV2ToV5Schema,
   iconColor: z.string(),
 });
 const PluginConfigV2Schema = z.object({
@@ -35,14 +71,9 @@ const PluginConditionV3Schema = z.object({
   // - 継続 ---------------
   fieldCode: z.string(),
   label: z.string(),
-  type: z.union([z.literal('icon'), z.literal('emoji')]),
+  type: ConditionTypeSchema,
   emoji: z.string(),
-  iconType: z.union([
-    z.literal('info'),
-    z.literal('warning'),
-    z.literal('error'),
-    z.literal('success'),
-  ]),
+  iconType: IconTypeV2ToV5Schema,
   iconColor: z.string(),
   // - 追加 ---------------
   id: z.string(),
@@ -57,14 +88,9 @@ const PluginConditionV4Schema = z.object({
   // - 継続 ---------------
   fieldCode: z.string(),
   label: z.string(),
-  type: z.union([z.literal('icon'), z.literal('emoji')]),
+  type: ConditionTypeSchema,
   emoji: z.string(),
-  iconType: z.union([
-    z.literal('info'),
-    z.literal('warning'),
-    z.literal('error'),
-    z.literal('success'),
-  ]),
+  iconType: IconTypeV2ToV5Schema,
   iconColor: z.string(),
   /**
    * 設定情報のID
@@ -78,9 +104,7 @@ const PluginConditionV4Schema = z.object({
    * - detail: レコード詳細画面
    * - index: 一覧画面
    */
-  targetEvents: z.array(
-    z.union([z.literal('create'), z.literal('edit'), z.literal('index'), z.literal('detail')])
-  ),
+  targetEvents: z.array(TargetEventSchema),
   /**
    * ツールチップのデザイン: 背景色
    *
@@ -107,7 +131,7 @@ const PluginConditionV5Schema = PluginConditionV4Schema.extend({
    * - richText: リッチエディタで入力した内容
    * - html: HTMLとして直接入力した内容
    */
-  contentMode: z.union([z.literal('richText'), z.literal('html')]),
+  contentMode: ContentModeSchema,
   /**
    * HTML入力モードで表示する内容
    */
@@ -119,10 +143,57 @@ const PluginConfigV5Schema = z.object({
 });
 type PluginConfigV5 = z.infer<typeof PluginConfigV5Schema>;
 
-export type PluginConfig = PluginConfigV5;
-export type PluginCondition = PluginConfig['conditions'][number];
+const TooltipDesignV6Schema = z.object({
+  type: ConditionTypeSchema,
+  emoji: z.string(),
+  iconType: IconTypeV6Schema,
+  iconColor: HexColorSchema,
+  /** アイコン表示サイズ */
+  iconSize: IconSizeSchema,
+  /** ツールチップ背景色 */
+  backgroundColor: HexColorSchema,
+  /** ツールチップ文字色 */
+  foregroundColor: HexColorSchema,
+  /** 表示トリガー（PC版） */
+  trigger: TooltipTriggerSchema,
+  /** 表示位置 */
+  placement: TooltipPlacementSchema,
+  /** ツールチップ最大幅(px) */
+  maxWidth: z.number().int().min(160).max(800),
+});
 
-export const LatestPluginConditionSchema = PluginConditionV5Schema;
+const PluginCommonConfigV6Schema = TooltipDesignV6Schema.extend({
+  /** 新規条件作成時のデフォルト対象画面 */
+  targetEvents: z.array(TargetEventSchema),
+});
+
+const PluginConditionV6Schema = TooltipDesignV6Schema.extend({
+  id: z.string(),
+  fieldCode: z.string(),
+  label: z.string(),
+  contentMode: ContentModeSchema,
+  html: z.string(),
+  targetEvents: z.array(TargetEventSchema),
+  /** この条件の有効/無効 */
+  enabled: z.boolean(),
+  /** 共通デフォルトデザインを使用するか */
+  useCommonDesign: z.boolean(),
+});
+
+const PluginConfigV6Schema = z.object({
+  version: z.literal(6),
+  common: PluginCommonConfigV6Schema,
+  conditions: z.array(PluginConditionV6Schema),
+});
+type PluginConfigV6 = z.infer<typeof PluginConfigV6Schema>;
+
+export type PluginConfig = PluginConfigV6;
+export type PluginCommonConfig = PluginConfig['common'];
+export type PluginCondition = PluginConfig['conditions'][number];
+export type TooltipDesign = z.infer<typeof TooltipDesignV6Schema>;
+
+export const LatestPluginConditionSchema = PluginConditionV6Schema;
+export const LatestPluginConfigSchema = PluginConfigV6Schema;
 
 /**
  * 🔌 過去全てのバージョンを含むプラグインの設定情報
@@ -135,8 +206,13 @@ export type AnyPluginConfig =
   | PluginConfigV2
   | PluginConfigV3
   | PluginConfigV4
-  | PluginConfigV5;
+  | PluginConfigV5
+  | PluginConfigV6;
 
-export type IconType = PluginCondition['iconType'];
-export type ConditionType = PluginCondition['type'];
-export type TooltipContentMode = PluginCondition['contentMode'];
+export type TargetEvent = z.infer<typeof TargetEventSchema>;
+export type IconType = z.infer<typeof IconTypeV6Schema>;
+export type IconSize = z.infer<typeof IconSizeSchema>;
+export type TooltipTrigger = z.infer<typeof TooltipTriggerSchema>;
+export type TooltipPlacement = z.infer<typeof TooltipPlacementSchema>;
+export type ConditionType = z.infer<typeof ConditionTypeSchema>;
+export type TooltipContentMode = z.infer<typeof ContentModeSchema>;

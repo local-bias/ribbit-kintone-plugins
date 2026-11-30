@@ -1,0 +1,72 @@
+/*
+ * kintone 標準のスタイルや他のプラグインとの競合を避けつつ、
+ * Ribbit プラグイン共通のデザイントークン（--🐸*）を定義する。
+ *
+ * `@layer theme` 内に置くことで、通常版（prod）で CDN の common/*.css
+ * （レイヤー外）が読み込まれる既存環境では CDN 側が常に優先され、
+ * standalone / pinned / dev のように common/*.css が無い環境では
+ * この定義がそのまま適用される。
+ *
+ * Shadow DOM を採用するプラグインでは、Shadow Root の外側（config-host.css /
+ * desktop-host.css）で読み込むことで、外側 `:root` からの継承を維持したまま
+ * CDN や `.dark` と競合せずに動作する（`:host` には書かない）。
+ */
+@layer theme {
+  :root {
+    --🐸spacing: 4px;
+    --🐸radius: 10px;
+    --🐸background: oklch(1 0 0);
+    --🐸foreground: oklch(0.13 0.028 261.692);
+    --🐸card: oklch(1 0 0);
+    --🐸card-foreground: oklch(0.13 0.028 261.692);
+    --🐸popover: oklch(1 0 0);
+    --🐸popover-foreground: oklch(0.13 0.028 261.692);
+    --🐸primary: oklch(0.65 0.1347 242.69);
+    --🐸primary-foreground: oklch(1 0 0);
+    --🐸secondary: oklch(0.967 0.003 264.542);
+    --🐸secondary-foreground: oklch(0.21 0.034 264.665);
+    --🐸muted: oklch(0.967 0.003 264.542);
+    --🐸muted-foreground: oklch(0.551 0.027 264.364);
+    --🐸accent: oklch(0.967 0.003 264.542);
+    --🐸accent-foreground: oklch(0.21 0.034 264.665);
+    --🐸destructive: oklch(0.577 0.245 27.325);
+    --🐸border: oklch(0.928 0.006 264.531);
+    --🐸input: oklch(0.928 0.006 264.531);
+    --🐸ring: oklch(0.707 0.022 261.325);
+    --🐸chart-1: oklch(0.63 0.077 251);
+    --🐸chart-2: oklch(0.57 0.073 253);
+    --🐸chart-3: oklch(0.74 0.065 193);
+    --🐸chart-4: oklch(0.83 0.051 171);
+    --🐸chart-5: oklch(0.67 0.12 23);
+    --🐸chart-6: oklch(0.6 0.14 24);
+    --🐸chart-7: oklch(0.78 0.08 59);
+  }
+
+  .dark {
+    --🐸background: oklch(0.13 0.028 261.692);
+    --🐸foreground: oklch(0.985 0.002 247.839);
+    --🐸card: oklch(0.21 0.034 264.665);
+    --🐸card-foreground: oklch(0.985 0.002 247.839);
+    --🐸popover: oklch(0.21 0.034 264.665);
+    --🐸popover-foreground: oklch(0.985 0.002 247.839);
+    --🐸primary: oklch(0.928 0.006 264.531);
+    --🐸primary-foreground: oklch(0.21 0.034 264.665);
+    --🐸secondary: oklch(0.278 0.033 256.848);
+    --🐸secondary-foreground: oklch(0.985 0.002 247.839);
+    --🐸muted: oklch(0.278 0.033 256.848);
+    --🐸muted-foreground: oklch(0.707 0.022 261.325);
+    --🐸accent: oklch(0.278 0.033 256.848);
+    --🐸accent-foreground: oklch(0.985 0.002 247.839);
+    --🐸destructive: oklch(0.704 0.191 22.216);
+    --🐸border: oklch(1 0 0 / 10%);
+    --🐸input: oklch(1 0 0 / 15%);
+    --🐸ring: oklch(0.551 0.027 264.364);
+    --🐸chart-1: oklch(0.63 0.077 251);
+    --🐸chart-2: oklch(0.57 0.073 253);
+    --🐸chart-3: oklch(0.74 0.065 193);
+    --🐸chart-4: oklch(0.83 0.051 171);
+    --🐸chart-5: oklch(0.67 0.12 23);
+    --🐸chart-6: oklch(0.6 0.14 24);
+    --🐸chart-7: oklch(0.78 0.08 59);
+  }
+}

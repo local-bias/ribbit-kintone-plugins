@@ -1,51 +1,40 @@
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue, type WritableAtom } from '@repo/jotai';
 import { useAtomCallback } from '@repo/jotai/utils';
-import { useCallback } from 'react';
+import { type SetStateAction, useCallback } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { TARGET_EVENT_OPTIONS } from '@/lib/tooltip-presets';
+import type { TargetEvent } from '@/schema/plugin-config';
 
-type OptionValue = PluginCondition['targetEvents'][number];
+type TargetEventsAtom = WritableAtom<TargetEvent[], [SetStateAction<TargetEvent[]>], void>;
 
-const OPTIONS: { value: OptionValue; label: string }[] = [
-  {
-    value: 'create',
-    label: 'レコード追加画面',
-  },
-  {
-    value: 'edit',
-    label: 'レコード編集画面',
-  },
-  {
-    value: 'detail',
-    label: 'レコード詳細画面',
-  },
-  {
-    value: 'index',
-    label: '一覧画面',
-  },
-];
+const defaultConditionTargetEventsAtom = getConditionPropertyAtom('targetEvents');
 
-const state = getConditionPropertyAtom('targetEvents');
-
-export default function TargetEventsForm() {
-  const value = useAtomValue(state);
+export default function TargetEventsForm({
+  targetEventsAtom = defaultConditionTargetEventsAtom,
+}: {
+  targetEventsAtom?: TargetEventsAtom;
+}) {
+  const value = useAtomValue(targetEventsAtom);
 
   const onChange = useAtomCallback(
-    useCallback((_, set, value: OptionValue, checked: boolean) => {
-      set(state, (prev) => {
-        if (checked) {
-          return [...prev, value];
-        }
-        return prev.filter((v) => v !== value);
-      });
-    }, [])
+    useCallback(
+      (_, set, optionValue: TargetEvent, checked: boolean) => {
+        set(targetEventsAtom, (prev) => {
+          if (checked) {
+            return prev.includes(optionValue) ? prev : [...prev, optionValue];
+          }
+          return prev.filter((v) => v !== optionValue);
+        });
+      },
+      [targetEventsAtom]
+    )
   );
 
   return (
     <div>
       <FormGroup>
-        {OPTIONS.map((option) => (
+        {TARGET_EVENT_OPTIONS.map((option) => (
           <FormControlLabel
             key={option.value}
             control={

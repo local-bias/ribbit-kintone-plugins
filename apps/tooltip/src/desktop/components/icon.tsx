@@ -1,11 +1,17 @@
 import { TooltipIcon } from '@/lib/components/tooltip-icon';
-import type { PluginCondition } from '@/schema/plugin-config';
+import type { TooltipDesign } from '@/schema/plugin-config';
 
-type Props = { condition: PluginCondition };
+type Props = { design: TooltipDesign };
 
-export default function TooltipIconContainerMemo({ condition }: Props) {
-  if (condition.type !== 'icon') {
+export default function TooltipIconContainerMemo({ design }: Props) {
+  if (design.type !== 'icon') {
     return null;
   }
-  return <TooltipIcon iconType={condition.iconType} iconColor={condition.iconColor} />;
+  return (
+    <TooltipIcon
+      iconType={design.iconType}
+      iconColor={design.iconColor}
+      iconSize={design.iconSize}
+    />
+  );
 }

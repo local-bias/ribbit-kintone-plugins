@@ -39,6 +39,7 @@
     "@lb-ribbit/kintone-xapp": "0.4.0",
     "@mui/icons-material": "5.16.6",
     "@mui/material": "5.16.6",
+    "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/luxon": "3.4.2",
     "@types/react": "catalog:",
