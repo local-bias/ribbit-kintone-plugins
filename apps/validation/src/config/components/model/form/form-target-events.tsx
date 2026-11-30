@@ -1,6 +1,6 @@
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { useCallback } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

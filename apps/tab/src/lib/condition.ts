@@ -6,7 +6,7 @@ import type {
   FieldConditionValue,
   GeneralValueCondition,
   SelectValueCondition,
-} from '@konomi-app/kintone-utilities-react';
+} from '@repo/kintone-react';
 import {
   addDays,
   addMonths,

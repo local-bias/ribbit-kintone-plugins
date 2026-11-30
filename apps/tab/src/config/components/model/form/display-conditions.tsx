@@ -1,9 +1,9 @@
-import { useArray } from '@konomi-app/kintone-utilities-jotai';
-import { FieldConditionInput } from '@konomi-app/kintone-utilities-react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { useArray } from '@repo/jotai';
+import { FieldConditionInput } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import {
   currentAppFieldsAtom,
   cybozuGroupsAtom,

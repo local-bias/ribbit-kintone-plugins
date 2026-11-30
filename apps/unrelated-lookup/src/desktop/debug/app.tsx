@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import { getCurrentRecord, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Fab } from '@mui/material';
-import { Provider, useAtomValue } from '@repo/jotai';
 import JsonView from '@uiw/react-json-view';
+import { Provider, useAtomValue } from 'jotai';
 import { type FC, memo, useEffect, useMemo, useState } from 'react';
 import { store } from '@/lib/store';
 import type { PluginCondition } from '@/schema/plugin-config';

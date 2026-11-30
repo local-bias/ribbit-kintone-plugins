@@ -1,5 +1,5 @@
 import { Autocomplete, TextField } from '@mui/material';
-import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from '@repo/jotai';
+import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
 
 type Props = {
   /** 選択中の値を保持するatom */

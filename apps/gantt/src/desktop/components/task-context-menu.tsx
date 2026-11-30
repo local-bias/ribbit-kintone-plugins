@@ -1,7 +1,5 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { dialog, toast } from '@konomi-app/ui';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import {
   ContextMenuContent,
   ContextMenuDestructiveItem,
@@ -16,6 +14,8 @@ import {
   ContextMenuSubTriggerArrow,
   ContextMenuTrigger,
 } from '@repo/ui';
+import { dialog, toast } from '@repo/ui/web-components';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, type ReactNode, useCallback } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';

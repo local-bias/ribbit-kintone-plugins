@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type MouseEventHandler, useCallback, useMemo, useRef } from 'react';
 import {
   buildRecordDetailHrefFromCondition,

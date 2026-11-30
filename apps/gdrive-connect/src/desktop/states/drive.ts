@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { refreshAccessToken } from '@/lib/oauth';
 import { readStoredDriveToken, writeStoredDriveToken } from '@/lib/token-storage';
 

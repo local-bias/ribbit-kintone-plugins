@@ -1,4 +1,4 @@
-import { Provider, useAtomValue } from '@repo/jotai';
+import { Provider, useAtomValue } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import type { FC } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';

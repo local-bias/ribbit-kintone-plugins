@@ -4,8 +4,9 @@ import {
   getCybozuOrganizations,
   getCybozuUsers,
 } from '@konomi-app/kintone-utilities';
-import { appFormLayoutState, atom, currentAppIdAtom } from '@repo/jotai';
+import { appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
 import { createCurrentAppFieldsAtom } from '@repo/plugin/react';
+import { atom } from 'jotai';
 import { buildBulkEditRows } from '@/lib/bulk-edit';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import {

@@ -1,5 +1,5 @@
 import { Alert, Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import { targetScreensAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import type { TargetScreen } from '@/schema/plugin-config';

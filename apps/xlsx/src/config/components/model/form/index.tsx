@@ -1,17 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import styled from '@emotion/styled';
-import {
-  JotaiDndContext,
-  JotaiFieldSelect,
-  JotaiSortableContext,
-  JotaiViewMultiSelect,
-} from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { FormControlLabel, IconButton, Switch, TextField, Tooltip } from '@mui/material';
@@ -19,9 +8,13 @@ import {
   appFormFieldsAtom,
   appViewsAtom,
   currentAppIdAtom,
-  useAtomValue,
-  useSetAtom,
+  JotaiDndContext,
+  JotaiFieldSelect,
+  JotaiSortableContext,
+  JotaiViewMultiSelect,
 } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { GripVertical } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { type FC, Suspense } from 'react';

@@ -1,7 +1,7 @@
-import { PluginBanner, PluginContent, PluginLayout } from '@konomi-app/kintone-utility-component';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
+import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
 import { SnackbarProvider } from 'notistack';
-import React, { type FC, Suspense } from 'react';
+import { type FC, Suspense } from 'react';
 import { RecoilRoot } from 'recoil';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/static';

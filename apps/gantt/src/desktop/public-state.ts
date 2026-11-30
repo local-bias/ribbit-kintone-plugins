@@ -1,6 +1,6 @@
-import { ganttEdition } from '#edition';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
+import { ganttEdition } from '#edition';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import type { GanttScale, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 import type { CategoryPathEntry } from './hooks/use-gantt-layout';

@@ -1,5 +1,5 @@
 import { getHeaderSpace, getSpaceElement, updateRecord } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
+import { toast } from '@repo/ui/web-components';
 import config from '@/../plugin.config.mjs';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';

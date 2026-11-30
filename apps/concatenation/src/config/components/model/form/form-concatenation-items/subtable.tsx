@@ -1,7 +1,7 @@
 import { MenuItem, TextField } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
 import { produce } from 'immer';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, Suspense, useCallback } from 'react';
 import { subtableFieldsAtom } from '@/config/states/kintone';
 import { concatenationItemsState } from '@/config/states/plugin';

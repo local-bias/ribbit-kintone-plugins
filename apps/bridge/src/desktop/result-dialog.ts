@@ -1,4 +1,4 @@
-import { dialog } from '@konomi-app/ui';
+import { dialog } from '@repo/ui/web-components';
 import { t } from '@/lib/i18n';
 
 export type ResultLogStatus = 'success' | 'skip' | 'error';

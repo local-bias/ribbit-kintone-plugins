@@ -36,7 +36,7 @@ export const handleDialogCloseAtom = atom(null, async (get, set) => {
 // export const dialogEventAtom = focusAtom(dialogPropsAtom, (o) => o.prop('event'));
 export const dialogEventAtom = atom(
   (get) => get(dialogPropsAtom).event,
-  (get, set, newValue: SetStateAction<PluginCalendarEvent>) => {
+  (_get, set, newValue: SetStateAction<PluginCalendarEvent>) => {
     set(dialogPropsAtom, (current) =>
       produce(current, (draft) => {
         draft.event = typeof newValue === 'function' ? newValue(draft.event) : newValue;
@@ -48,7 +48,7 @@ export const dialogEventAtom = atom(
 // export const dialogEventTitleAtom = focusAtom(dialogEventAtom, (o) => o.prop('title'));
 export const dialogEventTitleAtom = atom(
   (get) => get(dialogEventAtom).title,
-  (get, set, newValue: SetStateAction<string | undefined>) => {
+  (_get, set, newValue: SetStateAction<string | undefined>) => {
     set(dialogEventAtom, (current) =>
       produce(current, (draft) => {
         draft.title = typeof newValue === 'function' ? newValue(draft.title) : newValue;
@@ -60,7 +60,7 @@ export const dialogEventTitleAtom = atom(
 // export const dialogEventNoteAtom = focusAtom(dialogEventAtom, (o) => o.prop('note'));
 export const dialogEventNoteAtom = atom(
   (get) => get(dialogEventAtom).note,
-  (get, set, newValue: SetStateAction<string | undefined>) => {
+  (_get, set, newValue: SetStateAction<string | undefined>) => {
     set(dialogEventAtom, (current) =>
       produce(current, (draft) => {
         draft.note = typeof newValue === 'function' ? newValue(draft.note) : newValue;
@@ -71,7 +71,7 @@ export const dialogEventNoteAtom = atom(
 
 export const dialogAllDayAtom = atom(
   (get) => get(dialogEventAtom).allDay,
-  (get, set, newValue: SetStateAction<boolean>) => {
+  (_get, set, newValue: SetStateAction<boolean>) => {
     set(dialogEventAtom, (current) =>
       produce(current, (draft) => {
         draft.allDay = typeof newValue === 'function' ? newValue(!!draft.allDay) : newValue;

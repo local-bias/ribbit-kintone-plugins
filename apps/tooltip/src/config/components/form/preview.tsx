@@ -1,5 +1,5 @@
 import { css } from '@emotion/css';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {

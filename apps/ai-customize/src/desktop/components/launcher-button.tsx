@@ -1,6 +1,6 @@
 import { Tooltip } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { forwardRef, type MouseEventHandler } from 'react';
 import { LAUNCHER_Z_INDEX } from '@/lib/constants';
 import { t } from '@/lib/i18n';

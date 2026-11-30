@@ -1,10 +1,6 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { MenuItem, TextField } from '@mui/material';
-import { atom, useAtom, useAtomValue } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { atom, useAtom, useAtomValue } from 'jotai';
 import { choiceOptionsAtoms } from '@/config/states/kintone';
 import { commonPropertyAtoms } from '@/config/states/plugin';
 import { CHOICE_VALUE_MAPPINGS, type ChoiceValueMapping } from '@/lib/field-mapping';

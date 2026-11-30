@@ -1,10 +1,10 @@
 import { storeStorage } from '@konomi-app/kintone-utilities';
-import { PluginFooter } from '@konomi-app/kintone-utilities-react';
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import { Button, CircularProgress } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { PluginFooter } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
 import { useCallback } from 'react';
 import { sanitizePluginConfig } from '@/lib/plugin';

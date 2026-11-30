@@ -1,10 +1,4 @@
 import styled from '@emotion/styled';
-import { JotaiAppSelect, QueryBuilder } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import {
   Button,
   Dialog,
@@ -16,7 +10,9 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { appFormFieldsAtom, atom, currentAppIdAtom, useAtom, useAtomValue } from '@repo/jotai';
+import { appFormFieldsAtom, currentAppIdAtom, JotaiAppSelect, QueryBuilder } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { atom, useAtom, useAtomValue } from 'jotai';
 import { Suspense, useCallback, useRef, useState } from 'react';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { JotaiFieldMultiSelect } from '@/components/field-multi-select';

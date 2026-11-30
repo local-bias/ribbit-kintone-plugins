@@ -1,13 +1,14 @@
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import { Button, CircularProgress } from '@mui/material';
-import { loadingAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { loadingAtom } from '@repo/jotai';
 import {
   PluginConfigExportButton,
   PluginConfigImportButton,
   PluginConfigResetButton,
   PluginFooter,
 } from '@repo/kintone-react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback } from 'react';
 import {
   exportPluginConfigAtom,

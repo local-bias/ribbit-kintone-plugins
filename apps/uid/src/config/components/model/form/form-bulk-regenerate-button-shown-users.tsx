@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
-import { useArray } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useArray } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { cybozuGroupsAtom, cybozuOrganizationsAtom, cybozuUsersAtom } from '@/config/states/cybozu';
 import type { PluginCondition } from '@/lib/plugin';

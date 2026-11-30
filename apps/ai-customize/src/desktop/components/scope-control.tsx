@@ -1,6 +1,6 @@
 import { Button, Chip, Tooltip } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { loadable } from '@repo/jotai/utils';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { AssetAccess } from '@/lib/asset-access';
 import {
   type AssetUsage,

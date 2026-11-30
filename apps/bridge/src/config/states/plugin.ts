@@ -1,4 +1,4 @@
-import { atom, type PrimitiveAtom, type WritableAtom } from '@repo/jotai';
+import { atom, type PrimitiveAtom, type WritableAtom } from 'jotai';
 import type { SetStateAction } from 'react';
 import { restorePluginConfig } from '@/lib/plugin';
 import { usePluginAtoms } from '@/lib/w-plugin';

@@ -1,11 +1,7 @@
 import styled from '@emotion/styled';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { FormControlLabel, Radio, RadioGroup } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { FC } from 'react';
 import { getCommonPropertyAtom } from '@/config/states/plugin';
 import type { MultiplePresetDisplayMode } from '@/schema/plugin-config';

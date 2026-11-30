@@ -1,4 +1,4 @@
-import { JotaiDndContext, JotaiSortableContext } from '@konomi-app/kintone-utilities-jotai';
+import { JotaiDndContext, JotaiSortableContext } from '@repo/jotai';
 import type { FC } from 'react';
 import { joinConditionsAtom } from '@/config/states/plugin';
 import Form from './form';

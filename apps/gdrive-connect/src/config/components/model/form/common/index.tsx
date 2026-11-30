@@ -1,10 +1,6 @@
-import { JotaiText } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert } from '@mui/material';
+import { JotaiText } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { getCommonPropertyAtom } from '@/config/states/plugin';
 import { OAUTH_CALLBACK_URL } from '@/lib/constants';
 

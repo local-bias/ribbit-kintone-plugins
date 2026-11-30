@@ -5,7 +5,7 @@ import {
   type kintoneAPI,
   sortField,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { smartViewEdition } from '#edition';
 import { isDev } from '@/lib/global';

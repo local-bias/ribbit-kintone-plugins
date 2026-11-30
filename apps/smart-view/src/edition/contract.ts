@@ -1,4 +1,4 @@
-import type { Atom, WritableAtom } from '@repo/jotai';
+import type { Atom, WritableAtom } from 'jotai';
 import type { FC } from 'react';
 import type { TableRow } from '@/desktop/static';
 import type { PluginCondition } from '@/schema/plugin-config';

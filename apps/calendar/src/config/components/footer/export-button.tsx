@@ -1,9 +1,9 @@
-import { PLUGIN_NAME } from '@/lib/static';
-import { t } from '@/lib/i18n-plugin';
-import { PluginConfigExportButton } from '@konomi-app/kintone-utilities-react';
+import { PluginConfigExportButton } from '@repo/kintone-react';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import { FC, memo } from 'react';
+import { t } from '@/lib/i18n-plugin';
+import { PLUGIN_NAME } from '@/lib/static';
 import { loadingAtom, loadingCountAtom, pluginConfigAtom } from '../../states/plugin';
 
 const handleExportPluginConfigAtom = atom(null, (get, set) => {
@@ -22,10 +22,7 @@ const handleExportPluginConfigAtom = atom(null, (get, set) => {
     document.body.removeChild(link);
     enqueueSnackbar(t('config.toast.settingExported'), { variant: 'success' });
   } catch (error) {
-    enqueueSnackbar(
-      t('config.toast.settingExportFailed'),
-      { variant: 'error' }
-    );
+    enqueueSnackbar(t('config.toast.settingExportFailed'), { variant: 'error' });
     throw error;
   } finally {
     set(loadingCountAtom, (c) => c - 1);

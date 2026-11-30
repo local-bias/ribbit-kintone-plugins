@@ -1,3 +1,4 @@
+export * from './check-animation';
 export * from './code';
 export * from './components/ui/accordion';
 export * from './components/ui/avatar';
@@ -16,4 +17,5 @@ export * from './components/ui/toolbar';
 export * from './components/ui/tooltip';
 export * from './error-boundary';
 export * from './icons';
+export * from './loader';
 export * from './mui-theme';

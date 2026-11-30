@@ -1,4 +1,4 @@
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { selectedPluginConditionIdAtom } from '@/desktop/original-view/states/states';
 import { pluginConditionsAtom } from '@/desktop/public-state';
 import { IconAIDefault } from '../../ui/icon-ai-default';
@@ -11,18 +11,20 @@ export default function EmptyChat() {
     setAssistantIndex(id);
   };
 
+  const firstCondition = conditions[0];
+
   return (
     <div className='rad:py-8! rad:px-4! rad:max-w-[900px] rad:mx-auto!'>
-      {conditions.length === 1 && (
+      {conditions.length === 1 && firstCondition && (
         <div className='rad:grid rad:gap-4 rad:py-12!'>
           <div className='rad:justify-self-center rad:w-12 rad:h-12'>
-            {conditions[0].aiIcon ? (
-              <img className='rad:object-cover rad:w-full rad:h-full' src={conditions[0].aiIcon} />
+            {firstCondition.aiIcon ? (
+              <img className='rad:object-cover rad:w-full rad:h-full' src={firstCondition.aiIcon} />
             ) : (
               <IconAIDefault className='rad:w-full rad:h-full' />
             )}
           </div>
-          <div>{conditions[0].description}</div>
+          <div>{firstCondition.description}</div>
           <div className='rad:text-sm rad:text-gray-400'>
             画面下部の入力欄から質問を入力してください。
           </div>

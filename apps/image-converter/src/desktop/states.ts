@@ -1,7 +1,8 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, atom, currentAppIdAtom } from '@repo/jotai';
-import { atomFamily } from '@repo/jotai/utils';
+import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { derive } from 'jotai-derive';
+import { atomFamily } from 'jotai-family';
 import { enqueueSnackbar } from 'notistack';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { restorePluginConfig } from '@/lib/plugin';

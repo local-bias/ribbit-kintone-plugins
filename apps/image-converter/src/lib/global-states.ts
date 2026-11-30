@@ -5,8 +5,9 @@ import {
   updateRecord,
   uploadFile,
 } from '@konomi-app/kintone-utilities';
-import { atom, currentAppIdAtom, handleLoadingEndAtom, handleLoadingStartAtom } from '@repo/jotai';
-import { atomFamily } from '@repo/jotai/utils';
+import { currentAppIdAtom, handleLoadingEndAtom, handleLoadingStartAtom } from '@repo/jotai';
+import { atom } from 'jotai';
+import { atomFamily } from 'jotai-family';
 import { enqueueSnackbar } from 'notistack';
 import {
   currentKintoneEventTypeAtom,

@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
 import { evaluateCondition as evaluateFieldCondition } from '@repo/kintone-react';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { smartViewEdition } from '#edition';
 import { getRecordId } from '@/lib/kintone';

@@ -1,6 +1,6 @@
 import { Alert, Button, CircularProgress } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useSetAtom } from '@repo/jotai';
+import { useSetAtom } from 'jotai';
 import type { ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { t } from '@/lib/i18n';

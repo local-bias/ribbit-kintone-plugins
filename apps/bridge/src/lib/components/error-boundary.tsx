@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { Alert, AlertTitle, Button } from '@mui/material';
+import { LoaderWithLabel } from '@repo/ui';
 import type React from 'react';
 import { type FC, useState } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';

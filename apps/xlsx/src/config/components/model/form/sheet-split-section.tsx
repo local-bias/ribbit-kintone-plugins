@@ -1,10 +1,4 @@
 import styled from '@emotion/styled';
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import {
   FormControl,
   FormControlLabel,
@@ -15,7 +9,9 @@ import {
   Switch,
   TextField,
 } from '@mui/material';
-import { appFormFieldsAtom, atom, currentAppIdAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { appFormFieldsAtom, currentAppIdAtom, JotaiFieldSelect } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { GUEST_SPACE_ID } from '@/lib/global';

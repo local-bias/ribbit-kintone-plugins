@@ -4,8 +4,8 @@ import {
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
+} from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
 import { SnackbarProvider } from 'notistack';
 import { type FC, Suspense } from 'react';
 import { RecoilRoot } from 'recoil';

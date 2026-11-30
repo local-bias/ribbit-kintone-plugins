@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { Pagination, Tooltip } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { handlePaginationIndexChangeAtom, paginationChunkAtom } from '../../../states/pagination';
 import {
   currentPaginationIndexAtom,

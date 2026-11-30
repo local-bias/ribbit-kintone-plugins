@@ -1,6 +1,7 @@
-import { PluginBanner, PluginContent, PluginLayout } from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { Suspense } from 'react';
 import { URL_BANNER, URL_PROMOTION } from '@/common/static';

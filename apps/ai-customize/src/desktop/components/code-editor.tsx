@@ -1,6 +1,6 @@
 import { Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtom, useSetAtom } from '@repo/jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import { type MouseEvent, useRef } from 'react';
 import { MAX_CODE_BYTES } from '@/lib/constants';
 import { t } from '@/lib/i18n';

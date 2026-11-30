@@ -1,3 +1,5 @@
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import type { FC } from 'react';
 import { JotaiSwitch } from '@/components/jotai/switch';
 import {
   enablesAllDayState,
@@ -8,12 +10,6 @@ import {
   showsLegendState,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
-import type { FC } from 'react';
 import DeleteButton from './condition-delete-button';
 import CreateNewView from './create-new-view';
 import FormAllday from './form-allday';
@@ -24,6 +20,7 @@ import FormColors from './form-colors';
 import DaysOfWeekForm from './form-days-of-week';
 import FormDisplayTitle from './form-display-title';
 import FormEditMode from './form-edit-mode';
+import FirstDayForm from './form-first-day';
 import FormInitialView from './form-initial-view';
 import FormInteraction from './form-interaction';
 import FormNote from './form-note';
@@ -36,7 +33,6 @@ import FormSlotMinmax from './form-slot-minmax';
 import FormSort from './form-sort';
 import FormView from './form-view';
 import FormVisibleViews from './form-visible-views';
-import FirstDayForm from './form-first-day';
 
 const Component: FC = () => (
   <div className='p-4'>

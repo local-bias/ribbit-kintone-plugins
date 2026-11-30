@@ -1,4 +1,8 @@
-import { getAllRecords, getFieldValueAsString } from '@konomi-app/kintone-utilities';
+import {
+  getAllRecords,
+  getFieldValueAsString,
+  type kintoneAPI,
+} from '@konomi-app/kintone-utilities';
 import { GUEST_SPACE_ID } from '@/lib/global';
 
 /**
@@ -17,7 +21,7 @@ export function resolveLocalPlaceholders(
     if (!field) {
       return `[不明なフィールド: ${fieldCode}]`;
     }
-    return getFieldValueAsString(field);
+    return getFieldValueAsString(field as kintoneAPI.Field);
   });
 
   // {{record}} の置換
@@ -64,8 +68,8 @@ export async function resolveExternalPlaceholders(
   while ((match = pattern.exec(template)) !== null) {
     matches.push({
       full: match[0],
-      appId: match[1],
-      query: match[2],
+      appId: match[1] ?? '',
+      query: match[2] ?? '',
       fields: match[3] ? match[3].split(',').map((f) => f.trim()) : undefined,
     });
   }
@@ -78,7 +82,7 @@ export async function resolveExternalPlaceholders(
     matches.map(async (m) => {
       const params: Parameters<typeof getAllRecords>[0] = {
         app: m.appId,
-        condition: m.query,
+        query: m.query,
         guestSpaceId: GUEST_SPACE_ID,
         debug: false,
       };

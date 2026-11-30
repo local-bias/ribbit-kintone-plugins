@@ -1,5 +1,5 @@
 import { Alert, Button } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { buildNormalModeUrl } from '@/lib/browser-storage';
 import { t } from '@/lib/i18n';
 import { describeLoadError } from '../diagnostic-text';

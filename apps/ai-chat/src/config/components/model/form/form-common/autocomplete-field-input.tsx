@@ -1,4 +1,4 @@
-import type { kintoneAPI } from '@konomi-app/kintone-utilities/dist/types/api';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, TextField } from '@mui/material';
 import { useCallback } from 'react';
 

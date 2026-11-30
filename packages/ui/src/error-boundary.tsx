@@ -1,13 +1,24 @@
 import styled from '@emotion/styled';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { Alert, AlertTitle, Button } from '@mui/material';
 import { URL_INQUIRY } from '@repo/constants';
 import { type PropsWithChildren, useState } from 'react';
 import { type FallbackProps, ErrorBoundary as PrimitiveErrorBoundary } from 'react-error-boundary';
+import { LoaderWithLabel } from './loader';
+
+export type ErrorBoundaryPluginConfig = {
+  id: string;
+  pluginReleasePageUrl?: string;
+  manifest: {
+    base: {
+      name: { ja?: string; en: string };
+      version: number | string;
+    };
+  };
+};
 
 type FallbackComponentProps = FallbackProps & {
   className?: string;
-  config: Plugin.Meta.Config;
+  config: ErrorBoundaryPluginConfig;
 };
 
 function ErrorFallbackComponent(props: FallbackComponentProps) {
@@ -157,7 +168,7 @@ const StyledErrorFallback = styled(ErrorFallbackComponent)`
   }
 `;
 
-export function ErrorBoundary(props: PropsWithChildren<{ config: Plugin.Meta.Config }>) {
+export function ErrorBoundary(props: PropsWithChildren<{ config: ErrorBoundaryPluginConfig }>) {
   const { children, config } = props;
   return (
     <PrimitiveErrorBoundary

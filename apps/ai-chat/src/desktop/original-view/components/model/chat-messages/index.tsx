@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { Loader } from '@konomi-app/ui-react';
-import { useAtomValue } from '@repo/jotai';
+import { Loader } from '@repo/ui';
+import { useAtomValue } from 'jotai';
 import type { PropsWithChildren } from 'react';
 import { ChatMessageProvider } from '@/desktop/original-view/contexts/chat-message';
 import {
@@ -18,7 +18,7 @@ import ErrorMessage from './error-message';
 import Message from './message';
 import MessageContainer from './message-container';
 
-function ChatMessages({ className, children }: PropsWithChildren<{ className?: string }>) {
+function ChatMessages({ className }: PropsWithChildren<{ className?: string }>) {
   const chatMessages = useAtomValue(chatMessagesAtom);
   const aiState = useAtomValue(aiStateAtom);
   const apiErrorMessage = useAtomValue(apiErrorMessageAtom);

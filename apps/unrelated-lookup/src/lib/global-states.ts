@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 const loadingCountAtom = atom<number>(0);
 

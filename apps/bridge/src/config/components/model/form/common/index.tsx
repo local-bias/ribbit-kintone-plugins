@@ -1,8 +1,8 @@
-import { bridgeEdition } from '#edition';
-import { JotaiSwitch, JotaiTogglePanel } from '@konomi-app/kintone-utilities-jotai';
 import { Tooltip } from '@mui/material';
+import { JotaiSwitch, JotaiTogglePanel } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
+import { bridgeEdition } from '#edition';
 import {
   getCommonPropertyState,
   isBulkBridgeEnabledAtom,

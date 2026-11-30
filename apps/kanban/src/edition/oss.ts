@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import type { KanbanAuthResult, KanbanEdition } from './contract';
 
 const ossAuthAtom = atom<Promise<KanbanAuthResult>>(async () => ({

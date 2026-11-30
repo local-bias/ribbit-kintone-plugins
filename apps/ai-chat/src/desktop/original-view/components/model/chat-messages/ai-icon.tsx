@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { selectedPluginConditionAtom } from '@/desktop/original-view/states/states';
 import { IconAIDefault } from '../../ui/icon-ai-default';
 

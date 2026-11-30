@@ -1,6 +1,6 @@
-import { toast } from '@konomi-app/ui';
-import { useSetAtom } from '@repo/jotai';
 import { PluginConfigResetButton } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
+import { useSetAtom } from 'jotai';
 import { type FC, memo } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';

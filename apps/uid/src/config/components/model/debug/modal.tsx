@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import { Fab, Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import React, { type FC } from 'react';
+import { useAtomValue } from 'jotai';
+import type { FC } from 'react';
 import {
   Dialog,
   DialogContent,

@@ -1,6 +1,6 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import { Skeleton, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { srcAppPropertiesState } from '../../../states/kintone';

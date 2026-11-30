@@ -1,8 +1,4 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
 
 const Component: FC = () => (

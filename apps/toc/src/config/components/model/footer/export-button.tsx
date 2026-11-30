@@ -1,8 +1,8 @@
-import { PLUGIN_NAME } from '@/lib/static';
-import { PluginConfigExportButton } from '@konomi-app/kintone-utilities-react';
+import { PluginConfigExportButton } from '@repo/kintone-react';
 import { useAtomValue } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { FC, memo, useCallback, useState } from 'react';
+import { PLUGIN_NAME } from '@/lib/static';
 import { storageAtom } from '../../../states/plugin';
 
 const Component: FC = () => {

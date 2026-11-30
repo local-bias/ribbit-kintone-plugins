@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import { Add as AddIcon } from '@mui/icons-material';
 import { Tooltip } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { lazyStyleSheet, ShadowPortal } from '@repo/shadow-dom';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useState } from 'react';
 import { handleIframeCreateOpenAtom } from '@/desktop/states/create-mode';
 import { pluginConditionAtom } from '@/desktop/states/plugin';

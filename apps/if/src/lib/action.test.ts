@@ -86,7 +86,7 @@ describe('applyActions - フィールド自動入力', () => {
       record,
       loginUser
     );
-    expect(record.title.value).toBe('完了');
+    expect(record.title?.value).toBe('完了');
   });
 });
 
@@ -125,14 +125,14 @@ describe('applyActions - テーブル行操作', () => {
       record,
       loginUser
     );
-    const rows = record.table.value as unknown as {
+    const rows = record.table?.value as unknown as {
       id: string | null;
       value: kintoneAPI.RecordData;
     }[];
     expect(rows).toHaveLength(2);
-    expect(rows[1].value.name.value).toBe('new');
-    expect(rows[1].value.status.value).toBe('');
-    expect(rows[1].id).toBeNull();
+    expect(rows[1]?.value.name?.value).toBe('new');
+    expect(rows[1]?.value.status?.value).toBe('');
+    expect(rows[1]?.id).toBeNull();
   });
 
   test('add の overwrite は既存行を置き換える', () => {
@@ -153,9 +153,9 @@ describe('applyActions - テーブル行操作', () => {
       record,
       loginUser
     );
-    const rows = record.table.value as unknown as { value: kintoneAPI.RecordData }[];
+    const rows = record.table?.value as unknown as { value: kintoneAPI.RecordData }[];
     expect(rows).toHaveLength(1);
-    expect(rows[0].value.name.value).toBe('only');
+    expect(rows[0]?.value.name?.value).toBe('only');
   });
 
   test('exclude は行内条件に一致する行を削除する', () => {
@@ -184,9 +184,9 @@ describe('applyActions - テーブル行操作', () => {
       record,
       loginUser
     );
-    const rows = record.table.value as unknown as { id: string }[];
+    const rows = record.table?.value as unknown as { id: string }[];
     expect(rows).toHaveLength(1);
-    expect(rows[0].id).toBe('1');
+    expect(rows[0]?.id).toBe('1');
   });
 });
 
@@ -205,6 +205,6 @@ describe('runCondition', () => {
       loginUser
     );
     expect(applied).toBe(false);
-    expect(record.title.value).toBe('');
+    expect(record.title?.value).toBe('');
   });
 });

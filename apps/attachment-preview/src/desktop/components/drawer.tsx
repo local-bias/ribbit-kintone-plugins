@@ -1,5 +1,5 @@
 import { Drawer as MuiDrawer } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { showDrawerAtom } from '../public-state';
 import { handleDrawerCloseAtom } from '../states/drawer';

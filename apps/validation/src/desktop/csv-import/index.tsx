@@ -1,6 +1,6 @@
 import { css } from '@emotion/css';
 import { getAppId, getHeaderSpace } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
+import { ComponentManager } from '@repo/kintone-react';
 import { SnackbarProvider } from 'notistack';
 import config from '@/../plugin.config.mjs';
 import { manager } from '@/lib/event-manager';

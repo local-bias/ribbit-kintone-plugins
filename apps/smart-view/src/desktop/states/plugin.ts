@@ -3,7 +3,7 @@ import type {
   getSortFromQuery,
   kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { observe } from 'jotai-effect';
 import { atomFamily } from 'jotai-family';
 import type { ChangeEvent } from 'react';

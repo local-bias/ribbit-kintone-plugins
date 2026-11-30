@@ -30,7 +30,7 @@ listener.add(['app.record.create.show', 'app.record.edit.show'], async (event) =
       continue;
     }
 
-    Object.values(fieldList).forEach((field) => {
+    Object.values(fieldList as Record<string, { var: string; id: string } | undefined>).forEach((field) => {
       if (!field) {
         console.warn('field is not found');
         return;
@@ -118,6 +118,9 @@ const sortSubtable = (params: {
   subtable.value = subtable.value.sort((a, b) => {
     const aField = a.value[params.subtableFieldCode];
     const bField = b.value[params.subtableFieldCode];
+    if (!aField || !bField) {
+      return 0;
+    }
     console.log({ aField, bField });
     return params.sort === 'asc' ? sortField(aField, bField) : sortField(bField, aField);
   });

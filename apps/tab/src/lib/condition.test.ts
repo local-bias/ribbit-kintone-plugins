@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition as upstreamEvaluateCondition } from '@konomi-app/kintone-utilities-react';
+import { evaluateCondition as upstreamEvaluateCondition } from '@repo/kintone-react';
 import { describe, expect, test } from 'vitest';
 import type { FieldConditionValue } from '@/schema/plugin-config';
 import { evaluateCondition } from './condition';

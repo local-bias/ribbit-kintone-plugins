@@ -1,24 +1,11 @@
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { createAppVitestConfig } from '@repo/vitest-config';
 
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '#edition': fileURLToPath(new URL('./src/edition/oss.ts', import.meta.url)),
-      '#edition-config': fileURLToPath(new URL('./src/edition/config-oss.ts', import.meta.url)),
-      '#edition-desktop': fileURLToPath(new URL('./src/edition/desktop-oss.ts', import.meta.url)),
-    },
+export default createAppVitestConfig(import.meta.url, {
+  environment: 'happy-dom',
+  aliases: {
+    '#edition': './src/edition/oss.ts',
+    '#edition-config': './src/edition/config-oss.ts',
+    '#edition-desktop': './src/edition/desktop-oss.ts',
   },
-  test: {
-    environment: 'happy-dom',
-    environmentOptions: {
-      happyDOM: {
-        // currentAppIdAtom 等が参照する kintone のアプリURLを再現する
-        url: 'https://example.cybozu.com/k/1/',
-      },
-    },
-    setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
-  },
+  include: ['src/**/*.test.{ts,tsx}'],
 });

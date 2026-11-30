@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition } from '@konomi-app/kintone-utilities-react';
+import { evaluateCondition } from '@repo/kintone-react';
 import type { FieldConditionValue, PluginCondition, RowAction } from '@/schema/plugin-config';
 
 type RecordData = kintoneAPI.RecordData;

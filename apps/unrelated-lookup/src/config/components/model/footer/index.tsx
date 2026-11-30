@@ -1,8 +1,8 @@
 import { storeStorage } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { useAtomCallback } from '@repo/jotai/utils';
 import { PluginFooterBundle } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
 import { saveAs } from 'file-saver';
+import { useAtomCallback } from 'jotai/utils';
 import { type ChangeEventHandler, type FC, useCallback, useState } from 'react';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { createConfig, migrateConfig } from '@/lib/plugin';

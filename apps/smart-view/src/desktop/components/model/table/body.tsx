@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Skeleton } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type MouseEvent, memo, Suspense, useDeferredValue, useRef } from 'react';
 import { smartViewEdition } from '#edition';
 import { smartViewDesktopEdition } from '#edition-desktop';

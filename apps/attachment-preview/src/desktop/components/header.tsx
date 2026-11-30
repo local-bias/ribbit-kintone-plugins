@@ -1,8 +1,8 @@
 import { IconButton } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { File as FileIcon, X } from 'lucide-react';
-import { previewFileNameAtom, previewKindAtom } from '../public-state';
 import { getPreviewKindLabel } from '@/lib/preview';
+import { previewFileNameAtom, previewKindAtom } from '../public-state';
 import { handleDrawerCloseAtom } from '../states/drawer';
 
 export default function Header() {

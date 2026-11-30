@@ -12,7 +12,7 @@ const enablesNoteAtom = atom((get) => {
 
 const handleNoteChangeAtom = atom(
   null,
-  async (get, set, event: React.ChangeEvent<HTMLInputElement>) => {
+  async (_get, set, event: React.ChangeEvent<HTMLInputElement>) => {
     set(dialogEventNoteAtom, event.target.value);
   }
 );

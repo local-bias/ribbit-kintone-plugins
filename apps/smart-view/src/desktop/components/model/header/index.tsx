@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { smartViewDesktopEdition } from '#edition-desktop';
 import { pluginConditionAtom } from '@/desktop/states/plugin';
 import ExtractedInputs from './extracted-inputs';

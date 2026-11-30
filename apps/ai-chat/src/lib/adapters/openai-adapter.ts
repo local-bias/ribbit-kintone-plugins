@@ -10,35 +10,14 @@ import {
   type ChatCompletionRequest,
   type EndpointAdapter,
   type GeneratedImage,
-  hasFileContent,
   isO1SeriesModel,
   parseStructuredResponse,
   type StructuredAIResponse,
   type TokenUsage,
 } from '../endpoint-adapter';
 import { getWebSearchLocation } from '../i18n';
-import { type ChatMessageContent, OPENAI_ENDPOINT } from '../static';
+import { OPENAI_ENDPOINT } from '../static';
 import { store } from '@repo/jotai';
-
-/**
- * Response API用のコンテンツパート型定義
- */
-type ResponseApiTextContentPart = {
-  type: 'input_text';
-  text: string;
-};
-
-type ResponseApiImageContentPart = {
-  type: 'input_image';
-  image_url: string;
-};
-
-type ResponseApiContentPart = ResponseApiTextContentPart | ResponseApiImageContentPart;
-
-type ResponseApiMessage = {
-  role: string;
-  content?: string | ResponseApiContentPart[];
-};
 
 /**
  * OpenAI Response APIのレスポンスボディ型
@@ -147,7 +126,10 @@ export class OpenAIAdapter implements EndpointAdapter {
     if (htmlOutputEnabled && currentHtml) {
       const index = responseInput.findLastIndex((msg) => msg.role === 'assistant');
       if (index !== -1) {
-        responseInput[index].content += `\n\n\`\`\`html\n${currentHtml}\n\`\`\``;
+        const target = responseInput[index];
+        if (target) {
+          target.content += `\n\n\`\`\`html\n${currentHtml}\n\`\`\``;
+        }
       }
     }
 
@@ -292,31 +274,6 @@ export class OpenAIAdapter implements EndpointAdapter {
     }
 
     return images;
-  }
-
-  /**
-   * ChatMessageのcontentをResponse API用の形式に変換する
-   */
-  private convertContentForResponses(content: ChatMessageContent): ResponseApiMessage['content'] {
-    if (!content) {
-      return undefined;
-    }
-    if (typeof content === 'string') {
-      return content;
-    }
-    return content.map<ResponseApiContentPart>((part) => {
-      if (part.type === 'text') {
-        return { type: 'input_text', text: part.text };
-      }
-      const imageUrl = typeof part.image_url === 'string' ? part.image_url : part.image_url.url;
-      if (!imageUrl) {
-        return { type: 'input_text', text: '[image missing]' };
-      }
-      return {
-        type: 'input_image',
-        image_url: imageUrl,
-      };
-    });
   }
 
   /**

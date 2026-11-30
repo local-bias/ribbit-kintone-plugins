@@ -1,8 +1,8 @@
-import { toast } from '@konomi-app/ui';
 import { Chip } from '@mui/material';
-import { useAtom } from '@repo/jotai';
-import { RESET } from '@repo/jotai/utils';
 import { BundledSidebar } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
+import { useAtom } from 'jotai';
+import { RESET } from 'jotai/utils';
 import { Circle, X } from 'lucide-react';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';

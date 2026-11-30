@@ -5,7 +5,7 @@ export const PLUGIN_NAME = config.manifest.base.name.ja;
 /**
  * OAuth認可後にGoogleからリダイレクトされる、このプラグイン専用の静的コールバックページ
  *
- * `scripts/merge-outputs.ts`によって`src/contents/oauth-callback.html`がこのURLに配信される
+ * `src/contents/oauth-callback.html`がプラグインのCDN配下へ配信される前提のURL
  * Google Cloud ConsoleのOAuthクライアント設定で、承認済みのリダイレクトURIとして登録する必要がある
  */
 export const OAUTH_CALLBACK_URL =

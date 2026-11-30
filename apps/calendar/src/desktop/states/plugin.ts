@@ -5,7 +5,7 @@ import { atomWithDefault } from 'jotai/utils';
 import { endFieldPropertyAtom, pluginConditionAtom, startFieldPropertyAtom } from './kintone';
 
 function isDateTimeField(
-  field: kintoneAPI.FieldProperty | null
+  field: kintoneAPI.FieldProperty | null | undefined
 ): field is kintoneAPI.property.DateTime {
   return field?.type === 'DATETIME';
 }

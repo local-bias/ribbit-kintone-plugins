@@ -1,9 +1,5 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert, Button } from '@mui/material';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
 import FormatSupportList from '@/components/format-support-list';
 

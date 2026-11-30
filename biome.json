@@ -9,28 +9,6 @@
           "allowComments": true
         }
       }
-    },
-    {
-      "includes": ["apps/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "jotai": {
-                    "message": "jotaiを直接importせず、@repo/jotai を使用してください(複数インスタンス防止)"
-                  },
-                  "jotai/utils": {
-                    "message": "jotai/utilsを直接importせず、@repo/jotai/utils を使用してください(複数インスタンス防止)"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
     }
   ]
 }

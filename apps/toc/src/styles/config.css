@@ -5,6 +5,7 @@
 @import "tw-animate-css";
 
 @import "@repo/tailwindcss/theme.css";
+@source not "../../.plugin";
 
 @layer base {
   * {

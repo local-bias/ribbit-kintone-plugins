@@ -1,6 +1,6 @@
 import { getAppId, getFormFields, getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
-import { atomWithDefault, unwrap } from '@repo/jotai/utils';
+import { atom } from 'jotai';
+import { atomWithDefault, unwrap } from 'jotai/utils';
 import { eagerAtom } from 'jotai-eager';
 import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID, isDev, isProd } from '@/lib/global';

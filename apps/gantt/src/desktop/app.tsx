@@ -1,4 +1,5 @@
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { ThemeProvider } from '@/components/theme-provider';
 import { GanttContainer } from './components/gantt-container';

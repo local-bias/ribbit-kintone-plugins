@@ -1,6 +1,7 @@
 import { storePluginConfig } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { atom, usePluginAtoms } from '@repo/jotai';
+import { usePluginAtoms } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
+import { atom } from 'jotai';
 import type { ChangeEvent } from 'react';
 import { loadingEndAtom, loadingStartAtom } from '@/common/global-state';
 import { t } from '@/lib/i18n';

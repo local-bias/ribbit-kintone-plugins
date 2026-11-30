@@ -468,8 +468,6 @@ export function useTranslations(lang: string = defaultLang) {
   const validLang = isSupportedLang(lang) ? lang : defaultLang;
 
   return function t(key: keyof (typeof ui)[typeof defaultLang]): string {
-    /* eslint @typescript-eslint/ban-ts-comment: 0 */
-    // @ts-expect-error デフォルト言語以外の設定が不十分な場合は、デフォルト言語の設定を使用します
     return ui[validLang][key] ?? ui[defaultLang][key];
   };
 }

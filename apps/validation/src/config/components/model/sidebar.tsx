@@ -1,5 +1,5 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { BundledSidebar } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { type FC, Suspense, useCallback } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';

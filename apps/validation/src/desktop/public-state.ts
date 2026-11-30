@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 
 export const pluginConfigAtom = atom(restorePluginConfig());

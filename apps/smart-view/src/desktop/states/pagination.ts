@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { smartViewEdition } from '#edition';
 
 export const paginationIndexAtom = atom(1);

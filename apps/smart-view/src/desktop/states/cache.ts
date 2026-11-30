@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 /**
  * trueの場合、レコードキャッシュの再検証に失敗し、表示中の内容の鮮度が

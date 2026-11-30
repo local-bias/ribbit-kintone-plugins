@@ -1,5 +1,5 @@
-import { createStore } from '@repo/jotai';
 import { produce } from 'immer';
+import { createStore } from 'jotai';
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { BulkBridgeUser } from '@/schema/plugin-config';
 import { getCommonPropertyState, pluginConfigAtom } from './plugin';

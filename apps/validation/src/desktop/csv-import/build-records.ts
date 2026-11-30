@@ -113,7 +113,7 @@ function buildFieldValue(fieldType: string, cell: string): kintoneAPI.Field['val
       .split('\n')
       .map((item) => item.trim())
       .filter((item) => item.length > 0)
-      .map((code) => ({ code }));
+      .map((code) => ({ code, name: '' }));
   }
   // 日付・日時・時刻は柔軟なフォーマットを受け付け、kintoneのISO形式へ正規化する
   if (fieldType === 'DATE') {

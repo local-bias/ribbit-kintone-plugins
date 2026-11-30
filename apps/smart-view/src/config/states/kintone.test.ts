@@ -1,5 +1,5 @@
 import { getViews } from '@konomi-app/kintone-utilities';
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@/lib/i18n';
 import { allAppViewsAtom, allAppViewsErrorMessageAtom } from './kintone';

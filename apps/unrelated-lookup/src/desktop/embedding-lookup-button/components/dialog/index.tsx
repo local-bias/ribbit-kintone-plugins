@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Button, Dialog, DialogActions, DialogContent } from '@mui/material';
-import { useAtom, useSetAtom } from '@repo/jotai';
-import { RESET } from '@repo/jotai/utils';
+import { useAtom, useSetAtom } from 'jotai';
+import { RESET } from 'jotai/utils';
 import { type FC, type FCX, useEffect, useRef } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { t } from '@/lib/i18n';

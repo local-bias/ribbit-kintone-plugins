@@ -1,7 +1,7 @@
 import { deleteAllRecordsByQuery, isGuestSpace, isMobile } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
-import { atomWithReset, RESET } from '@repo/jotai/utils';
 import { produce } from 'immer';
+import { atom } from 'jotai';
+import { atomWithReset, RESET } from 'jotai/utils';
 import { atomEffect } from 'jotai-effect';
 import { enqueueSnackbar } from 'notistack';
 import { pluginCommonConfigAtom, pluginConditionsAtom } from '@/desktop/public-state';
@@ -74,7 +74,7 @@ export const selectedPluginConditionIdAtom = atom<string | null>(null);
 export const selectedPluginConditionAtom = atom<PluginCondition>((get) => {
   const conditions = get(pluginConditionsAtom);
   const conditionId = get(selectedPluginConditionIdAtom);
-  return conditions.find((condition) => condition.id === conditionId) ?? conditions[0];
+  return conditions.find((condition) => condition.id === conditionId) ?? conditions[0]!;
 });
 
 const webSearchToggleStateAtom = atom<Record<string, boolean>>({});

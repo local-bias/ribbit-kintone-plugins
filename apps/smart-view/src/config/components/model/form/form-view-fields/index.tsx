@@ -1,10 +1,5 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  JotaiDndContext,
-  JotaiSortableContext,
-  useArray,
-} from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -17,7 +12,8 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiDndContext, JotaiSortableContext, useArray } from '@repo/jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { GripVertical } from 'lucide-react';
 import { type FC, Suspense } from 'react';

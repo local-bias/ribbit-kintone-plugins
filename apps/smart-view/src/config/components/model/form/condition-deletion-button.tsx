@@ -1,8 +1,8 @@
-import { toast } from '@konomi-app/ui';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback, useResetAtom } from '@repo/jotai/utils';
 import { PluginConditionDeleteButton } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
 import { produce } from 'immer';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback, useResetAtom } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
 import { pluginConfigAtom, selectedConditionIdAtom } from '../../../states/plugin';
 

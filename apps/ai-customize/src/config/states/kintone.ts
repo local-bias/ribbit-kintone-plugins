@@ -1,5 +1,6 @@
 import { getAllApps, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { type Atom, appFormFieldsAtom, atom } from '@repo/jotai';
+import { appFormFieldsAtom } from '@repo/jotai';
+import { type Atom, atom } from 'jotai';
 import {
   CHOICE_VALUE_MAPPINGS,
   FIELD_MAPPINGS,

@@ -1,5 +1,5 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Link2Icon } from 'lucide-react';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n';

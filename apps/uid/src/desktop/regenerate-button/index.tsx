@@ -5,9 +5,9 @@ import {
   type kintoneAPI,
   setCurrentRecord,
 } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { Button } from '@mui/material';
 import { store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { ThemeProvider } from '@/components/theme-provider';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';

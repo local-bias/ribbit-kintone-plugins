@@ -1,6 +1,7 @@
 import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
-import { atom, handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
 import { saveAsJson } from '@repo/utils';
+import { atom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import type { ChangeEvent, ReactNode } from 'react';
 import invariant from 'tiny-invariant';

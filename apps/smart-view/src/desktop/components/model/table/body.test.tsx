@@ -1,5 +1,5 @@
 import { getYuruChara, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { createStore, Provider } from '@repo/jotai';
+import { createStore, Provider } from 'jotai';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

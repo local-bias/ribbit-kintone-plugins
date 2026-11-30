@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { activeFormCategoryAtom } from '@/config/states/plugin';
 import { formCategories } from './categories';

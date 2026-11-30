@@ -1,5 +1,5 @@
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { Alert, AlertTitle, Button } from '@mui/material';
+import { LoaderWithLabel } from '@repo/ui';
 import type React from 'react';
 import { type FC, useState } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
@@ -20,10 +20,12 @@ const Component: FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
     return <LoaderWithLabel label='再試行中' />;
   }
 
+  const errorMessage = error instanceof Error ? error.message : String(error);
+
   return (
     <div className='m-2'>
       <Alert severity='error'>
-        <AlertTitle title={error.message}>エラーが発生しました</AlertTitle>
+        <AlertTitle title={errorMessage}>エラーが発生しました</AlertTitle>
         <p>予期しないエラーが発生しました</p>
         <p>
           リトライしても解決しない場合は、下記のエラー内容を添えて開発者までお問い合わせください。
@@ -31,7 +33,7 @@ const Component: FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
         <div className='p-4 bg-red-600 bg-opacity-10 rounded'>
           <details>
             <summary className='text-red-700 cursor-pointer'>
-              {error.message ?? 'エラーの詳細'}
+              {errorMessage || 'エラーの詳細'}
             </summary>
             <pre className='bg-gray-800 text-gray-100 p-4'>
               <code>{JSON.stringify(error, null, 2)}</code>

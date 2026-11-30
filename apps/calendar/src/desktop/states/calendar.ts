@@ -169,7 +169,7 @@ export const handleCalendarDateSelectAtom = atom(null, async (get, set, props: D
   set(dialogShownAtom, true);
 });
 
-export const handleCalendarEventAddAtom = atom(null, (get, set, props: EventInput) => {
+export const handleCalendarEventAddAtom = atom(null, (_get, _set, props: EventInput) => {
   console.info('📅 イベントが追加されました', props);
 });
 

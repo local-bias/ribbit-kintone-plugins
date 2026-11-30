@@ -408,11 +408,6 @@ const StyledScrollButton = styled.div`
   padding: 0.25rem;
 `;
 
-const ScrollIcon = styled.svg`
-  width: 1rem;
-  height: 1rem;
-`;
-
 function SelectScrollUpButton({
   className,
   ...props

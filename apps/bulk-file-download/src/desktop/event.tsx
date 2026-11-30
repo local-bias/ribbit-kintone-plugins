@@ -8,9 +8,9 @@ import {
   getSpaceElement,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
-import { toast } from '@konomi-app/ui';
 import { currentAppIdAtom, store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
 import { format as formatDateFns } from 'date-fns';
 import JSZip from 'jszip';
 import config from '@/../plugin.config.mjs';

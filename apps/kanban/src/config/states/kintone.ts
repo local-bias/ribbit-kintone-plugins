@@ -1,5 +1,6 @@
 import { getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, atom, currentAppIdAtom } from '@repo/jotai';
+import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { filterColumnFields } from '@/lib/column-field';
 import { GUEST_SPACE_ID } from '@/lib/global';

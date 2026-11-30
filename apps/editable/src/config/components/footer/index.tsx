@@ -1,13 +1,14 @@
 import styled from '@emotion/styled';
+import SaveIcon from '@mui/icons-material/Save';
+import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
+import { Button } from '@mui/material';
+import { loadingAtom } from '@repo/jotai';
 import {
   PluginConfigExportButton,
   PluginConfigImportButton,
   PluginFooter,
-} from '@konomi-app/kintone-utilities-react';
-import SaveIcon from '@mui/icons-material/Save';
-import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-import { Button } from '@mui/material';
-import { loadingAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+} from '@repo/kintone-react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, type FCX, useCallback } from 'react';
 import { t } from '@/lib/i18n';
 import {

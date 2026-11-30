@@ -1,4 +1,3 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -12,9 +11,10 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
 import { EmbeddableInput as PrimitiveEmbeddableInput } from '@repo/kintone-react';
 import { produce } from 'immer';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { ArrowRightIcon, Link2Icon } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
 import { bindingsAtom } from '@/config/states/plugin';

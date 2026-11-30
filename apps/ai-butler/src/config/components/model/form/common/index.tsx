@@ -1,11 +1,7 @@
-import { JotaiNumber, JotaiSwitch, JotaiText } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Autocomplete, FormControl, InputLabel, MenuItem, Select, TextField } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { JotaiNumber, JotaiSwitch, JotaiText } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { getCommonPropertyAtom } from '@/config/states/plugin';
 import { DEFAULT_BASE_URLS, DEFAULT_MODELS, PROVIDER_LABELS } from '@/lib/static';
 import { AI_PROVIDER_TYPES } from '@/schema/plugin-config';

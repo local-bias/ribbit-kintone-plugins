@@ -1,8 +1,8 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Button, IconButton, Skeleton, TextField, Tooltip } from '@mui/material';
-import { useArrayAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect, useArrayAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { nanoid } from 'nanoid';
 import { Suspense } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';

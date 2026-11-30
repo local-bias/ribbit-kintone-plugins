@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, TextField } from '@mui/material';
-import React, { type FC, useCallback } from 'react';
+import { type FC, useCallback } from 'react';
 import { useRecoilValue } from 'recoil';
 
 import { appFieldsState } from '../../../states/kintone';

@@ -1,7 +1,7 @@
-import { JotaiSwitch } from '@konomi-app/kintone-utilities-jotai';
-import { PluginFormDescription, PluginFormTitle } from '@konomi-app/kintone-utilities-react';
 import { Skeleton } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiSwitch } from '@repo/jotai';
+import { PluginFormDescription, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { allowWebSearchAtom, defaultWebSearchEnabledAtom } from '@/config/states/plugin';
 

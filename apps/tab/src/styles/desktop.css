@@ -1,4 +1,3 @@
-@source not "../../.plugin";
 
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(rad);
@@ -6,6 +5,7 @@
 @import "tw-animate-css";
 
 @import "@repo/tailwindcss/desktop.css";
+@source not "../../.plugin";
 
 /*
  * ⚠ ここから下のスタイルは、意図的にカスケードレイヤーの外(unlayered)に定義しています。

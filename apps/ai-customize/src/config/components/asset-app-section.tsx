@@ -1,12 +1,8 @@
 import { isGuestSpace } from '@konomi-app/kintone-utilities';
-import { JotaiAppSelect } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert } from '@mui/material';
-import { currentAppIdAtom, useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { currentAppIdAtom, JotaiAppSelect } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { kintoneAppsAtom } from '@/config/states/kintone';
 import { commonPropertyAtoms } from '@/config/states/plugin';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';

@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import type { Atom } from '@repo/jotai';
+import type { Atom } from 'jotai';
 import type { FC } from 'react';
 import type { AttachmentAtomParams } from '@/desktop/embedding-lookup-button/states/plugin';
 import type { HandledRecord } from '@/desktop/embedding-lookup-button/states/records';

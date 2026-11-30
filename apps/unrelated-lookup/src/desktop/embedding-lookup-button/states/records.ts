@@ -4,10 +4,10 @@ import {
   type kintoneAPI,
   sortField,
 } from '@konomi-app/kintone-utilities';
-import { lookupDesktopEdition } from '#edition-desktop';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { atomFamily } from 'jotai-family';
+import { lookupDesktopEdition } from '#edition-desktop';
 import { isProd } from '@/lib/global';
 import {
   type AttachmentAtomParams,

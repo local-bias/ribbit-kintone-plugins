@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { type kintoneAPI, updateRecord } from '@konomi-app/kintone-utilities';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 import { type DriveFile, deleteFolder, listFolderContents, uploadFile } from '@/lib/drive';
 import { assignExistingFolder, createRecordFolder, readFolderId } from '@/lib/record-folder';

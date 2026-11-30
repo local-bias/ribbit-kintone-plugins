@@ -1,15 +1,15 @@
-import { ErrorBoundary } from '@/lib/components/error-boundary';
-import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import {
   Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
+} from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
 import { SnackbarProvider } from 'notistack';
 import { FC, Suspense } from 'react';
+import { ErrorBoundary } from '@/lib/components/error-boundary';
+import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import config from '../../plugin.config.mjs';
 import Footer from './components/model/footer';
 import Form from './components/model/form';

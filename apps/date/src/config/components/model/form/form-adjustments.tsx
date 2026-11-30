@@ -1,4 +1,3 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -12,7 +11,8 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import { type FC, Fragment, Suspense } from 'react';
 import { basisFieldsState } from '@/config/states/kintone';
 import { adjustmentsAtom } from '@/config/states/plugin';

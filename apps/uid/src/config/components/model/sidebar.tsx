@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { BundledSidebar } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { type FC, Suspense } from 'react';
 import { appFieldsAtom } from '@/config/states/kintone';
@@ -57,7 +57,6 @@ const Sidebar: FC = () => {
   return (
     <BundledSidebar
       conditions={conditions}
-      // @ts-expect-error
       setConditions={setConditions}
       getNewCondition={getNewCondition}
       labelComponent={label}

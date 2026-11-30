@@ -1,5 +1,5 @@
-import { Loader } from '@konomi-app/ui-react';
-import { useAtomValue } from '@repo/jotai';
+import { Loader } from '@repo/ui';
+import { useAtomValue } from 'jotai';
 import { File, FileX2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { selectedFileDetailsAtom } from '../../public-state';

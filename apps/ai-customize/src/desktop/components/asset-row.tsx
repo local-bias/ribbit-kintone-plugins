@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Chip, Switch, Tooltip } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { ChangeEvent } from 'react';
 import type { AssetRow as AssetRowModel } from '@/lib/asset-panel';
 import { decideToggle } from '@/lib/asset-toggle';

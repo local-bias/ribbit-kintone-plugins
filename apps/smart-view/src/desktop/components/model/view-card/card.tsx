@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Card, IconButton, Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { smartViewEdition } from '#edition';
 import { smartViewDesktopEdition } from '#edition-desktop';
 import { useRecordNavigationDetailLink } from '@/desktop/hooks/use-record-navigation-detail-link';

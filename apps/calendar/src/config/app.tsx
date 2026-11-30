@@ -1,12 +1,12 @@
+import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
+import { SnackbarProvider } from 'notistack';
+import { Suspense } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { t } from '@/lib/i18n-plugin';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import { store } from '@/lib/store';
-import { PluginBanner, PluginContent, PluginLayout } from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider } from 'jotai';
-import { SnackbarProvider } from 'notistack';
-import { Suspense } from 'react';
 import Announcement from './components/announcement';
 import Footer from './components/footer';
 import Form from './components/form';
@@ -36,7 +36,10 @@ export default function ConfigApp() {
         <Suspense fallback={<LoaderWithLabel label={t('config.loading.waitingForRender')} />}>
           <PluginErrorBoundary>
             <Announcement />
-            <SnackbarProvider maxSnack={1} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
+            <SnackbarProvider
+              maxSnack={1}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            >
               <Suspense fallback={<LoaderWithLabel label={t('config.loading.fetchingSettings')} />}>
                 <PluginLayout>
                   <ConfigForm />

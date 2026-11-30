@@ -1,6 +1,6 @@
 import { css } from '@emotion/css';
 import { Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { useAttachmentProps } from './components/attachment-context';
 import { cacheStaleAtom } from './states';

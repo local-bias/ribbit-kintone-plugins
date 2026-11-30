@@ -1,6 +1,5 @@
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
@@ -8,6 +7,8 @@ import {
   PluginContent,
   PluginLayout,
 } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
 import { Suspense } from 'react';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';

@@ -1,11 +1,11 @@
 // import { getCommonPropertyAtom } from '@/config/states/plugin';
 // import { t } from '@/lib/i18n';
-// import { JotaiText } from '@konomi-app/kintone-utilities-jotai';
+// import { JotaiText } from '@repo/jotai';
 // import {
 //   PluginFormDescription,
 //   PluginFormSection,
 //   PluginFormTitle,
-// } from '@konomi-app/kintone-utilities-react';
+// } from '@repo/kintone-react';
 // function CommonSettingsForm() {
 //   return (
 //     <div style={{ padding: 16 }}>

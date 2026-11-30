@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import React, { type FC, memo, useCallback, useState } from 'react';
+import { type FC, memo, useCallback, useState } from 'react';
 import { useRecoilCallback } from 'recoil';
 import { createConfig } from '@/lib/plugin';
 import { storageState } from '../../../states/plugin';

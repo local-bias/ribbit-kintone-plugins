@@ -1,7 +1,8 @@
 import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { atom, handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
 import { saveAsJson } from '@repo/utils';
+import { atom } from 'jotai';
 import type { ChangeEvent, ReactNode } from 'react';
 import invariant from 'tiny-invariant';
 import { PLUGIN_NAME } from '@/lib/constants';
@@ -39,7 +40,7 @@ export const handlePluginConditionDeleteAtom = atom(null, (get, set) => {
   toast.success(t('common.config.toast.onConditionDelete'));
 });
 
-export const updatePluginConfig = atom(null, (get, set, actionComponent: ReactNode) => {
+export const updatePluginConfig = atom(null, (get, set, _actionComponent: ReactNode) => {
   try {
     set(handleLoadingStartAtom);
     const pluginConfig = get(pluginConfigAtom);

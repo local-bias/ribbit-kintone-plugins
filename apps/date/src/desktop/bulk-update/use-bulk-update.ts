@@ -6,7 +6,7 @@ import {
   type UpdateAllRecordsParams,
   updateAllRecords,
 } from '@konomi-app/kintone-utilities';
-import { dialog } from '@konomi-app/ui';
+import { dialog } from '@repo/ui/web-components';
 import { DateTime } from 'luxon';
 import { z } from 'zod';
 import { GUEST_SPACE_ID } from '@/lib/global';

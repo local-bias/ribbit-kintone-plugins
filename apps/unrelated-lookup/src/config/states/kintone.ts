@@ -6,7 +6,7 @@ import {
   type kintoneAPI,
   withSpaceIdFallback,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';

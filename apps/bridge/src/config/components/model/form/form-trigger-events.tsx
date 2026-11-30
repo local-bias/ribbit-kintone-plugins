@@ -1,16 +1,13 @@
-import { bridgeEdition } from '#edition';
-import {
-  JotaiActionMultiSelect,
-  JotaiStatusMultiSelect,
-} from '@konomi-app/kintone-utilities-jotai';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import Skeleton from '@mui/material/Skeleton';
 import Tooltip from '@mui/material/Tooltip';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { JotaiActionMultiSelect, JotaiStatusMultiSelect } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
+import { bridgeEdition } from '#edition';
 import { srcAppStatusState } from '@/config/states/kintone';
 import { processActionsAtom, processStatusesAtom, triggerEventsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

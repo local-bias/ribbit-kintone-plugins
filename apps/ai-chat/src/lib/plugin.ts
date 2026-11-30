@@ -259,7 +259,7 @@ export const getNewCondition = (): PluginCondition => ({
   id: nanoid(),
   name: '',
   description: '',
-  aiModel: OPENAI_MODELS[0],
+  aiModel: OPENAI_MODELS[0] ?? '',
   aiIcon: '',
   temperature: 1,
   systemPrompt: '',

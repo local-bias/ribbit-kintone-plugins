@@ -9,10 +9,10 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { produce } from 'immer';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
 import { smartViewEdition } from '#edition';
 import {

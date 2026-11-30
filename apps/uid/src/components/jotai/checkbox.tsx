@@ -3,10 +3,9 @@ import {
   FormControlLabel,
   FormGroup,
   type FormGroupProps,
-  MenuItem,
 } from '@mui/material';
-import { type PrimitiveAtom, useAtom } from '@repo/jotai';
-import { type ChangeEventHandler, type FC, forwardRef, Suspense } from 'react';
+import { type PrimitiveAtom, useAtom } from 'jotai';
+import { type ChangeEventHandler, type FC, Suspense } from 'react';
 
 type Props = {
   atom: PrimitiveAtom<Record<string, boolean>>;

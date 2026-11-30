@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { Alert, AlertTitle, Button } from '@mui/material';
+import { LoaderWithLabel } from '@repo/ui';
 import type React from 'react';
 import { useState } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
@@ -29,7 +29,17 @@ function ErrorFallback({
   return (
     <div className={className}>
       <Alert severity='error'>
-        <AlertTitle title={error instanceof Error ? (error instanceof Error ? error.message : String(error)) : String(error)}>エラーが発生しました</AlertTitle>
+        <AlertTitle
+          title={
+            error instanceof Error
+              ? error instanceof Error
+                ? error.message
+                : String(error)
+              : String(error)
+          }
+        >
+          エラーが発生しました
+        </AlertTitle>
         <h2>解決方法</h2>
         <ol>
           <li>
@@ -76,8 +86,9 @@ function ErrorFallback({
                     プラグインID: config.id,
                     プラグイン名: config.manifest.base.name.ja,
                     バージョン: config.manifest.base.version,
-                    エラーメッセージ: (error instanceof Error ? error.message : String(error)) ?? '不明なエラー ',
-                    エラースタック: (error instanceof Error ? error.stack : undefined),
+                    エラーメッセージ:
+                      (error instanceof Error ? error.message : String(error)) ?? '不明なエラー ',
+                    エラースタック: error instanceof Error ? error.stack : undefined,
                     エラー詳細: error,
                   },
                   null,

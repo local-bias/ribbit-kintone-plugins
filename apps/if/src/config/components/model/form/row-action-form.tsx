@@ -1,6 +1,4 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { useArray } from '@konomi-app/kintone-utilities-jotai';
-import { FieldConditionInput } from '@konomi-app/kintone-utilities-react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -13,7 +11,9 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useArray } from '@repo/jotai';
+import { FieldConditionInput } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { currentAppSubtableFieldsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';

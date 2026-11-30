@@ -1,3 +1,3 @@
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 
 export const store = createStore();

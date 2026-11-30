@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type PropsWithChildren, useDeferredValue } from 'react';
 import { errorAtom, viewTypeAtom } from '@/desktop/states/plugin';
 import { awaitingSearchReasonAtom, isOriginalTableShownAtom } from '@/desktop/states/records';

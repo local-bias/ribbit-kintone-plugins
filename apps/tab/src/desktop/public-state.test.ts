@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 import { describe, expect, test, vi } from 'vitest';
 import { createConfig, getNewCondition } from '@/lib/plugin';
 import {

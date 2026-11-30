@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
-import { Provider, store, useAtomValue } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import type { PluginCondition } from '@/schema/plugin-config';
 import { currentAppFormFieldsAtom } from './state';

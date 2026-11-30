@@ -1,5 +1,5 @@
 import { TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { forwardRef } from 'react';
 import { isProd } from '@/lib/global';
 import { t } from '@/lib/i18n';

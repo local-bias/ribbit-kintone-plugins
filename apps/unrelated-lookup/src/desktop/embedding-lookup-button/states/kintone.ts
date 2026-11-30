@@ -7,7 +7,7 @@ import {
   isMobile,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { isProd } from '@/lib/global';
 import { pluginConditionAtom } from './plugin';

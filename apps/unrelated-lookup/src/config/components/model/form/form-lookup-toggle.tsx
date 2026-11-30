@@ -1,4 +1,3 @@
-import { JotaiFieldSelect, useArray } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -12,7 +11,8 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';

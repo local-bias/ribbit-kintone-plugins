@@ -1,11 +1,7 @@
-import { JotaiText } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { JotaiText } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { getConditionPropertyAtom, isConditionIdUnselectedAtom } from '@/config/states/plugin';
 
 import { TRIGGER_LABELS } from '@/lib/static';

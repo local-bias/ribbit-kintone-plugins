@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 
 export const loadingCountAtom = atomFamily((_conditionId: string) => atom(0));

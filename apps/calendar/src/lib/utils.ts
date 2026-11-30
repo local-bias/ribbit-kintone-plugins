@@ -13,7 +13,7 @@ export const getSortedOptions = (
     | kintoneAPI.property.CheckBox['options']
     | kintoneAPI.property.Dropdown['options']
 ) => {
-  return Object.values(options).sort((a, b) => {
+  return (Object.values(options) as Array<{ label: string; index: string }>).sort((a, b) => {
     const aIndex = Number(a.index);
     const bIndex = Number(b.index);
 

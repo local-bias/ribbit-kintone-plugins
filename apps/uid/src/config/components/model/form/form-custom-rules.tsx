@@ -1,14 +1,10 @@
 import styled from '@emotion/styled';
-import { useArray } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Autocomplete, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useArray } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -29,7 +25,7 @@ const FieldSelectComponent: FC<{ value: string; onChange: (value: string) => voi
       options={appProperties}
       isOptionEqualToValue={(option, v) => option.code === v.code}
       getOptionLabel={(option) => `${option.label}(${option.code})`}
-      onChange={(e, newValue) => onChange(newValue?.code ?? '')}
+      onChange={(_e, newValue) => onChange(newValue?.code ?? '')}
       sx={{ width: '320px' }}
       renderInput={(params) => (
         <TextField

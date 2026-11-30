@@ -1,11 +1,7 @@
 import styled from '@emotion/styled';
-import { JotaiTogglePanel } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiTogglePanel } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { JotaiSwitch, JotaiText } from '@/components/jotai';
 import { JotaiSelect } from '@/components/jotai/select';

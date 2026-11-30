@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { selectedFileContentKeyAtom } from '@/desktop/public-state';
 
 export default function DetailHeader() {

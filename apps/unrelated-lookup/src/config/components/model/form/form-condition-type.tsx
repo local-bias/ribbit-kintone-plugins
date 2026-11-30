@@ -1,7 +1,7 @@
-import { lookupEdition } from '#edition';
 import { FormControlLabel, Switch, Tooltip } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
+import { lookupEdition } from '#edition';
 import { conditionTypeAtom } from '@/config/states/plugin';
 
 const ConditionTypeForm: FC = () => {

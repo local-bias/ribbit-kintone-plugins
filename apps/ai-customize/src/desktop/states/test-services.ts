@@ -1,4 +1,4 @@
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 import { vi } from 'vitest';
 import type { AssetAccess } from '@/lib/asset-access';
 import type { PanelAsset } from '@/lib/asset-panel';

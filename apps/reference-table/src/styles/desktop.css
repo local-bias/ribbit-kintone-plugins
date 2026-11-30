@@ -4,9 +4,9 @@
 @import "tw-animate-css";
 
 @import "@repo/tailwindcss/desktop.css";
+@source not "../../.plugin";
 
 /* 生成物をTailwindの探索対象から外し、.plugin配下の出力を再スキャンしないようにする。 */
-@source not "../../.plugin";
 
 @layer base {
   .MuiAutocomplete-popper[role="presentation"] {

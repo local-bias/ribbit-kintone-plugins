@@ -1,4 +1,5 @@
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { DesktopErrorBoundary } from './error-boundary';
 import TabList from './tab-list';
 

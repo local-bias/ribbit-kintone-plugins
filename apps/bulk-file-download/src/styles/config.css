@@ -5,6 +5,7 @@
 @import "tw-animate-css";
 
 @import "@repo/tailwindcss/config.css";
+@source not "../../.plugin";
 
 @layer base {
   .MuiAutocomplete-popper[role="presentation"] {

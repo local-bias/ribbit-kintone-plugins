@@ -1,5 +1,5 @@
-import { JotaiSwitch } from '@konomi-app/kintone-utilities-jotai';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiSwitch } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { createIfNotExistsAtom, deleteRelatedRecordsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 

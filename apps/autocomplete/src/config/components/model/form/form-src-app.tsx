@@ -1,5 +1,5 @@
 import { Autocomplete, Box, Skeleton, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { t } from '@/lib/i18n';
@@ -54,7 +54,7 @@ function SrcAppForm() {
           label={t('config.condition.srcAppId.label')}
           variant='outlined'
           color='primary'
-          helperText={`アプリ情報の取得に失敗しました: ${error.message}`}
+          helperText={`アプリ情報の取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`}
         />
       )}
     >

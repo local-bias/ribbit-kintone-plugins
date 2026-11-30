@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Button } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { WindIcon } from '@/lib/components/wind';
 import { t } from '@/lib/i18n';
 import { errorAtom } from '../../../states/plugin';

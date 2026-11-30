@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
-import { PluginFormSection, PluginFormTitle } from '@konomi-app/kintone-utilities-react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { FormControlLabel, IconButton, MenuItem, Switch, TextField, Tooltip } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import type { FC, FCX } from 'react';
 import { clone } from 'remeda';
 import { currentAppFormFieldsAtom } from '@/config/states/kintone';

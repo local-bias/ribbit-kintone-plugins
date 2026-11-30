@@ -1,5 +1,5 @@
 import { getFieldValueAsString } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import type { LookupToggleOperator, PluginCondition } from '@/schema/plugin-config';
 import { currentFieldAtom } from '../embedding-lookup-button/states/kintone';

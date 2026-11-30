@@ -1,10 +1,6 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert, AlertTitle, Button, FormControlLabel, Switch } from '@mui/material';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import {
   conditionDesignAtom,
   conditionEnabledAtom,

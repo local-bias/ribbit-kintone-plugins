@@ -3,7 +3,7 @@ import {
   getCybozuOrganizations,
   getCybozuUsers,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 export const cybozuUsersAtom = atom<Promise<cybozu.api.User[]>>(async () => {
   const { users } = await getCybozuUsers();

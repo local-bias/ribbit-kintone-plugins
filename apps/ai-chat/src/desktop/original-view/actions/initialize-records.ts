@@ -30,9 +30,11 @@ export const initializeRecords = async () => {
     )
     .map((record) => {
       try {
-        const history = migrateChatHistory(
-          JSON.parse(record[outputContentFieldCode].value as string)
-        );
+        const field = record[outputContentFieldCode];
+        if (!field) {
+          return null;
+        }
+        const history = migrateChatHistory(JSON.parse(field.value as string));
         return history;
       } catch (error) {
         isDev && console.error('チャット履歴のマイグレーションに失敗しました', error);

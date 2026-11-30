@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { CloudOff } from '@mui/icons-material';
 import { Skeleton } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense, useDeferredValue } from 'react';
 import { focusedRowIndexAtom } from '@/desktop/embedding-lookup-button/states/dialog';
 import { handleLookupDialogRowClickAtom } from '@/desktop/embedding-lookup-button/states/lookup';

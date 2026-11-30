@@ -1,5 +1,5 @@
 import { KintoneEventManager } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
+import { toast } from '@repo/ui/web-components';
 import { isProd } from '@/lib/global';
 import { t } from '@/lib/i18n';
 

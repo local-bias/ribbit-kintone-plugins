@@ -1,5 +1,5 @@
 import { DialogTitle } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { dialogTitleAtom } from '../../states/dialog';
 import { useConditionId } from '../attachment-context';

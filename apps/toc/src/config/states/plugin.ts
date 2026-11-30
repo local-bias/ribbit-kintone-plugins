@@ -1,6 +1,6 @@
 import { restorePluginConfig } from '@/lib/plugin';
 import { atom } from 'jotai';
-import { atomFamily } from 'jotai/utils';
+import { atomFamily } from 'jotai-family';
 import type { PluginConfig, PluginCondition } from '@/schema/plugin-config';
 
 export const storageAtom = atom<PluginConfig>(restorePluginConfig());
@@ -63,9 +63,10 @@ export const conditionRowAtom = atomFamily((index: number) =>
 
 export const getConditionLabelAtom = atomFamily((index: number) =>
   atom(
-    (get) => get(conditionRowAtom(index)).label,
+    (get) => get(conditionRowAtom(index))?.label ?? '',
     (get, set, newValue: string) => {
       const current = get(conditionRowAtom(index));
+      if (!current) return;
       set(conditionRowAtom(index), { ...current, label: newValue });
     }
   )
@@ -73,9 +74,10 @@ export const getConditionLabelAtom = atomFamily((index: number) =>
 
 export const getConditionColorAtom = atomFamily((index: number) =>
   atom(
-    (get) => get(conditionRowAtom(index)).color,
+    (get) => get(conditionRowAtom(index))?.color ?? '',
     (get, set, newValue: string) => {
       const current = get(conditionRowAtom(index));
+      if (!current) return;
       set(conditionRowAtom(index), { ...current, color: newValue });
     }
   )
@@ -83,9 +85,10 @@ export const getConditionColorAtom = atomFamily((index: number) =>
 
 export const getConditionSpaceIdAtom = atomFamily((index: number) =>
   atom(
-    (get) => get(conditionRowAtom(index)).spaceId,
+    (get) => get(conditionRowAtom(index))?.spaceId ?? '',
     (get, set, newValue: string) => {
       const current = get(conditionRowAtom(index));
+      if (!current) return;
       set(conditionRowAtom(index), { ...current, spaceId: newValue });
     }
   )

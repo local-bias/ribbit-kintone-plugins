@@ -1,12 +1,12 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { JotaiFieldSelect, useArray } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, FormControlLabel, IconButton, Skeleton, Switch, Tooltip } from '@mui/material';
-import { type Atom, type PrimitiveAtom, useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { JotaiFieldSelect, useArray } from '@repo/jotai';
 import { produce } from 'immer';
+import { type Atom, type PrimitiveAtom, useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { MoveRight } from 'lucide-react';
 import { Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';

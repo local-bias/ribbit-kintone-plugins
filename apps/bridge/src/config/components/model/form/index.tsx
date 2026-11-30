@@ -1,11 +1,11 @@
-import { bridgeEdition } from '#edition';
-import { JotaiSwitch, QueryBuilder } from '@konomi-app/kintone-utilities-jotai';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import Tooltip from '@mui/material/Tooltip';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiSwitch, QueryBuilder } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import { type FC, useState } from 'react';
+import { bridgeEdition } from '#edition';
 import { bindableAppFieldsAtom, dstAppFieldsState } from '@/config/states/kintone';
 import {
   deleteRelatedRecordsAtom,

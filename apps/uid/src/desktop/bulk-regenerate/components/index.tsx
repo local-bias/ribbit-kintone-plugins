@@ -1,5 +1,6 @@
 import { css } from '@emotion/css';
-import { Provider, store, useAtomValue } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { isProd } from '@/lib/global';
 import type { PluginCondition } from '@/lib/plugin';

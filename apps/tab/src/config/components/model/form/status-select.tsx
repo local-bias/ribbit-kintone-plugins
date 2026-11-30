@@ -1,5 +1,5 @@
 import { Alert } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { currentAppStatusNamesAtom } from '@/config/states/kintone';
 import { statusesAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

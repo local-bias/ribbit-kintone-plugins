@@ -1,4 +1,5 @@
-import { atom, handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { atom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import { t } from '@/lib/i18n';
 import { createConfig, restorePluginConfig } from '@/lib/plugin';
@@ -37,7 +38,6 @@ export const importPluginConfigAtom = atom(
       if (!file) {
         return;
       }
-      // @ts-expect-error
       const fileEvent = await new Promise<ProgressEvent<FileReader>>((resolve) => {
         const reader = new FileReader();
         reader.onload = resolve;

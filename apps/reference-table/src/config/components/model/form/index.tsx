@@ -1,17 +1,5 @@
 import { isGuestSpace } from '@konomi-app/kintone-utilities';
 import {
-  JotaiAppSelect,
-  JotaiFieldMultiSelect,
-  JotaiFieldSelect,
-  useArray,
-} from '@konomi-app/kintone-utilities-jotai';
-import {
-  FieldConditionInput,
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
-import {
   Alert,
   Autocomplete,
   Box,
@@ -23,7 +11,14 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiAppSelect, JotaiFieldMultiSelect, JotaiFieldSelect, useArray } from '@repo/jotai';
+import {
+  FieldConditionInput,
+  PluginFormDescription,
+  PluginFormSection,
+  PluginFormTitle,
+} from '@repo/kintone-react';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Link2Icon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';

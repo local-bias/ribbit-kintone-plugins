@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
+import { toast } from '@repo/ui/web-components';
 import type { MouseEvent } from 'react';
 
 type Props = { files: kintoneAPI.field.File['value'] };

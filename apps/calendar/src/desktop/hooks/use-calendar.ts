@@ -13,7 +13,7 @@ import { appPropertiesAtom, loadingAtom, pluginConditionAtom } from '../states/k
 import { notifyIfHiddenByFiltersAtom } from '../states/filter-notice';
 import { refreshComputedValuesAtom } from '../states/refresh';
 
-const handleCalendarEventDeleteAtom = atom(null, (get, set, props: EventRemoveArg) => {
+const handleCalendarEventDeleteAtom = atom(null, (_get, _set, props: EventRemoveArg) => {
   console.info('📅 イベントが削除されました', props);
 });
 

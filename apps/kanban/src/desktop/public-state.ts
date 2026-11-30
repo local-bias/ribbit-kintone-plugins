@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
 

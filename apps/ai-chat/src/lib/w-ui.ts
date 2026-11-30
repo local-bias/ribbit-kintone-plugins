@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 /**
  * 現在実行中の処理の数を管理するatom

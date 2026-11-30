@@ -1,5 +1,5 @@
 import { Slider } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { temperatureAtom } from '@/config/states/plugin';
 
 const marks = [
@@ -18,7 +18,9 @@ const handleTemperatureChangeAtom = atom(null, (_, set, __: unknown, value: numb
     set(temperatureAtom, value);
     return;
   }
-  set(temperatureAtom, value[0]);
+  if (value[0] !== undefined) {
+    set(temperatureAtom, value[0]);
+  }
 });
 
 function TemperatureComponent() {

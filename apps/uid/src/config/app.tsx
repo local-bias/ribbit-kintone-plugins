@@ -1,12 +1,13 @@
+import { store } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
   PluginLayout,
-} from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider, store } from '@repo/jotai';
+} from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { type FC, Suspense } from 'react';
 import config from '@/../plugin.config.mjs';

@@ -1,7 +1,7 @@
 import { IconButton, Tab, Tabs } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtom, useAtomValue } from '@repo/jotai';
 import { loadable } from '@repo/jotai/utils';
+import { useAtom, useAtomValue } from 'jotai';
 import { type KeyboardEvent, Suspense, useEffect, useId, useRef } from 'react';
 import type { PanelTab } from '@/lib/browser-storage';
 import { LAUNCHER_Z_INDEX } from '@/lib/constants';

@@ -11,10 +11,10 @@
   "devDependencies": {
     "@repo/constants": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/file-saver": "^2.0.7",
-    "clsx": "^2.1.1",
-    "file-saver": "^2.0.5",
-    "tailwind-merge": "^3.7.1",
+    "@types/file-saver": "catalog:",
+    "clsx": "catalog:",
+    "file-saver": "catalog:",
+    "tailwind-merge": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {

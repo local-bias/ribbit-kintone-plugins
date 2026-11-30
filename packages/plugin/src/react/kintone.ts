@@ -1,4 +1,5 @@
-import { appFormFieldsAtom, atom, currentAppIdAtom } from '@repo/jotai';
+import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 /**
  * 現在のアプリのフォームフィールド一覧(プレビュー環境)を取得するatomを生成します。

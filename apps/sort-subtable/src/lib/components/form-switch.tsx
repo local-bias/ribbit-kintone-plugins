@@ -1,5 +1,5 @@
 import { FormControlLabel, Switch } from '@mui/material';
-import React, { type FC, memo, Suspense } from 'react';
+import { type FC, memo, Suspense } from 'react';
 import { type RecoilState, useRecoilCallback, useRecoilValue } from 'recoil';
 
 type Props = {

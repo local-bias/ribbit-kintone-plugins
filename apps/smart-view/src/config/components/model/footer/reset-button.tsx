@@ -1,4 +1,3 @@
-import { toast } from '@konomi-app/ui';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import {
   Button,
@@ -10,7 +9,8 @@ import {
   IconButton,
   Tooltip,
 } from '@mui/material';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { toast } from '@repo/ui/web-components';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback, useState } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';

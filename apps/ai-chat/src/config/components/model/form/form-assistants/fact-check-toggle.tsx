@@ -1,10 +1,6 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Switch } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom } from 'jotai';
 import {
   conditionEnableFactCheckAtom,
   conditionEnableFactCheckLogAtom,

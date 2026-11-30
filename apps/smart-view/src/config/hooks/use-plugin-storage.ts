@@ -1,5 +1,5 @@
-import { toast } from '@konomi-app/ui';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { toast } from '@repo/ui/web-components';
+import { useAtomCallback } from 'jotai/utils';
 import { useCallback } from 'react';
 import { t } from '@/lib/i18n';
 import { PLUGIN_NAME } from '@/lib/statics';

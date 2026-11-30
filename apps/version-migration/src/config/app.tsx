@@ -1,9 +1,10 @@
 import { css } from '@emotion/css';
-import { PluginBanner, PluginContent, PluginLayout } from '@konomi-app/kintone-utilities-react';
-import { LoaderWithLabel } from '@konomi-app/ui-react';
 import { Alert, AlertTitle, Button } from '@mui/material';
 import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
 import { Suspense } from 'react';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';

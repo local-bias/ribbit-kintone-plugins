@@ -4,7 +4,8 @@ import {
   getSpaceElement,
   updateRecord,
 } from '@konomi-app/kintone-utilities';
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { createRoot } from 'react-dom/client';
 import { deleteFolder } from '@/lib/drive';
 import { manager } from '@/lib/event-manager';

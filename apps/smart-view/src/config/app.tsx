@@ -1,5 +1,3 @@
-import { LoaderWithLabel } from '@konomi-app/ui-react';
-import { Provider } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
@@ -7,6 +5,8 @@ import {
   PluginContent,
   PluginLayout,
 } from '@repo/kintone-react';
+import { LoaderWithLabel } from '@repo/ui';
+import { Provider } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { smartViewEdition } from '#edition';
 import config from '@/../plugin.config.mjs';

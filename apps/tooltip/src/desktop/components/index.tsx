@@ -1,7 +1,6 @@
 import { css } from '@emotion/css';
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { Provider, useAtomValue } from '@repo/jotai';
 import {
   Popover,
   PopoverContent,
@@ -11,6 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@repo/ui';
+import { Provider, useAtomValue } from 'jotai';
 import { type FC, useMemo } from 'react';
 import { TooltipHtmlContent } from '@/lib/components/tooltip-html-content';
 import { sanitizeMaxWidth } from '@/lib/plugin';

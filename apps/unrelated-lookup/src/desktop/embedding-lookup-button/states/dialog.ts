@@ -1,7 +1,7 @@
-import { lookupEdition } from '#edition';
-import { atom } from '@repo/jotai';
-import { atomWithReset } from '@repo/jotai/utils';
+import { atom } from 'jotai';
+import { atomWithReset } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
+import { lookupEdition } from '#edition';
 import { srcAppAtom } from './kintone';
 import { type AttachmentAtomParams, areAttachmentsEqual, pluginConditionAtom } from './plugin';
 

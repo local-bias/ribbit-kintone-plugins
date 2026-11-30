@@ -1,4 +1,4 @@
-import { Provider } from '@repo/jotai';
+import { Provider } from 'jotai';
 import type { FC } from 'react';
 import { smartViewDesktopEdition } from '#edition-desktop';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';

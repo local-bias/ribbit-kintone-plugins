@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
 import CloseIcon from '@mui/icons-material/Close';
 import { CircularProgress, Drawer, IconButton } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDiscardGuard } from '@/desktop/components/ui/discard-confirm-dialog';
 import {

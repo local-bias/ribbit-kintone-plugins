@@ -1,7 +1,7 @@
-import { store } from '@/lib/store';
 import { css } from '@emotion/css';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
+import { ComponentManager } from '@repo/kintone-react';
 import { Provider } from 'jotai';
+import { store } from '@/lib/store';
 import { StickyLeftEmbedding } from './components';
 
 const TOC_ID = 'ribbit-toc-plugin-root';
@@ -31,4 +31,3 @@ export function embeddingStickyLeft() {
     prepend: true,
   });
 }
-

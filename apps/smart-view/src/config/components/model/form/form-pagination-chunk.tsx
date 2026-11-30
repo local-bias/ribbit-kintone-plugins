@@ -1,5 +1,5 @@
 import { MenuItem, TextField, Tooltip } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import type { ChangeEventHandler, FC } from 'react';
 import { smartViewEdition } from '#edition';
 import { t } from '@/lib/i18n';

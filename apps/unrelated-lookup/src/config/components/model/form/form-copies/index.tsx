@@ -1,5 +1,5 @@
+import { useAtomValue } from 'jotai';
 import { lookupEdition } from '#edition';
-import { useAtomValue } from '@repo/jotai';
 import { conditionTypeAtom } from '@/config/states/plugin';
 import Single from './single';
 import Subtable from './subtable';

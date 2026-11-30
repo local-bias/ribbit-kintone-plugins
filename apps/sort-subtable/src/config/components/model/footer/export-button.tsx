@@ -1,6 +1,6 @@
-import { PluginConfigExportButton } from '@konomi-app/kintone-utility-component';
+import { PluginConfigExportButton } from '@repo/kintone-react';
 import { useSnackbar } from 'notistack';
-import React, { type FC, memo, useState } from 'react';
+import { type FC, memo, useState } from 'react';
 import { useRecoilCallback } from 'recoil';
 import { PLUGIN_NAME } from '@/lib/static';
 import { storageState } from '../../../states/plugin';

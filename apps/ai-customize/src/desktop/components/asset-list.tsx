@@ -16,7 +16,7 @@ import {
 } from '@dnd-kit/sortable';
 import { Alert, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { canReorderAll } from '@/lib/asset-order';
 import { type AssetRow as AssetRowModel, buildAssetRows, countApplied } from '@/lib/asset-panel';
 import { MAX_ASSETS_PER_APP } from '@/lib/constants';

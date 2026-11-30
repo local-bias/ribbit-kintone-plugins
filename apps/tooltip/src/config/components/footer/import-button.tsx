@@ -1,6 +1,6 @@
 import { onFileLoad } from '@konomi-app/kintone-utilities';
-import { PluginConfigImportButton } from '@konomi-app/kintone-utilities-react';
-import { RESET, useAtomCallback } from '@repo/jotai/utils';
+import { PluginConfigImportButton } from '@repo/kintone-react';
+import { RESET, useAtomCallback } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
 import { type ChangeEventHandler, useCallback } from 'react';
 import { migrateConfig, sanitizePluginConfig } from '@/lib/plugin';

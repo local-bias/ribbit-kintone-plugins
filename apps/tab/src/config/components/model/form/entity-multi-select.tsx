@@ -1,5 +1,5 @@
 import { Autocomplete, TextField } from '@mui/material';
-import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from '@repo/jotai';
+import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
 import type { EntityOption } from '@/config/states/kintone';
 
 type Props = {

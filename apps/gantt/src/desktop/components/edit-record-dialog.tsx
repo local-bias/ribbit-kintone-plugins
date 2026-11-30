@@ -1,6 +1,6 @@
-import { toast } from '@konomi-app/ui';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
+import { toast } from '@repo/ui/web-components';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useCallback, useMemo } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';

@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { sortAssets } from '@/lib/asset-filter';
 import { widensPermissions } from '@/lib/asset-grants';
 import { applyAssetPatch, toNewAssetRecord } from '@/lib/asset-mapper';

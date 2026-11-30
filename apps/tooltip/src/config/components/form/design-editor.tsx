@@ -9,11 +9,6 @@ import {
   QuestionMarkCircleIcon,
 } from '@heroicons/react/24/solid';
 import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
-import {
   Button,
   FormControl,
   FormControlLabel,
@@ -25,7 +20,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
-import { useAtom, type WritableAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, type WritableAtom } from 'jotai';
 import { type SetStateAction, useState } from 'react';
 import { MAX_MAX_WIDTH, MIN_MAX_WIDTH, sanitizeMaxWidth } from '@/lib/plugin';
 import {

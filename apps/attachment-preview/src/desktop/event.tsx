@@ -5,8 +5,8 @@ import {
   isMobile,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { currentAppIdAtom, store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { clone, entries } from 'remeda';
 import config from '@/../plugin.config.mjs';
 import { manager } from '@/lib/event-manager';
@@ -128,9 +128,7 @@ manager.add(['app.record.detail.show', 'app.record.edit.show'], async (event) =>
       const listItems = Array.from(fieldElement.querySelectorAll('li')) as HTMLLIElement[];
       appendButtonsToListItems(field, listItems);
     } else {
-      const anchorElements = Array.from(
-        fieldElement.querySelectorAll('a')
-      ) as HTMLAnchorElement[];
+      const anchorElements = Array.from(fieldElement.querySelectorAll('a')) as HTMLAnchorElement[];
       appendButtonsToAnchors(field, anchorElements);
     }
   }

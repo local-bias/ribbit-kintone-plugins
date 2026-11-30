@@ -1,6 +1,6 @@
 import { Button } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { loadable } from '@repo/jotai/utils';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { MouseEvent } from 'react';
 import type { PendingApproval } from '@/lib/ai/chat-session';
 import {

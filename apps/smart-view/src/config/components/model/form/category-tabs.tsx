@@ -1,5 +1,5 @@
 import { Tab, Tabs } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { activeFormCategoryAtom, type FormCategoryId } from '@/config/states/plugin';
 import { formCategories } from './categories';

@@ -58,7 +58,8 @@ describe('実行中の共有', () => {
     const lateOnEmit = vi.fn();
     const second = registry.run('key', { onEmit: lateOnEmit, load: vi.fn() });
 
-    emitToAll?.(['アルファ'], { fromCache: false });
+    const emit = emitToAll as ((values: string[], meta: { fromCache: boolean }) => void) | null;
+    emit?.(['アルファ'], { fromCache: false });
     deferred.resolve();
     await Promise.all([first, second]);
 

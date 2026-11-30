@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import { Skeleton } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { smartViewEdition } from '#edition';
 import { handleHeaderCellClickAtom, headerCellsAtom } from '../../../states/header-cells';

@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
 import CheckIcon from '@mui/icons-material/Check';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import type { FC, FCX } from 'react';
 import { isAlreadyLookupedAtom } from '@/desktop/states';
 import { useAttachmentProps } from './attachment-context';

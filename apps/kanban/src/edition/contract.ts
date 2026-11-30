@@ -1,4 +1,4 @@
-import type { Atom } from '@repo/jotai';
+import type { Atom } from 'jotai';
 
 export type KanbanAuthResult = {
   authorized: boolean;

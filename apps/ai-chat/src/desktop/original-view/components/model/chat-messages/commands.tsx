@@ -5,7 +5,6 @@ import {
   useChatMessage,
   useRegenerateChatMessage,
 } from '@/desktop/original-view/contexts/chat-message';
-import type { ChatTextContentPart } from '@/lib/static';
 
 const IconWrapper = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>((props, ref) => (
   <div
@@ -24,15 +23,7 @@ function Copy() {
     if (!text) {
       return;
     }
-    if (typeof text !== 'string') {
-      const foundText = text.find((m) => m.type === 'text') as ChatTextContentPart | undefined;
-      if (!foundText) {
-        return;
-      }
-      navigator.clipboard.writeText(foundText.text);
-    } else {
-      navigator.clipboard.writeText(text);
-    }
+    navigator.clipboard.writeText(text);
     setCopied(true);
   };
 
@@ -43,6 +34,7 @@ function Copy() {
       }, 2000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [copied]);
 
   return (

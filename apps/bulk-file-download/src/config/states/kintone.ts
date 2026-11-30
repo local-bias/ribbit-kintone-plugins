@@ -1,5 +1,6 @@
 import { getAppId, getFormLayout, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, atom, currentAppIdAtom } from '@repo/jotai';
+import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
 

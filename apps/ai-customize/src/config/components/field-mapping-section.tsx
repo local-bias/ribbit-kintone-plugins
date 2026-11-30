@@ -1,11 +1,7 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert, Chip } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { mappableFieldsAtoms, permissionsDefaultSelectedAtom } from '@/config/states/kintone';
 import { commonPropertyAtoms } from '@/config/states/plugin';
 import { FIELD_MAPPINGS, type FieldMapping } from '@/lib/field-mapping';

@@ -1,6 +1,6 @@
 import { onFileLoad } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type ChangeEventHandler, useCallback } from 'react';
 import { t } from '@/lib/i18n';
 import { migrateConfig } from '@/lib/plugin';

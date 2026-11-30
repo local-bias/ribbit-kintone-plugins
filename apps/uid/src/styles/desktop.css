@@ -1,3 +1,6 @@
+@import "@repo/tailwindcss/tokens.css";
+@source not "../../.plugin";
+
 /* No preflight — kintone provides its own base styles */
 :root {
   --ribbit-background: 0 0% 100%;

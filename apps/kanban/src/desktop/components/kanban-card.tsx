@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
-import { useAtomValue } from '@repo/jotai';
-import { selectAtom } from '@repo/jotai/utils';
+import { useAtomValue } from 'jotai';
+import { selectAtom } from 'jotai/utils';
 import { type FC, memo, useMemo } from 'react';
 import { t } from '@/lib/i18n';
 import type { DeadlineBucket, KanbanCard as KanbanCardType } from '../hooks/use-kanban-layout';

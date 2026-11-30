@@ -1,4 +1,4 @@
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import { useRef, useState } from 'react';
 import { panelStateAtom } from '../states/launcher';
 import { LauncherButton } from './launcher-button';

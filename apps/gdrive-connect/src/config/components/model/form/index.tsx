@@ -1,16 +1,7 @@
-import {
-  JotaiFieldMultiSelect,
-  JotaiFieldSelect,
-  JotaiRadio,
-  JotaiText,
-} from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Autocomplete, Box, Skeleton, TextField } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { JotaiFieldMultiSelect, JotaiFieldSelect, JotaiRadio, JotaiText } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import {

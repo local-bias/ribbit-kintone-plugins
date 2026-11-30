@@ -5,7 +5,7 @@ import {
   getCybozuUserOrganizations,
   getCybozuUsers,
 } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 type CybozuUsers = Awaited<ReturnType<typeof getCybozuUsers>>['users'];
 type CybozuGroups = Awaited<ReturnType<typeof getCybozuGroups>>['groups'];

@@ -1,10 +1,12 @@
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, atom, currentAppIdAtom } from '@repo/jotai';
-import { atomFamily, atomWithReset } from '@repo/jotai/utils';
+import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
+import { atomWithReset } from 'jotai/utils';
+import { atomFamily } from 'jotai-family';
 import { entries } from 'remeda';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
-import { getPreviewKind, type PreviewKind } from '@/lib/preview';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
+import { getPreviewKind, type PreviewKind } from '@/lib/preview';
 
 export const pluginConfigAtom = atom(restorePluginConfig());
 export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);

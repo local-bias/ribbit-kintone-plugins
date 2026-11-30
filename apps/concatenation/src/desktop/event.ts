@@ -114,11 +114,8 @@ for (const condition of conditions) {
   });
 
   const changeEvents = monitoredFieldCodes.flatMap((code) => [
-    //@ts-expect-error
     `app.record.edit.change.${code}`,
-    //@ts-expect-error
     `app.record.create.change.${code}`,
-    //@ts-expect-error
     `app.record.index.edit.change.${code}`,
   ]);
 

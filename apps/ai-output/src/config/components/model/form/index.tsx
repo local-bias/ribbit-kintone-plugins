@@ -1,10 +1,6 @@
-import { JotaiText } from '@konomi-app/kintone-utilities-jotai';
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiNumber, JotaiText } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtomValue } from 'jotai';
 import { getConditionPropertyAtom, isConditionIdUnselectedAtom } from '@/config/states/plugin';
 import type { ExecutionTiming } from '@/schema/plugin-config';
 import AiModelForm from './ai-model';
@@ -81,18 +77,8 @@ function FormContent() {
           外部アプリ参照時の最大取得件数とAPIタイムアウト（秒）を設定します。
         </PluginFormDescription>
         <div style={{ display: 'flex', gap: '16px' }}>
-          <JotaiText
-            atom={maxExternalRecordsAtom}
-            type='number'
-            label='最大取得件数'
-            sx={{ width: '200px' }}
-          />
-          <JotaiText
-            atom={apiTimeoutAtom}
-            type='number'
-            label='タイムアウト(秒)'
-            sx={{ width: '200px' }}
-          />
+          <JotaiNumber atom={maxExternalRecordsAtom} label='最大取得件数' sx={{ width: '200px' }} />
+          <JotaiNumber atom={apiTimeoutAtom} label='タイムアウト(秒)' sx={{ width: '200px' }} />
         </div>
       </PluginFormSection>
       <DeleteButton />

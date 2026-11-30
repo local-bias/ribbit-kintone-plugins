@@ -11,7 +11,6 @@ import {
   kintoneRecordDatesToCalendar,
 } from '@/desktop/date-conversion';
 import {
-  applyRecurrenceMetaToEventInput,
   parseRecurrenceMeta,
   type RecurrenceMasterMeta,
   serializeRecurrenceMeta,
@@ -94,7 +93,7 @@ export const getKintoneRecordFromCalendarEvent = async (params: {
   // DATE型フィールドが使用されている場合、フィールド型に関わらず全日イベントとして扱う
   // (読み込み側 getCalendarEventFromKintoneRecord と同じ強制ルール)
   const allDay =
-    startProperty.type === 'DATE' || endProperty?.type === 'DATE' || !!calendarEvent.allDay;
+    startProperty?.type === 'DATE' || endProperty?.type === 'DATE' || !!calendarEvent.allDay;
 
   const { start, end } = calendarEventDatesToKintone({
     start: calendarEvent.start,
@@ -191,7 +190,7 @@ export const getCalendarEventFromKintoneRecord = async (params: {
 
   // 日付フィールドが使用されている場合、フィールド型に関わらず全日イベントとして扱う
   let allDay: boolean;
-  if (startProperty.type === 'DATE' || endProperty?.type === 'DATE') {
+  if (startProperty?.type === 'DATE' || endProperty?.type === 'DATE') {
     allDay = true;
   } else if (condition.enablesAllDay && condition.allDayOption) {
     const options = record[condition.calendarEvent.allDayField]?.value as string[] | undefined;
@@ -239,7 +238,7 @@ export const getCalendarEventFromKintoneRecord = async (params: {
   const assignees = assigneeField ? extractAssignees(record[assigneeField]) : undefined;
 
   const calendarEvent: PluginCalendarEvent = {
-    id: record.$id.value as string | undefined,
+    id: record.$id?.value as string | undefined,
     start,
     end,
     allDay,
@@ -452,7 +451,7 @@ export const getEventColors = (params: {
 }): Pick<PluginCalendarEvent, 'backgroundColor' | 'borderColor' | 'textColor' | 'color'> => {
   const { value, condition, properties } = params;
 
-  const background = getEventBackgroundColor(value, condition, properties);
+  const background = getEventBackgroundColor(value, condition, properties) ?? '#3498db';
   const foreground = getForegroundColor(background);
 
   return {

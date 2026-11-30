@@ -1,4 +1,4 @@
-import type { FieldConditionValue } from '@konomi-app/kintone-utilities-react';
+import type { FieldConditionValue } from '@repo/kintone-react';
 import { z } from 'zod';
 
 export type { FieldConditionValue };

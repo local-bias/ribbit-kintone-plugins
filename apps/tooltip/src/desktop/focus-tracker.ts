@@ -1,4 +1,4 @@
-import { type Atom, atom, createStore } from '@repo/jotai';
+import { type Atom, atom, createStore } from 'jotai';
 
 export const TOOLTIP_FIELD_ATTR = 'data-ribbit-tooltip-field-id';
 

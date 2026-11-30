@@ -35,7 +35,7 @@ const handleFormChangeAtom = atom(
   }
 );
 
-const handleToggleAtom = atom(null, (get, set, checked: boolean) => {
+const handleToggleAtom = atom(null, (_get, set, checked: boolean) => {
   if (!checked) {
     set(dialogEventAtom, (current) => produce(current, (draft) => {
       draft.extendedProps = undefined;

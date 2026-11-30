@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { useRecordNavigationDetailLink } from '@/desktop/hooks/use-record-navigation-detail-link';
 import { pluginConditionAtom } from '@/desktop/states/plugin';
 import { getQueryString } from '@/lib/cybozu';

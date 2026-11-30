@@ -1,10 +1,6 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Alert, FormControlLabel, MenuItem, Switch, TextField } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useAtom, useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import { apiKeyInputAtom, isProxyKeyRegistered, persistedEndpointAtom } from '@/config/states/ai';
 import { commonPropertyAtoms } from '@/config/states/plugin';

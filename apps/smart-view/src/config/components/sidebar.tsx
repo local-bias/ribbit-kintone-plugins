@@ -1,7 +1,7 @@
-import { toast } from '@konomi-app/ui';
 import { Skeleton } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
 import { BundledSidebar } from '@repo/kintone-react';
+import { toast } from '@repo/ui/web-components';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

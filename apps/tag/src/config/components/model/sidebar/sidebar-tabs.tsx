@@ -1,6 +1,6 @@
-import { PluginConditionTabs } from '@konomi-app/kintone-utilities-react';
 import { Tab } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { PluginConditionTabs } from '@repo/kintone-react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useEffect } from 'react';
 import {
   pluginConditionsAtom,

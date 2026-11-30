@@ -1,6 +1,6 @@
 import { Alert, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type ReactNode, useMemo } from 'react';
 import { NO_ACCESS } from '@/lib/asset-access';
 import { type AssetUsage, listAssetUsage, listUrlLiterals } from '@/lib/asset-usage';

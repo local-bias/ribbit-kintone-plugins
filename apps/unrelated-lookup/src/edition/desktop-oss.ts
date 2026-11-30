@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { srcAllHandledRecordsAtom } from '@/desktop/embedding-lookup-button/states/records';
 import type { LookupAuthResult, LookupDesktopEdition } from './contract';
 

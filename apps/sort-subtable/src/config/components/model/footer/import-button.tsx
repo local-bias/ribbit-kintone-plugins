@@ -1,7 +1,7 @@
 import { onFileLoad } from '@konomi-app/kintone-utilities';
-import { PluginConfigImportButton } from '@konomi-app/kintone-utility-component';
+import { PluginConfigImportButton } from '@repo/kintone-react';
 import { useSnackbar } from 'notistack';
-import React, { type ChangeEventHandler, type FC, memo } from 'react';
+import { type ChangeEventHandler, type FC, memo } from 'react';
 import { useRecoilCallback } from 'recoil';
 import { storageState } from '../../../states/plugin';
 
@@ -17,6 +17,9 @@ const Component: FC = () => {
             return;
           }
           const [file] = Array.from(files);
+          if (!file) {
+            return;
+          }
           const fileEvent = await onFileLoad(file);
           const text = (fileEvent.target?.result ?? '') as string;
           set(storageState, JSON.parse(text));

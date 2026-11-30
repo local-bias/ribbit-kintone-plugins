@@ -40,7 +40,10 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
   const { version } = anyConfig;
   switch (version) {
     case undefined: {
-      return migrateConfig({ ...anyConfig, version: 1 });
+      return migrateConfig({
+        ...(anyConfig as Record<string, unknown>),
+        version: 1,
+      } as AnyPluginConfig);
     }
     case 1: {
       return migrateConfig({

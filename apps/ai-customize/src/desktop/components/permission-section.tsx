@@ -1,6 +1,6 @@
 import { Alert, Switch, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { ReactNode } from 'react';
 import type { AssetAccess } from '@/lib/asset-access';
 import {

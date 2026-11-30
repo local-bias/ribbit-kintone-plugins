@@ -1,8 +1,8 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import { Skeleton } from '@mui/material';
-import { type Atom, type PrimitiveAtom, useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { type Atom, type PrimitiveAtom, useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, type FCX, Suspense, useCallback } from 'react';
 
 type Props = {

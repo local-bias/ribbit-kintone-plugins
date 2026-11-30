@@ -3,7 +3,8 @@ import {
   getCybozuUserOrganizations,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, appFormLayoutState, atom, currentAppIdAtom } from '@repo/jotai';
+import { appFormFieldsAtom, appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isDev, LOGIN_USER } from '@/lib/global';
 import {
   filterTargetFields,

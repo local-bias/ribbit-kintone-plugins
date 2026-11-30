@@ -5,8 +5,8 @@ import {
   type UpdateAllRecordsParams,
   updateAllRecords,
 } from '@konomi-app/kintone-utilities';
-import { dialog } from '@konomi-app/ui';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { dialog } from '@repo/ui/web-components';
+import { useAtomCallback } from 'jotai/utils';
 import { useCallback } from 'react';
 import z from 'zod';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';

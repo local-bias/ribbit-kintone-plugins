@@ -1,15 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-
-globalThis.kintone = {
-  $PLUGIN_ID: 'test-plugin-id',
-  app: { getId: () => null },
-  mobile: { app: { getId: () => null } },
-  getLoginUser: () => ({ language: 'ja' }),
-} as unknown as typeof kintone;
-if (typeof location === 'undefined') {
-  (globalThis as { location?: Location }).location = { pathname: '/k/1/' } as Location;
-}
+import { test } from 'vitest';
 
 const loadModules = async () => ({
   ...(await import('./plugin')),

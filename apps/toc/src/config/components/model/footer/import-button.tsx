@@ -1,4 +1,4 @@
-import { PluginConfigImportButton } from '@konomi-app/kintone-utilities-react';
+import { PluginConfigImportButton } from '@repo/kintone-react';
 import { useSetAtom } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { ChangeEventHandler, FC, memo, useCallback } from 'react';
@@ -31,6 +31,9 @@ const Component: FC = () => {
           return;
         }
         const [file] = Array.from(files);
+        if (!file) {
+          return;
+        }
         const fileEvent = await onFileLoad(file);
         const text = (fileEvent.target?.result ?? '') as string;
         setStorage(JSON.parse(text));

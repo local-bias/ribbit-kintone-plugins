@@ -1,5 +1,5 @@
 import { downloadFile, getAppId, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';

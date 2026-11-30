@@ -1,6 +1,6 @@
-import { toast } from '@konomi-app/ui';
 import { Alert, AlertTitle, Button, Stack } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';

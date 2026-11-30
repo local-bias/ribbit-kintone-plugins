@@ -1,9 +1,4 @@
-// jotai/utils をre-export(複数インスタンス防止のため、
-// アプリは 'jotai/utils' を直接importせず @repo/jotai/utils を経由する)
 import { type Atom, atom } from 'jotai';
-
-export * from 'jotai/utils';
-export { atomFamily } from 'jotai-family';
 
 export type Loadable<Value> =
   | { state: 'loading' }

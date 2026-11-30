@@ -1,6 +1,6 @@
 import { getSpaceElement, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';

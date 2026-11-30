@@ -1,8 +1,8 @@
-import { JotaiFieldSelect, useArray } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { ErrorBoundary } from 'react-error-boundary';
 import { srcAppPropertiesState } from '@/config/states/kintone';
 import { sortCriteriaAtom } from '@/config/states/plugin';

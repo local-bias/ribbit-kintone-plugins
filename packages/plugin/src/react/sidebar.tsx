@@ -1,6 +1,6 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
-import { type PrimitiveAtom, useAtom, type WritableAtom } from '@repo/jotai';
+import { BundledSidebar } from '@repo/kintone-react';
 import type { TranslationFunction } from '@repo/utils';
+import { type PrimitiveAtom, useAtom, type WritableAtom } from 'jotai';
 import { useSnackbar } from 'notistack';
 import type { ReactNode } from 'react';
 

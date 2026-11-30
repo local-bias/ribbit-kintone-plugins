@@ -1,5 +1,5 @@
-import { PluginConfigImportButton } from '@konomi-app/kintone-utilities-react';
-import { useSetAtom } from '@repo/jotai';
+import { PluginConfigImportButton } from '@repo/kintone-react';
+import { useSetAtom } from 'jotai';
 import { type FC, memo } from 'react';
 import { handlePluginConfigImportAtom } from '../../../states/plugin';
 

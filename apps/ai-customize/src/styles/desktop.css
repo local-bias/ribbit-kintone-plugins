@@ -1,4 +1,5 @@
 @import "@repo/tailwindcss/tokens.css";
+@source not "../../.plugin";
 
 /*
  * 操作画面のスタイル

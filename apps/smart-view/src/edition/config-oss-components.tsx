@@ -1,6 +1,6 @@
-import { JotaiSwitch } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import { IconButton, TextField, Tooltip } from '@mui/material';
+import { JotaiSwitch } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { GripVertical, Link2Icon } from 'lucide-react';
 import type { FC } from 'react';
@@ -100,9 +100,7 @@ export const OperationsTabContentOss: FC = () => (
         </Tooltip>
       </PluginFormSection>
       <PluginFormSection>
-        <h3 className='text-base font-bold'>
-          {t('config.app.form.isEditorControlEnabled.title')}
-        </h3>
+        <h3 className='text-base font-bold'>{t('config.app.form.isEditorControlEnabled.title')}</h3>
         <PluginFormDescription last>
           {t('config.app.form.isEditorControlEnabled.description')}
         </PluginFormDescription>

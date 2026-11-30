@@ -1,7 +1,7 @@
 import SendIcon from '@mui/icons-material/Send';
 import { Button, TextField } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
 import type React from 'react';
 import { useCallback, useState } from 'react';
@@ -82,7 +82,7 @@ function EditMode() {
 }
 
 function ChatMessageComponent({ message, attachments }: Props) {
-  const { message: messageObj, isCollapsed, isCollapsible } = useChatMessage();
+  const { isCollapsed, isCollapsible } = useChatMessage();
   const shouldShowCollapsed = isCollapsible && isCollapsed;
 
   if (!message) {

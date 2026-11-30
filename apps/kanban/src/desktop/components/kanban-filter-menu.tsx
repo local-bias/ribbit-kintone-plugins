@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
-import { kanbanEdition } from '#edition';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useMemo } from 'react';
+import { kanbanEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import type { DeadlineBucket } from '../hooks/use-kanban-layout';
 import {

@@ -49,7 +49,7 @@ const handleCreateNewViewAtom = atom(null, async (get, set) => {
       debug: process.env.NODE_ENV === 'development',
     });
 
-    const viewId = latestViews.views[viewName].id;
+    const viewId = latestViews.views[viewName]?.id ?? '';
 
     set(allAppViewsAtom, latestViews.views);
     set(viewIdState, viewId);

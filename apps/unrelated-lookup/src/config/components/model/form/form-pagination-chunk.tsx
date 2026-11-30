@@ -1,7 +1,7 @@
-import { lookupEdition } from '#edition';
 import { MenuItem, TextField, Tooltip } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import type { ChangeEventHandler, FC } from 'react';
+import { lookupEdition } from '#edition';
 import { paginationChunkAtom } from '@/config/states/plugin';
 
 const PaginationChunkForm: FC = () => {

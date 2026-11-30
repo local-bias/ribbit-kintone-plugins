@@ -1,8 +1,8 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
 import { Button } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { toast } from '@repo/ui/web-components';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
 import invariant from 'tiny-invariant';
 import { allAppViewsAtom } from '@/config/states/kintone';

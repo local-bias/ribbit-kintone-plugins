@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useEffect } from 'react';
 import { loadAutocompleteOptions } from '@/desktop/cache-control/loader';
 import { isProd } from '@/lib/global';

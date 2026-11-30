@@ -1,5 +1,5 @@
 import { getAppId } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { isDev } from '@/lib/global';
 import { getSelectedTabStorageKey, resolveInitialTabIndex } from '@/lib/selected-tab';
 import { refresh } from '../actions';

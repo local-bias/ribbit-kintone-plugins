@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { pluginCommonConfigAtom } from '@/desktop/public-state';
 
 export default function SendingOption() {

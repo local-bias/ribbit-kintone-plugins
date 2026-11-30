@@ -1,4 +1,4 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
 import type { FC } from 'react';
 import { srcAppPropertiesState } from '../../../states/kintone';
 

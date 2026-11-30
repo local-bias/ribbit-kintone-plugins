@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { getRecordId } from '@/lib/kintone';
 import { displayingTableRowsAtom } from '../../../states/records';
 import ViewCard from './card';

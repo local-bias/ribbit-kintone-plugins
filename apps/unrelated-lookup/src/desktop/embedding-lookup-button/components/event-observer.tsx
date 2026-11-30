@@ -3,7 +3,7 @@ import {
   getMetaSubtable_UNSTABLE,
   getMetaSubtableFields_UNSTABLE,
 } from '@konomi-app/kintone-utilities';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useEffect } from 'react';
 import { currentKintoneEventTypeAtom } from '@/desktop/states';
 import { isProd } from '@/lib/global';

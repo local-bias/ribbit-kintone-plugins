@@ -1,5 +1,5 @@
 import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useAtomCallback } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
 import { type ChangeEventHandler, type ReactNode, useCallback } from 'react';
 import invariant from 'tiny-invariant';
@@ -18,7 +18,6 @@ export const useSavePluginConfig = (actionComponent: ReactNode) => {
           set(loadingAtom, true);
           const pluginConfig = get(pluginConfigAtom);
           storePluginConfig(pluginConfig, {
-            callback: () => true,
             flatProperties: ['conditions'],
             debug: true,
           });
@@ -40,7 +39,7 @@ export const usePluginStorage = () => {
 
   const importStorage: ChangeEventHandler<HTMLInputElement> = useAtomCallback(
     useCallback(
-      async (get, set, event) => {
+      async (_get, set, event) => {
         try {
           set(loadingAtom, true);
           const { files } = event.target;

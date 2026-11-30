@@ -1,5 +1,5 @@
 import { Autocomplete, Skeleton, TextField, Tooltip } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { smartViewEdition } from '#edition';
 import {

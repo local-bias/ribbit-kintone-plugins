@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import type { AssetAccess } from '@/lib/asset-access';
 import type { PanelAsset } from '@/lib/asset-panel';
 import { decideToggle } from '@/lib/asset-toggle';

@@ -1,5 +1,5 @@
 import { getAllRecordsWithId } from '@konomi-app/kintone-utilities';
-import type { Setter } from '@repo/jotai';
+import type { Setter } from 'jotai';
 import { observe } from 'jotai-effect';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';

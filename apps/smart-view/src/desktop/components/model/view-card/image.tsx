@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Skeleton } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { useInView } from '@/desktop/hooks/use-in-view';
 import { useRetainedFileUrlRef } from '@/desktop/hooks/use-retained-file-url-ref';

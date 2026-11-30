@@ -1,6 +1,6 @@
 import { Alert, Button, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { loadable } from '@repo/jotai/utils';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type MouseEvent, useEffect, useState } from 'react';
 import { detectScreen } from '@/lib/ai/chat-availability';
 import type { PendingApproval } from '@/lib/ai/chat-session';

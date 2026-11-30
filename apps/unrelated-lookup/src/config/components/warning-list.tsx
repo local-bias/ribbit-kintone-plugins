@@ -1,6 +1,6 @@
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { Badge, Fab, Fade, Paper, Popper, Typography } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { useState } from 'react';
 import { warningListAtom } from '@/lib/global-states';
 

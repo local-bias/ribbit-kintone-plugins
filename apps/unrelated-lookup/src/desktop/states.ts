@@ -1,8 +1,8 @@
+import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { atom } from 'jotai';
+import { atomFamily } from 'jotai-family';
 import { lookupEdition } from '#edition';
 import { lookupDesktopEdition } from '#edition-desktop';
-import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
-import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
 import { cleanse, restorePluginConfig } from '@/lib/plugin';
 import { type AttachmentAtomParams, areAttachmentsEqual } from './embedding-lookup-button/states';

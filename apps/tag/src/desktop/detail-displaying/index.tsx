@@ -23,7 +23,6 @@ manager.add(['app.record.detail.show'], async (event) => {
       return event;
     }
 
-    //@ts-expect-error
     wrapper.classList.remove(...wrapper.classList);
 
     const configField = event.record[condition.configField];

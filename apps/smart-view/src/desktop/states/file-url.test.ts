@@ -1,5 +1,5 @@
 import { downloadFile } from '@konomi-app/kintone-utilities';
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 /** 作成した URL の記録はモジュールの状態のため、テストごとに読み込み直す */

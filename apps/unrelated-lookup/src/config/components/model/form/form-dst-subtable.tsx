@@ -1,6 +1,6 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import { Skeleton } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { dstAppSubtablePropertiesState } from '../../../states/kintone';
 import { dstSubtableFieldCodeAtom } from '../../../states/plugin';

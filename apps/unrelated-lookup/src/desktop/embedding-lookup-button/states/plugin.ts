@@ -1,5 +1,5 @@
-import { atom } from '@repo/jotai';
-import { RESET } from '@repo/jotai/utils';
+import { atom } from 'jotai';
+import { RESET } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
 import type { ChangeEvent } from 'react';
 import { pluginConfigAtom } from '@/desktop/states';

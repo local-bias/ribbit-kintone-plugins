@@ -1,8 +1,4 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { t } from '@/lib/i18n';
 import DeleteButton from './condition-delete-button';
 import ConcatenationItemsForm from './form-concatenation-items';

@@ -1,5 +1,5 @@
-import { atom } from '@repo/jotai';
-import { atomFamily } from '@repo/jotai/utils';
+import { atom } from 'jotai';
+import { atomFamily } from 'jotai-family';
 import {
   cybozuUserCodeAtom,
   cybozuUserGroupsAtom,

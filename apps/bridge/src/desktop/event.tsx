@@ -1,8 +1,8 @@
-import { bridgeEdition } from '#edition';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { dialog } from '@konomi-app/ui';
 import { allKintoneAppsAtom } from '@repo/jotai';
 import type { FieldConditionValue } from '@repo/kintone-react';
+import { dialog } from '@repo/ui/web-components';
+import { bridgeEdition } from '#edition';
 import { manager } from '@/lib/event-manager';
 import { isDev } from '@/lib/global';
 import { store } from '@/lib/jotai';

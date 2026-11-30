@@ -1,4 +1,4 @@
-import { atom, createStore } from '@repo/jotai';
+import { atom, createStore } from 'jotai';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { usePluginAtoms } from './w-plugin';
 

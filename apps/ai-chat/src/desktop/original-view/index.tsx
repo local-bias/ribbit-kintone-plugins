@@ -1,5 +1,5 @@
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { nanoid } from 'nanoid';
 import { listener } from '@/lib/listener';
 import { URL_QUERY_CHAT_ID, VIEW_ROOT_ID } from '@/lib/static';

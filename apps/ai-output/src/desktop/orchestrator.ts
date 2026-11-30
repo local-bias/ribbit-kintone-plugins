@@ -1,4 +1,4 @@
-import { dialog } from '@konomi-app/ui';
+import { dialog } from '@repo/ui/web-components';
 import type { PluginCondition, ResolvedOutputFieldDef } from '@/schema/plugin-config';
 import { resolveOutputFields } from './field-resolver';
 import { collectReferencedAttachments } from './file-attachments';

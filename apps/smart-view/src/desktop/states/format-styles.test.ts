@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { createStore } from '@repo/jotai';
 import { evaluateCondition } from '@repo/kintone-react';
+import { createStore } from 'jotai';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { getNewCondition } from '@/lib/plugin';
 import type { PluginCondition, PluginFormatRule } from '@/schema/plugin-config';

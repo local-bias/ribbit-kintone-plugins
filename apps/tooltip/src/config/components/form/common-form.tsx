@@ -1,10 +1,6 @@
-import {
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@konomi-app/kintone-utilities-react';
 import { Button } from '@mui/material';
-import { useSetAtom } from '@repo/jotai';
+import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { useSetAtom } from 'jotai';
 import { useSnackbar } from 'notistack';
 import {
   applyCommonDesignToAllConditionsAtom,

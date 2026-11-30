@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { fieldPropertiesAtom, propertiesReadyAtom } from './kintone';
 import { paginationIndexAtom } from './pagination';
 import { resolvedTableColumnsAtom } from './plugin';

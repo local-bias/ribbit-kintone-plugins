@@ -1,7 +1,7 @@
-import { store } from '@/lib/store';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
+import { ComponentManager } from '@repo/kintone-react';
 import { Provider } from 'jotai';
 import { createPortal } from 'react-dom';
+import { store } from '@/lib/store';
 import { sidebarSelectedAtom } from '../state';
 import SidebarContent from './components/sidebar-content';
 import TabButton from './components/tab-button';

@@ -1,5 +1,5 @@
 import { getHeaderSpace } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
+import { toast } from '@repo/ui/web-components';
 import { listener } from '@/common/listener';
 import { restorePluginConfig } from '@/lib/plugin';
 import { getMatchingConditions } from '@/lib/presets';

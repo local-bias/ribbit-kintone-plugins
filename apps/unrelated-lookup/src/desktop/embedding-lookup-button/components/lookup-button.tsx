@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
 import { Button } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type { FC, FCX } from 'react';
 import { t } from '@/lib/i18n';
 import { loadingAtom } from '../states';

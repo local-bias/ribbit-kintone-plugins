@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { CircularProgress } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import type { FC, FCX } from 'react';
 import { dialogLoadingAtom } from '../../states/dialog';
 import { useAttachmentProps } from '../attachment-context';

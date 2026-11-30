@@ -54,21 +54,22 @@ export function isConvertibleFile(file: File): boolean {
 function isValidUtf8(bytes: Uint8Array): boolean {
   for (let i = 0; i < bytes.length; ) {
     const byte = bytes[i];
+    if (byte === undefined) return false;
     if (byte <= 0x7f) {
       i++;
     } else if ((byte & 0xe0) === 0xc0) {
-      if (i + 1 >= bytes.length || (bytes[i + 1] & 0xc0) !== 0x80) return false;
+      if (i + 1 >= bytes.length || (bytes[i + 1]! & 0xc0) !== 0x80) return false;
       i += 2;
     } else if ((byte & 0xf0) === 0xe0) {
-      if (i + 2 >= bytes.length || (bytes[i + 1] & 0xc0) !== 0x80 || (bytes[i + 2] & 0xc0) !== 0x80)
+      if (i + 2 >= bytes.length || (bytes[i + 1]! & 0xc0) !== 0x80 || (bytes[i + 2]! & 0xc0) !== 0x80)
         return false;
       i += 3;
     } else if ((byte & 0xf8) === 0xf0) {
       if (
         i + 3 >= bytes.length ||
-        (bytes[i + 1] & 0xc0) !== 0x80 ||
-        (bytes[i + 2] & 0xc0) !== 0x80 ||
-        (bytes[i + 3] & 0xc0) !== 0x80
+        (bytes[i + 1]! & 0xc0) !== 0x80 ||
+        (bytes[i + 2]! & 0xc0) !== 0x80 ||
+        (bytes[i + 3]! & 0xc0) !== 0x80
       )
         return false;
       i += 4;
@@ -177,8 +178,8 @@ export async function convertFileToText(file: File): Promise<string> {
 function textToDataUrl(text: string): string {
   const encoded = new TextEncoder().encode(text);
   let binary = '';
-  for (let i = 0; i < encoded.length; i++) {
-    binary += String.fromCharCode(encoded[i]);
+  for (const byte of encoded) {
+    binary += String.fromCharCode(byte);
   }
   return `data:text/plain;base64,${btoa(binary)}`;
 }

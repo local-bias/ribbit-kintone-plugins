@@ -1,4 +1,4 @@
-import type { Atom } from '@repo/jotai';
+import type { Atom } from 'jotai';
 import type { FC } from 'react';
 import type { FlatRow } from '@/desktop/hooks/use-gantt-layout';
 import type { PluginConfig } from '@/schema/plugin-config';

@@ -16,7 +16,7 @@ import {
   TableRow,
   Tooltip,
 } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { Suspense, useCallback, useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { bulkEditRowsAtom } from '@/config/states/kintone';

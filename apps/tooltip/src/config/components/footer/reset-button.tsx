@@ -1,5 +1,5 @@
-import { PluginConfigResetButton } from '@konomi-app/kintone-utilities-react';
-import { RESET, useAtomCallback } from '@repo/jotai/utils';
+import { PluginConfigResetButton } from '@repo/kintone-react';
+import { RESET, useAtomCallback } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
 import { useCallback } from 'react';
 import { createConfig } from '@/lib/plugin';

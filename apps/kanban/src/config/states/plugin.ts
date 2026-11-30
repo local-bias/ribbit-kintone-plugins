@@ -5,10 +5,11 @@ import {
   storePluginConfig,
   updateViews,
 } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { atom, handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
 import { saveAsJson } from '@repo/utils';
 import { produce } from 'immer';
+import { atom } from 'jotai';
 import type { ChangeEvent, ReactNode } from 'react';
 import invariant from 'tiny-invariant';
 import { PLUGIN_NAME } from '@/lib/constants';

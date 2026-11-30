@@ -192,7 +192,9 @@ export const getUpdatedStorage = <T extends keyof PluginCondition>(
 ) => {
   const { conditionIndex, key, value } = props;
   return produce(storage, (draft) => {
-    draft.conditions[conditionIndex][key] = value;
+    const condition = draft.conditions[conditionIndex];
+    if (!condition) return;
+    condition[key] = value;
   });
 };
 

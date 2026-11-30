@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { FolderArchive } from 'lucide-react';
 import { previewZipFileNameAtom } from '../../public-state';
 

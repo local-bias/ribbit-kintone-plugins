@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
 import {
   ToolbarActionButton,
   ToolbarAddButton,
@@ -14,9 +13,10 @@ import {
   ToolbarSeparator,
   ToolbarSpacer,
 } from '@repo/ui';
-import { ganttEdition } from '#edition';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { ListChevronsDownUp, ListChevronsUpDown } from 'lucide-react';
 import { type FC, useCallback, useRef } from 'react';
+import { ganttEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import type { GanttScale } from '@/schema/plugin-config';
 import {

@@ -1,4 +1,4 @@
-import { JotaiSwitch, JotaiTogglePanel, QueryBuilder } from '@konomi-app/kintone-utilities-jotai';
+import { JotaiSwitch, JotaiTogglePanel, QueryBuilder } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
 import { srcAppPropertiesState } from '@/config/states/kintone';

@@ -2,8 +2,7 @@
 
 各プラグイン(`apps/*`)で重複していた設定画面・初期化まわりのボイラープレートを集約した共通パッケージです。
 
-公開ライブラリ `@konomi-app/kintone-utilities-react`(npm。バージョンは catalog で統一)は、
-設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` 等)を提供します。
+モノレポ内パッケージ `@repo/kintone-react` は、設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` 等)を提供します。
 `@repo/plugin` はそれらを repo の atom / i18n に配線し、設定画面のボイラープレートを一括提供します。
 
 `notistack` を通知に使うプラグイン(リポジトリの大多数)を前提としています。
@@ -29,15 +28,12 @@
 | `<ConfigSidebar>` | 設定画面サイドバー(条件の選択・追加・削除・コピペ) | `config/components/model/sidebar.tsx` |
 | `createCurrentAppFieldsAtom({ guestSpaceId? })` | 現在アプリのフォームフィールド取得atom | `config/states/kintone.ts` |
 
-> 設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` / `Notification` 等)や
-> jotai連携の入力部品は、公開ライブラリ `@konomi-app/kintone-utilities-react` /
-> `@konomi-app/kintone-utilities-jotai` から直接 import します(いずれも npm 版を catalog で統一)。
+> 設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` / `Notification` 等)は `@repo/kintone-react` から、
+> jotai連携の入力部品(`JotaiSwitch` / `JotaiText` / `JotaiFieldSelect` 等)は `@repo/jotai` から直接 import します。
 
 ## 移行手順
 
-1. `apps/<plugin>/package.json` の `dependencies` に `"@repo/plugin": "workspace:*"` を追加し、
-   `@konomi-app/kintone-utilities-react` / `@konomi-app/kintone-utilities-jotai` は `"catalog:"` を使用します
-   (バージョンは `pnpm-workspace.yaml` の catalog で一元管理)。`pnpm install` を実行します。
+1. `apps/<plugin>/package.json` の `dependencies` に `"@repo/plugin": "workspace:*"` / `"@repo/kintone-react": "workspace:*"` / `"@repo/jotai": "workspace:*"` を追加し、`pnpm install` を実行します。
 
 2. **lib/i18n-mui.ts** を削除し、`components/theme-provider.tsx` も削除して、
    `config/app.tsx` のインポートを差し替えます。

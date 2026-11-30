@@ -1,5 +1,5 @@
 import { getAppId, getRecord, getYuruChara, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { smartViewDesktopEdition } from '#edition-desktop';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { getQuickSearchString, getRecordId } from '@/lib/kintone';

@@ -5,8 +5,8 @@ import {
   isMobile,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { currentAppIdAtom, store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { clone, entries } from 'remeda';
 import config from '@/../plugin.config.mjs';
 import { manager } from '@/lib/event-manager';

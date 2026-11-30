@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import type { DependencyArrow, GanttAuthResult, GanttEdition } from './contract';
 
 const EMPTY_ARROWS: DependencyArrow[] = [];

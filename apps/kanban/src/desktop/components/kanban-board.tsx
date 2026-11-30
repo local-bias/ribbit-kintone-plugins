@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
 import { EmptyState, EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {

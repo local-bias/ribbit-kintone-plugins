@@ -1,4 +1,3 @@
-import { useArray } from '@konomi-app/kintone-utilities-jotai';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -10,9 +9,10 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useArray } from '@repo/jotai';
 import { produce } from 'immer';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type FC, Suspense, useCallback } from 'react';
 import { smartViewEdition } from '#edition';
 import { t } from '@/lib/i18n';

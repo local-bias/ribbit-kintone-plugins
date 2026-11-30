@@ -14,8 +14,8 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { useAtomValue } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useAtomValue } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { Suspense, useCallback, useMemo } from 'react';
 import { getConditionPropertyAtom, selectedFieldPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

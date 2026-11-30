@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { pluginConditionAtom } from '@/desktop/embedding-lookup-button/states';
 import { srcAppPropertiesAtom } from '@/desktop/embedding-lookup-button/states/kintone';

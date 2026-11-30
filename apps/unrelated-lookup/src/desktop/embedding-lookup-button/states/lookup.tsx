@@ -5,7 +5,7 @@ import {
   setCurrentRecord,
 } from '@konomi-app/kintone-utilities';
 import { Button } from '@mui/material';
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { enqueueSnackbar } from 'notistack';
 import type { KeyboardEvent, SetStateAction } from 'react';

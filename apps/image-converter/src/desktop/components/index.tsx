@@ -1,4 +1,5 @@
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { ThemeProvider } from '@/components/theme-provider';
 import ImageDropzone from '@/desktop/components/drop-zone';

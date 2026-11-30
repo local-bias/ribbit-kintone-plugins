@@ -12,14 +12,15 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import styled from '@emotion/styled';
-import { toast } from '@konomi-app/ui';
-import { store, useAtomValue } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useAtomValue } from 'jotai';
 import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ganttEdition } from '#edition';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { getGanttRecordFieldCodes } from '@/lib/plugin';
-import { ganttEdition } from '#edition';
 import type { GanttScale } from '@/schema/plugin-config';
 import {
   COLUMN_WIDTH,

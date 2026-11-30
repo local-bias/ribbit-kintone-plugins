@@ -12,9 +12,8 @@
   },
   "devDependencies": {
     "@konomi-app/kintone-utilities": "catalog:",
-    "@konomi-app/kintone-utilities-react": "catalog:",
-    "@mui/icons-material": "^7.3.6",
-    "@mui/material": "^7.3.6",
+    "@mui/icons-material": "catalog:",
+    "@mui/material": "catalog:",
     "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/typescript-config": "workspace:*",
@@ -22,15 +21,16 @@
     "@repo/utils": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "notistack": "^3.0.2",
+    "notistack": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tiny-invariant": "^1.3.3",
-    "typescript": "catalog:"
+    "tiny-invariant": "catalog:",
+    "typescript": "catalog:",
+    "jotai": "catalog:",
+    "@repo/kintone-react": "workspace:*"
   },
   "peerDependencies": {
     "@konomi-app/kintone-utilities": ">=5.0.0",
-    "@konomi-app/kintone-utilities-react": "catalog:",
     "@mui/icons-material": "^6.0.0 || ^7.0.0",
     "@mui/material": "^6.0.0 || ^7.0.0",
     "@repo/constants": "workspace:*",
@@ -40,6 +40,8 @@
     "notistack": "^3.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "tiny-invariant": "^1.0.0"
+    "tiny-invariant": "^1.0.0",
+    "jotai": ">=3.0.0",
+    "@repo/kintone-react": "workspace:*"
   }
 }

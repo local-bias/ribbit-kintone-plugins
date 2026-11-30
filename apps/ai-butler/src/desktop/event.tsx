@@ -1,6 +1,6 @@
 import { getAllRecords, getCurrentRecord, getQuery } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { currentAppIdAtom, store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { nanoid } from 'nanoid';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID } from '@/lib/global';

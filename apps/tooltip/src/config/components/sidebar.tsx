@@ -1,6 +1,6 @@
-import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
-import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
-import { RESET } from '@repo/jotai/utils';
+import { BundledSidebar } from '@repo/kintone-react';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { RESET } from 'jotai/utils';
 import { Power } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { type FC, type SetStateAction, useCallback, useMemo } from 'react';

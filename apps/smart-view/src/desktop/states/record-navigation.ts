@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { getRecordId } from '@/lib/kintone';
 import { filteredTableRowsAtom } from './records';
 

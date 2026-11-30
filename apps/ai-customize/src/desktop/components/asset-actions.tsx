@@ -1,5 +1,5 @@
 import { Button, Tooltip } from '@mui/material';
-import { useSetAtom } from '@repo/jotai';
+import { useSetAtom } from 'jotai';
 import type { MouseEvent } from 'react';
 import type { AssetAccess } from '@/lib/asset-access';
 import { t } from '@/lib/i18n';

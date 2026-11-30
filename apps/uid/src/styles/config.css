@@ -1,3 +1,6 @@
+@import "@repo/tailwindcss/tokens.css";
+@source not "../../.plugin";
+
 :root {
   --ribbit-background: 0 0% 100%;
   --ribbit-foreground: 224 71.4% 4.1%;

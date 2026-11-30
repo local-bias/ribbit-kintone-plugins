@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { getHeaderSpace } from '@konomi-app/kintone-utilities';
-import { ComponentManager } from '@konomi-app/kintone-utilities-react';
 import { store } from '@repo/jotai';
+import { ComponentManager } from '@repo/kintone-react';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
 import { validPluginConditionsAtom } from '../public-state';

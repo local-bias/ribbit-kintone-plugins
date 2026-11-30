@@ -5,9 +5,9 @@ import {
   storePluginConfig,
   updateViews,
 } from '@konomi-app/kintone-utilities';
-import { toast } from '@konomi-app/ui';
-import { atom } from '@repo/jotai';
+import { toast } from '@repo/ui/web-components';
 import { produce } from 'immer';
+import { atom } from 'jotai';
 import type { ChangeEvent } from 'react';
 import invariant from 'tiny-invariant';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';

@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { useSetAtom } from '@repo/jotai';
+import { useSetAtom } from 'jotai';
 import { useEffect, useRef, useState } from 'react';
 import { startOAuthFlow } from '@/lib/oauth';
 import { driveTokenAtom } from '../states/drive';

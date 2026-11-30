@@ -1,5 +1,5 @@
-import { atom } from '@repo/jotai';
 import type { ModelMessage } from 'ai';
+import { atom } from 'jotai';
 import { checkChatConfig } from '@/lib/ai/chat-availability';
 import {
   type ApprovalDecision,

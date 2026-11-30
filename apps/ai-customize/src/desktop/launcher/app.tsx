@@ -1,5 +1,6 @@
 import { ThemeProvider } from '@mui/material';
-import { Provider, store } from '@repo/jotai';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Launcher } from '../components/launcher';

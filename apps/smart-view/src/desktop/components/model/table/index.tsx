@@ -1,4 +1,4 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { useRef } from 'react';
 import { smartViewDesktopEdition } from '#edition-desktop';
 import { formatCssAtom } from '@/desktop/states/format-styles';

@@ -1,11 +1,7 @@
-import { useAtomValue } from '@repo/jotai';
+import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import {
-  previewBlobAtom,
-  previewFileNameAtom,
-  previewKindAtom,
-} from '../../public-state';
+import { previewBlobAtom, previewFileNameAtom, previewKindAtom } from '../../public-state';
 import { ErrorPlaceholder, LoadingPlaceholder } from './placeholder';
 import ArchivePreview from './renderers/archive';
 import AudioPreview from './renderers/audio';

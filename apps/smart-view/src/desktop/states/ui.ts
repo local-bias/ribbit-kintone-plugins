@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 
 /**
  * ローディングカウンターを管理する内部atom

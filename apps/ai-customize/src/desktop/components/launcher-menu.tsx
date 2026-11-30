@@ -1,6 +1,6 @@
 import { Divider, Menu, MenuItem } from '@mui/material';
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { loadable } from '@repo/jotai/utils';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { buildNormalModeUrl, buildSafeModeUrl, type PanelTab } from '@/lib/browser-storage';
 import { t } from '@/lib/i18n';
 import { chatAvailableAtom } from '../states/chat';

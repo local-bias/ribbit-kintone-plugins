@@ -20,11 +20,9 @@
     "@konomi-app/biome-config": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
-    "prettier": "catalog:",
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "turbo": "catalog:",
-    "typesafe-i18n": "catalog:",
     "typescript": "catalog:"
   },
   "packageManager": "pnpm@11.20.0",

@@ -7,8 +7,8 @@ import {
   isGuestSpace,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { buildConditionQuery } from '@konomi-app/kintone-utilities-react';
 import { store } from '@repo/jotai';
+import { buildConditionQuery } from '@repo/kintone-react';
 import { manager } from '@/lib/event-manager';
 import { isDev } from '@/lib/global';
 import { createRelatedRecordsQueryFromConditions, extractComparableValues } from '@/lib/kintone';

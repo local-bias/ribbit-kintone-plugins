@@ -1,5 +1,5 @@
 import { MenuItem, TextField } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import type { ChangeEventHandler, FC } from 'react';
 import { getConditionPropertyAtom, viewFieldsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';

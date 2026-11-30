@@ -1,14 +1,15 @@
+import SaveIcon from '@mui/icons-material/Save';
+import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
+import { Button, CircularProgress } from '@mui/material';
+import { loadingAtom } from '@repo/jotai';
 import {
   PluginConfigExportButton,
   PluginConfigImportButton,
   PluginConfigResetButton,
   PluginFooter,
-} from '@konomi-app/kintone-utilities-react';
-import SaveIcon from '@mui/icons-material/Save';
-import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-import { Button, CircularProgress } from '@mui/material';
-import { loadingAtom, useAtomValue, useSetAtom, type WritableAtom } from '@repo/jotai';
+} from '@repo/kintone-react';
 import type { TranslationFunction } from '@repo/utils';
+import { useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
 import { type ChangeEvent, type ReactNode, useCallback } from 'react';
 
 type ResetAtom = WritableAtom<null, [], void>;

@@ -3,12 +3,11 @@ import { storePluginConfig } from '@konomi-app/kintone-utilities';
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import { Button, CircularProgress } from '@mui/material';
+import { PluginFooter } from '@repo/kintone-react';
 import { useAtom, useAtomValue } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { FC, FCX, useCallback } from 'react';
 import { loadingAtom, storageAtom } from '../../../states/plugin';
-
-import { PluginFooter } from '@konomi-app/kintone-utilities-react';
 import ExportButton from './export-button';
 import ImportButton from './import-button';
 import ResetButton from './reset-button';

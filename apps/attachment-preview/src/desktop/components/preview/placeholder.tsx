@@ -1,4 +1,4 @@
-import { LoaderWithLabel } from '@konomi-app/ui-react';
+import { LoaderWithLabel } from '@repo/ui';
 import { FileX2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 

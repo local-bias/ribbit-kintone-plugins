@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Pagination } from '@mui/material';
-import { useAtom, useAtomValue } from '@repo/jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import type { FC, FCX, SetStateAction } from 'react';
 import { dialogPageChunkAtom, dialogPageIndexAtom } from '../../states/dialog';
 import { filteredRecordsAtom } from '../../states/records';

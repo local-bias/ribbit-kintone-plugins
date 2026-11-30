@@ -1,6 +1,6 @@
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { useAtomValue, type WritableAtom } from '@repo/jotai';
-import { useAtomCallback } from '@repo/jotai/utils';
+import { useAtomValue, type WritableAtom } from 'jotai';
+import { useAtomCallback } from 'jotai/utils';
 import { type SetStateAction, useCallback } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { TARGET_EVENT_OPTIONS } from '@/lib/tooltip-presets';

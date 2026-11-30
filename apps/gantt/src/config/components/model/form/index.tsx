@@ -1,11 +1,11 @@
-import { ganttEdition } from '#edition';
 import styled from '@emotion/styled';
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import { MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
-import { atom, useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { produce } from 'immer';
+import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type ChangeEventHandler, type FC, Suspense, useCallback } from 'react';
+import { ganttEdition } from '#edition';
 import {
   categorySortFieldsAtom,
   customViewsAtom,

@@ -1,6 +1,6 @@
-import { JotaiFieldSelect } from '@konomi-app/kintone-utilities-jotai';
 import { Skeleton, TextField } from '@mui/material';
-import { useAtom } from '@repo/jotai';
+import { JotaiFieldSelect } from '@repo/jotai';
+import { useAtom } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { srcAppFieldsState } from '../../../states/kintone';
@@ -27,7 +27,7 @@ function SrcFieldForm() {
           label='対象フィールド'
           variant='outlined'
           color='primary'
-          helperText={`フィールド情報の取得に失敗しました: ${error.message}`}
+          helperText={`フィールド情報の取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`}
         />
       )}
     >

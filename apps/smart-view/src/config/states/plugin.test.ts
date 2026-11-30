@@ -1,4 +1,4 @@
-import { createStore } from '@repo/jotai';
+import { createStore } from 'jotai';
 import { describe, expect, test } from 'vitest';
 import { handleViewFieldWidthChangeAtom, viewFieldsAtom } from './plugin';
 

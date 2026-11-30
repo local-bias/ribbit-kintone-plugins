@@ -3,7 +3,7 @@ import type { ResultLog } from './result-dialog';
 
 const { alertMock } = vi.hoisted(() => ({ alertMock: vi.fn() }));
 
-vi.mock('@konomi-app/ui', () => ({ dialog: { alert: alertMock } }));
+vi.mock('@repo/ui/web-components', () => ({ dialog: { alert: alertMock } }));
 
 const { escapeHtml, showResultDialog, toListHtml } = await import('./result-dialog');
 

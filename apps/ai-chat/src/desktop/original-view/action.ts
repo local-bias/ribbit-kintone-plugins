@@ -29,7 +29,7 @@ export const migrateChatHistory = (chatHistory: AnyChatHistory): ChatHistory => 
       return migrateChatHistory({
         ...chatHistory,
         version: 3,
-        aiModel: OPENAI_MODELS[0],
+        aiModel: OPENAI_MODELS[0] ?? '',
         temperature: 0.7,
         maxTokens: 0,
       });
@@ -72,6 +72,9 @@ export const migrateChatHistory = (chatHistory: AnyChatHistory): ChatHistory => 
       const newMessages: ChatMessageV2[] = [];
       for (let i = 0; i < chatHistory.messages.length; i++) {
         const message = chatHistory.messages[i];
+        if (!message) {
+          continue;
+        }
         const nextMessage = chatHistory.messages[i + 1] ?? null;
 
         if (message.role === 'fact-check') {
@@ -83,7 +86,7 @@ export const migrateChatHistory = (chatHistory: AnyChatHistory): ChatHistory => 
           const attachments: ChatMessageV2['attachments'] = [];
           if (typeof message.content === 'string') {
             text = message.content;
-          } else {
+          } else if (Array.isArray(message.content)) {
             message.content.forEach((p) => {
               if (p.type === 'image_url') {
                 const img = p as ChatImageContentPart;
@@ -114,7 +117,7 @@ export const migrateChatHistory = (chatHistory: AnyChatHistory): ChatHistory => 
           const attachments: ChatMessageV2['attachments'] = [];
           if (typeof message.content === 'string') {
             text = message.content;
-          } else {
+          } else if (Array.isArray(message.content)) {
             message.content.forEach((p) => {
               if (p.type === 'generated_image') {
                 const img = p as ChatGeneratedImageContentPart;

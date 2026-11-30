@@ -44,21 +44,21 @@ export default /** @type { const } */ ({
     prod: {
       desktop: {
         js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       mobile: {
         js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`],
+        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
       },
       config: {
         js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
-        css: [`${cdn}/common/config.css`],
+        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
       },
     },
     standalone: {
-      desktop: { js: ['desktop.js'] },
-      mobile: { js: ['desktop.js'] },
-      config: { js: ['config.js'] },
+      desktop: { js: ['desktop.js'], css: ['desktop.css'] },
+      mobile: { js: ['desktop.js'], css: ['desktop.css'] },
+      config: { js: ['config.js'], css: ['config.css'] },
     },
   },
 });

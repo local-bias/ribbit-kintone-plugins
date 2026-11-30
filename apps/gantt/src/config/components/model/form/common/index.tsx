@@ -1,4 +1,4 @@
-import { JotaiText } from '@konomi-app/kintone-utilities-jotai';
+import { JotaiText } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';

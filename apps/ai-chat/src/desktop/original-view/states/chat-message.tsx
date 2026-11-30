@@ -1,4 +1,4 @@
-import { atom } from '@repo/jotai';
+import { atom } from 'jotai';
 import { fetchAICompletion } from '@/desktop/original-view/action';
 import {
   aiStateAtom,

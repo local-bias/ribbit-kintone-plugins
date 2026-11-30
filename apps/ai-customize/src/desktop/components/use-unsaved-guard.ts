@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from '@repo/jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect } from 'react';
 import { t } from '@/lib/i18n';
 import { codeDraftAtom, hasUnsavedChangesAtom } from '../states/asset-edit';

@@ -1,5 +1,5 @@
-import { useAtomValue, useSetAtom } from '@repo/jotai';
 import { clsx } from 'clsx';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type KeyboardEvent, Suspense, useRef } from 'react';
 import { t } from '@/lib/i18n';
 import {

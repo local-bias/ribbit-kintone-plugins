@@ -1,15 +1,8 @@
-import path from 'node:path';
-import { defineConfig } from 'vitest/config';
+import { createAppVitestConfig } from '@repo/vitest-config';
 
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '#edition': path.resolve(__dirname, './src/edition/oss.ts'),
-      '#edition-desktop': path.resolve(__dirname, './src/edition/desktop-oss.ts'),
-    },
-  },
-  test: {
-    setupFiles: ['./vitest.setup.ts'],
+export default createAppVitestConfig(import.meta.url, {
+  aliases: {
+    '#edition': './src/edition/oss.ts',
+    '#edition-desktop': './src/edition/desktop-oss.ts',
   },
 });

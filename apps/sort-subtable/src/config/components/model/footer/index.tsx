@@ -1,10 +1,10 @@
 import { storeStorage } from '@konomi-app/kintone-utilities';
-import { PluginFooter } from '@konomi-app/kintone-utility-component';
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
 import { Button, CircularProgress } from '@mui/material';
+import { PluginFooter } from '@repo/kintone-react';
 import { useSnackbar } from 'notistack';
-import React, { type FC, useCallback } from 'react';
+import { type FC, useCallback } from 'react';
 import { useRecoilCallback, useRecoilValue } from 'recoil';
 import { loadingState, storageState } from '../../../states/plugin';
 import ExportButton from './export-button';
