@@ -1,120 +1,27 @@
 import { BundledSidebar } from '@konomi-app/kintone-utilities-react';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
-import { Tooltip } from '@mui/material';
 import { useAtom, useAtomValue, useSetAtom } from '@repo/jotai';
 import { RESET } from '@repo/jotai/utils';
 import { Power } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { type FC, type SetStateAction, useCallback, useMemo } from 'react';
-import { appFieldLabelMapAtom } from '@/config/states/kintone';
 import {
   commonConfigAtom,
-  conditionWarningsMapAtom,
   pluginConditionsAtom,
   selectedConditionIdAtom,
   toggleConditionEnabledAtom,
 } from '@/config/states/plugin';
 import { TooltipIcon } from '@/lib/components/tooltip-icon';
 import { getNewCondition, resolveTooltipDesign, sanitizeCondition } from '@/lib/plugin';
-import { TARGET_EVENT_OPTIONS } from '@/lib/tooltip-presets';
-import {
-  LatestPluginConditionSchema,
-  type PluginCommonConfig,
-  type PluginCondition,
-} from '@/schema/plugin-config';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const SidebarIcon = ({
-  condition,
-  common,
-}: {
-  condition: PluginCondition;
-  common: PluginCommonConfig;
-}) => {
-  const design = resolveTooltipDesign(condition, common);
-
-  if (design.type === 'emoji') {
-    return <span className='text-lg leading-none'>{design.emoji}</span>;
-  }
-  return <TooltipIcon iconType={design.iconType} iconColor={design.iconColor} iconSize='sm' />;
-};
-
-const SidebarConditionLabel: FC<{ condition: PluginCondition; index: number }> = ({
-  condition,
-  index,
-}) => {
+const SidebarIcon = ({ condition }: { condition: PluginCondition }) => {
   const common = useAtomValue(commonConfigAtom);
-  const fieldLabelMap = useAtomValue(appFieldLabelMapAtom);
-  const warningsMap = useAtomValue(conditionWarningsMapAtom);
+  const { type, emoji, iconType, iconColor } = resolveTooltipDesign(condition, common);
 
-  const warnings = warningsMap.get(condition.id) ?? [];
-  const fieldCode = condition.fieldCode.trim();
-  const fieldLabel = fieldCode ? fieldLabelMap.get(fieldCode) : undefined;
-  const primaryTitle = fieldLabel || fieldCode || '未設定';
-  const showFieldCodeSub = Boolean(fieldLabel && fieldLabel !== fieldCode);
-
-  const activeBadges = TARGET_EVENT_OPTIONS.filter((option) =>
-    condition.targetEvents.includes(option.value)
-  );
-
-  return (
-    <div
-      className={`pl-0 bg-transparent border-0 cursor-pointer outline-none text-left text-sm grid grid-cols-[auto_1fr] items-start gap-2.5 ${
-        condition.enabled ? 'text-gray-700' : 'text-gray-400 opacity-65'
-      }`}
-    >
-      <div className='pt-0.5'>
-        <SidebarIcon condition={condition} common={common} />
-      </div>
-      <div className='min-w-0'>
-        <div className='flex items-center justify-between gap-1'>
-          <span className='text-[11px] text-gray-400'>{`設定${index + 1}`}</span>
-          <div className='flex items-center gap-1'>
-            {!condition.enabled && (
-              <span className='inline-flex items-center rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 leading-none'>
-                無効
-              </span>
-            )}
-            {warnings.length > 0 && (
-              <Tooltip
-                arrow
-                title={
-                  <div className='space-y-1 text-xs'>
-                    {warnings.map((w) => (
-                      <div key={w.code}>・{w.message}</div>
-                    ))}
-                  </div>
-                }
-              >
-                <span className='inline-flex items-center text-amber-500'>
-                  <WarningAmberRoundedIcon sx={{ fontSize: 16 }} />
-                </span>
-              </Tooltip>
-            )}
-          </div>
-        </div>
-        <div className='truncate font-medium leading-snug'>{primaryTitle}</div>
-        {showFieldCodeSub && (
-          <div className='truncate text-[11px] text-gray-400 leading-tight'>{fieldCode}</div>
-        )}
-        <div className='mt-1 flex flex-wrap gap-1'>
-          {activeBadges.length > 0 ? (
-            activeBadges.map((badge) => (
-              <span
-                key={badge.value}
-                className='inline-flex items-center rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 leading-none'
-              >
-                {badge.shortLabel}
-              </span>
-            ))
-          ) : (
-            <span className='inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 leading-none'>
-              画面なし
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  if (type === 'emoji') {
+    return <span className='text-xl'>{emoji}</span>;
+  }
+  return <TooltipIcon iconType={iconType} iconColor={iconColor} />;
 };
 
 const Sidebar: FC = () => {
@@ -124,12 +31,20 @@ const Sidebar: FC = () => {
   const commonConfig = useAtomValue(commonConfigAtom);
   const toggleConditionEnabled = useSetAtom(toggleConditionEnabledAtom);
 
-  const label = useCallback(
-    (params: { condition: PluginCondition; index: number }) => (
-      <SidebarConditionLabel condition={params.condition} index={params.index} />
-    ),
-    []
-  );
+  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
+    const { condition, index } = params;
+    const fieldLabel = condition.fieldCode || '未設定';
+
+    return (
+      <div className='pl-0 bg-transparent border-0 cursor-pointer outline-none text-left text-gray-600 text-sm grid grid-cols-[auto_1fr] items-center'>
+        <SidebarIcon condition={condition} />
+        <div className='pl-4'>
+          <div className='text-[11px] text-gray-400'>{`設定${index + 1}`}</div>
+          <div>{fieldLabel}</div>
+        </div>
+      </div>
+    );
+  }, []);
 
   const createNewCondition = useCallback(() => getNewCondition(commonConfig), [commonConfig]);
 
