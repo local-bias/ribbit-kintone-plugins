@@ -7,6 +7,7 @@ import { type Sorting, sortingAtom } from './sorting';
 
 export type HeaderCell = {
   label: string;
+  width: number;
   property: kintoneAPI.FieldProperty | null;
   isExternalAppField: boolean;
   /**
@@ -23,6 +24,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
   if (!propertiesReady) {
     return tableColumns.map((field) => ({
       label: field.fieldCode,
+      width: field.width,
       property: null,
       isExternalAppField: false,
       joinConditionId: field.joinConditionId || undefined,
@@ -30,12 +32,13 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
   }
 
   const cells = tableColumns.map<HeaderCell>(
-    ({ appId, fieldCode, joinConditionId, displayName, subtableField }) => {
+    ({ appId, fieldCode, width, joinConditionId, displayName, subtableField }) => {
       const isExternalAppField = !!joinConditionId;
       const joinId = joinConditionId || undefined;
       if (subtableField) {
         return {
           label: displayName || `${subtableField.subtableLabel} / ${subtableField.fieldLabel}`,
+          width,
           property: null,
           isExternalAppField,
           joinConditionId: joinId,
@@ -47,6 +50,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
       if (found) {
         return {
           label: displayName || found.label,
+          width,
           property: found,
           isExternalAppField,
           joinConditionId: joinId,
@@ -54,6 +58,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
       }
       return {
         label: displayName || fieldCode,
+        width,
         property: null,
         isExternalAppField,
         joinConditionId: joinId,

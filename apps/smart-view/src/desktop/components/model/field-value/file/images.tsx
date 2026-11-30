@@ -19,14 +19,21 @@ function Image({ file }: ImageProps) {
   return <img ref={imageRef} src={fileUrl} />;
 }
 
+const SKELETON_SX = {
+  width: 50,
+  maxWidth: '100%',
+  height: 'auto',
+  aspectRatio: '1',
+} as const;
+
 /** 画像の取得は、画面に入ってから始める */
 function ImageContainer(props: ImageProps) {
   const [ref, inView] = useInView<HTMLSpanElement>();
   if (!inView) {
-    return <Skeleton ref={ref} variant='rounded' width={50} height={50} />;
+    return <Skeleton ref={ref} variant='rounded' sx={SKELETON_SX} />;
   }
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={50} height={50} />}>
+    <Suspense fallback={<Skeleton variant='rounded' sx={SKELETON_SX} />}>
       <Image {...props} />
     </Suspense>
   );
@@ -49,7 +56,9 @@ const StyledContainer = styled(Container)`
 
   img {
     width: 50px;
-    height: 50px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
     object-fit: cover;
     border-radius: 4px;
   }

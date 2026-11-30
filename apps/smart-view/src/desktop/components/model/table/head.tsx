@@ -9,6 +9,7 @@ import { handleHeaderCellClickAtom, headerCellsAtom } from '../../../states/head
 import { errorAtom, isActionCellShownAtom, pluginConditionAtom } from '../../../states/plugin';
 import { sortingAtom } from '../../../states/sorting';
 import { SORTABLE_FIELDS } from '../../../static';
+import { hasCustomWidth } from './column-width';
 import { MyTableHead } from './layout';
 
 const ActionsHeaderCell = styled.th`
@@ -29,19 +30,22 @@ function RecordTableHeaderComponent() {
 
   return (
     <>
-      {cells.map(({ label, property, joinConditionId }, i) => {
+      {cells.map(({ label, width, property, joinConditionId }, i) => {
         const isSortable = sortable && !!property && SORTABLE_FIELDS.includes(property.type);
         const isActiveSort =
           sorting.field === property?.code && sorting.joinConditionId === joinConditionId;
+        const customWidth = hasCustomWidth(width);
         return (
           <th
             key={i}
             className={isSortable ? 'sortable' : ''}
+            data-custom-width={customWidth ? '' : undefined}
+            title={customWidth ? label : undefined}
             onClick={
               isSortable ? () => onCellClick({ label, property, joinConditionId }) : () => null
             }
           >
-            {label}
+            <span className='header-label'>{label}</span>
             {!isActiveSort ? (
               ''
             ) : sorting.order === 'desc' ? (

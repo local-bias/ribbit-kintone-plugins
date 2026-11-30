@@ -1,6 +1,6 @@
 {
   "name": "smart-view",
-  "version": "9.0.1",
+  "version": "9.0.2",
   "scripts": {
     "init": "plugin genkey --output ~/.config/kintone-plugin-cert",
     "check-types": "tsc --noEmit",

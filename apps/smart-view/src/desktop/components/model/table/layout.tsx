@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import type { PluginCondition, PluginViewField } from '@/schema/plugin-config';
-import { toSafeWidth } from './column-width';
+import { hasCustomWidth, toSafeWidth } from './column-width';
 
 export const MyTable = styled.table<{
   condition: PluginCondition | null;
@@ -35,25 +35,67 @@ export const MyTable = styled.table<{
     align-items: center;
     white-space: nowrap;
     font-weight: 400;
+
+    &[data-custom-width] {
+      min-width: 0;
+      overflow: hidden;
+
+      > .header-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      > svg {
+        flex-shrink: 0;
+      }
+    }
   }
 
   td {
     display: block;
     border-right: 1px solid var(--ribbit-svp-table-border-color, #0002);
     min-height: 100%;
+    --ribbit-svp-file-row-wrap: nowrap;
+
+    &[data-right] {
+      text-align: right;
+    }
+
+    &:not([data-custom-width]) {
+      white-space: nowrap;
+    }
+
+    &[data-custom-width] {
+      min-width: 0;
+      overflow-wrap: anywhere;
+
+      details {
+        overflow: auto;
+      }
+    }
 
     ${({ viewFields, condition }) => {
       const fields = viewFields ?? condition?.viewFields ?? [];
       return fields
-        .map(({ nowrap, maxHeight }, i) => {
+        .map(({ width, nowrap, maxHeight }, i) => {
           const styles: string[] = [];
+          const customWidth = hasCustomWidth(width);
+          const hasMaxHeight = maxHeight !== null && maxHeight > 0;
 
-          if (nowrap) {
+          if (nowrap && customWidth) {
             styles.push('white-space: nowrap;');
             styles.push('overflow: auto;');
+          } else if (customWidth) {
+            // 折り返し可能列でも固定サイズ要素や極小列幅で隣セルに重ならないよう横方向を抑止する
+            // maxHeight 指定時は overflow-y: auto と clip を併用できないため hidden を明示する
+            // (未指定時は overflow-y: visible を保つため clip を使い、不要な縦スクロールバーを防ぐ)
+            styles.push(hasMaxHeight ? 'overflow-x: hidden;' : 'overflow-x: clip;');
+            styles.push('--ribbit-svp-file-row-wrap: wrap;');
           }
 
-          if (maxHeight !== null && maxHeight > 0) {
+          if (hasMaxHeight) {
             styles.push(`max-height: ${Math.max(maxHeight, 46)}px;`);
             styles.push('overflow-y: auto;');
           }
@@ -69,20 +111,6 @@ export const MyTable = styled.table<{
         .filter((v) => v)
         .join('\n');
     }}
-
-    &[data-right] {
-      text-align: right;
-    }
-
-    &:not([data-custom-width]) {
-      white-space: nowrap;
-    }
-
-    &[data-custom-width] {
-      details {
-        overflow: auto;
-      }
-    }
   }
 
   th,

@@ -15,12 +15,15 @@ const Total = styled.div`
   display: grid;
   place-items: center;
   font-size: 11px;
+  line-height: 1.1;
+  overflow: hidden;
 `;
 
 const StyledPieChart = styled.div`
   justify-self: center;
   width: 100px;
-  height: 100px;
+  max-width: 100%;
+  aspect-ratio: 1;
   border-radius: calc(infinity * 1px);
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   padding: 8px;

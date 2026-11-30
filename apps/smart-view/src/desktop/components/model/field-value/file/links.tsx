@@ -193,9 +193,10 @@ const StyledContainer = styled(Container)`
 `;
 
 const FileLinkRow = styled.span`
-  display: inline-flex;
+  display: flex;
+  flex-wrap: var(--ribbit-svp-file-row-wrap, wrap);
   align-items: center;
-  gap: 4px;
+  gap: 2px 4px;
 `;
 
 const DownloadButton = styled.button`
@@ -206,6 +207,8 @@ const DownloadButton = styled.button`
   cursor: pointer;
   text-align: left;
   font: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
 
   &:hover {
     text-decoration: underline;
@@ -213,6 +216,8 @@ const DownloadButton = styled.button`
 `;
 
 const PreviewButton = styled.button`
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 1px 6px;
   font-size: 11px;
   line-height: 1.5;
