@@ -13,7 +13,7 @@ export default /** @type { const } */ ({
   manifest: {
     base: {
       manifest_version: 1,
-      version: '0.1.0',
+      version: '0.1.1',
       type: 'APP',
       name: {
         en: 'AI Output Plugin',

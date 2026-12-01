@@ -1,6 +1,6 @@
 {
   "name": "validation",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -60,7 +60,8 @@
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

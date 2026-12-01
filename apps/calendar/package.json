@@ -74,7 +74,8 @@
     "unified": "^11.0.5",
     "zod": "catalog:",
     "@repo/ui": "workspace:*",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

@@ -1,50 +1,28 @@
-import { createTheme } from '@mui/material';
-import { enUS, esES, jaJP, zhCN } from '@mui/material/locale';
-import { LANGUAGE } from './global';
-
-const getMUILang = () => {
-  switch (LANGUAGE) {
-    case 'en': {
-      return enUS;
-    }
-    case 'zh': {
-      return zhCN;
-    }
-    case 'es': {
-      return esES;
-    }
-    default: {
-      return jaJP;
-    }
-  }
-};
+import { createPluginMuiTheme } from '@repo/kintone-react';
 
 export const getMUITheme = () => {
-  return createTheme(
-    {
-      palette: {
-        primary: {
-          main: '#3498db',
-        },
+  return createPluginMuiTheme({
+    palette: {
+      primary: {
+        main: '#3498db',
       },
-      components: {
-        MuiAccordion: {
-          styleOverrides: {
-            root: {
-              boxShadow: 'none',
-              '&:before': {
-                display: 'none',
-              },
-              '&$expanded': {
-                margin: 'auto',
-              },
-              borderRadius: 0,
-              border: '1px solid rgba(0, 0, 0, .125)',
+    },
+    components: {
+      MuiAccordion: {
+        styleOverrides: {
+          root: {
+            boxShadow: 'none',
+            '&:before': {
+              display: 'none',
             },
+            '&.Mui-expanded': {
+              margin: 'auto',
+            },
+            borderRadius: 0,
+            border: '1px solid rgba(0, 0, 0, .125)',
           },
         },
       },
     },
-    getMUILang()
-  );
+  });
 };

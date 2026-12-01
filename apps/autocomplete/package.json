@@ -60,7 +60,8 @@
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
     "jotai-family": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

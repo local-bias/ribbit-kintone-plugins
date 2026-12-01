@@ -1,7 +1,7 @@
-import { createKetch } from '@konomi-app/ketch';
+import { createPluginKetch } from '@repo/utils';
 import { isDev, PLUGIN_ID } from './global';
 
-export const ketch = createKetch({
+export const ketch = createPluginKetch({
   pluginId: PLUGIN_ID,
-  debug: isDev,
+  isDev,
 });

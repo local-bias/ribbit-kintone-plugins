@@ -59,7 +59,8 @@
     "sweetalert2": "^11.26.25",
     "tailwind-merge": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",

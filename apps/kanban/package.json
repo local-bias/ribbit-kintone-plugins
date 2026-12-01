@@ -57,7 +57,8 @@
     "remeda": "catalog:",
     "sonner": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@repo/plugin": "workspace:*"
   },
   "optionalDependencies": {
     "@uiw/react-json-view": "2.0.0-alpha.46"

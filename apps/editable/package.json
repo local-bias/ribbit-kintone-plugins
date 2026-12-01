@@ -46,7 +46,8 @@
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

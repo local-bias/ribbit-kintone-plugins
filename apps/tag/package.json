@@ -54,7 +54,8 @@
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
     "tailwind-merge": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@konomi-app/k2": "catalog:",

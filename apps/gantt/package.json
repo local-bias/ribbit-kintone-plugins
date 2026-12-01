@@ -62,7 +62,8 @@
     "react-error-boundary": "catalog:",
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",

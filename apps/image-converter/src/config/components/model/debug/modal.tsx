@@ -1,14 +1,8 @@
 import BugReportIcon from '@mui/icons-material/BugReport';
 import { Fab, Tooltip } from '@mui/material';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@repo/ui';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import { pluginConfigAtom } from '@/config/states/plugin';
 
 const Content: FC = () => {

@@ -1,7 +1,7 @@
 import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
 import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
 import { saveAsJson, type TranslationFunction } from '@repo/utils';
-import { atom } from 'jotai';
+import { atom, type Getter, type Setter } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import type { ChangeEvent, ReactNode } from 'react';
 import invariant from 'tiny-invariant';
@@ -61,6 +61,8 @@ export const createPluginConfigStore = <
   pluginName: string;
   /** `storePluginConfig`で展開するプロパティ。既定値は`['conditions']` */
   flatProperties?: (keyof Config)[];
+  /** 設定保存の直前に実行する任意の非同期フック（プロキシ設定の保存など） */
+  beforeSave?: (ctx: { get: Getter; set: Setter; pluginConfig: Config }) => void | Promise<void>;
 }) => {
   const {
     restorePluginConfig,
@@ -69,6 +71,7 @@ export const createPluginConfigStore = <
     t,
     pluginName,
     flatProperties = ['conditions'] as (keyof Config)[],
+    beforeSave,
   } = params;
 
   const pluginConfigAtom = atom<Config>(restorePluginConfig());
@@ -90,9 +93,12 @@ export const createPluginConfigStore = <
     enqueueSnackbar(t('common.config.toast.onConditionDelete'), { variant: 'success' });
   });
 
-  const updatePluginConfig = atom(null, (get, set, actionComponent: ReactNode) => {
+  const updatePluginConfig = atom(null, async (get, set, actionComponent: ReactNode) => {
     try {
       set(handleLoadingStartAtom);
+      if (beforeSave) {
+        await beforeSave({ get, set, pluginConfig: get(pluginConfigAtom) });
+      }
       const pluginConfig = get(pluginConfigAtom);
       storePluginConfig(pluginConfig, {
         flatProperties,

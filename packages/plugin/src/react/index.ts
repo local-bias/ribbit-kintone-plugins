@@ -1,3 +1,4 @@
+export * from '../mui-theme';
 export * from './footer';
 export * from './kintone';
 export * from './mount';

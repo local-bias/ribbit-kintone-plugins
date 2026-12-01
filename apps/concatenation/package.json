@@ -44,7 +44,8 @@
     "react-error-boundary": "catalog:",
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

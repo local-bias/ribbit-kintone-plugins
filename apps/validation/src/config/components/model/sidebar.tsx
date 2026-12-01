@@ -1,6 +1,5 @@
-import { BundledSidebar } from '@repo/kintone-react';
-import { useAtom, useAtomValue } from 'jotai';
-import { useSnackbar } from 'notistack';
+import { ConfigSidebar } from '@repo/plugin/react';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense, useCallback } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
@@ -35,9 +34,6 @@ const SidebarLabelFallback: FC<{ condition: PluginCondition; index: number }> = 
 };
 
 const Sidebar: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const label = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
     return (
@@ -47,37 +43,14 @@ const Sidebar: FC = () => {
     );
   }, []);
 
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? null);
-  };
-
-  const onConditionDelete = () => {
-    enqueueSnackbar(t('common.config.toast.onConditionDelete'), { variant: 'success' });
-  };
-
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setConditions}
+    <ConfigSidebar
+      t={t}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={isPluginConditionMet}
       labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
-      commonTab
-      onConditionDelete={onConditionDelete}
-      context={{
-        onCopy: () => {
-          enqueueSnackbar(t('common.config.sidebar.context.onCopy'), { variant: 'success' });
-        },
-        onPaste: () => {
-          enqueueSnackbar(t('common.config.sidebar.context.onPaste'), { variant: 'success' });
-          return null;
-        },
-        onPasteValidation: (condition) => isPluginConditionMet(condition),
-        onPasteValidationError: () => {
-          enqueueSnackbar(t('common.config.sidebar.context.onPasteFailure'), { variant: 'error' });
-        },
-      }}
     />
   );
 };

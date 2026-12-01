@@ -56,7 +56,8 @@
     "tailwind-merge": "catalog:",
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
-    "@repo/jotai": "workspace:*"
+    "@repo/jotai": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",

@@ -1,16 +1,10 @@
-import { KintoneEventManager } from '@konomi-app/kintone-utilities';
+import { createPluginEventManager } from '@repo/plugin';
 import { t } from './i18n-plugin';
 import { PLUGIN_NAME } from './static';
 
-export const listener = new KintoneEventManager({
-  errorHandler: (error, props) => {
-    const { event } = props;
-    event.error = t('common.error.pluginError', PLUGIN_NAME);
-    console.error('エラー', error);
-    return event;
-  },
-  logDisabled: process.env.NODE_ENV === 'production',
+export const listener = createPluginEventManager({
+  pluginName: PLUGIN_NAME,
+  isProd: process.env.NODE_ENV === 'production',
+  errorMessage: () => t('common.error.pluginError', PLUGIN_NAME),
+  logPrefix: false,
 });
-
-process.env.NODE_ENV === 'development' &&
-  console.info('[plugin] Event listener has been initialized');

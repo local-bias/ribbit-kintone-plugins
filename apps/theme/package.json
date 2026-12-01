@@ -1,6 +1,6 @@
 {
   "name": "theme",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -47,7 +47,8 @@
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

@@ -52,7 +52,8 @@
     "zod": "catalog:",
     "jotai-family": "catalog:",
     "@repo/ui": "workspace:*",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

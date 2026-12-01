@@ -65,7 +65,8 @@
     "react-error-boundary": "catalog:",
     "tailwind-merge": "catalog:",
     "zod": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

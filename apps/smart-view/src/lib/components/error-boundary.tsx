@@ -1,171 +1,55 @@
-import styled from '@emotion/styled';
-import { Alert, AlertTitle, Button } from '@mui/material';
-import { LoaderWithLabel } from '@repo/ui';
-import { type PropsWithChildren, useState } from 'react';
-import { type FallbackProps, ErrorBoundary as PrimitiveErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary } from '@repo/ui';
+import type { PropsWithChildren } from 'react';
 import config from '@/../plugin.config.mjs';
 import { getKintoneErrorMessage } from '../error';
 import { t } from '../i18n';
 import { URL_INQUIRY } from '../statics';
 
-type FallbackComponentProps = FallbackProps & {
-  className?: string;
-};
-
-function ErrorFallbackComponent(props: FallbackComponentProps) {
-  const { error, resetErrorBoundary, className } = props;
-  const [loading, setLoading] = useState(false);
-  // kintone REST APIは`Error`ではなく`{ code, id, message }`形式のプレーンオブジェクトで
-  // rejectされるため、`String(error)`では`[object Object]`になってしまう
-  const errorMessage =
-    (error instanceof Error ? error.message : getKintoneErrorMessage(error)) ||
-    t('common.error.unknownError');
-  const errorStack = error instanceof Error ? error.stack : undefined;
-
-  const onRetry = () => {
-    setLoading(true);
-    setTimeout(() => {
-      resetErrorBoundary();
-      setLoading(false);
-    }, 2000);
-  };
-
-  if (loading) {
-    return <LoaderWithLabel label={t('common.loading.retry')} />;
-  }
-
+export function PluginErrorBoundary({ children }: PropsWithChildren) {
   return (
-    <div className={className}>
-      <Alert severity='error'>
-        <AlertTitle title={errorMessage}>{t('common.error.occurred')}</AlertTitle>
-        <h2>{t('common.error.hints')}</h2>
-        <ol>
-          <li>
-            <h3>{t('common.error.retry.title')}</h3>
-            <p>{t('common.error.retry.description')}</p>
-            <Button variant='contained' color='error' onClick={onRetry}>
-              {t('common.error.retry.button')}
-            </Button>
-          </li>
-          {!!config.pluginReleasePageUrl && (
-            <li>
-              <h3>{t('common.error.latestVersion.title')}</h3>
-              <p>
-                {t('common.error.latestVersion.description1')}
-                <br />
-                {t('common.error.latestVersion.description2')}
-              </p>
-              <Button
-                variant='contained'
-                color='error'
-                onClick={() => window.open(config.pluginReleasePageUrl, '_blank')}
-              >
-                {t('common.error.latestVersion.button')}
-              </Button>
-            </li>
-          )}
-          <li>
-            <h3>{t('common.error.updateSettings.title')}</h3>
-            <p>
-              {t('common.error.updateSettings.description')}
-              <ul>
-                <li>{t('common.error.updateSettings.steps.1')}</li>
-                <li>{t('common.error.updateSettings.steps.2')}</li>
-                <li>{t('common.error.updateSettings.steps.3')}</li>
-                <li>{t('common.error.updateSettings.steps.4')}</li>
-                <li>{t('common.error.updateSettings.steps.5')}</li>
-                <li>{t('common.error.updateSettings.steps.6')}</li>
-                <li>{t('common.error.updateSettings.steps.7')}</li>
-                <li>{t('common.error.updateSettings.steps.8')}</li>
-                <li>{t('common.error.updateSettings.steps.9')}</li>
-              </ul>
-            </p>
-          </li>
-          <li>
-            <h3>{t('common.error.inquiry.title')}</h3>
-            <p>{t('common.error.inquiry.description')}</p>
-            <pre>
-              <code>
-                {JSON.stringify(
-                  {
-                    [t('common.error.pluginId')]: config.id,
-                    [t('common.error.pluginName')]: config.manifest.base.name.ja,
-                    [t('common.error.version')]: config.manifest.base.version,
-                    [t('common.error.errorMessage')]: errorMessage,
-                    [t('common.error.errorStack')]: errorStack,
-                    [t('common.error.errorDetails')]: error,
-                  },
-                  null,
-                  2
-                )}
-              </code>
-            </pre>
-            <Button
-              variant='contained'
-              color='error'
-              onClick={() => window.open(URL_INQUIRY, '_blank')}
-            >
-              {t('common.error.inquiry.button')}
-            </Button>
-          </li>
-        </ol>
-      </Alert>
-    </div>
-  );
-}
-
-const StyledErrorFallback = styled(ErrorFallbackComponent)`
-  margin: 8px;
-
-  h2 {
-    font-size: 20px;
-    margin-bottom: 8px;
-    font-weight: bold;
-  }
-  h3 {
-    font-size: 18px;
-    margin: 0 0 6px;
-    font-weight: bold;
-  }
-  p {
-    margin: 0 0 8px;
-  }
-
-  ol {
-    list-style: decimal;
-    display: grid;
-    gap: 32px;
-    padding-inline-start: 16px;
-  }
-
-  ul {
-    padding: 8px 0;
-    list-style: disc;
-    display: grid;
-    gap: 8px;
-    padding-inline-start: 16px;
-  }
-
-  pre {
-    display: grid;
-    background-color: rgb(31 41 55);
-    color: rgb(243 244 246);
-    padding: 16px;
-    margin-bottom: 8px;
-    max-width: 400px;
-  }
-
-  code {
-    width: 100%;
-    overflow-x: auto;
-  }
-`;
-
-export function PluginErrorBoundary(props: PropsWithChildren<{}>) {
-  const { children } = props;
-  return (
-    <PrimitiveErrorBoundary fallbackRender={(props) => <StyledErrorFallback {...props} />}>
+    <ErrorBoundary
+      config={config}
+      inquiryUrl={URL_INQUIRY}
+      getErrorMessage={(error) =>
+        error instanceof Error ? error.message : getKintoneErrorMessage(error)
+      }
+      labels={{
+        retrying: t('common.loading.retry'),
+        occurred: t('common.error.occurred'),
+        unknownError: t('common.error.unknownError'),
+        hints: t('common.error.hints'),
+        retryTitle: t('common.error.retry.title'),
+        retryDescription: t('common.error.retry.description'),
+        retryButton: t('common.error.retry.button'),
+        latestVersionTitle: t('common.error.latestVersion.title'),
+        latestVersionDescription1: t('common.error.latestVersion.description1'),
+        latestVersionDescription2: t('common.error.latestVersion.description2'),
+        latestVersionButton: t('common.error.latestVersion.button'),
+        updateSettingsTitle: t('common.error.updateSettings.title'),
+        updateSettingsDescription: t('common.error.updateSettings.description'),
+        updateSettingsSteps: [
+          t('common.error.updateSettings.steps.1'),
+          t('common.error.updateSettings.steps.2'),
+          t('common.error.updateSettings.steps.3'),
+          t('common.error.updateSettings.steps.4'),
+          t('common.error.updateSettings.steps.5'),
+          t('common.error.updateSettings.steps.6'),
+          t('common.error.updateSettings.steps.7'),
+          t('common.error.updateSettings.steps.8'),
+          t('common.error.updateSettings.steps.9'),
+        ],
+        inquiryTitle: t('common.error.inquiry.title'),
+        inquiryDescription: t('common.error.inquiry.description'),
+        inquiryButton: t('common.error.inquiry.button'),
+        pluginId: t('common.error.pluginId'),
+        pluginName: t('common.error.pluginName'),
+        version: t('common.error.version'),
+        errorMessage: t('common.error.errorMessage'),
+        errorStack: t('common.error.errorStack'),
+        errorDetails: t('common.error.errorDetails'),
+      }}
+    >
       {children}
-    </PrimitiveErrorBoundary>
+    </ErrorBoundary>
   );
 }

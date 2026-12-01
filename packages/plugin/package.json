@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react/index.ts"
@@ -16,6 +17,7 @@
     "@mui/material": "catalog:",
     "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
+    "@repo/shadow-dom": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
@@ -35,6 +37,7 @@
     "@mui/material": "^6.0.0 || ^7.0.0",
     "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
+    "@repo/shadow-dom": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "notistack": "^3.0.0",

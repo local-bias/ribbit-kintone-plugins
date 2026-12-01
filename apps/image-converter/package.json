@@ -1,6 +1,6 @@
 {
   "name": "image-converter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -61,7 +61,8 @@
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
     "jotai-family": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

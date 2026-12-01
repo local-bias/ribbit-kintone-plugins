@@ -71,7 +71,9 @@
     "xlsx": "catalog:",
     "zod": "catalog:",
     "@repo/ui": "workspace:*",
-    "@repo/kintone-react": "workspace:*"
+    "@repo/kintone-react": "workspace:*",
+    "@repo/utils": "workspace:*",
+    "@repo/plugin": "workspace:*"
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",

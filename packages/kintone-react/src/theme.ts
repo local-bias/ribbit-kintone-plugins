@@ -1,5 +1,5 @@
 import { createTheme, type ThemeOptions } from '@mui/material';
-import { enUS, esES, jaJP, zhCN } from '@mui/material/locale';
+import { enUS, esES, jaJP, zhCN, zhTW } from '@mui/material/locale';
 
 type KintoneGlobal = {
   getLoginUser(): { language?: string } | null;
@@ -27,6 +27,9 @@ export const getMuiLocaleFromLoginUser = () => {
     }
     case 'zh': {
       return zhCN;
+    }
+    case 'zh-TW': {
+      return zhTW;
     }
     case 'es': {
       return esES;

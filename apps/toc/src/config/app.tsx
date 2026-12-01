@@ -5,10 +5,9 @@ import {
   PluginContent,
   PluginLayout,
 } from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
+import { ErrorBoundary, LoaderWithLabel } from '@repo/ui';
 import { SnackbarProvider } from 'notistack';
-import { FC, Suspense } from 'react';
-import { ErrorBoundary } from '@/lib/components/error-boundary';
+import { type FC, Suspense } from 'react';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import config from '../../plugin.config.mjs';
 import Footer from './components/model/footer';
