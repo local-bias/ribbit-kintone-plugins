@@ -1,11 +1,1 @@
-import { ThemeProvider } from '@mui/material';
-import { usePortalContainer } from '@repo/shadow-dom';
-import { type FC, type PropsWithChildren, useMemo } from 'react';
-import { getMUITheme } from '../i18n';
-
-export const MUIThemeProvider: FC<PropsWithChildren> = ({ children }) => {
-  // Shadow Root の中ではポータル用の要素、外では undefined になる
-  const portalContainer = usePortalContainer();
-  const theme = useMemo(() => getMUITheme(portalContainer), [portalContainer]);
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
-};
+export { PluginThemeProvider as MUIThemeProvider } from '@repo/plugin/react';

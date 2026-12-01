@@ -99,12 +99,12 @@ export function ConfigFooter(props: ConfigFooterProps) {
   const backToPluginList = useCallback(() => history.back(), []);
 
   return (
-    <PluginFooter className='py-2'>
-      <div className='flex items-center gap-4'>
+    <PluginFooter style={{ padding: '8px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <SaveButton t={t} updateAtom={updateAtom} backToPluginList={backToPluginList} />
         <BackToPluginListButton t={t} backToPluginList={backToPluginList} />
       </div>
-      <div className='flex items-center gap-4'>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <ConfigExportButton exportAtom={exportAtom} />
         <ConfigImportButton importAtom={importAtom} />
         <ConfigResetButton resetAtom={resetAtom} />

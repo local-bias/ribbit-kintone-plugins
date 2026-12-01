@@ -1,7 +1,6 @@
 import { Skeleton } from '@mui/material';
-import { BundledSidebar } from '@repo/kintone-react';
-import { toast } from '@repo/ui/web-components';
-import { useAtom, useAtomValue } from 'jotai';
+import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense, useCallback } from 'react';
 import { customViewsAtom } from '@/config/states/kintone';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
@@ -32,43 +31,20 @@ const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, i
 };
 
 const Sidebar: FC = () => {
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const label = useCallback(
     (params: { condition: PluginCondition; index: number }) => <Label {...params} />,
     []
   );
 
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? null);
-  };
-
-  const onConditionDelete = () => {
-    toast.success(t('common.config.toast.onConditionDelete'));
-  };
-
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setConditions}
+    <ToastConfigSidebar
+      t={t}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={isPluginConditionMet}
+      commonTab={false}
       labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
-      onConditionDelete={onConditionDelete}
-      context={{
-        onCopy: () => {
-          toast.success(t('common.config.sidebar.context.onCopy'));
-        },
-        onPaste: () => {
-          toast.success(t('common.config.sidebar.context.onPaste'));
-          return null;
-        },
-        onPasteValidation: (condition) => isPluginConditionMet(condition),
-        onPasteValidationError: () => {
-          toast.error(t('common.config.sidebar.context.onPasteFailure'));
-        },
-      }}
     />
   );
 };

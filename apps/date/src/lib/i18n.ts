@@ -1,5 +1,3 @@
-import { createTheme } from '@mui/material';
-import { enUS, esES, jaJP, zhCN } from '@mui/material/locale';
 import { commonUi, useTranslations } from '@repo/utils';
 import { mergeDeep } from 'remeda';
 import { LANGUAGE } from './global';
@@ -241,10 +239,3 @@ export const t = useTranslations({
   lang: LANGUAGE as keyof typeof ui,
   defaultLang: 'ja',
 });
-
-export const getMUITheme = () => {
-  return createTheme(
-    {},
-    LANGUAGE === 'en' ? enUS : LANGUAGE === 'zh' ? zhCN : LANGUAGE === 'es' ? esES : jaJP
-  );
-};

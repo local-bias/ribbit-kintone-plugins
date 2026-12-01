@@ -1,5 +1,5 @@
-import { BundledSidebar } from '@repo/kintone-react';
-import { useAtom } from 'jotai';
+import { silentConfigNotifier, ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { useSetAtom } from 'jotai';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -18,8 +18,7 @@ const SidebarLabel: FC<{ condition: PluginCondition; index: number }> = ({ condi
 };
 
 const Sidebar: FC = () => {
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
+  const setSelectedConditionId = useSetAtom(selectedConditionIdAtom);
 
   const label = useCallback(
     ({ condition, index }: { condition: PluginCondition; index: number }) => (
@@ -36,21 +35,15 @@ const Sidebar: FC = () => {
   );
 
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setConditions}
+    <ToastConfigSidebar
+      t={t}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={isPluginConditionMet}
       labelComponent={label}
-      onSelectedConditionChange={(condition) => setSelectedConditionId(condition?.id ?? null)}
-      selectedConditionId={selectedConditionId}
-      commonTab
+      notifier={silentConfigNotifier}
       onConditionDelete={handleConditionDelete}
-      context={{
-        onCopy: () => {},
-        onPaste: () => null,
-        onPasteValidation: (condition) => isPluginConditionMet(condition),
-        onPasteValidationError: () => {},
-      }}
     />
   );
 };

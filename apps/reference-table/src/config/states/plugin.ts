@@ -1,10 +1,5 @@
-import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
-import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
-import { toast } from '@repo/ui/web-components';
-import { saveAsJson } from '@repo/utils';
-import { atom, type WritableAtom } from 'jotai';
-import type { ChangeEvent, ReactNode } from 'react';
-import invariant from 'tiny-invariant';
+import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
+import { atom } from 'jotai';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import {
@@ -13,18 +8,17 @@ import {
   migrateConfig,
   restorePluginConfig,
 } from '@/lib/plugin';
-import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
 const { config: initialConfig } = restorePluginConfig();
 
-export const pluginConfigAtom = atom<PluginConfig>(initialConfig);
-
-export const handlePluginConfigResetAtom = atom(null, (_, set) => {
-  set(pluginConfigAtom, createConfig());
-  toast.success(t('common.config.toast.reset'));
-});
-
 export const {
+  pluginConfigAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
   pluginConditionsAtom,
   hasMultipleConditionsAtom,
   conditionsLengthAtom,
@@ -32,7 +26,12 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = usePluginAtoms(pluginConfigAtom, {
+} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig: () => initialConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
 });
 
@@ -57,12 +56,6 @@ export const aggregationDecimalDigitsAtom = getConditionPropertyAtom('aggregatio
 export const relatedFilterConditionsAtom = getConditionPropertyAtom('relatedFilterConditions');
 export const sortFieldCodeAtom = getConditionPropertyAtom('sortFieldCode');
 export const sortOrderAtom = getConditionPropertyAtom('sortOrder');
-
-const writableSelectedConditionIdAtom = selectedConditionIdAtom as WritableAtom<
-  string | null,
-  [string | null],
-  void
->;
 
 const updateFirstRelatedQueryCondition = (
   condition: PluginCondition,
@@ -142,70 +135,4 @@ export const handleRelatedSubtableChangeAtom = atom(null, (get, set, subtableCod
         : condition
     ),
   }));
-});
-
-export const handlePluginConditionDeleteAtom = atom(null, (get, set) => {
-  const selectedConditionId = get(selectedConditionIdAtom);
-  set(pluginConfigAtom, (prev) => ({
-    ...prev,
-    conditions: prev.conditions.filter((condition) => condition.id !== selectedConditionId),
-  }));
-  set(writableSelectedConditionIdAtom, null);
-  toast.success(t('common.config.toast.onConditionDelete'));
-});
-
-export const updatePluginConfig = atom(null, (get, set, _actionComponent?: ReactNode) => {
-  try {
-    set(handleLoadingStartAtom);
-    const pluginConfig = get(pluginConfigAtom);
-    storePluginConfig(pluginConfig, {
-      flatProperties: ['conditions'],
-      debug: true,
-    });
-    toast.success(t('common.config.toast.save'));
-  } finally {
-    set(handleLoadingEndAtom);
-  }
-});
-
-/**
- * jsonファイルを読み込み、プラグインの設定情報をインポートします
- */
-export const importPluginConfigAtom = atom(
-  null,
-  async (_, set, event: ChangeEvent<HTMLInputElement>) => {
-    try {
-      set(handleLoadingStartAtom);
-      const { files } = event.target;
-      invariant(files?.length, 'ファイルが見つかりませんでした');
-      const file = files[0];
-      invariant(file, 'ファイルが見つかりませんでした');
-      const fileEvent = await onFileLoad(file);
-      const text = (fileEvent.target?.result ?? '') as string;
-      set(pluginConfigAtom, migrateConfig(JSON.parse(text)));
-      toast.success(t('common.config.toast.import'));
-    } catch (error) {
-      toast.error(t('common.config.error.import'));
-      throw error;
-    } finally {
-      set(handleLoadingEndAtom);
-    }
-  }
-);
-
-/**
- * プラグインの設定情報をjsonファイルとしてエクスポートします
- */
-export const exportPluginConfigAtom = atom(null, (get, set) => {
-  try {
-    set(handleLoadingStartAtom);
-    const pluginConfig = get(pluginConfigAtom);
-    saveAsJson(pluginConfig, `${PLUGIN_NAME}-config.json`);
-    toast.success(t('common.config.toast.export'));
-  } catch (error) {
-    toast.error(t('common.config.error.export'));
-    throw error;
-  } finally {
-    set(handleLoadingEndAtom);
-  }
 });

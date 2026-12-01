@@ -1,31 +1,25 @@
-import { getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { getAppId } from '@lb-ribbit/kintone-xapp';
-import { selector } from 'recoil';
+import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { atom } from 'jotai';
 import { GUEST_SPACE_ID } from '@/lib/global';
 
-const PREFIX = 'kintone';
+export const appFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async () => {
+  const app = getAppId();
+  if (!app) {
+    return [];
+  }
+  const { properties } = await getFormFields({
+    app,
+    preview: true,
+    guestSpaceId: GUEST_SPACE_ID,
+    debug: process.env.NODE_ENV === 'development',
+  });
 
-export const appFieldsState = selector<kintoneAPI.FieldProperty[]>({
-  key: `${PREFIX}appFieldsState`,
-  get: async () => {
-    const app = getAppId()!;
-    const { properties } = await getFormFields({
-      app,
-      preview: true,
-      guestSpaceId: GUEST_SPACE_ID,
-      debug: process.env.NODE_ENV === 'development',
-    });
+  const values = Object.values(properties);
 
-    const values = Object.values(properties);
-
-    return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
-  },
+  return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
 });
 
-export const subtableFieldsState = selector<kintoneAPI.property.Subtable[]>({
-  key: `${PREFIX}subtableFieldsState`,
-  get: ({ get }) => {
-    const fields = get(appFieldsState);
-    return fields.filter((field) => field.type === 'SUBTABLE') as kintoneAPI.property.Subtable[];
-  },
+export const subtableFieldsAtom = atom<Promise<kintoneAPI.property.Subtable[]>>(async (get) => {
+  const fields = await get(appFieldsAtom);
+  return fields.filter((field) => field.type === 'SUBTABLE') as kintoneAPI.property.Subtable[];
 });

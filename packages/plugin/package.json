@@ -6,7 +6,8 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react/index.ts"
+    "./react": "./src/react/index.ts",
+    "./react/toast": "./src/react/toast.tsx"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
@@ -46,5 +47,10 @@
     "tiny-invariant": "^1.0.0",
     "jotai": ">=3.0.0",
     "@repo/kintone-react": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "notistack": {
+      "optional": true
+    }
   }
 }

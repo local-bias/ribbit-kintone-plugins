@@ -1,7 +1,7 @@
+import { commonUi, useTranslations } from '@repo/utils';
 import type { WebSearchTool } from 'openai/resources/responses/responses.mjs';
 import { mergeDeep } from 'remeda';
 import { LANGUAGE } from './global';
-import { commonUi, useTranslations } from './w-i18n';
 
 // Since the i18n structure is dynamic and types are inferred, we'll manually add the missing keys for now or rely on the fact that t() accepts string keys.
 // However, the previous tool call referenced t('factCheck.label') which suggests I need to add these keys to the `ui` object in this file.

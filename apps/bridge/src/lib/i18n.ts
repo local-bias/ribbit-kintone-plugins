@@ -1,6 +1,3 @@
-import { createTheme, type Theme } from '@mui/material';
-import { enUS, esES, jaJP, zhCN } from '@mui/material/locale';
-import { withShadowDomMuiThemeOptions } from '@repo/ui';
 import { LANGUAGE } from './global';
 
 export const ui = {
@@ -923,15 +920,3 @@ export function format(template: string, ...args: (string | number)[]): string {
     return arg === undefined ? match : String(arg);
   });
 }
-
-/**
- * @param portalContainer Shadow Root の中で描画するときのポータルの出力先。
- *   省略すると（Shadow Root の外で描画する画面）、これまでどおり document.body に出力する。
- */
-export const getMUITheme = (portalContainer?: HTMLElement): Theme => {
-  // Shadow Root 用の設定（px のフォントサイズ）は、1つ目の引数に入れないと反映されない
-  return createTheme(
-    withShadowDomMuiThemeOptions({}, portalContainer),
-    LANGUAGE === 'en' ? enUS : LANGUAGE === 'zh' ? zhCN : LANGUAGE === 'es' ? esES : jaJP
-  );
-};

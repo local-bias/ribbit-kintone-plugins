@@ -9,5 +9,14 @@ export const createConfig = (): kintone.plugin.Storage => ({
 });
 
 export function restorePluginConfig(): kintone.plugin.Storage {
-  return primitiveRestore(PLUGIN_ID) ?? createConfig();
+  const restored = primitiveRestore<Partial<kintone.plugin.Storage>>(PLUGIN_ID);
+  if (
+    !restored ||
+    !Array.isArray(restored.ignoreFields) ||
+    restored.ignoreFields.length === 0 ||
+    !restored.ignoreFields.every((field): field is string => typeof field === 'string')
+  ) {
+    return createConfig();
+  }
+  return { ignoreFields: restored.ignoreFields };
 }

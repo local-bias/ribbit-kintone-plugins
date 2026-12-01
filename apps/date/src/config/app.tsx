@@ -8,7 +8,6 @@ import {
 import { LoaderWithLabel } from '@repo/ui';
 import { SnackbarProvider } from 'notistack';
 import { type FC, Suspense } from 'react';
-import { RecoilRoot } from 'recoil';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { ThemeProvider } from '@/lib/components/theme-provider';
@@ -35,20 +34,18 @@ const Component: FC = () => {
 const Container: FC = () => (
   <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
     <ThemeProvider>
-      <RecoilRoot>
-        <PluginErrorBoundary>
-          <PluginConfigProvider config={config}>
-            <Notification />
-            <SnackbarProvider maxSnack={1}>
-              <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-                <PluginLayout>
-                  <Component />
-                </PluginLayout>
-              </Suspense>
-            </SnackbarProvider>
-          </PluginConfigProvider>
-        </PluginErrorBoundary>
-      </RecoilRoot>
+      <PluginErrorBoundary>
+        <PluginConfigProvider config={config}>
+          <Notification />
+          <SnackbarProvider maxSnack={1}>
+            <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
+              <PluginLayout>
+                <Component />
+              </PluginLayout>
+            </Suspense>
+          </SnackbarProvider>
+        </PluginConfigProvider>
+      </PluginErrorBoundary>
     </ThemeProvider>
     <iframe title='promotion' loading='lazy' src={URL_PROMOTION} className='border-0 w-full h-16' />
   </Suspense>
