@@ -1,5 +1,5 @@
 import { createStore, Provider } from 'jotai';
-import { type FC, useMemo } from 'react';
+import { type FC, useState } from 'react';
 
 import Input from './components/input';
 import Layout from './components/layout';
@@ -21,12 +21,12 @@ const TagsInitializer: FC<{ enabled: boolean }> = ({ enabled }) => {
 };
 
 const Component: FC<Props> = ({ condition, initialValue, width }) => {
-  const store = useMemo(() => {
+  const [store] = useState(() => {
     const s = createStore();
     s.set(pluginConditionAtom, condition);
     s.set(tagDataAtom, initialValue);
     return s;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const enableSuggestion = condition.enableSuggestion ?? false;
 

@@ -8,8 +8,8 @@ import {
   parseRecurrenceMeta,
   parseRRuleString,
   pluginWeekdayToRRuleWeekday,
+  type RecurrenceFormState,
   rruleWeekdayToPluginWeekday,
-  RecurrenceFormState,
   serializeRecurrenceMeta,
 } from './recurrence';
 
@@ -168,12 +168,20 @@ describe('buildRRuleString / parseRRuleString round-trip', () => {
 
 describe('parseRecurrenceMeta / serializeRecurrenceMeta', () => {
   it('round-trips a master meta', () => {
-    const meta = { kind: 'master' as const, rrule: 'RRULE:FREQ=WEEKLY', exceptions: ['2026-07-01T10:00:00'] };
+    const meta = {
+      kind: 'master' as const,
+      rrule: 'RRULE:FREQ=WEEKLY',
+      exceptions: ['2026-07-01T10:00:00'],
+    };
     expect(parseRecurrenceMeta(serializeRecurrenceMeta(meta))).toEqual(meta);
   });
 
   it('round-trips an override meta', () => {
-    const meta = { kind: 'override' as const, masterId: '42', originalStart: '2026-07-08T10:00:00' };
+    const meta = {
+      kind: 'override' as const,
+      masterId: '42',
+      originalStart: '2026-07-08T10:00:00',
+    };
     expect(parseRecurrenceMeta(serializeRecurrenceMeta(meta))).toEqual(meta);
   });
 
@@ -187,7 +195,11 @@ describe('parseRecurrenceMeta / serializeRecurrenceMeta', () => {
 
 describe('calendarDurationBetween', () => {
   it('computes the millisecond span between two calendar-space values', () => {
-    const duration = calendarDurationBetween('2026-07-08T10:00:00', '2026-07-08T12:30:00', 'Asia/Tokyo');
+    const duration = calendarDurationBetween(
+      '2026-07-08T10:00:00',
+      '2026-07-08T12:30:00',
+      'Asia/Tokyo'
+    );
     expect(duration).toEqual({ milliseconds: 2.5 * 60 * 60 * 1000 });
   });
 });

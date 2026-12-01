@@ -2,8 +2,8 @@ import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { type ResolvedTableColumnProps, resolvedEditorColumnsAtom } from '@/desktop/states/plugin';
 import type { TableRow } from '@/desktop/static';
 import { getRecordFromTableRow } from './cross-app';
-import { store } from './store';
 import { getRecordId } from './kintone';
+import { store } from './store';
 
 export type CurrentEditData = (ResolvedTableColumnProps & {
   field: kintoneAPI.Field | undefined;

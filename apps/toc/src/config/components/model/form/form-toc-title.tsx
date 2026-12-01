@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Skeleton, TextField } from '@mui/material';
 import { useAtom } from 'jotai';
-import { ChangeEventHandler, FC, FCX, memo, Suspense } from 'react';
+import { type ChangeEventHandler, type FC, type FCX, memo, Suspense } from 'react';
 import { tocTitleAtom } from '../../../states/plugin';
 
 const Component: FCX = ({ className }) => {

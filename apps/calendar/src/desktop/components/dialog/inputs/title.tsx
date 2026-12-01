@@ -1,7 +1,8 @@
-import { t } from '@/lib/i18n-plugin';
 import { TextField } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import React, { FC } from 'react';
+import type React from 'react';
+import type { FC } from 'react';
+import { t } from '@/lib/i18n-plugin';
 import { dialogEventTitleAtom } from '../../../states/dialog';
 
 const handleTitleChangeAtom = atom(

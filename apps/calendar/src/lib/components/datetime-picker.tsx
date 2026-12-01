@@ -1,6 +1,6 @@
 import { LocalizationProvider, DateTimePicker as MUIDateTimePicker } from '@mui/x-date-pickers';
 import { AdapterLuxon } from '@mui/x-date-pickers/AdapterLuxon';
-import { ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 
 type Props = Omit<ComponentProps<typeof MUIDateTimePicker>, 'renderInput' | 'mask'>;
 

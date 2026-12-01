@@ -1,6 +1,6 @@
-import { TextField, TextFieldProps } from '@mui/material';
+import { TextField, type TextFieldProps } from '@mui/material';
 import { type PrimitiveAtom, useAtom } from 'jotai';
-import { ChangeEventHandler, Suspense } from 'react';
+import { type ChangeEventHandler, Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
 interface Props extends Omit<TextFieldProps, 'value' | 'onChange' | 'type' | 'inputMode'> {

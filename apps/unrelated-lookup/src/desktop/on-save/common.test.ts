@@ -122,7 +122,9 @@ describe('applyError', () => {
 
     const subtable = event.record.テーブル as kintoneAPI.field.Subtable;
     expect((subtable.value[0]!.value.表内コピー先 as any).error).toBe('レコードが見つかりません');
-    expect(event.error).toBe('表内コピー先のルックアップを実行しましたが、レコードが見つかりません');
+    expect(event.error).toBe(
+      '表内コピー先のルックアップを実行しましたが、レコードが見つかりません'
+    );
   });
 
   test('フィールド情報の取得に失敗しても、例外を投げずにevent.errorへ原因を通知する', async () => {

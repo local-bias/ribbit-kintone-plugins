@@ -1,7 +1,7 @@
-import { handleSearchInputChangeAtom, searchInputAtom } from '@/desktop/states/calendar';
-import { t } from '@/lib/i18n-plugin';
 import { TextField } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { handleSearchInputChangeAtom, searchInputAtom } from '@/desktop/states/calendar';
+import { t } from '@/lib/i18n-plugin';
 
 export default function SidebarSearchInput() {
   const text = useAtomValue(searchInputAtom);

@@ -1,4 +1,10 @@
-import { CACHE_ENVELOPE_VERSION, type CacheEnvelope, createRecordCache, DEFAULT_CACHE_TTL_MS, hashString } from '@repo/idb-cache';
+import {
+  CACHE_ENVELOPE_VERSION,
+  type CacheEnvelope,
+  createRecordCache,
+  DEFAULT_CACHE_TTL_MS,
+  hashString,
+} from '@repo/idb-cache';
 import { PLUGIN_ID } from '@/lib/global';
 import { LOCAL_STORAGE_KEY } from '@/lib/static';
 import { idbStore, persistenceGuard } from './idb-store';
@@ -62,7 +68,10 @@ export const saveCacheEnvelope = async (params: {
   datasetKey: string;
   envelope: CacheEnvelope;
 }): Promise<void> =>
-  recordCache.saveCacheEnvelope({ key: buildCacheKey(params.datasetKey), envelope: params.envelope });
+  recordCache.saveCacheEnvelope({
+    key: buildCacheKey(params.datasetKey),
+    envelope: params.envelope,
+  });
 
 /** 自プラグイン分の期限切れ・破損キャッシュをアイドル時にまとめて削除する */
 export const scheduleExpiredCacheCleanup = (): void => recordCache.scheduleExpiredCacheCleanup();

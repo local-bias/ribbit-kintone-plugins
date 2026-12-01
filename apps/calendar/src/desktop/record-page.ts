@@ -9,8 +9,9 @@
  * ダイアログ内かどうかは、URLの判定用パラメータに加えてiframeの`name`でも判定する
  * (`isInlineEditFrame`を参照)。ページの再読み込みを伴う遷移の後もキャンセルを検知するため。
  */
-import { listener } from '@/lib/listener';
+
 import { getAppId } from '@konomi-app/kintone-utilities';
+import { listener } from '@/lib/listener';
 import {
   applyInlineCreateInitialValues,
   isInlineCreateFrame,
@@ -18,6 +19,7 @@ import {
   isInlineEditFrame,
   isInlineEditPage,
   isInlineViewFrame,
+  markInlineCreateSubmitting,
   postInlineCreateCancelled,
   postInlineCreateSubmitSuccess,
   postInlineEditCancelled,
@@ -66,6 +68,11 @@ if (isInlineEditFrame()) {
 
 if (isInlineCreateFrame()) {
   listener.add(['app.record.create.show'], (event) => applyInlineCreateInitialValues(event));
+
+  listener.add(['app.record.create.submit'], (event) => {
+    markInlineCreateSubmitting(event);
+    return event;
+  });
 
   listener.add(['app.record.create.submit.success'], (event) => {
     postInlineCreateSubmitSuccess(String(event.recordId));

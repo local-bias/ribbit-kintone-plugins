@@ -1,4 +1,4 @@
-import { FC, memo, useCallback, useState } from 'react';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import {
   Button,
   Dialog,
@@ -9,11 +9,11 @@ import {
   IconButton,
   Tooltip,
 } from '@mui/material';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useSetAtom } from 'jotai';
-import { storageAtom } from '../../../states/plugin';
-import { createConfig } from '@/lib/plugin';
 import { useSnackbar } from 'notistack';
+import { type FC, memo, useCallback, useState } from 'react';
+import { createConfig } from '@/lib/plugin';
+import { storageAtom } from '../../../states/plugin';
 
 const Component: FC = () => {
   const { enqueueSnackbar } = useSnackbar();

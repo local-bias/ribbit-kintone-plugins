@@ -71,7 +71,10 @@ describe('isBulkBridgeConditionMet', () => {
       isBulkBridgeConditionMet({ ...usableCondition, triggerEvents: [BULK_TRIGGER_EVENT] })
     ).toBe(true);
     expect(
-      isBulkBridgeConditionMet({ ...usableCondition, triggerEvents: ['create', BULK_TRIGGER_EVENT] })
+      isBulkBridgeConditionMet({
+        ...usableCondition,
+        triggerEvents: ['create', BULK_TRIGGER_EVENT],
+      })
     ).toBe(true);
   });
 
@@ -100,10 +103,7 @@ describe('getNewBinding', () => {
     ['fixed', { fixedValue: '' }],
     ['concat', { concatExpression: '' }],
     ['calc', { calcExpression: '' }],
-    [
-      'date_offset',
-      { dateOffsetSrcFieldCode: '', dateOffsetValue: 0, dateOffsetUnit: 'day' },
-    ],
+    ['date_offset', { dateOffsetSrcFieldCode: '', dateOffsetValue: 0, dateOffsetUnit: 'day' }],
   ] as const)('タイプ %s に応じた初期値を持つ', (type, expected) => {
     expect(getNewBinding(type)).toMatchObject({ type, ...expected });
   });

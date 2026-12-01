@@ -1,7 +1,7 @@
-import { getConditionLabelAtom } from '@/config/states/plugin';
 import { TextField } from '@mui/material';
 import { useAtom } from 'jotai';
-import { FC, useMemo } from 'react';
+import { type FC, useMemo } from 'react';
+import { getConditionLabelAtom } from '@/config/states/plugin';
 
 type Props = { index: number };
 

@@ -1,8 +1,8 @@
+import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { useAtom } from 'jotai';
 import { visibleViewsState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
 import { type CalendarViewType, VIEW_BUTTON_ORDER } from '@/schema/calendar';
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { useAtom } from 'jotai';
 
 const VIEW_LABEL_KEYS = {
   dayGridMonth: 'config.initialView.dayGridMonth',

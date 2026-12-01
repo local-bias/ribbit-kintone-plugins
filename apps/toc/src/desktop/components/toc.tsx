@@ -1,7 +1,7 @@
+import { useAtomValue } from 'jotai';
 import { onTocItemClick } from '@/desktop/actions';
 import { activeSpaceIdAtom } from '@/desktop/heading-observer';
 import { pluginConfigAtom } from '@/desktop/state';
-import { useAtomValue } from 'jotai';
 import { TOCContainer, TOCItem } from './toc-components';
 
 export default function TOC() {

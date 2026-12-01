@@ -1,13 +1,4 @@
 import {
-  RecurrenceEndCondition,
-  RecurrenceFormState,
-  RecurrenceFrequency,
-  RecurrenceMonthlyMode,
-} from '@/desktop/recurrence';
-import { WEEK_DAYS } from '@/lib/calendar';
-import { DatePicker } from '@/lib/components/date-picker';
-import { t } from '@/lib/i18n-plugin';
-import {
   Checkbox,
   FormControlLabel,
   FormGroup,
@@ -17,7 +8,16 @@ import {
   TextField,
 } from '@mui/material';
 import { DateTime } from 'luxon';
-import { FC } from 'react';
+import type { FC } from 'react';
+import type {
+  RecurrenceEndCondition,
+  RecurrenceFormState,
+  RecurrenceFrequency,
+  RecurrenceMonthlyMode,
+} from '@/desktop/recurrence';
+import { WEEK_DAYS } from '@/lib/calendar';
+import { DatePicker } from '@/lib/components/date-picker';
+import { t } from '@/lib/i18n-plugin';
 
 export const DEFAULT_RECURRENCE_FORM: RecurrenceFormState = {
   freq: 'WEEKLY',
@@ -27,17 +27,19 @@ export const DEFAULT_RECURRENCE_FORM: RecurrenceFormState = {
   end: { type: 'never' },
 };
 
-export type RecurrenceFormChange = (updater: (form: RecurrenceFormState) => RecurrenceFormState) => void;
+export type RecurrenceFormChange = (
+  updater: (form: RecurrenceFormState) => RecurrenceFormState
+) => void;
 
 /**
  * 繰り返し設定の入力フォーム本体。呼び出し側の状態管理(独自ダイアログのJotaiアトム、または
  * kintoneレコード追加・編集画面の`kintone.app.record.set`)に依存しないよう、`onChange`で
  * 更新を通知するだけの制御されたコンポーネントとして実装する。
  */
-export const RecurrenceFormInputs: FC<{ form: RecurrenceFormState; onChange: RecurrenceFormChange }> = ({
-  form,
-  onChange,
-}) => {
+export const RecurrenceFormInputs: FC<{
+  form: RecurrenceFormState;
+  onChange: RecurrenceFormChange;
+}> = ({ form, onChange }) => {
   return (
     <div className='rad:grid rad:gap-3 rad:pl-3 rad:border-l-2 rad:border-l-foreground/20'>
       <div className='rad:flex rad:items-center rad:gap-2'>
@@ -122,7 +124,10 @@ export const RecurrenceFormInputs: FC<{ form: RecurrenceFormState; onChange: Rec
               type === 'never'
                 ? { type: 'never' }
                 : type === 'onDate'
-                  ? { type: 'onDate', date: DateTime.now().plus({ months: 1 }).toFormat('yyyy-MM-dd') }
+                  ? {
+                      type: 'onDate',
+                      date: DateTime.now().plus({ months: 1 }).toFormat('yyyy-MM-dd'),
+                    }
                   : { type: 'afterCount', count: 10 },
           }));
         }}
@@ -143,7 +148,10 @@ export const RecurrenceFormInputs: FC<{ form: RecurrenceFormState; onChange: Rec
               value={DateTime.fromISO(form.end.date)}
               onChange={(date) => {
                 if (!(date instanceof DateTime)) return;
-                onChange((f) => ({ ...f, end: { type: 'onDate', date: date.toFormat('yyyy-MM-dd') } }));
+                onChange((f) => ({
+                  ...f,
+                  end: { type: 'onDate', date: date.toFormat('yyyy-MM-dd') },
+                }));
               }}
             />
           )}

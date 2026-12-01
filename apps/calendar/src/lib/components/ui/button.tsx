@@ -1,6 +1,6 @@
-import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -16,8 +16,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'rad:bg-primary rad:text-primary-foreground rad:shadow-sm rad:hover:bg-primary/90',
-        destructive:
-          'rad:bg-destructive rad:text-white rad:shadow-xs rad:hover:bg-destructive/90',
+        destructive: 'rad:bg-destructive rad:text-white rad:shadow-xs rad:hover:bg-destructive/90',
         outline:
           'rad:border rad:border-input rad:bg-background rad:shadow-xs rad:hover:bg-accent rad:hover:text-accent-foreground',
         secondary:

@@ -1,8 +1,8 @@
-import { isTimeSupportedAtom } from '@/desktop/states/plugin';
-import { t } from '@/lib/i18n-plugin';
 import { FormControlLabel, Switch } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { FC } from 'react';
+import type { FC } from 'react';
+import { isTimeSupportedAtom } from '@/desktop/states/plugin';
+import { t } from '@/lib/i18n-plugin';
 import { dialogAllDayAtom } from '../../../states/dialog';
 
 const handleAllDayChangeAtom = atom(null, async (_, set, __: unknown, checked: boolean) => {

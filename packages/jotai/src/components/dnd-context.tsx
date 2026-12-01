@@ -1,9 +1,10 @@
-import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove } from '@dnd-kit/sortable';
-import { WritableAtom } from 'jotai';
+import type { WritableAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
-import React, { useCallback } from 'react';
+import type React from 'react';
+import { useCallback } from 'react';
 
 type Props<T extends { id: string }> = {
   atom: WritableAtom<T[], [T[]], void>;

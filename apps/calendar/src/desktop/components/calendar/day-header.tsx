@@ -1,5 +1,5 @@
+import type { DayHeaderContentArg } from '@fullcalendar/core';
 import { calendarDateInputToDateTime, getLoginUserTimezone } from '@/desktop/date-conversion';
-import { DayHeaderContentArg } from '@fullcalendar/core';
 
 export default function DayHeader(props: DayHeaderContentArg) {
   // FullCalendar invokes dayHeaderContent renderers via its own internal (preact-based)

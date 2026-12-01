@@ -21,4 +21,5 @@ export const resolveUpdatedFieldCode = (params: {
 }): Promise<string | null> => updatedFieldCodeCache.resolveUpdatedFieldCode(params);
 
 /** 自プラグイン分の期限切れ・破損キャッシュをアイドル時にまとめて削除する */
-export const scheduleExpiredFormPropertiesCleanup = (): void => updatedFieldCodeCache.scheduleCleanup();
+export const scheduleExpiredFormPropertiesCleanup = (): void =>
+  updatedFieldCodeCache.scheduleCleanup();

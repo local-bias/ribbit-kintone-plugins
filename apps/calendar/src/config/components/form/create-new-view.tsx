@@ -1,13 +1,13 @@
+import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
+import { Button } from '@mui/material';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { enqueueSnackbar } from 'notistack';
+import type { FC } from 'react';
 import { allAppViewsAtom } from '@/config/states/kintone';
 import { loadingAtom, loadingCountAtom, viewIdState } from '@/config/states/plugin';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { VIEW_ROOT_ID } from '@/lib/static';
-import { getAppId, getViews, kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
-import { Button } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { enqueueSnackbar } from 'notistack';
-import { FC } from 'react';
 
 const handleCreateNewViewAtom = atom(null, async (get, set) => {
   try {

@@ -1,6 +1,6 @@
-import { FC, memo } from 'react';
-import { Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import { Button } from '@mui/material';
+import { type FC, memo } from 'react';
 
 type Props = Readonly<{ onClick: () => void }>;
 

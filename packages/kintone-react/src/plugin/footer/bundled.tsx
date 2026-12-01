@@ -1,11 +1,10 @@
-import { FC, useCallback, ChangeEventHandler } from 'react';
 import styled from '@emotion/styled';
-import { Button, CircularProgress } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-
-import { PluginConfigImportButton } from './import-button';
+import { Button, CircularProgress } from '@mui/material';
+import type { ChangeEventHandler, FC } from 'react';
 import { PluginConfigExportButton } from './export-button';
+import { PluginConfigImportButton } from './import-button';
 import { PluginConfigResetButton } from './reset-button';
 
 type ContainerProps = {
@@ -90,9 +89,13 @@ const StyledComponent = styled(Component)`
   }
 `;
 
+const defaultBackButtonClick = () => {
+  history.back();
+};
+
 const Container: FC<ContainerProps> = (props) => {
   const {
-    onBackButtonClick = useCallback(() => history.back(), []),
+    onBackButtonClick = defaultBackButtonClick,
     loading = false,
     onSaveButtonClick = () => null,
     onImportButtonClick,

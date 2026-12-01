@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import SidebarAssignees from './assignees';
 import Categories from './categories';
-import SidebarSearchInput from './search-input';
 import SidebarDatePicker from './date-picker';
+import SidebarSearchInput from './search-input';
 
 export default function SidebarContent() {
   return (

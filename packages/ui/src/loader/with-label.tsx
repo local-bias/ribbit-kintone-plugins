@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { FC } from 'react';
+import type { FC } from 'react';
 import { Loader } from './animation';
 
 type WithClassName<T> = T & { className?: string };

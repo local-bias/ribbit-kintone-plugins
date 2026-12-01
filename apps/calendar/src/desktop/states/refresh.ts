@@ -1,6 +1,6 @@
-import { GUEST_SPACE_ID } from '@/lib/global';
 import { getAppId, getRecord } from '@konomi-app/kintone-utilities';
 import { atom } from 'jotai';
+import { GUEST_SPACE_ID } from '@/lib/global';
 import { getCalendarEventFromKintoneRecord } from '../actions';
 import { calendarEventsAtom } from './calendar';
 import { appPropertiesAtom, pluginConditionAtom } from './kintone';

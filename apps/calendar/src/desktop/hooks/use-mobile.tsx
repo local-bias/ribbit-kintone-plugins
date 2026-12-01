@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { isMobile as isKintoneMobile } from '@konomi-app/kintone-utilities';
+import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 

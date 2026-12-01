@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 
 type Props = { size?: string | number } & ComponentProps<'div'>;
 

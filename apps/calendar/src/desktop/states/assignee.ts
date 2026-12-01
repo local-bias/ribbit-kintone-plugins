@@ -1,6 +1,6 @@
+import { atom } from 'jotai';
 import { type Assignee, buildAssigneeOptions, toggleAssigneeFilter } from '@/desktop/assignee';
 import { fetchUserIconUrls } from '@/desktop/user-icons';
-import { atom } from 'jotai';
 import { calendarEventsAtom } from './calendar';
 import { displayingAssigneesAtom } from './sidebar';
 

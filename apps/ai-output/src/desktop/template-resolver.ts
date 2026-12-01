@@ -64,8 +64,7 @@ export async function resolveExternalPlaceholders(
     fields: string[] | undefined;
   }> = [];
 
-  let match;
-  while ((match = pattern.exec(template)) !== null) {
+  for (const match of template.matchAll(pattern)) {
     matches.push({
       full: match[0],
       appId: match[1] ?? '',

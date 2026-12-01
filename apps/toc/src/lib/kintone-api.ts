@@ -1,4 +1,8 @@
-import { getFieldValueAsString, getFormFields, kintoneAPI } from '@konomi-app/kintone-utilities';
+import {
+  getFieldValueAsString,
+  getFormFields,
+  type kintoneAPI,
+} from '@konomi-app/kintone-utilities';
 import { getAppId } from '@lb-ribbit/kintone-xapp';
 
 /** kintoneアプリに初期状態で存在するフィールドタイプ */
@@ -149,7 +153,6 @@ export const flatLayout = (layout: kintoneAPI.Layout): kintoneAPI.LayoutField[] 
   for (const chunk of layout) {
     if (chunk.type === 'ROW') {
       results.push(...flatLayoutRow(chunk));
-      continue;
     } else if (chunk.type === 'GROUP') {
       results.push(...flatLayout(chunk.layout));
     } else if (chunk.type === 'SUBTABLE') {

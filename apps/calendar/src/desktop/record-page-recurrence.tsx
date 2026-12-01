@@ -1,18 +1,3 @@
-import { DEFAULT_RECURRENCE_FORM, RecurrenceFormInputs } from '@/desktop/components/recurrence-form';
-import { calendarDateInputToDateTime, getLoginUserTimezone } from '@/desktop/date-conversion';
-import { usesKintoneRecordScreen } from '@/desktop/inline-record';
-import {
-  buildRRuleString,
-  parseRecurrenceMeta,
-  parseRRuleString,
-  RecurrenceMeta,
-  RecurrenceFormState,
-  serializeRecurrenceMeta,
-} from '@/desktop/recurrence';
-import { listener } from '@/lib/listener';
-import { t } from '@/lib/i18n-plugin';
-import { restorePluginConfig } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
 import {
   getCurrentRecord,
   getMetaFieldId_UNSTABLE,
@@ -21,8 +6,26 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { FormControlLabel, Switch } from '@mui/material';
 import { DateTime } from 'luxon';
-import { FC, useState } from 'react';
+import { type FC, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  DEFAULT_RECURRENCE_FORM,
+  RecurrenceFormInputs,
+} from '@/desktop/components/recurrence-form';
+import { calendarDateInputToDateTime, getLoginUserTimezone } from '@/desktop/date-conversion';
+import { usesKintoneRecordScreen } from '@/desktop/inline-record';
+import {
+  buildRRuleString,
+  parseRecurrenceMeta,
+  parseRRuleString,
+  type RecurrenceFormState,
+  type RecurrenceMeta,
+  serializeRecurrenceMeta,
+} from '@/desktop/recurrence';
+import { t } from '@/lib/i18n-plugin';
+import { listener } from '@/lib/listener';
+import { restorePluginConfig } from '@/lib/plugin';
+import type { PluginCondition } from '@/schema/plugin-config';
 
 /**
  * 詳細編集・詳細表示モード(`editMode: 'detailed' | 'detailView'`)で繰り返し予定が有効な場合、レコード追加・編集画面上の
@@ -81,7 +84,11 @@ const getTargetConditions = (): PluginCondition[] => {
   const seen = new Set<string>();
   return config.conditions.filter((condition) => {
     const fieldCode = condition.calendarEvent.recurrenceField;
-    if (!usesKintoneRecordScreen(condition.editMode) || !condition.enablesRecurrence || !fieldCode) {
+    if (
+      !usesKintoneRecordScreen(condition.editMode) ||
+      !condition.enablesRecurrence ||
+      !fieldCode
+    ) {
       return false;
     }
     if (seen.has(fieldCode)) {
@@ -106,9 +113,15 @@ const buildRecurrenceFieldValue = (params: {
   // 設定タイムゾーンと異なる地域からアクセスした際に日付がずれる(dialog/inputs/recurrence.tsx
   // の`calendarDateInputToDateTime`と同じ理由)。
   const zone = getLoginUserTimezone();
-  const startDt = startValue ? calendarDateInputToDateTime(startValue, zone) : DateTime.now().setZone(zone);
+  const startDt = startValue
+    ? calendarDateInputToDateTime(startValue, zone)
+    : DateTime.now().setZone(zone);
   const exceptions = existing?.kind === 'master' ? existing.exceptions : [];
-  return serializeRecurrenceMeta({ kind: 'master', rrule: buildRRuleString(form, startDt), exceptions });
+  return serializeRecurrenceMeta({
+    kind: 'master',
+    rrule: buildRRuleString(form, startDt),
+    exceptions,
+  });
 };
 
 interface RecurrenceFieldEditorProps {
@@ -117,14 +130,20 @@ interface RecurrenceFieldEditorProps {
   initialMeta: RecurrenceMeta | null;
 }
 
-const RecurrenceFieldEditor: FC<RecurrenceFieldEditorProps> = ({ condition, fieldCode, initialMeta }) => {
+const RecurrenceFieldEditor: FC<RecurrenceFieldEditorProps> = ({
+  condition,
+  fieldCode,
+  initialMeta,
+}) => {
   const [form, setForm] = useState<RecurrenceFormState | null>(
     initialMeta?.kind === 'master' ? parseRRuleString(initialMeta.rrule) : null
   );
 
   if (initialMeta?.kind === 'override') {
     return (
-      <div className='rad:p-3 rad:text-sm rad:text-foreground/70'>{t('desktop.recurrenceField.overrideNotice')}</div>
+      <div className='rad:p-3 rad:text-sm rad:text-foreground/70'>
+        {t('desktop.recurrenceField.overrideNotice')}
+      </div>
     );
   }
 
@@ -293,7 +312,9 @@ listener.add(['app.record.create.submit', 'app.record.edit.submit'], (event) => 
     const field = event.record[fieldCode];
     if (!field) continue;
 
-    const startValue = event.record[condition.calendarEvent.startField]?.value as string | undefined;
+    const startValue = event.record[condition.calendarEvent.startField]?.value as
+      | string
+      | undefined;
     const existing = parseRecurrenceMeta(field.value as string | undefined);
     field.value = buildRecurrenceFieldValue({
       form: latestFormState.get(fieldCode) ?? null,

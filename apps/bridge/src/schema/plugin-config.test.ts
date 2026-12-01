@@ -36,21 +36,13 @@ const validCommon = {
 
 describe('BindingTypeEnum', () => {
   test('サポートする更新タイプを網羅している', () => {
-    expect(BindingTypeEnum.options).toEqual([
-      'field',
-      'fixed',
-      'concat',
-      'calc',
-      'date_offset',
-    ]);
+    expect(BindingTypeEnum.options).toEqual(['field', 'fixed', 'concat', 'calc', 'date_offset']);
   });
 });
 
 describe('BindingSchema', () => {
   test('タイプが未設定の紐づけ設定も受け付ける', () => {
-    expect(
-      BindingSchema.safeParse({ id: 'binding-1', dstFieldCode: 'name' }).success
-    ).toBe(true);
+    expect(BindingSchema.safeParse({ id: 'binding-1', dstFieldCode: 'name' }).success).toBe(true);
   });
 
   test('タイプ固有のフィールドを保持する', () => {
@@ -154,9 +146,9 @@ describe('AnyPluginConfigSchema', () => {
       bindings: [{ id: 'binding-1', srcFieldCode: 'a', dstFieldCode: 'b' }],
     };
 
-    expect(
-      AnyPluginConfigSchema.safeParse({ version: 1, conditions: [v1Condition] }).success
-    ).toBe(true);
+    expect(AnyPluginConfigSchema.safeParse({ version: 1, conditions: [v1Condition] }).success).toBe(
+      true
+    );
   });
 
   test('バージョン4の設定を検証できる', () => {

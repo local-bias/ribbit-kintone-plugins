@@ -1,5 +1,5 @@
-import { lookupDesktopEdition } from '#edition-desktop';
 import { getCurrentRecord } from '@konomi-app/kintone-utilities';
+import { lookupDesktopEdition } from '#edition-desktop';
 import { PLUGIN_ID } from '@/lib/global';
 import { store } from '@/lib/store';
 import { embeddingSingleMode } from '../embedding-lookup-button/single-mode';

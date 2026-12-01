@@ -1,9 +1,9 @@
-import { extractErrorMessage } from '@/lib/error';
-import { t } from '@/lib/i18n-plugin';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import type { SetStateAction } from 'react';
+import { extractErrorMessage } from '@/lib/error';
+import { t } from '@/lib/i18n-plugin';
 import {
   addNewRecord,
   getEventColors,
@@ -13,8 +13,8 @@ import {
 } from '../actions';
 import { calendarEventsAtom, type PluginCalendarEvent } from './calendar';
 import { notifyIfHiddenByFiltersAtom } from './filter-notice';
-import { refreshComputedValuesAtom } from './refresh';
 import { appPropertiesAtom, loadingAtom, pluginConditionAtom } from './kintone';
+import { refreshComputedValuesAtom } from './refresh';
 
 export const dialogShownAtom = atom<boolean>(false);
 

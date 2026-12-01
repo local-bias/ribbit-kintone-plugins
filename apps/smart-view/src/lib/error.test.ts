@@ -31,9 +31,9 @@ describe('getKintoneErrorMessage', () => {
 
 describe('joinKintoneErrorMessages', () => {
   test('メッセージを取り出せるエラーのみを改行で連結する', () => {
-    expect(joinKintoneErrorMessages([{ message: '1件目' }, { code: 'GAIA_IL42' }, new Error('2件目')])).toBe(
-      '1件目\n2件目'
-    );
+    expect(
+      joinKintoneErrorMessages([{ message: '1件目' }, { code: 'GAIA_IL42' }, new Error('2件目')])
+    ).toBe('1件目\n2件目');
   });
 
   test('メッセージが1件も取り出せない場合は不明なエラーとして扱う', () => {

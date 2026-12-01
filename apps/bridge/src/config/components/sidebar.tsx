@@ -8,24 +8,30 @@ import { getNewCondition } from '@/lib/plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
 import { kintoneAppsState } from '../states/kintone';
 
+function ConditionLabel({ condition, index }: { condition: PluginCondition; index: number }) {
+  const allApps = useAtomValue(kintoneAppsState);
+  const targetApp = allApps.find((app) => app.appId === condition.dstAppId);
+  return (
+    <div>
+      <div style={{ fontSize: '11px', lineHeight: '16px', color: '#9ca3af' }}>
+        {`${t('common.config.sidebar.tab.label')}${index + 1}`}
+      </div>
+      <div>
+        {targetApp?.name || condition.dstAppId || t('common.config.sidebar.tab.defaultLabel')}
+      </div>
+    </div>
+  );
+}
+
 function Sidebar() {
   const [conditions, setConditions] = useAtom(pluginConditionsAtom);
   const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
-    const { condition, index } = params;
-    const allApps = useAtomValue(kintoneAppsState);
-    const targetApp = allApps.find((app) => app.appId === condition.dstAppId);
-    return (
-      <div>
-        <div style={{ fontSize: '11px', lineHeight: '16px', color: '#9ca3af' }}>
-          {`${t('common.config.sidebar.tab.label')}${index + 1}`}
-        </div>
-        <div>
-          {targetApp?.name || condition.dstAppId || t('common.config.sidebar.tab.defaultLabel')}
-        </div>
-      </div>
-    );
-  }, []);
+  const label = useCallback(
+    (params: { condition: PluginCondition; index: number }) => (
+      <ConditionLabel condition={params.condition} index={params.index} />
+    ),
+    []
+  );
 
   const onSelectedConditionChange = (condition: PluginCondition | null) => {
     setSelectedConditionId(condition?.id ?? null);

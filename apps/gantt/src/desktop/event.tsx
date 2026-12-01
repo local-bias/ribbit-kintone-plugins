@@ -6,10 +6,10 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
 import { createRoot, type Root } from 'react-dom/client';
+import { ganttEdition } from '#edition';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { getGanttRecordFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
-import { ganttEdition } from '#edition';
 import GanttApp from './app';
 import {
   applyGanttInlineCreateInitialValues,

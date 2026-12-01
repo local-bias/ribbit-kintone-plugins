@@ -1,10 +1,10 @@
+import { useAtomValue, useSetAtom } from 'jotai';
+import { Suspense } from 'react';
 import { calendarEventCategoryAtom, pluginConditionAtom } from '@/desktop/states/kintone';
 import { displayingCategoriesAtom, toggleDisplayingCategoryAtom } from '@/desktop/states/sidebar';
 import { DEFAULT_COLORS } from '@/desktop/static';
 import { t } from '@/lib/i18n-plugin';
 import { cn } from '@/lib/utils';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { Suspense } from 'react';
 
 function LegendItems() {
   const categories = useAtomValue(calendarEventCategoryAtom);

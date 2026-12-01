@@ -1,7 +1,7 @@
 import SaveIcon from '@mui/icons-material/Save';
 import { Button, DialogActions } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { FC } from 'react';
+import type { FC } from 'react';
 import { handleDialogSubmitAtom } from '../../states/dialog';
 import { loadingAtom } from '../../states/kintone';
 

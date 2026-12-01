@@ -9,7 +9,6 @@ import {
 } from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
-import { SnackbarProvider } from 'notistack';
 import { Suspense } from 'react';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';
@@ -26,20 +25,18 @@ export default function App() {
           <PluginErrorBoundary>
             <PluginConfigProvider config={config}>
               <Notification />
-              <SnackbarProvider maxSnack={1}>
-                <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-                  <PluginLayout>
-                    <Sidebar />
-                    <PluginContent>
-                      <PluginErrorBoundary>
-                        <Form />
-                      </PluginErrorBoundary>
-                    </PluginContent>
-                    <PluginBanner url={URL_BANNER} />
-                    <Footer />
-                  </PluginLayout>
-                </Suspense>
-              </SnackbarProvider>
+              <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
+                <PluginLayout>
+                  <Sidebar />
+                  <PluginContent>
+                    <PluginErrorBoundary>
+                      <Form />
+                    </PluginErrorBoundary>
+                  </PluginContent>
+                  <PluginBanner url={URL_BANNER} />
+                  <Footer />
+                </PluginLayout>
+              </Suspense>
             </PluginConfigProvider>
           </PluginErrorBoundary>
         </ThemeProvider>

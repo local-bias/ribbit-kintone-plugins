@@ -1,5 +1,5 @@
-import { useAsync } from '../use-async';
 import { ErrorPlaceholder, LoadingPlaceholder, MessagePlaceholder } from '../placeholder';
+import { useAsync } from '../use-async';
 
 /** これを超えるテキストはプレビューせず、ダウンロードを促します */
 const MAX_TEXT_PREVIEW_BYTES = 2 * 1024 * 1024;

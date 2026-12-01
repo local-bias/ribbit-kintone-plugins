@@ -1,7 +1,7 @@
-import { lookupEdition } from '#edition';
 import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
 import { produce } from 'immer';
 import { nanoid } from 'nanoid';
+import { lookupEdition } from '#edition';
 import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 import { LatestPluginConditionSchema } from '@/schema/plugin-config';
 import { PLUGIN_ID } from './global';

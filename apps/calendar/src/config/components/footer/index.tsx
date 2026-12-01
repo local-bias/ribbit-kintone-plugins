@@ -6,7 +6,7 @@ import { PluginFooter } from '@repo/kintone-react';
 import { produce } from 'immer';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
-import { FC, useCallback } from 'react';
+import { type FC, useCallback } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { VIEW_ROOT_ID } from '@/lib/static';

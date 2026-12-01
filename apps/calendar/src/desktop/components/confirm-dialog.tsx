@@ -1,7 +1,7 @@
-import { t } from '@/lib/i18n-plugin';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useRef } from 'react';
+import { t } from '@/lib/i18n-plugin';
 import { answerConfirmAtom, confirmStateAtom } from '../states/confirm';
 
 export default function ConfirmDialog() {

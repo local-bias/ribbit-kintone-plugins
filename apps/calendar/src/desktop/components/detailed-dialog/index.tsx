@@ -1,3 +1,5 @@
+import { useAtomValue, useSetAtom } from 'jotai';
+import type { FC } from 'react';
 import { useIsMobile } from '@/desktop/hooks/use-mobile';
 import { INLINE_FRAME_NAME, INLINE_MESSAGE } from '@/desktop/inline-record';
 import {
@@ -7,8 +9,6 @@ import {
   handleDetailedDialogMessageAtom,
 } from '@/desktop/states/detailed-dialog';
 import { t } from '@/lib/i18n-plugin';
-import { useAtomValue, useSetAtom } from 'jotai';
-import type { FC } from 'react';
 import { IframeDialog, type InlineDialogMessage } from './iframe-dialog';
 
 /** 受信したらダイアログを閉じるメッセージ */

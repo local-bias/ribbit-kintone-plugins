@@ -2,13 +2,12 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IconButton, Tooltip } from '@mui/material';
 import { useAtom, useAtomValue } from 'jotai';
-import { FC, memo } from 'react';
+import { type FC, memo } from 'react';
+import { DEFAULT_COLOR } from '@/lib/static';
+import { conditionsAtom, conditionsLengthAtom } from '../../../../states/plugin';
 import ColorForm from './color';
 import LabelForm from './label';
 import SpaceSelect from './space-select';
-
-import { DEFAULT_COLOR } from '@/lib/static';
-import { conditionsAtom, conditionsLengthAtom } from '../../../../states/plugin';
 
 const Component: FC = () => {
   const length = useAtomValue(conditionsLengthAtom);

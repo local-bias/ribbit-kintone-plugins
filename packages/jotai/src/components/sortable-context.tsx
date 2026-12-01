@@ -1,6 +1,6 @@
 import { SortableContext } from '@dnd-kit/sortable';
-import { Atom, useAtomValue } from 'jotai';
-import { PropsWithChildren } from 'react';
+import { type Atom, useAtomValue } from 'jotai';
+import type { PropsWithChildren } from 'react';
 
 type Props<T extends { id: string }> = {
   atom: Atom<T[]>;

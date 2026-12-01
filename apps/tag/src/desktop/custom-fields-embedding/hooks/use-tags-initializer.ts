@@ -1,5 +1,5 @@
 import { getAllRecords, getAppId } from '@konomi-app/kintone-utilities';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue, useStore } from 'jotai';
 import { useEffect } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { TAG_CACHE_STORAGE_KEY } from '@/lib/static';
@@ -16,9 +16,8 @@ import { allTagsAtom, cachedTagsAtom, cacheIdAtom, pluginConditionAtom } from '.
  * @param enabled サジェスト機能が有効かどうか。無効の場合は何もしない
  */
 export function useTagsInitializer(enabled: boolean): void {
+  const store = useStore();
   const condition = useAtomValue(pluginConditionAtom);
-  const [allTags, setAllTags] = useAtom(allTagsAtom);
-  const cachedTags = useAtomValue(cachedTagsAtom);
   const cacheId = useAtomValue(cacheIdAtom);
 
   useEffect(() => {
@@ -34,11 +33,14 @@ export function useTagsInitializer(enabled: boolean): void {
       return;
     }
 
+    const cachedTags = store.get(cachedTagsAtom);
+    const allTags = store.get(allTagsAtom);
+
     // キャッシュが存在する場合は先に表示
     if (cachedTags.length > 0 && allTags.length === 0) {
       process.env.NODE_ENV === 'development' &&
         console.info('[tag] キャッシュが存在するため、キャッシュを利用します', cachedTags);
-      setAllTags(cachedTags);
+      store.set(allTagsAtom, cachedTags);
     }
 
     // 非同期で最新のタグ一覧を取得
@@ -61,7 +63,7 @@ export function useTagsInitializer(enabled: boolean): void {
             return;
           }
           const tags = extractTagsFromRecords(records, targetField);
-          setAllTags(tags);
+          store.set(allTagsAtom, tags);
         },
       });
 
@@ -70,7 +72,7 @@ export function useTagsInitializer(enabled: boolean): void {
       process.env.NODE_ENV === 'development' &&
         console.log('[tag] 最新のタグを取得しました', { count: tags.length, tags });
 
-      setAllTags(tags);
+      store.set(allTagsAtom, tags);
 
       // ローカルストレージにキャッシュ保存
       const localStorageItem = localStorage.getItem(TAG_CACHE_STORAGE_KEY) || '{}';
@@ -83,7 +85,7 @@ export function useTagsInitializer(enabled: boolean): void {
 
       process.env.NODE_ENV === 'development' && console.info('[tag] キャッシュを更新しました');
     })();
-  }, [enabled, condition, cacheId]);
+  }, [enabled, condition, cacheId, store]);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
-import { Atom, useAtomValue } from 'jotai';
-import { ForwardedRef, forwardRef, HTMLAttributes } from 'react';
+import { type Atom, useAtomValue } from 'jotai';
+import { type ForwardedRef, forwardRef, type HTMLAttributes } from 'react';
 
 export interface JotaiTogglePanelProps<T> extends HTMLAttributes<HTMLDivElement> {
   atom: Atom<T>;

@@ -1,6 +1,6 @@
-import { Tabs, TabsProps } from '@mui/material';
-import { FC, PropsWithChildren } from 'react';
 import styled from '@emotion/styled';
+import { Tabs, type TabsProps } from '@mui/material';
+import type { FC, PropsWithChildren } from 'react';
 
 type Props = TabsProps & { className?: string; tabIndex: number };
 

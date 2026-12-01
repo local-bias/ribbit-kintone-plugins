@@ -1,6 +1,6 @@
-import { ChangeEventHandler, FC, memo } from 'react';
-import { IconButton, Tooltip } from '@mui/material';
 import UploadIcon from '@mui/icons-material/Upload';
+import { IconButton, Tooltip } from '@mui/material';
+import { type ChangeEventHandler, type FC, memo } from 'react';
 
 type Props = { onImportButtonClick: ChangeEventHandler<HTMLInputElement>; loading: boolean };
 

@@ -110,7 +110,7 @@ interface UnwrapResult {
 function unwrapType(zodType: ZodFieldLike): UnwrapResult {
   let inner = zodType;
   let required = true;
-  let defaultValue: unknown = undefined;
+  let defaultValue: unknown;
   let description = zodType.description ?? '';
 
   // eslint-disable-next-line no-constant-condition

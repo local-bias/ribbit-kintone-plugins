@@ -17,9 +17,12 @@ function ColorPickerContent({
   const query = useAtomValue(atom);
 
   const onChange: ChangeEventHandler<HTMLInputElement> = useAtomCallback(
-    useCallback((_, set, event) => {
-      set(atom, event.target.value);
-    }, [])
+    useCallback(
+      (_, set, event) => {
+        set(atom, event.target.value);
+      },
+      [atom]
+    )
   );
 
   return (

@@ -1,4 +1,4 @@
-import { DateInput } from '@fullcalendar/core';
+import type { DateInput } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
 
 export type CalendarFieldType = 'DATE' | 'DATETIME';
@@ -69,7 +69,8 @@ export const kintoneRecordDatesToCalendar = (params: {
 }): { start: string | undefined; end: string | undefined } => {
   const { startValue, endValue, allDay, zone } = params;
 
-  const parse = (value: string | undefined) => (value ? DateTime.fromISO(value, { zone }) : undefined);
+  const parse = (value: string | undefined) =>
+    value ? DateTime.fromISO(value, { zone }) : undefined;
 
   const startDt = parse(startValue);
   const endDt = parse(endValue);
@@ -118,7 +119,10 @@ export const calendarRangeToAllDay = (params: {
   return {
     start: startDt ? dateTimeToCalendarValue(startDt.startOf('day'), true) : undefined,
     end: endDt
-      ? dateTimeToCalendarValue(calendarAllDayEndToInclusive(endDt, startDt).plus({ days: 1 }), true)
+      ? dateTimeToCalendarValue(
+          calendarAllDayEndToInclusive(endDt, startDt).plus({ days: 1 }),
+          true
+        )
       : undefined,
   };
 };
@@ -142,7 +146,10 @@ export const calendarEventDatesToKintone = (params: {
   const rawEndDt = end ? calendarDateInputToDateTime(end, zone) : undefined;
   const endDt = allDay && rawEndDt ? calendarAllDayEndToInclusive(rawEndDt, startDt) : rawEndDt;
 
-  const format = (dt: DateTime | undefined, fieldType: CalendarFieldType | undefined): string | null => {
+  const format = (
+    dt: DateTime | undefined,
+    fieldType: CalendarFieldType | undefined
+  ): string | null => {
     if (!dt || !fieldType) return null;
     if (fieldType === 'DATE') {
       return dt.toFormat(DATE_FORMAT);

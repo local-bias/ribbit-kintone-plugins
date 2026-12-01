@@ -1,9 +1,13 @@
+import { Divider, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem } from '@mui/material';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { Check, Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { Suspense } from 'react';
 import { getRecordDetailUrl } from '@/desktop/record-url';
 import { calendarEventsAtom } from '@/desktop/states/calendar';
 import {
   closeEventContextMenuAtom,
-  eventContextMenuAtom,
   type EventContextMenuState,
+  eventContextMenuAtom,
 } from '@/desktop/states/context-menu';
 import {
   changeEventCategoryAtom,
@@ -18,10 +22,6 @@ import {
 } from '@/desktop/states/kintone';
 import { DEFAULT_COLORS } from '@/desktop/static';
 import { t } from '@/lib/i18n-plugin';
-import { Divider, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem } from '@mui/material';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { Check, Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react';
-import { Suspense } from 'react';
 
 const ICON_CLASS = 'rad:w-4 rad:h-4';
 

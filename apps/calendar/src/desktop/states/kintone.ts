@@ -1,11 +1,11 @@
-import { GUEST_SPACE_ID } from '@/lib/global';
-import { isBackgroundEventAvailable } from '@/desktop/event-field-values';
-import { PREDEFINED_FIELDS } from '@/lib/kintone-rest-api';
-import { getSortedOptions } from '@/lib/utils';
-import type { PluginCondition } from '@/schema/plugin-config';
 import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
+import { isBackgroundEventAvailable } from '@/desktop/event-field-values';
+import { GUEST_SPACE_ID } from '@/lib/global';
+import { PREDEFINED_FIELDS } from '@/lib/kintone-rest-api';
+import { getSortedOptions } from '@/lib/utils';
+import type { PluginCondition } from '@/schema/plugin-config';
 
 export const pluginConditionAtom = atom<PluginCondition | null>(null);
 

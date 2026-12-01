@@ -1,3 +1,6 @@
+import { MenuItem, Skeleton, TextField } from '@mui/material';
+import { useAtom, useAtomValue } from 'jotai';
+import { Suspense } from 'react';
 import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { backgroundEventOptionsAtom, checkboxFieldsAtom } from '@/config/states/kintone';
 import {
@@ -6,9 +9,6 @@ import {
   enablesBackgroundEventState,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-import { MenuItem, Skeleton, TextField } from '@mui/material';
-import { useAtom, useAtomValue } from 'jotai';
-import { Suspense } from 'react';
 
 function BackgroundEventOptionForm() {
   const [option, setOption] = useAtom(backgroundEventOptionState);

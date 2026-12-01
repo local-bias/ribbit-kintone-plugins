@@ -1,8 +1,8 @@
-import { t } from '@/lib/i18n-plugin';
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import { Atom, useAtomValue } from 'jotai';
-import { ComponentProps, FC, Suspense, useCallback } from 'react';
+import { type Atom, useAtomValue } from 'jotai';
+import { type ComponentProps, type FC, Suspense, useCallback } from 'react';
+import { t } from '@/lib/i18n-plugin';
 
 type ContainerProps = {
   fieldPropertiesAtom: Atom<Promise<kintoneAPI.FieldProperty[]>>;

@@ -1,4 +1,4 @@
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 
 /** kintoneアプリに初期状態で存在するフィールドタイプ */
 export const PREDEFINED_FIELDS: kintoneAPI.FieldPropertyType[] = [

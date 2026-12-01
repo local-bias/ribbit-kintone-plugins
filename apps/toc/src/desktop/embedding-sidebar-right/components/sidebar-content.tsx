@@ -1,8 +1,8 @@
-import TOC from '@/desktop/components/toc';
-import TOCTitle from '@/desktop/components/toc-title';
-import { SidebarContentWrapper } from '@/desktop/components/toc-components';
-import { sidebarSelectedAtom } from '@/desktop/state';
 import { useAtomValue } from 'jotai';
+import TOC from '@/desktop/components/toc';
+import { SidebarContentWrapper } from '@/desktop/components/toc-components';
+import TOCTitle from '@/desktop/components/toc-title';
+import { sidebarSelectedAtom } from '@/desktop/state';
 
 export default function SidebarContent() {
   const selected = useAtomValue(sidebarSelectedAtom);

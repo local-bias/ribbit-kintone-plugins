@@ -1,3 +1,5 @@
+import type { DatesSetArg } from '@fullcalendar/core';
+import { atom } from 'jotai';
 import {
   buildVisibleRange,
   type CalendarVisibleRange,
@@ -7,8 +9,6 @@ import {
 } from '@/desktop/calendar-focus';
 import { getLoginUserTimezone } from '@/desktop/date-conversion';
 import { VIEW_ROOT_ID } from '@/lib/static';
-import type { DatesSetArg } from '@fullcalendar/core';
-import { atom } from 'jotai';
 import { fullcalendarApiAtom } from './calendar';
 
 /**

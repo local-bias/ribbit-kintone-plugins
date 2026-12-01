@@ -1,7 +1,7 @@
 import { PluginConfigExportButton } from '@repo/kintone-react';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
-import { FC, memo } from 'react';
+import { type FC, memo } from 'react';
 import { t } from '@/lib/i18n-plugin';
 import { PLUGIN_NAME } from '@/lib/static';
 import { loadingAtom, loadingCountAtom, pluginConfigAtom } from '../../states/plugin';

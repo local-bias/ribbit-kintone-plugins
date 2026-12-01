@@ -25,7 +25,7 @@ export function useAsync<T>(factory: () => Promise<T>, deps: unknown[]): AsyncSt
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: 呼び出し元から渡される依存配列をそのまま適用する汎用フックのため
   }, deps);
 
   return state;

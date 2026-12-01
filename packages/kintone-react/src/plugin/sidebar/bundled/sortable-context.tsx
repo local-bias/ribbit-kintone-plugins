@@ -1,6 +1,6 @@
 import { SortableContext } from '@dnd-kit/sortable';
-import { PropsWithChildren } from 'react';
-import { PluginConditionBase, SidebarProps } from '.';
+import type { PropsWithChildren } from 'react';
+import type { PluginConditionBase, SidebarProps } from '.';
 
 const SidebarSortableContext = <T extends PluginConditionBase>(
   props: PropsWithChildren<Pick<SidebarProps<T>, 'conditions'>>

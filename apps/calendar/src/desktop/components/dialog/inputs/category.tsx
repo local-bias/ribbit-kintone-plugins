@@ -1,8 +1,9 @@
-import { t } from '@/lib/i18n-plugin';
 import { MenuItem, TextField } from '@mui/material';
 import { produce } from 'immer';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import React, { FC, memo } from 'react';
+import type React from 'react';
+import { type FC, memo } from 'react';
+import { t } from '@/lib/i18n-plugin';
 import { getEventColors } from '../../../actions';
 import { dialogPropsAtom } from '../../../states/dialog';
 import {
@@ -39,7 +40,7 @@ const handleCategoryChangeAtom = atom(
   }
 );
 
-const Component: FC<{ category?: string; categories: string[]; }> = memo(
+const Component: FC<{ category?: string; categories: string[] }> = memo(
   ({ category, categories }) => {
     const condition = useAtomValue(pluginConditionAtom);
     const colors = condition?.colors ?? DEFAULT_COLORS;

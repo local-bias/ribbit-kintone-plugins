@@ -402,7 +402,7 @@ export class DialogController {
    * 既に通過して保存されていた結果も破棄する。
    */
   skipStep(key: string): void {
-    if (this.#wizard && Object.prototype.hasOwnProperty.call(this.#wizard.results, key)) {
+    if (this.#wizard && Object.hasOwn(this.#wizard.results, key)) {
       const { [key]: _omitted, ...rest } = this.#wizard.results;
       this.#wizard = { ...this.#wizard, results: rest };
     }

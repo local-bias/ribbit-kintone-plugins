@@ -1,13 +1,13 @@
+import type { DateInput, DurationInput } from '@fullcalendar/core';
+import { DateTime } from 'luxon';
+import { type ByWeekday, type Frequency, type Options, RRule } from 'rrule';
+import { z } from 'zod';
 import {
   calendarDateInputToDateTime,
   calendarValueToUtcCoercedDate,
   DATE_FORMAT,
   dateTimeToUtcCoercedDate,
 } from '@/desktop/date-conversion';
-import { DateInput, DurationInput } from '@fullcalendar/core';
-import { DateTime } from 'luxon';
-import { ByWeekday, Frequency, Options, RRule } from 'rrule';
-import { z } from 'zod';
 
 // ---------------------------------------------------------------------------
 // Stored JSON shape (one kintone text field holds this per record)
@@ -66,7 +66,8 @@ export const serializeRecurrenceMeta = (meta: RecurrenceMeta): string => JSON.st
 // functions — never compare/assign the raw numbers directly.
 // ---------------------------------------------------------------------------
 
-export const pluginWeekdayToRRuleWeekday = (pluginWeekday: number): number => (pluginWeekday + 6) % 7;
+export const pluginWeekdayToRRuleWeekday = (pluginWeekday: number): number =>
+  (pluginWeekday + 6) % 7;
 export const rruleWeekdayToPluginWeekday = (rruleWeekday: number): number => (rruleWeekday + 1) % 7;
 
 /** Luxon's `DateTime#weekday` is ISO (Monday=1..Sunday=7); `% 7` maps it onto this plugin's
@@ -122,7 +123,8 @@ export const buildRRuleString = (form: RecurrenceFormState, startDt: DateTime): 
   };
 
   if (form.freq === 'WEEKLY') {
-    const pluginWeekdays = form.byweekday.length > 0 ? form.byweekday : [pluginWeekdayFromDateTime(startDt)];
+    const pluginWeekdays =
+      form.byweekday.length > 0 ? form.byweekday : [pluginWeekdayFromDateTime(startDt)];
     options.byweekday = pluginWeekdays.map(pluginWeekdayToRRuleWeekday);
   } else if (form.freq === 'MONTHLY') {
     if (form.monthlyMode === 'weekdayOfMonth') {
@@ -142,7 +144,9 @@ export const buildRRuleString = (form: RecurrenceFormState, startDt: DateTime): 
   } else if (form.end.type === 'onDate') {
     // Inclusive: stop only after the end of that calendar day, so an occurrence landing on
     // this day still counts.
-    const untilDt = DateTime.fromISO(form.end.date, { zone: startDt.zoneName ?? undefined }).endOf('day');
+    const untilDt = DateTime.fromISO(form.end.date, { zone: startDt.zoneName ?? undefined }).endOf(
+      'day'
+    );
     options.until = dateTimeToUtcCoercedDate(untilDt);
   }
 
@@ -207,7 +211,10 @@ export const parseRRuleString = (rrule: string): RecurrenceFormState => {
     count != null
       ? { type: 'afterCount', count }
       : until != null
-        ? { type: 'onDate', date: DateTime.fromJSDate(until, { zone: 'utc' }).toFormat(DATE_FORMAT) }
+        ? {
+            type: 'onDate',
+            date: DateTime.fromJSDate(until, { zone: 'utc' }).toFormat(DATE_FORMAT),
+          }
         : { type: 'never' };
 
   const monthlyMode: RecurrenceMonthlyMode =
@@ -227,7 +234,11 @@ export const parseRRuleString = (rrule: string): RecurrenceFormState => {
 // ---------------------------------------------------------------------------
 
 /** Length of one occurrence, as a FullCalendar `DurationInput`. */
-export const calendarDurationBetween = (start: DateInput, end: DateInput, zone: string): DurationInput => {
+export const calendarDurationBetween = (
+  start: DateInput,
+  end: DateInput,
+  zone: string
+): DurationInput => {
   const startDt = calendarDateInputToDateTime(start, zone);
   const endDt = calendarDateInputToDateTime(end, zone);
   return { milliseconds: endDt.diff(startDt).as('milliseconds') };
@@ -288,7 +299,9 @@ export const applyRecurrenceMetaToEventInput = (params: {
   // parser (not DateEnv.createMarkerMeta), which only accepts strings — a raw `Date` object
   // silently fails to parse (returns null) and crashes later property access. `toISOString()`
   // keeps the same UTC-coerced wall-clock numbers, just as a string instead of a Date.
-  const exdate = meta.exceptions.map((iso) => calendarValueToUtcCoercedDate(iso, zone).toISOString());
+  const exdate = meta.exceptions.map((iso) =>
+    calendarValueToUtcCoercedDate(iso, zone).toISOString()
+  );
 
   return {
     rrule: fullRule.toString(),

@@ -1,9 +1,9 @@
+import { getFormLayout, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { getAppId } from '@lb-ribbit/kintone-xapp';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
-import { flatLayout, getUserDefinedFields } from '@/lib/kintone-api';
-import { getFormLayout, kintoneAPI } from '@konomi-app/kintone-utilities';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { getAppId } from '@lb-ribbit/kintone-xapp';
+import { flatLayout, getUserDefinedFields } from '@/lib/kintone-api';
 
 export const appFieldsAtom = atom(async () => {
   const properties = await getUserDefinedFields({ preview: true, guestSpaceId: GUEST_SPACE_ID });

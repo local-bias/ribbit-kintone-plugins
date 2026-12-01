@@ -1,13 +1,4 @@
 import {
-  handleDeleteSeriesAtom,
-  handleDeleteSingleOccurrenceAtom,
-  handleEditSeriesAtom,
-  handleEditSingleOccurrenceAtom,
-  handleOccurrenceScopeCloseAtom,
-  occurrenceScopeDialogShownAtom,
-} from '@/desktop/states/recurrence';
-import { t } from '@/lib/i18n-plugin';
-import {
   Dialog,
   DialogTitle,
   Divider,
@@ -18,7 +9,16 @@ import {
 } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
-import { FC } from 'react';
+import type { FC } from 'react';
+import {
+  handleDeleteSeriesAtom,
+  handleDeleteSingleOccurrenceAtom,
+  handleEditSeriesAtom,
+  handleEditSingleOccurrenceAtom,
+  handleOccurrenceScopeCloseAtom,
+  occurrenceScopeDialogShownAtom,
+} from '@/desktop/states/recurrence';
+import { t } from '@/lib/i18n-plugin';
 
 const Component: FC = () => {
   const open = useAtomValue(occurrenceScopeDialogShownAtom);

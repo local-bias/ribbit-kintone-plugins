@@ -1,7 +1,7 @@
-import { daysOfWeekAtom } from '@/config/states/plugin';
-import { WEEK_DAYS } from '@/lib/calendar';
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { daysOfWeekAtom } from '@/config/states/plugin';
+import { WEEK_DAYS } from '@/lib/calendar';
 
 const handleDaysOfWeekChange = atom(
   null,

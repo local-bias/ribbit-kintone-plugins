@@ -1,10 +1,10 @@
+import { MenuItem, TextField } from '@mui/material';
+import { useAtom } from 'jotai';
 import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { sortableFieldsAtom } from '@/config/states/kintone';
 import { calendarSortState, sortOrderState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
 import { type EventSortOrder, EventSortOrderSchema } from '@/schema/plugin-config';
-import { MenuItem, TextField } from '@mui/material';
-import { useAtom } from 'jotai';
 
 const SORT_ORDER_LABEL_KEYS = {
   asc: 'config.form.sortOrder.asc',

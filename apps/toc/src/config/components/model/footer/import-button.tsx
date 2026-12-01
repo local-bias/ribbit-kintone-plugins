@@ -1,7 +1,7 @@
 import { PluginConfigImportButton } from '@repo/kintone-react';
 import { useSetAtom } from 'jotai';
 import { useSnackbar } from 'notistack';
-import { ChangeEventHandler, FC, memo, useCallback } from 'react';
+import { type ChangeEventHandler, type FC, memo, useCallback } from 'react';
 import { storageAtom } from '../../../states/plugin';
 
 const onFileLoad = (file: File | Blob, encoding = 'UTF-8') => {

@@ -347,9 +347,6 @@ importers:
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
-      notistack:
-        specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       openai:
         specifier: ^6.17.0
         version: 6.49.0(ws@8.23.1)(zod@4.6.7)
@@ -1536,9 +1533,6 @@ importers:
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
-      notistack:
-        specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2635,9 +2629,6 @@ importers:
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
-      notistack:
-        specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -3463,9 +3454,6 @@ importers:
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
-      notistack:
-        specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -5266,9 +5254,6 @@ importers:
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
-      notistack:
-        specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -5933,10 +5918,10 @@ importers:
       '@konomi-app/ketch':
         specifier: 'catalog:'
         version: 0.4.0
-    devDependencies:
       '@repo/constants':
         specifier: workspace:*
         version: link:../constants
+    devDependencies:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config

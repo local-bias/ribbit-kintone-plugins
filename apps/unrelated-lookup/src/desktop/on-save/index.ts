@@ -1,5 +1,5 @@
-import { lookupDesktopEdition } from '#edition-desktop';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { lookupDesktopEdition } from '#edition-desktop';
 import { manager } from '@/lib/event-manager';
 import { store } from '@/lib/store';
 import type { PluginCondition } from '@/schema/plugin-config';

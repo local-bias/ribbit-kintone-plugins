@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { FCX } from 'react';
+import type { FCX } from 'react';
 import HeadingsForm from './form-headings';
 import MaxWidthForm from './form-max-width';
 import TocTitleForm from './form-toc-title';

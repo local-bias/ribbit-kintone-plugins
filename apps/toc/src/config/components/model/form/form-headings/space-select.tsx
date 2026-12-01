@@ -1,8 +1,8 @@
-import { appSpacesAtom } from '@/config/states/kintone';
-import { getConditionSpaceIdAtom } from '@/config/states/plugin';
 import { Autocomplete, Skeleton, TextField } from '@mui/material';
 import { useAtom, useAtomValue } from 'jotai';
-import { FC, Suspense, useMemo } from 'react';
+import { type FC, Suspense, useMemo } from 'react';
+import { appSpacesAtom } from '@/config/states/kintone';
+import { getConditionSpaceIdAtom } from '@/config/states/plugin';
 
 type Props = {
   index: number;

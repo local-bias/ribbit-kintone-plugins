@@ -1,5 +1,5 @@
+import type { EventContentArg } from '@fullcalendar/core';
 import { calendarDateInputToDateTime, getLoginUserTimezone } from '@/desktop/date-conversion';
-import { EventContentArg } from '@fullcalendar/core';
 
 export default function CalendarEvent(props: EventContentArg) {
   const { allDay, backgroundColor, display, extendedProps } = props.event;

@@ -1,6 +1,6 @@
-import { lookupDesktopEdition } from '#edition-desktop';
 import styled from '@emotion/styled';
 import type { FCX } from 'react';
+import { lookupDesktopEdition } from '#edition-desktop';
 import Pagination from './pagination';
 import Input from './search-input';
 

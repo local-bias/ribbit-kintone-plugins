@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'vitest';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { describe, it } from 'vitest';
 import {
   allocateUniqueSheetName,
   formatSplitDateValue,

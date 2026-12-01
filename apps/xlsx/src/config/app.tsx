@@ -2,7 +2,6 @@ import { store } from '@repo/jotai';
 import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
-import { SnackbarProvider } from 'notistack';
 import { Suspense } from 'react';
 import { URL_BANNER, URL_PROMOTION } from '@/common/static';
 import { PluginErrorBoundary } from '@/components/error-boundary';
@@ -15,20 +14,18 @@ export default function App() {
     <Provider store={store}>
       <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
         <PluginErrorBoundary>
-          <SnackbarProvider maxSnack={1}>
-            <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-              <PluginLayout>
-                <Sidebar />
-                <PluginContent>
-                  <PluginErrorBoundary>
-                    <Form />
-                  </PluginErrorBoundary>
-                </PluginContent>
-                <PluginBanner url={URL_BANNER} />
-                <Footer />
-              </PluginLayout>
-            </Suspense>
-          </SnackbarProvider>
+          <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
+            <PluginLayout>
+              <Sidebar />
+              <PluginContent>
+                <PluginErrorBoundary>
+                  <Form />
+                </PluginErrorBoundary>
+              </PluginContent>
+              <PluginBanner url={URL_BANNER} />
+              <Footer />
+            </PluginLayout>
+          </Suspense>
         </PluginErrorBoundary>
       </Suspense>
       <iframe

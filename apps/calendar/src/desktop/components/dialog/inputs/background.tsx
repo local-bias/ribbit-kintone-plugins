@@ -1,8 +1,8 @@
+import { FormControlLabel, Switch } from '@mui/material';
+import { useAtom, useAtomValue } from 'jotai';
 import { dialogEventAtom } from '@/desktop/states/dialog';
 import { isBackgroundEventAvailableAtom } from '@/desktop/states/kintone';
 import { t } from '@/lib/i18n-plugin';
-import { FormControlLabel, Switch } from '@mui/material';
-import { useAtom, useAtomValue } from 'jotai';
 
 /** 予定を背景イベントとして表示するかどうかの切り替え(背景イベントが有効な場合のみ表示) */
 export default function DialogBackgroundEventForm() {

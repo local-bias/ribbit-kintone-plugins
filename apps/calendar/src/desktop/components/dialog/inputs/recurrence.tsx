@@ -1,13 +1,16 @@
-import { calendarDateInputToDateTime } from '@/desktop/date-conversion';
-import { DEFAULT_RECURRENCE_FORM, RecurrenceFormInputs } from '@/desktop/components/recurrence-form';
-import { buildRRuleString, parseRRuleString, RecurrenceFormState } from '@/desktop/recurrence';
-import { dialogEventAtom } from '@/desktop/states/dialog';
-import { loginUserAtom, pluginConditionAtom } from '@/desktop/states/kintone';
-import { t } from '@/lib/i18n-plugin';
 import { FormControlLabel, Switch } from '@mui/material';
 import { produce } from 'immer';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { FC } from 'react';
+import type { FC } from 'react';
+import {
+  DEFAULT_RECURRENCE_FORM,
+  RecurrenceFormInputs,
+} from '@/desktop/components/recurrence-form';
+import { calendarDateInputToDateTime } from '@/desktop/date-conversion';
+import { buildRRuleString, parseRRuleString, type RecurrenceFormState } from '@/desktop/recurrence';
+import { dialogEventAtom } from '@/desktop/states/dialog';
+import { loginUserAtom, pluginConditionAtom } from '@/desktop/states/kintone';
+import { t } from '@/lib/i18n-plugin';
 
 /** 現在の`dialogEventAtom`の繰り返し設定(無ければ既定値)に`updater`を適用し、
  *  再構築したRRULE文字列を書き戻す。`exceptions`は既存のものを維持する。 */
@@ -28,7 +31,9 @@ const handleFormChangeAtom = atom(
     set(dialogEventAtom, (current) =>
       produce(current, (draft) => {
         const exceptions =
-          draft.extendedProps?.recurrence?.kind === 'master' ? draft.extendedProps.recurrence.exceptions : [];
+          draft.extendedProps?.recurrence?.kind === 'master'
+            ? draft.extendedProps.recurrence.exceptions
+            : [];
         draft.extendedProps = { recurrence: { kind: 'master', rrule, exceptions } };
       })
     );
@@ -37,9 +42,11 @@ const handleFormChangeAtom = atom(
 
 const handleToggleAtom = atom(null, (_get, set, checked: boolean) => {
   if (!checked) {
-    set(dialogEventAtom, (current) => produce(current, (draft) => {
-      draft.extendedProps = undefined;
-    }));
+    set(dialogEventAtom, (current) =>
+      produce(current, (draft) => {
+        draft.extendedProps = undefined;
+      })
+    );
     return;
   }
   set(handleFormChangeAtom, () => DEFAULT_RECURRENCE_FORM);

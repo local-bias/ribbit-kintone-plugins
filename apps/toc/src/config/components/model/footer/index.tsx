@@ -6,7 +6,7 @@ import { Button, CircularProgress } from '@mui/material';
 import { PluginFooter } from '@repo/kintone-react';
 import { useAtom, useAtomValue } from 'jotai';
 import { useSnackbar } from 'notistack';
-import { FC, FCX, useCallback } from 'react';
+import { type FC, type FCX, useCallback } from 'react';
 import { loadingAtom, storageAtom } from '../../../states/plugin';
 import ExportButton from './export-button';
 import ImportButton from './import-button';

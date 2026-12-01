@@ -1,6 +1,6 @@
-import { ganttEdition } from '#edition';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { useMemo } from 'react';
+import { ganttEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import type { CategorySetting, GanttScale, PluginCondition } from '@/schema/plugin-config';
 

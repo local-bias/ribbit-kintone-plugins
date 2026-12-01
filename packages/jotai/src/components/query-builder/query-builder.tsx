@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -19,7 +19,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { Atom, PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
+import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import React, { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';

@@ -1,3 +1,4 @@
+import { store } from '@repo/jotai';
 import { zodTextFormat } from 'openai/helpers/zod.mjs';
 import type { z } from 'zod';
 import { dataUrlAtom } from '@/desktop/original-view/states/kintone';
@@ -12,7 +13,6 @@ import {
   type TokenUsage,
 } from '../endpoint-adapter';
 import { OPENROUTER_CHAT_COMPLETION_ENDPOINT } from '../static';
-import { store } from '@repo/jotai';
 
 /**
  * OpenRouter ChatCompletionのレスポンスボディ型

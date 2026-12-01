@@ -4,9 +4,9 @@ import {
   CHOICE_VALUE_MAPPINGS,
   FIELD_MAPPINGS,
   filterFieldsByTypes,
+  findUpdatedTimeFieldCode,
   getDefaultSelectedOptions,
   getFieldOptions,
-  findUpdatedTimeFieldCode,
 } from './field-mapping';
 import { createCommonConfig } from './plugin';
 

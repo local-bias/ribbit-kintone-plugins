@@ -1,6 +1,6 @@
-import { sidebarSelectedAtom, toggleSidebarAtom } from '@/desktop/state';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { TabButton as StyledTabButton } from '@/desktop/components/toc-components';
+import { sidebarSelectedAtom, toggleSidebarAtom } from '@/desktop/state';
 
 export default function TabButton() {
   const selected = useAtomValue(sidebarSelectedAtom);

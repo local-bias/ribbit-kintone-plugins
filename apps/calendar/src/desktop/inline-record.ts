@@ -40,10 +40,39 @@ export interface InlineInitialValue {
 }
 
 interface CreateShowEvent {
+  type?: string;
   record: Record<string, { value: unknown }>;
 }
 
+interface CreateSubmitEvent {
+  error?: string | null;
+  record?: Record<string, unknown>;
+}
+
+/**
+ * モバイル版レコード追加画面のツールバーにあるキャンセルボタンを特定するセレクタ。
+ *
+ * ボトムシート等のサブモーダル内にあるキャンセルボタン(`.gaia-mobile-v2-bottomsheet-cancel`等)を
+ * 誤ってレコード追加のキャンセルとみなさないよう、レコード編集ツールバー固有のクラスに限定する。
+ */
+const MOBILE_CREATE_CANCEL_BUTTON_SELECTOR = [
+  '.gaia-mobile-v2-app-record-edittoolbar-cancel',
+  '.gaia-mobile-v2-app-record-cancel',
+  '.gaia-mobile-v2-app-record-edittoolbar [data-action="cancel"]',
+].join(',');
+
+/** PC版レコード追加画面のキャンセルボタンを特定するセレクタ(保存エラー後の再キャンセル時の状態解除用) */
+const DESKTOP_CREATE_CANCEL_BUTTON_SELECTOR = [
+  '.gaia-ui-actionmenu-cancel',
+  '.gaia-argoui-app-edit-buttoncancel',
+].join(',');
+
+const MOBILE_PATH_PATTERN = /^\/k\/(?:guest\/\d+\/)?m\//;
+
 let isCancelGuardInstalled = false;
+let isMobileCancelListenerInstalled = false;
+let isCreateSubmitting = false;
+let cancelGuardHref = '';
 
 const isInlineInitialValue = (value: unknown): value is InlineInitialValue => {
   if (typeof value !== 'object' || value === null) {
@@ -128,6 +157,7 @@ const canApplyInitialValue = (
 
 const pushCancelGuardState = (): void => {
   try {
+    cancelGuardHref = location.href;
     const currentState =
       typeof history.state === 'object' && history.state !== null && !Array.isArray(history.state)
         ? history.state
@@ -136,6 +166,126 @@ const pushCancelGuardState = (): void => {
   } catch (error) {
     console.warn('[calendar] 詳細編集のキャンセル検知用履歴の設定に失敗しました', error);
   }
+};
+
+const getClosestElement = (target: EventTarget | null): Pick<Element, 'closest'> | null => {
+  if (typeof target !== 'object' || target === null) {
+    return null;
+  }
+  if ('closest' in target && typeof (target as { closest?: unknown }).closest === 'function') {
+    return target as Pick<Element, 'closest'>;
+  }
+  const parentElement =
+    'parentElement' in target ? (target as { parentElement?: unknown }).parentElement : null;
+  if (
+    typeof parentElement === 'object' &&
+    parentElement !== null &&
+    'closest' in parentElement &&
+    typeof (parentElement as { closest?: unknown }).closest === 'function'
+  ) {
+    return parentElement as Pick<Element, 'closest'>;
+  }
+  return null;
+};
+
+const isMatchingTarget = (target: EventTarget | null, selector: string): boolean => {
+  const element = getClosestElement(target);
+  return element ? element.closest(selector) !== null : false;
+};
+
+/** 履歴の`state`にキャンセル検知用のガードマーカーが含まれているかどうか */
+export const isCancelGuardHistoryState = (state: unknown): boolean =>
+  typeof state === 'object' &&
+  state !== null &&
+  !Array.isArray(state) &&
+  (state as Record<string, unknown>)[HISTORY_STATE_KEY] === true;
+
+/**
+ * `popstate`イベントを「新規作成のキャンセル(PC版キャンセルボタンの`history.back()`)」と
+ * みなしてダイアログを閉じるべきかどうかを判定します。
+ *
+ * 保存送信中(`isSubmitting`)、kintone内部が積んだ履歴からガード状態へ戻っただけの遷移
+ * (`isCancelGuardHistoryState`)、およびハッシュ遷移等でURL自体が変わっている場合は
+ * キャンセルとみなさず、保存処理の中断を防ぎます。
+ */
+export const shouldTreatPopStateAsCreateCancel = (params: {
+  isSubmitting: boolean;
+  historyState: unknown;
+  currentHref: string;
+  guardHref: string;
+}): boolean => {
+  if (params.isSubmitting) {
+    return false;
+  }
+  if (isCancelGuardHistoryState(params.historyState)) {
+    return false;
+  }
+  return params.currentHref === params.guardHref;
+};
+
+/** モバイル版のレコード追加画面かどうかを判定します */
+export const isMobileCreateContext = (eventType?: string): boolean => {
+  if (eventType) {
+    return eventType.startsWith('mobile.');
+  }
+  if (MOBILE_PATH_PATTERN.test(location.pathname)) {
+    return true;
+  }
+  return (
+    typeof kintone !== 'undefined' &&
+    kintone.app?.getId() === null &&
+    kintone.mobile?.app?.getId() != null
+  );
+};
+
+/** クリック対象がモバイル版レコード追加画面のツールバーにあるキャンセルボタンかどうか */
+export const isMobileCreateCancelTarget = (target: EventTarget | null): boolean =>
+  isMatchingTarget(target, MOBILE_CREATE_CANCEL_BUTTON_SELECTOR);
+
+const hasFieldError = (field: unknown): boolean => {
+  if (typeof field !== 'object' || field === null) {
+    return false;
+  }
+  if ('error' in field && (field as { error?: unknown }).error) {
+    return true;
+  }
+  // サブテーブル(`SUBTABLE`)は各行の`value`配下にフィールドを持つ
+  if ('value' in field && Array.isArray((field as { value?: unknown }).value)) {
+    return (field as { value: unknown[] }).value.some((row) => {
+      if (typeof row !== 'object' || row === null || !('value' in row)) {
+        return false;
+      }
+      const rowFields = (row as { value?: unknown }).value;
+      if (typeof rowFields !== 'object' || rowFields === null) {
+        return false;
+      }
+      return Object.values(rowFields).some(hasFieldError);
+    });
+  }
+  return false;
+};
+
+/** `create.submit`イベントにバリデーションエラーが設定されているかどうか */
+export const hasCreateValidationError = (event: CreateSubmitEvent): boolean => {
+  if (event.error) {
+    return true;
+  }
+  if (!event.record) {
+    return false;
+  }
+  return Object.values(event.record).some(hasFieldError);
+};
+
+/** レコード作成の保存処理が開始されたことを記録します(バリデーションエラー時は記録しない) */
+export const markInlineCreateSubmitting = (event?: CreateSubmitEvent): void => {
+  if (event && hasCreateValidationError(event)) {
+    return;
+  }
+  isCreateSubmitting = true;
+};
+
+const clearInlineCreateSubmitting = (): void => {
+  isCreateSubmitting = false;
 };
 
 const postParentMessage = (type: string, recordId?: string, appId?: string): void => {
@@ -328,6 +478,10 @@ export const buildMobileInlineCreateUrl = (params: {
     buildInlineCreateSearchParams(params)
   );
 
+/**
+ * PC版のレコード追加画面で「キャンセル」ボタンが`history.back()`を呼ぶ挙動を検知し、
+ * 親ウィンドウの履歴へ波及させずにダイアログを閉じるための履歴ガードを設置します。
+ */
 export const installInlineCreateCancelGuard = (): void => {
   if (isCancelGuardInstalled || window.parent === window) {
     return;
@@ -335,10 +489,70 @@ export const installInlineCreateCancelGuard = (): void => {
   isCancelGuardInstalled = true;
   pushCancelGuardState();
 
-  window.addEventListener('popstate', () => {
+  // 保存エラー等で`submit.success`が発火せず画面に留まった後でもキャンセルできるよう、
+  // ユーザーによる再入力やキャンセルボタン押下で保存中フラグを解除する
+  window.addEventListener('input', clearInlineCreateSubmitting, true);
+  window.addEventListener('change', clearInlineCreateSubmitting, true);
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (isMatchingTarget(event.target, DESKTOP_CREATE_CANCEL_BUTTON_SELECTOR)) {
+        clearInlineCreateSubmitting();
+      }
+    },
+    true
+  );
+
+  window.addEventListener('popstate', (event) => {
+    const isBackToPreGuard =
+      !isCancelGuardHistoryState(event.state) && location.href === cancelGuardHref;
+    if (
+      !shouldTreatPopStateAsCreateCancel({
+        isSubmitting: isCreateSubmitting,
+        historyState: event.state,
+        currentHref: location.href,
+        guardHref: cancelGuardHref,
+      })
+    ) {
+      // 保存送信中にガードを越えて戻った場合はキャンセルを送らないが、後続の操作で
+      // 親ウィンドウの履歴が戻ってしまわないようガード履歴だけは復元しておく
+      if (isCreateSubmitting && isBackToPreGuard) {
+        pushCancelGuardState();
+      }
+      return;
+    }
     postParentMessage(INLINE_MESSAGE.createCancelled);
     pushCancelGuardState();
   });
+};
+
+/**
+ * モバイル版のレコード追加画面向けのキャンセル検知リスナーを設置します。
+ *
+ * モバイル版(`gaia-mobile-v2`)では独自の履歴/画面遷移管理と`history.pushState`・`popstate`
+ * ガードが競合し、保存ボタン押下時に保存完了前にダイアログが閉じてレコードが保存されない
+ * 原因となるため、`history.pushState`は行わずツールバーのキャンセルボタン押下と
+ * 一覧画面への遷移(`mobile.app.record.index.show`)でキャンセルを検知する。
+ */
+export const installMobileInlineCreateCancelListener = (): void => {
+  if (isMobileCancelListenerInstalled || window.parent === window) {
+    return;
+  }
+  isMobileCancelListenerInstalled = true;
+
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!isMobileCreateCancelTarget(event.target)) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      postParentMessage(INLINE_MESSAGE.createCancelled);
+    },
+    true
+  );
 };
 
 export const applyInlineCreateInitialValues = <TEvent extends CreateShowEvent>(
@@ -347,6 +561,8 @@ export const applyInlineCreateInitialValues = <TEvent extends CreateShowEvent>(
   if (!isInlineCreatePage()) {
     return event;
   }
+
+  clearInlineCreateSubmitting();
 
   const condition = getInlineCreateCondition();
   const allowedFieldCodes = condition
@@ -366,7 +582,11 @@ export const applyInlineCreateInitialValues = <TEvent extends CreateShowEvent>(
     }
   }
 
-  installInlineCreateCancelGuard();
+  if (isMobileCreateContext(event.type)) {
+    installMobileInlineCreateCancelListener();
+  } else {
+    installInlineCreateCancelGuard();
+  }
   return event;
 };
 

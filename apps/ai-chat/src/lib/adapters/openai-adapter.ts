@@ -1,3 +1,4 @@
+import { store } from '@repo/jotai';
 import { zodTextFormat } from 'openai/helpers/zod';
 import type {
   EasyInputMessage,
@@ -17,7 +18,6 @@ import {
 } from '../endpoint-adapter';
 import { getWebSearchLocation } from '../i18n';
 import { OPENAI_ENDPOINT } from '../static';
-import { store } from '@repo/jotai';
 
 /**
  * OpenAI Response APIのレスポンスボディ型

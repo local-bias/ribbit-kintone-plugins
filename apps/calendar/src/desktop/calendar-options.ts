@@ -3,6 +3,8 @@
  *
  * kintoneのグローバル変数に依存しないようにしておき、単体テストできるようにしている
  */
+
+import { DateTime } from 'luxon';
 import {
   CALENDAR_VIEW_TYPES,
   type CalendarViewType,
@@ -10,7 +12,6 @@ import {
   VIEW_BUTTON_ORDER,
 } from '@/schema/calendar';
 import type { EventSortOrder } from '@/schema/plugin-config';
-import { DateTime } from 'luxon';
 
 /** 現在時刻付近へ自動スクロールする際、現在時刻より何時間前を表示の先頭にするか */
 const SCROLL_HOURS_BEFORE_NOW = 1;

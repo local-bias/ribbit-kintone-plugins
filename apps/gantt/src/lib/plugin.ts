@@ -1,5 +1,5 @@
-import { ganttEdition } from '#edition';
 import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { ganttEdition } from '#edition';
 import {
   type AnyPluginConfig,
   createConfig,

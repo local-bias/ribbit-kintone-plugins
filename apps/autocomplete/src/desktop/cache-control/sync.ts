@@ -2,14 +2,14 @@ import {
   findUpdatedTimeFieldCode,
   getMaxUpdatedTime,
   mergeRecordsById,
-  revalidateCache as revalidateCacheBase,
   type RevalidateCacheResult,
+  revalidateCache as revalidateCacheBase,
 } from '@repo/idb-cache';
 import { isProd } from '@/lib/global';
 import type { CacheEnvelope } from './persistent-cache';
 
-export { findUpdatedTimeFieldCode, getMaxUpdatedTime, mergeRecordsById };
 export type { RevalidateCacheResult };
+export { findUpdatedTimeFieldCode, getMaxUpdatedTime, mergeRecordsById };
 
 type RevalidateCacheParams = {
   srcAppId: string;

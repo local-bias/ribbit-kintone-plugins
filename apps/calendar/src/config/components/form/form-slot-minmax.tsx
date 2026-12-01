@@ -1,8 +1,8 @@
-import { slotMaxTimeState, slotMinTimeState } from '@/config/states/plugin';
-import { t } from '@/lib/i18n-plugin';
 import { MenuItem, TextField } from '@mui/material';
 import { useAtom } from 'jotai';
-import { FC } from 'react';
+import type { FC } from 'react';
+import { slotMaxTimeState, slotMinTimeState } from '@/config/states/plugin';
+import { t } from '@/lib/i18n-plugin';
 
 const HOURS_PER_DAY = 24;
 /** 日をまたぐ時間帯(夜勤など)を表示できるよう、終了は翌日の24時まで選択できる */

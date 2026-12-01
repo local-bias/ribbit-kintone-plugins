@@ -183,12 +183,11 @@ export const ImportButton: FC<ImportButtonProps> = ({
   );
 
   // ヘッダーが変わった（文字コード・区切り文字の変更や、ファイル選択）ら初期マッピングを再生成する
-  const headerSignature = parsed && !parsed.error ? parsed.headers.join('') : null;
   useEffect(() => {
     if (pending && parsed && !parsed.error) {
       setMapping(createDefaultMapping(parsed.headers, pending.properties));
     }
-  }, [headerSignature, pending, parsed]);
+  }, [pending, parsed]);
 
   // マッピング変更で現在の更新キーが候補から外れたらクリアする
   useEffect(() => {

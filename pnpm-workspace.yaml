@@ -7,7 +7,6 @@ allowBuilds:
   '@parcel/watcher': true
   core-js: true
   esbuild: true
-  puppeteer: true
   unrs-resolver: true
 
 catalog:

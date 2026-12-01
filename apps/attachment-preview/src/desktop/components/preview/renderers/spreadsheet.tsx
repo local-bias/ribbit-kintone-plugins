@@ -1,8 +1,8 @@
 import DOMPurify from 'dompurify';
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { useAsync } from '../use-async';
 import { ErrorPlaceholder, LoadingPlaceholder, MessagePlaceholder } from '../placeholder';
+import { useAsync } from '../use-async';
 
 type ParsedWorkbook = {
   sheetNames: string[];

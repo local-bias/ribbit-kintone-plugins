@@ -1,4 +1,3 @@
-
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(rad);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -95,7 +94,10 @@
 .fc .fc-view.fc-timegrid .fc-col-header-cell.ribbit-calendar-focused-day {
   box-shadow: inset 0 -3px 0 0 var(--ribbit-calendar-focus-color);
 }
-.fc .fc-view.fc-timegrid .fc-col-header-cell.ribbit-calendar-focused-day .fc-col-header-cell-cushion {
+.fc
+  .fc-view.fc-timegrid
+  .fc-col-header-cell.ribbit-calendar-focused-day
+  .fc-col-header-cell-cushion {
   color: var(--ribbit-calendar-focus-color) !important;
   font-weight: 700 !important;
 }

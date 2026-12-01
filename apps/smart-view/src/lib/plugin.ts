@@ -1,5 +1,6 @@
 import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
 import { nanoid } from 'nanoid';
+import { smartViewEdition } from '#edition';
 import {
   type AnyPluginConfig,
   LatestPluginConditionSchema,
@@ -10,7 +11,6 @@ import {
   type PluginJoinCondition,
   type PluginViewField,
 } from '@/schema/plugin-config';
-import { smartViewEdition } from '#edition';
 import { PLUGIN_ID } from './global';
 
 export const validatePluginCondition = (condition: unknown): boolean => {

@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { FormControl, FormControlLabel, Radio, RadioGroup, Skeleton } from '@mui/material';
 import { useAtom } from 'jotai';
-import { ChangeEvent, FC, FCX, memo, Suspense } from 'react';
+import { type ChangeEvent, type FC, type FCX, memo, Suspense } from 'react';
 
 import { typeAtom } from '../../../states/plugin';
 

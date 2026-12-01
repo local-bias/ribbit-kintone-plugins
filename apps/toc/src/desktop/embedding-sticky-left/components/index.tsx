@@ -1,8 +1,8 @@
+import styled from '@emotion/styled';
+import { useAtomValue } from 'jotai';
 import TOC from '@/desktop/components/toc';
 import TOCTitle from '@/desktop/components/toc-title';
 import { pluginConfigAtom } from '@/desktop/state';
-import styled from '@emotion/styled';
-import { useAtomValue } from 'jotai';
 
 interface ContainerProps {
   $minWidth: number;
@@ -45,4 +45,3 @@ export function StickyLeftEmbedding() {
     </EmbeddingContainer>
   );
 }
-

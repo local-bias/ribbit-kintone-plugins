@@ -1,7 +1,7 @@
-import { CalendarViewType } from '@/schema/calendar';
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { eagerAtom } from 'jotai-eager';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { atomWithDefault } from 'jotai/utils';
+import { eagerAtom } from 'jotai-eager';
+import type { CalendarViewType } from '@/schema/calendar';
 import { endFieldPropertyAtom, pluginConditionAtom, startFieldPropertyAtom } from './kintone';
 
 function isDateTimeField(

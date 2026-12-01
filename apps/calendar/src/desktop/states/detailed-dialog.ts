@@ -1,10 +1,14 @@
+import { getAppId, getRecord, isMobile } from '@konomi-app/kintone-utilities';
+import { produce } from 'immer';
+import { atom, type Getter } from 'jotai';
+import { enqueueSnackbar } from 'notistack';
 import {
   getCalendarEventFromKintoneRecord,
   getKintoneRecordFromCalendarEvent,
   patchMasterException,
 } from '@/desktop/actions';
+import { isShownUnderFilters } from '@/desktop/event-filters';
 import {
-  INLINE_MESSAGE,
   buildInlineCreateUrl,
   buildInlineEditUrl,
   buildInlineViewUrl,
@@ -12,22 +16,18 @@ import {
   buildMobileInlineEditUrl,
   buildMobileInlineViewUrl,
   canBuildMobilePageUrl,
-  isValidRecordId,
-  shouldUseDetailViewMode,
-  shouldUseDetailedEditMode,
+  INLINE_MESSAGE,
   type InlineInitialValue,
+  isValidRecordId,
+  shouldUseDetailedEditMode,
+  shouldUseDetailViewMode,
 } from '@/desktop/inline-record';
-import { isShownUnderFilters } from '@/desktop/event-filters';
 import { isRecordNotFoundError } from '@/lib/error';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
-import { getAppId, getRecord, isMobile } from '@konomi-app/kintone-utilities';
-import { produce } from 'immer';
-import { atom, type Getter } from 'jotai';
-import { enqueueSnackbar } from 'notistack';
 import { calendarEventsAtom, calendarFiltersAtom, type PluginCalendarEvent } from './calendar';
-import { appPropertiesAtom, loadingAtom, pluginConditionAtom } from './kintone';
 import { notifyIfHiddenByFiltersAtom } from './filter-notice';
+import { appPropertiesAtom, loadingAtom, pluginConditionAtom } from './kintone';
 import { refreshComputedValuesAtom } from './refresh';
 
 export type DetailedDialogState =

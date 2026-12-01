@@ -1,6 +1,6 @@
-import { FC, memo } from 'react';
-import { IconButton, Tooltip } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
+import { IconButton, Tooltip } from '@mui/material';
+import { type FC, memo } from 'react';
 
 type Props = { onExportButtonClick: () => void; loading: boolean };
 

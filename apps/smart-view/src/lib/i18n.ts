@@ -2205,8 +2205,7 @@ export const ui = {
     'desktop.error.invalidFilterEntity.description':
       '由於此清單篩選條件中指定的使用者、群組或組織已被刪除，無法取得記錄。',
     'desktop.error.invalidFilterEntity.stepsTitle': '解決方法（需要應用程式的管理權限）',
-    'desktop.error.invalidFilterEntity.steps.1':
-      '開啟應用程式設定，從「清單」中開啟此清單的設定',
+    'desktop.error.invalidFilterEntity.steps.1': '開啟應用程式設定，從「清單」中開啟此清單的設定',
     'desktop.error.invalidFilterEntity.steps.2': '確認篩選條件中指定的使用者、群組和組織',
     'desktop.error.invalidFilterEntity.steps.3':
       '將已刪除的使用者、群組或組織從條件中移除，或變更為其他條件',
@@ -3085,15 +3084,13 @@ export const ui = {
     'desktop.error.view.title': 'เกิดข้อผิดพลาด',
     'desktop.error.view.reload': 'โหลดใหม่',
     'desktop.error.view.detailSummary': 'แสดงรายละเอียดข้อผิดพลาด',
-    'desktop.error.invalidFilterEntity.title':
-      'เงื่อนไขการกรองของรายการอ้างอิงถึงผู้ใช้ที่ไม่มีอยู่แล้ว',
+    'desktop.error.invalidFilterEntity.title': 'เงื่อนไขการกรองของรายการอ้างอิงถึงผู้ใช้ที่ไม่มีอยู่แล้ว',
     'desktop.error.invalidFilterEntity.description':
       'ไม่สามารถดึงเรคคอร์ดได้ เนื่องจากผู้ใช้ กลุ่ม หรือองค์กรที่ระบุไว้ในเงื่อนไขการกรองของรายการนี้ถูกลบไปแล้ว',
     'desktop.error.invalidFilterEntity.stepsTitle': 'วิธีแก้ไข (ต้องมีสิทธิ์ผู้ดูแลระบบของแอป)',
     'desktop.error.invalidFilterEntity.steps.1':
       'เปิดการตั้งค่าแอป และเปิดการตั้งค่าของรายการนี้จาก "รายการ"',
-    'desktop.error.invalidFilterEntity.steps.2':
-      'ตรวจสอบผู้ใช้ กลุ่ม และองค์กรที่ระบุไว้ในเงื่อนไขการกรอง',
+    'desktop.error.invalidFilterEntity.steps.2': 'ตรวจสอบผู้ใช้ กลุ่ม และองค์กรที่ระบุไว้ในเงื่อนไขการกรอง',
     'desktop.error.invalidFilterEntity.steps.3':
       'นำผู้ใช้ กลุ่ม หรือองค์กรที่ถูกลบออกจากเงื่อนไข หรือเปลี่ยนเป็นเงื่อนไขอื่น',
     'desktop.error.invalidFilterEntity.steps.4': 'บันทึกการตั้งค่าและอัปเดตแอป',

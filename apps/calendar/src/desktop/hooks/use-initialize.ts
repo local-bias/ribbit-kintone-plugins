@@ -1,8 +1,8 @@
-import { GUEST_SPACE_ID } from '@/lib/global';
-import type { PluginCondition } from '@/schema/plugin-config';
 import { getAllRecordsWithId, getAppId, getQueryCondition } from '@konomi-app/kintone-utilities';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { useEffect } from 'react';
+import { GUEST_SPACE_ID } from '@/lib/global';
+import type { PluginCondition } from '@/schema/plugin-config';
 import { getCalendarEventFromKintoneRecord } from '../actions';
 import { calendarEventsAtom } from '../states/calendar';
 import { appPropertiesAtom, loadingAtom, pluginConditionAtom } from '../states/kintone';
@@ -61,7 +61,7 @@ export const useInitialize = () => {
     if (condition) {
       initialize(condition);
     }
-  }, [condition]);
+  }, [condition, initialize]);
 
   return null;
 };

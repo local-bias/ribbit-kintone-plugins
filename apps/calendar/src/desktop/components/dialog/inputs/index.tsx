@@ -1,13 +1,13 @@
 import styled from '@emotion/styled';
 import { Skeleton } from '@mui/material';
-import { FCX, Suspense } from 'react';
+import { type FCX, Suspense } from 'react';
+import DialogAllDayForm from './allday';
+import DialogBackgroundEventForm from './background';
 import Category from './category';
 import Note from './note';
 import Recurrence from './recurrence';
 import StartEnd from './start-end';
 import Title from './title';
-import DialogAllDayForm from './allday';
-import DialogBackgroundEventForm from './background';
 
 const Component: FCX = ({ className }) => (
   <div className={className}>

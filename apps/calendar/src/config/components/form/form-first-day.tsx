@@ -1,9 +1,10 @@
-import { WEEK_DAYS } from '@/lib/calendar';
-import { FIRST_DAY_TODAY } from '@/schema/calendar';
-import { t } from '@/lib/i18n-plugin';
 import { MenuItem, TextField } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import React, { FC } from 'react';
+import type React from 'react';
+import type { FC } from 'react';
+import { WEEK_DAYS } from '@/lib/calendar';
+import { t } from '@/lib/i18n-plugin';
+import { FIRST_DAY_TODAY } from '@/schema/calendar';
 import { firstDayAtom } from '../../states/plugin';
 
 const handleFirstDayChangeAtom = atom(

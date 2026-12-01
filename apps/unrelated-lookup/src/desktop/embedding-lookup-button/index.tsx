@@ -1,5 +1,5 @@
-import { lookupDesktopEdition } from '#edition-desktop';
 import { ComponentManager } from '@repo/kintone-react';
+import { lookupDesktopEdition } from '#edition-desktop';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
 import { store } from '@/lib/store';

@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
-import { useAsync } from '../use-async';
 import { ErrorPlaceholder, LoadingPlaceholder } from '../placeholder';
+import { useAsync } from '../use-async';
 
 async function sanitizeHtml(blob: Blob): Promise<string> {
   const text = await blob.text();

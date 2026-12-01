@@ -61,7 +61,11 @@ function isValidUtf8(bytes: Uint8Array): boolean {
       if (i + 1 >= bytes.length || (bytes[i + 1]! & 0xc0) !== 0x80) return false;
       i += 2;
     } else if ((byte & 0xf0) === 0xe0) {
-      if (i + 2 >= bytes.length || (bytes[i + 1]! & 0xc0) !== 0x80 || (bytes[i + 2]! & 0xc0) !== 0x80)
+      if (
+        i + 2 >= bytes.length ||
+        (bytes[i + 1]! & 0xc0) !== 0x80 ||
+        (bytes[i + 2]! & 0xc0) !== 0x80
+      )
         return false;
       i += 3;
     } else if ((byte & 0xf8) === 0xf0) {

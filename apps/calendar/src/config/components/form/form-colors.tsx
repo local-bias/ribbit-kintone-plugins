@@ -1,11 +1,11 @@
-import { useArray } from '@/config/hooks/use-array';
-import { colorsAtom } from '@/config/states/plugin';
-import { t } from '@/lib/i18n-plugin';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IconButton, TextField, Tooltip } from '@mui/material';
 import { useAtomValue } from 'jotai';
-import { FC } from 'react';
+import type { FC } from 'react';
+import { useArray } from '@/config/hooks/use-array';
+import { colorsAtom } from '@/config/states/plugin';
+import { t } from '@/lib/i18n-plugin';
 
 const Component: FC = () => {
   const colors = useAtomValue(colorsAtom);

@@ -30,18 +30,19 @@ listener.add(['app.record.create.show', 'app.record.edit.show'], async (event) =
       continue;
     }
 
-    Object.values(fieldList as Record<string, { var: string; id: string } | undefined>).forEach((field) => {
-      if (!field) {
-        console.warn('field is not found');
-        return;
-      }
-      const { var: subtableFieldCode } = field;
-      const element = document.querySelector<HTMLTableCellElement>(`.label-${field.id}`);
-      if (!element) {
-        return;
-      }
+    Object.values(fieldList as Record<string, { var: string; id: string } | undefined>).forEach(
+      (field) => {
+        if (!field) {
+          console.warn('field is not found');
+          return;
+        }
+        const { var: subtableFieldCode } = field;
+        const element = document.querySelector<HTMLTableCellElement>(`.label-${field.id}`);
+        if (!element) {
+          return;
+        }
 
-      element.classList.add(css`
+        element.classList.add(css`
         position: relative;
         padding-right: 2rem;
         cursor: pointer;
@@ -82,19 +83,20 @@ listener.add(['app.record.create.show', 'app.record.edit.show'], async (event) =
           }
         }
       `);
-      const icon = document.createElement('div');
-      icon.classList.add(CLASSNAME_TH);
-      icon.innerHTML = getArrowUpSvg();
-      element.append(icon);
+        const icon = document.createElement('div');
+        icon.classList.add(CLASSNAME_TH);
+        icon.innerHTML = getArrowUpSvg();
+        element.append(icon);
 
-      element.addEventListener('click', () => {
-        const sort = element.dataset.sort === 'asc' ? 'desc' : 'asc';
-        element.dataset.sort = sort;
-        element.classList.remove('asc', 'desc');
-        element.classList.add(sort);
-        sortSubtable({ sort, fieldCode, subtableFieldCode });
-      });
-    });
+        element.addEventListener('click', () => {
+          const sort = element.dataset.sort === 'asc' ? 'desc' : 'asc';
+          element.dataset.sort = sort;
+          element.classList.remove('asc', 'desc');
+          element.classList.add(sort);
+          sortSubtable({ sort, fieldCode, subtableFieldCode });
+        });
+      }
+    );
   }
 
   return event;

@@ -1,6 +1,4 @@
 import styled from '@emotion/styled';
-import { getRecordDetailUrl } from '@/desktop/record-url';
-import { t } from '@/lib/i18n-plugin';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   Divider,
@@ -13,9 +11,11 @@ import {
 } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Copy, File, Trash2 } from 'lucide-react';
-import { FCX, useState } from 'react';
-import { copyDialogEventAtom, deleteDialogEventAtom } from '../../states/event-operations';
+import { type FCX, useState } from 'react';
+import { getRecordDetailUrl } from '@/desktop/record-url';
+import { t } from '@/lib/i18n-plugin';
 import { dialogPropsAtom } from '../../states/dialog';
+import { copyDialogEventAtom, deleteDialogEventAtom } from '../../states/event-operations';
 
 const Component: FCX = ({ className }) => {
   const props = useAtomValue(dialogPropsAtom);

@@ -1,6 +1,6 @@
-import React, { FC, MouseEventHandler, memo } from 'react';
-import { Button, Popover, Typography } from '@mui/material';
 import styled from '@emotion/styled';
+import { Button, Popover, Typography } from '@mui/material';
+import React, { type FC, type MouseEventHandler, memo } from 'react';
 
 type Props = Readonly<{
   onClick: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;

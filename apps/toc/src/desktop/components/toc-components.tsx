@@ -10,7 +10,7 @@ export const TOCContainer = styled.ul`
 `;
 
 // 各目次アイテム
-export const TOCItem = styled.li<{ $active?: boolean; $color?: string; }>`
+export const TOCItem = styled.li<{ $active?: boolean; $color?: string }>`
   box-sizing: border-box;
   list-style: none;
   padding: 8px 12px;
@@ -63,7 +63,7 @@ export const TOCTitleContainer = styled.h2`
 `;
 
 // タブボタン（サイドバー右用）
-export const TabButton = styled.button<{ $selected?: boolean; }>`
+export const TabButton = styled.button<{ $selected?: boolean }>`
   box-sizing: border-box;
   width: 48px;
   height: 48px;

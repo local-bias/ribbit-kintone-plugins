@@ -1,7 +1,7 @@
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, TextField } from '@mui/material';
 import { useAtomValue } from 'jotai';
-import { FC, useCallback } from 'react';
+import { type FC, useCallback } from 'react';
 import { appFieldsAtom } from '../../../states/kintone';
 
 type ContainerProps = {

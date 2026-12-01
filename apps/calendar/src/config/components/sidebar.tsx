@@ -2,12 +2,12 @@ import { BundledSidebar } from '@repo/kintone-react';
 import { useAtom, useAtomValue } from 'jotai';
 import { RESET } from 'jotai/utils';
 import { useSnackbar } from 'notistack';
-import { FC, useCallback } from 'react';
+import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { isProd } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { getNewCondition, validateCondition } from '@/lib/plugin';
-import { PluginCondition } from '@/schema/plugin-config';
+import type { PluginCondition } from '@/schema/plugin-config';
 import { allAppViewsAtom } from '../states/kintone';
 
 const SidebarLabel: FC<{ viewId: string }> = ({ viewId }) => {

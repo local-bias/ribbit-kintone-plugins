@@ -3,8 +3,9 @@
  *
  * kintoneのグローバル変数に依存しないようにしておき、単体テストできるようにしている
  */
-import { getSortedOptions } from '@/lib/utils';
+
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { getSortedOptions } from '@/lib/utils';
 import type { PluginCalendarEvent } from './states/calendar';
 
 type FieldLike = { type: string; value: unknown } | undefined;

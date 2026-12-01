@@ -52,7 +52,6 @@
     "jotai-optics": "catalog:",
     "lucide-react": "catalog:",
     "nanoid": "catalog:",
-    "notistack": "catalog:",
     "openai": "^6.17.0",
     "react": "catalog:",
     "react-dom": "catalog:",

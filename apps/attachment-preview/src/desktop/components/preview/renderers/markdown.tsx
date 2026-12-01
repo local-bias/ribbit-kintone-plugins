@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { useAsync } from '../use-async';
 import { ErrorPlaceholder, LoadingPlaceholder } from '../placeholder';
+import { useAsync } from '../use-async';
 
 async function renderMarkdown(blob: Blob): Promise<string> {
   const text = await blob.text();

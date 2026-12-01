@@ -1,7 +1,8 @@
-import { t } from '@/lib/i18n-plugin';
 import { MenuItem, TextField } from '@mui/material';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import React, { FC } from 'react';
+import type React from 'react';
+import type { FC } from 'react';
+import { t } from '@/lib/i18n-plugin';
 import { customViewsAtom } from '../../states/kintone';
 import { viewIdState } from '../../states/plugin';
 

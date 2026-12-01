@@ -1,8 +1,8 @@
 import JSZip from 'jszip';
 import { File as FileIcon, Folder } from 'lucide-react';
 import { formatFileSize } from '@/lib/preview';
-import { useAsync } from '../use-async';
 import { ErrorPlaceholder, LoadingPlaceholder, MessagePlaceholder } from '../placeholder';
+import { useAsync } from '../use-async';
 
 type ArchiveEntry = {
   path: string;

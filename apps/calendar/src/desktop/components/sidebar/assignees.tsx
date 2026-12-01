@@ -1,3 +1,6 @@
+import { useAtomValue, useSetAtom } from 'jotai';
+import { Eye, EyeOff, Focus, UserRound } from 'lucide-react';
+import { type ReactNode, Suspense, useEffect, useId } from 'react';
 import { type Assignee, isAssigneeKeyShown, UNASSIGNED_KEY } from '@/desktop/assignee';
 import {
   assigneeOptionsAtom,
@@ -11,9 +14,6 @@ import { assigneeFieldPropertyAtom, pluginConditionAtom } from '@/desktop/states
 import { displayingAssigneesAtom } from '@/desktop/states/sidebar';
 import { t } from '@/lib/i18n-plugin';
 import { cn } from '@/lib/utils';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { Eye, EyeOff, Focus, UserRound } from 'lucide-react';
-import { type ReactNode, Suspense, useEffect, useId } from 'react';
 
 const STATE_ICON_CLASS = 'rad:w-4 rad:h-4 rad:shrink-0 rad:text-foreground/50';
 

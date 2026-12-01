@@ -1,9 +1,9 @@
+import { Tab, Tabs } from '@mui/material';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { fullcalendarApiAtom } from '@/desktop/states/calendar';
 import { calendarGridTypeAtom } from '@/desktop/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-import { CALENDAR_VIEW_TYPES, CalendarViewType } from '@/schema/calendar';
-import { Tab, Tabs } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { CALENDAR_VIEW_TYPES, type CalendarViewType } from '@/schema/calendar';
 
 const VIEW_TYPE_LABEL: Record<CalendarViewType, string> = {
   dayGridMonth: t('desktop.calendar.viewType.month'),

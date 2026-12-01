@@ -1,7 +1,7 @@
-import { getSidebarDisplayState, updateSidebarState } from '@/lib/kintone-js-api';
-import { restorePluginConfig } from '@/lib/plugin';
 import { css } from '@emotion/css';
 import { atom } from 'jotai';
+import { getSidebarDisplayState, updateSidebarState } from '@/lib/kintone-js-api';
+import { restorePluginConfig } from '@/lib/plugin';
 
 export const pluginConfigAtom = atom(restorePluginConfig());
 

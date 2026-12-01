@@ -15,10 +15,12 @@ vi.mock('@konomi-app/kintone-utilities', async (importOriginal) => {
   };
 });
 
-const { resolveUpdatedFieldCodeMock, scheduleExpiredFormPropertiesCleanupMock } = vi.hoisted(() => ({
-  resolveUpdatedFieldCodeMock: vi.fn(),
-  scheduleExpiredFormPropertiesCleanupMock: vi.fn(),
-}));
+const { resolveUpdatedFieldCodeMock, scheduleExpiredFormPropertiesCleanupMock } = vi.hoisted(
+  () => ({
+    resolveUpdatedFieldCodeMock: vi.fn(),
+    scheduleExpiredFormPropertiesCleanupMock: vi.fn(),
+  })
+);
 
 vi.mock('./form-properties-cache', () => ({
   resolveUpdatedFieldCode: resolveUpdatedFieldCodeMock,

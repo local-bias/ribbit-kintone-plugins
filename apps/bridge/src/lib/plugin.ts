@@ -37,7 +37,9 @@ export const BULK_TRIGGER_EVENT = 'bulk';
  * @returns 一括連携の対象であれば`true`
  */
 export const isBulkBridgeConditionMet = (condition: PluginCondition): boolean => {
-  return isUsagePluginConditionMet(condition) && !!condition.triggerEvents?.includes(BULK_TRIGGER_EVENT);
+  return (
+    isUsagePluginConditionMet(condition) && !!condition.triggerEvents?.includes(BULK_TRIGGER_EVENT)
+  );
 };
 
 export const getNewBinding = (type: BindingType = 'field'): Binding => {

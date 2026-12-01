@@ -1,7 +1,7 @@
-import { restorePluginConfig } from '@/lib/plugin';
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import type { PluginConfig, PluginCondition } from '@/schema/plugin-config';
+import { restorePluginConfig } from '@/lib/plugin';
+import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
 export const storageAtom = atom<PluginConfig>(restorePluginConfig());
 

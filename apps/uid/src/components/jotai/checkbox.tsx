@@ -1,9 +1,4 @@
-import {
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  type FormGroupProps,
-} from '@mui/material';
+import { Checkbox, FormControlLabel, FormGroup, type FormGroupProps } from '@mui/material';
 import { type PrimitiveAtom, useAtom } from 'jotai';
 import { type ChangeEventHandler, type FC, Suspense } from 'react';
 

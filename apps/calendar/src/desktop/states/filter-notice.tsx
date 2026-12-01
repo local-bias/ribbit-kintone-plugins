@@ -1,9 +1,9 @@
-import { isShownUnderFilters } from '@/desktop/event-filters';
-import { t } from '@/lib/i18n-plugin';
-import { store } from '@/lib/store';
 import { Button } from '@mui/material';
 import { atom } from 'jotai';
 import { closeSnackbar, enqueueSnackbar } from 'notistack';
+import { isShownUnderFilters } from '@/desktop/event-filters';
+import { t } from '@/lib/i18n-plugin';
+import { store } from '@/lib/store';
 import { calendarEventsAtom, calendarFiltersAtom, searchInputAtom } from './calendar';
 import { displayingAssigneesAtom, displayingCategoriesAtom } from './sidebar';
 

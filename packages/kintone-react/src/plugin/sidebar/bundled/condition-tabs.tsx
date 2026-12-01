@@ -10,7 +10,7 @@ import {
 } from '@repo/ui';
 import clsx from 'clsx';
 import { ClipboardPaste, Copy, GripVertical, Trash2 } from 'lucide-react';
-import { type PluginConditionBase, type SidebarProps } from '.';
+import type { PluginConditionBase, SidebarProps } from '.';
 import { useI18n } from './i18n-provider';
 
 /** 右クリックメニューの項目の先頭に置くアイコンの見た目 */

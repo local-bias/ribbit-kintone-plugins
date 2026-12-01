@@ -1,20 +1,3 @@
-import {
-  buildEventOrder,
-  buildViewButtons,
-  isDayViewSelectable,
-  getScrollTimeAroundNow,
-  resolveFirstDay,
-  resolveInitialView,
-  resolveSlotRange,
-} from '@/desktop/calendar-options';
-import { toCalendarIsoDate } from '@/desktop/calendar-focus';
-import { useCalendar } from '@/desktop/hooks/use-calendar';
-import { focusedDateAtom, syncCalendarFocusAtom } from '@/desktop/states/calendar-focus';
-import { EVENT_DATA_ATTRIBUTES, openEventContextMenuAtom } from '@/desktop/states/context-menu';
-import { readStoredViewType, storeViewType } from '@/desktop/view-storage';
-import { getSlotTime } from '@/lib/calendar';
-import { t } from '@/lib/i18n-plugin';
-import { DEFAULT_SLOT_DURATION } from '@/schema/calendar';
 import type {
   DatesSetArg,
   DayCellContentArg,
@@ -30,6 +13,23 @@ import rrulePlugin from '@fullcalendar/rrule';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toCalendarIsoDate } from '@/desktop/calendar-focus';
+import {
+  buildEventOrder,
+  buildViewButtons,
+  getScrollTimeAroundNow,
+  isDayViewSelectable,
+  resolveFirstDay,
+  resolveInitialView,
+  resolveSlotRange,
+} from '@/desktop/calendar-options';
+import { useCalendar } from '@/desktop/hooks/use-calendar';
+import { focusedDateAtom, syncCalendarFocusAtom } from '@/desktop/states/calendar-focus';
+import { EVENT_DATA_ATTRIBUTES, openEventContextMenuAtom } from '@/desktop/states/context-menu';
+import { readStoredViewType, storeViewType } from '@/desktop/view-storage';
+import { getSlotTime } from '@/lib/calendar';
+import { t } from '@/lib/i18n-plugin';
+import { DEFAULT_SLOT_DURATION } from '@/schema/calendar';
 import {
   fullcalendarApiAtom,
   fullcalendarRefAtom,

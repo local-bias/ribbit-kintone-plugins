@@ -25,7 +25,7 @@ export const kintoneAppAtom = atomFamily(
       const apps = get(kintoneAppsAtom);
       return apps.find((app) => app.appId === appId);
     }),
-  (a, b) => a == b
+  (a, b) => String(a) === String(b)
 );
 
 const TARGET_FIELD_TYPES: kintoneAPI.FieldPropertyType[] = [

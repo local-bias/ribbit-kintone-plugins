@@ -9,8 +9,8 @@ import {
   ToolbarSearchWrapper,
   ToolbarSpacer,
 } from '@repo/ui';
-import { kanbanEdition } from '#edition';
 import { type FC, useMemo, useState } from 'react';
+import { kanbanEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import { KanbanFilterMenu } from './kanban-filter-menu';
 

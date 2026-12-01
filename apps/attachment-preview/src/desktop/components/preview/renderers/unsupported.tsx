@@ -10,9 +10,7 @@ export default function UnsupportedPreview({ fileName }: { fileName: string }) {
         <div>
           <div className='rad:font-medium'>このファイル形式はプレビューに対応していません。</div>
           {extension && (
-            <div className='rad:text-xs rad:text-foreground/50 rad:mt-1'>
-              拡張子: .{extension}
-            </div>
+            <div className='rad:text-xs rad:text-foreground/50 rad:mt-1'>拡張子: .{extension}</div>
           )}
         </div>
         <div className='rad:text-sm rad:text-foreground/60'>

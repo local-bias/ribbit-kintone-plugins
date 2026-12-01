@@ -1,8 +1,8 @@
-import { t } from '@/lib/i18n-plugin';
 import AddIcon from '@mui/icons-material/Add';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import { Fab, Tooltip } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { t } from '@/lib/i18n-plugin';
 import { handleTemporaryEventAddAtom } from '../../states/calendar';
 import { loadingAtom } from '../../states/kintone';
 

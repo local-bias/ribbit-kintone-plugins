@@ -1,4 +1,4 @@
-import { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import SidebarConditionAppendButton from './condition-addition-button';
 import SidebarConditionTabs from './condition-tabs';
 import SidebarContainer from './container';

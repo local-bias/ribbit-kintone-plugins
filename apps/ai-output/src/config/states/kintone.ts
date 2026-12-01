@@ -40,7 +40,7 @@ export const kintoneAppAtom = atomFamily(
       const apps = get(kintoneAppsAtom);
       return apps.find((app) => app.appId === appId);
     }),
-  (a, b) => a == b
+  (a, b) => String(a) === String(b)
 );
 
 export const flatLayout = (layout: kintoneAPI.Layout): kintoneAPI.LayoutField[] => {

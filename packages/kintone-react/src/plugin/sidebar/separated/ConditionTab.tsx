@@ -1,5 +1,5 @@
-import { Tab, TabProps } from '@mui/material';
-import { FC, PropsWithChildren } from 'react';
+import { Tab, type TabProps } from '@mui/material';
+import type { FC, PropsWithChildren } from 'react';
 
 type Props = Omit<TabProps, 'children'> & { index: number };
 

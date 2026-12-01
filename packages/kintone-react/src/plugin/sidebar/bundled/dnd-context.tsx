@@ -1,8 +1,8 @@
-import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove } from '@dnd-kit/sortable';
-import { PropsWithChildren } from 'react';
-import { PluginConditionBase, SidebarProps } from '.';
+import type { PropsWithChildren } from 'react';
+import type { PluginConditionBase, SidebarProps } from '.';
 
 const SidebarDndContext = <T extends PluginConditionBase>(
   props: PropsWithChildren<Pick<SidebarProps<T>, 'conditions' | 'setConditions'>>

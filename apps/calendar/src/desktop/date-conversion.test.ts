@@ -1,8 +1,8 @@
 import { DateTime, Settings } from 'luxon';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  calendarDateInputToDateTime,
   calendarAllDayEndToInclusive,
+  calendarDateInputToDateTime,
   calendarEventDatesToKintone,
   calendarRangeToAllDay,
   getDefaultAllDayRange,
@@ -207,9 +207,9 @@ describe('calendarEventDatesToKintone with timed values forced to all-day', () =
       endFieldType: 'DATETIME',
       zone: 'Asia/Tokyo',
     });
-    expect(DateTime.fromISO(toKintone.end!).setZone('Asia/Tokyo').toFormat('yyyy-MM-dd HH:mm')).toBe(
-      '2026-11-16 00:00'
-    );
+    expect(
+      DateTime.fromISO(toKintone.end!).setZone('Asia/Tokyo').toFormat('yyyy-MM-dd HH:mm')
+    ).toBe('2026-11-16 00:00');
   });
 });
 
@@ -225,7 +225,10 @@ describe('calendarAllDayEndToInclusive', () => {
 
   it('keeps a non-midnight end on its own day', () => {
     expect(
-      calendarAllDayEndToInclusive(day('2026-11-16T11:00:00'), day('2026-11-16T10:30:00')).toISODate()
+      calendarAllDayEndToInclusive(
+        day('2026-11-16T11:00:00'),
+        day('2026-11-16T10:30:00')
+      ).toISODate()
     ).toBe('2026-11-16');
   });
 

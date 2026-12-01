@@ -1,7 +1,10 @@
 import { getAllRecordsWithId } from '@konomi-app/kintone-utilities';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
 import { getAutocompleteValues, type PluginCondition } from '@/lib/plugin';
-import { resolveUpdatedFieldCode, scheduleExpiredFormPropertiesCleanup } from './form-properties-cache';
+import {
+  resolveUpdatedFieldCode,
+  scheduleExpiredFormPropertiesCleanup,
+} from './form-properties-cache';
 import {
   buildConfigHash,
   buildDatasetKey,
@@ -54,7 +57,9 @@ const buildRequestKey = (params: {
  * 同一の参照先を持つ候補設定が複数ある場合、実際の取得処理は1回だけ行われ、
  * 2件目以降はその結果を共有する(取得中なら途中経過から、取得済みなら即座に)。
  */
-export const loadAutocompleteOptions = async (params: LoadAutocompleteOptionsParams): Promise<void> => {
+export const loadAutocompleteOptions = async (
+  params: LoadAutocompleteOptionsParams
+): Promise<void> => {
   const { condition, onValues } = params;
   const { srcAppId, srcFieldCode } = condition;
 
@@ -124,7 +129,8 @@ const fetchAutocompleteValues = async (params: FetchAutocompleteValuesParams): P
           scheduleExpiredFormPropertiesCleanup();
           return;
         }
-        !isProd && console.info(`♻️ キャッシュに不整合を検知したため全件再取得します: ${datasetKey}`);
+        !isProd &&
+          console.info(`♻️ キャッシュに不整合を検知したため全件再取得します: ${datasetKey}`);
       } catch (error) {
         // 同期に失敗しても、ハイドレート済みのキャッシュはそのまま利用可能なため処理を継続する。
         // 候補は入力補助であり鮮度が多少古くても致命的ではないため、専用のUI警告は出さない

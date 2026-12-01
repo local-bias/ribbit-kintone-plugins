@@ -1,19 +1,21 @@
-import {
-  applyRecurrenceMetaToEventInput,
-  hasRecurrenceExpansion,
-  type RecurrenceMeta,
-} from '@/desktop/recurrence';
+import type { DateSelectArg, EventInput } from '@fullcalendar/core';
+import type FullCalendar from '@fullcalendar/react';
+import { getYuruChara } from '@konomi-app/kintone-utilities';
+import { produce } from 'immer';
+import { atom } from 'jotai';
+import type { ComponentRef } from 'react';
 import type { Assignee } from '@/desktop/assignee';
 import {
   type CalendarFilters,
   hasActiveFilters,
   isShownUnderFilters,
 } from '@/desktop/event-filters';
+import {
+  applyRecurrenceMetaToEventInput,
+  hasRecurrenceExpansion,
+  type RecurrenceMeta,
+} from '@/desktop/recurrence';
 import { isDev } from '@/lib/global';
-import type { DateSelectArg, EventInput } from '@fullcalendar/core';
-import { getYuruChara } from '@konomi-app/kintone-utilities';
-import { produce } from 'immer';
-import { atom } from 'jotai';
 import {
   completeCalendarEvent,
   forceAllDayCalendarEvent,
@@ -26,8 +28,6 @@ import { dialogPropsAtom, dialogShownAtom } from './dialog';
 import { loginUserAtom } from './kintone';
 import { isTimeSupportedAtom } from './plugin';
 import { displayingAssigneesAtom, displayingCategoriesAtom } from './sidebar';
-import type { ComponentRef } from 'react';
-import type FullCalendar from '@fullcalendar/react';
 
 export type PluginCalendarEvent = EventInput & {
   note?: string;

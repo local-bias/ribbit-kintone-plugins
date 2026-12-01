@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Button, ButtonProps } from '@mui/material';
+import { Button, type ButtonProps } from '@mui/material';
 import { forwardRef } from 'react';
-import { SidebarProps } from '.';
+import type { SidebarProps } from '.';
 
 export type SidebarConditionAppendButtonProps = ButtonProps &
   Pick<SidebarProps<any>, 'setConditions' | 'getNewCondition' | 'appendButtonLabel'>;

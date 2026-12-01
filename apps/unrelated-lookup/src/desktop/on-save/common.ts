@@ -75,7 +75,7 @@ const getErrorMessage = (error: unknown): string | null => {
     return error.message;
   }
   if (
-    !!error &&
+    error &&
     typeof error === 'object' &&
     'message' in error &&
     typeof error.message === 'string'

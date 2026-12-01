@@ -1,5 +1,5 @@
 import { Alert, AlertTitle, Button } from '@mui/material';
-import { FC } from 'react';
+import type { FC } from 'react';
 import { URL_PLUGIN_LIST } from '@/lib/static';
 
 const Component: FC = () => (

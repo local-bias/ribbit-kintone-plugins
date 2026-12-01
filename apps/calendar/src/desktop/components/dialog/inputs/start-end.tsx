@@ -1,3 +1,8 @@
+import type { PickerValue } from '@mui/x-date-pickers/internals';
+import { produce } from 'immer';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { DateTime } from 'luxon';
+import type { FC } from 'react';
 import {
   calendarAllDayEndToInclusive,
   calendarDateInputToDateTime,
@@ -8,12 +13,7 @@ import { isTimeSupportedAtom } from '@/desktop/states/plugin';
 import { DatePicker } from '@/lib/components/date-picker';
 import { DateTimePicker } from '@/lib/components/datetime-picker';
 import { t } from '@/lib/i18n-plugin';
-import { produce } from 'immer';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { DateTime } from 'luxon';
-import { FC } from 'react';
 import { dialogAllDayAtom, dialogPropsAtom } from '../../../states/dialog';
-import { PickerValue } from '@mui/x-date-pickers/internals';
 
 /** 描画側(`!isTimeSupported || allDay`でDatePickerを出す)と同じ基準で全日かどうかを判定する */
 const effectiveAllDayAtom = atom(
@@ -24,7 +24,8 @@ const handleStartChangeAtom = atom(null, (get, set, date: PickerValue) => {
   const allDay = get(effectiveAllDayAtom);
   set(dialogPropsAtom, (current) =>
     produce(current, (draft) => {
-      draft.event.start = date instanceof DateTime ? dateTimeToCalendarValue(date, allDay) : undefined;
+      draft.event.start =
+        date instanceof DateTime ? dateTimeToCalendarValue(date, allDay) : undefined;
     })
   );
 });
@@ -52,7 +53,9 @@ const DateEnd: FC = () => {
   const onEndChange = useSetAtom(handleEndChangeAtom);
   const { timezone } = useAtomValue(loginUserAtom);
 
-  const start = props.event.start ? calendarDateInputToDateTime(props.event.start, timezone) : undefined;
+  const start = props.event.start
+    ? calendarDateInputToDateTime(props.event.start, timezone)
+    : undefined;
   const end = props.event.end ? calendarDateInputToDateTime(props.event.end, timezone) : undefined;
 
   if (!isTimeSupported || allDay) {

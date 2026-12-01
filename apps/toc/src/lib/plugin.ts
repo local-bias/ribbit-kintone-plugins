@@ -1,6 +1,6 @@
 import { restorePluginConfig as restore } from '@konomi-app/kintone-utilities';
-import { isProd, PLUGIN_ID } from './global';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
+import { isProd, PLUGIN_ID } from './global';
 import { DEFAULT_COLOR } from './static';
 
 /**

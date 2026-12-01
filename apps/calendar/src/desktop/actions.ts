@@ -1,7 +1,16 @@
 import {
+  type AddRecordParams,
+  addRecord,
+  getAppId,
+  getYuruChara,
+  type kintoneAPI,
+  updateRecord,
+} from '@konomi-app/kintone-utilities';
+import { produce } from 'immer';
+import {
+  type CalendarFieldType,
   calendarDateInputToDateTime,
   calendarEventDatesToKintone,
-  type CalendarFieldType,
   calendarRangeToAllDay,
   dateTimeToCalendarValue,
   getDefaultAllDayRange as getDefaultAllDayRangeInZone,
@@ -20,15 +29,7 @@ import { htmlToMarkdown, markdownToHtml } from '@/lib/html-markdown-converter';
 import { t } from '@/lib/i18n-plugin';
 import { getSortedOptions } from '@/lib/utils';
 import type { PluginCondition } from '@/schema/plugin-config';
-import {
-  addRecord,
-  type AddRecordParams,
-  getAppId,
-  getYuruChara,
-  type kintoneAPI,
-  updateRecord,
-} from '@konomi-app/kintone-utilities';
-import { produce } from 'immer';
+import { extractAssignees } from './assignee';
 import {
   buildQuickSearchSource,
   getDisplayTitle,
@@ -36,7 +37,6 @@ import {
   isBackgroundEventAvailable,
   isBackgroundRecord,
 } from './event-field-values';
-import { extractAssignees } from './assignee';
 import type { PluginCalendarEvent } from './states/calendar';
 
 const toCalendarFieldType = (

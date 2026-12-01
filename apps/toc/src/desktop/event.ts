@@ -1,13 +1,13 @@
-import { listener } from '@/lib/listener';
-import { store } from '@/lib/store';
 import { css } from '@emotion/css';
 import { getSpaceElement } from '@lb-ribbit/kintone-xapp';
+import { isDev } from '@/lib/global';
+import { listener } from '@/lib/listener';
+import { store } from '@/lib/store';
 import { onTocItemClick } from './actions';
 import { embeddingSidebarRight } from './embedding-sidebar-right';
 import { embeddingStickyLeft } from './embedding-sticky-left';
 import { startHeadingObserver } from './heading-observer';
 import { pluginConfigAtom } from './state';
-import { isDev } from '@/lib/global';
 
 const TOC_ID = 'ribbit-toc-plugin-root';
 

@@ -1,9 +1,9 @@
-import { GUEST_SPACE_ID } from '@/lib/global';
-import { t } from '@/lib/i18n-plugin';
 import { getAppId, getViews } from '@konomi-app/kintone-utilities';
 import { atom, useSetAtom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import { useEffect } from 'react';
+import { GUEST_SPACE_ID } from '@/lib/global';
+import { t } from '@/lib/i18n-plugin';
 import { allAppViewsAtom } from '../states/kintone';
 import { loadingCountAtom } from '../states/plugin';
 
@@ -35,7 +35,7 @@ export const useInitialize = () => {
 
   useEffect(() => {
     initialize();
-  }, []);
+  }, [initialize]);
 
   return {};
 };

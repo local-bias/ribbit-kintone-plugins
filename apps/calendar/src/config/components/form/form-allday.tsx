@@ -1,10 +1,11 @@
+import { MenuItem, Skeleton, TextField } from '@mui/material';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
+import type React from 'react';
+import { type FC, Suspense } from 'react';
 import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { alldayOptionsAtom, checkboxFieldsAtom } from '@/config/states/kintone';
 import { alldayOptionState, calendarAllDayState, enablesAllDayState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-import { MenuItem, Skeleton, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import React, { FC, Suspense } from 'react';
 
 const handleAllDayFieldChangeAtom = atom(null, (_, set, code: string) => {
   set(calendarAllDayState, code);

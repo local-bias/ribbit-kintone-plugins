@@ -47,6 +47,8 @@ manager.add(['app.record.index.show'], async (event) => {
             return groups.some((group) => group.code === entity.code);
           case 'organization':
             return organizations.some((organization) => organization.code === entity.code);
+          default:
+            return false;
         }
       });
       if (!isButtonVisible) {

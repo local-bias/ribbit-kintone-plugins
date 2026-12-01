@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
-import { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { type Atom, useAtomValue } from 'jotai';
-import { ComponentProps, Suspense, useCallback } from 'react';
+import { type ComponentProps, Suspense, useCallback } from 'react';
 
 interface ContainerProps
   extends Omit<

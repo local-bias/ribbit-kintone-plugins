@@ -177,7 +177,9 @@ function AutocompleteRunner() {
     }
 
     return () => {
-      cleanups.forEach((fn) => fn());
+      for (const fn of cleanups) {
+        fn();
+      }
     };
   }, [config.common, rules]);
 

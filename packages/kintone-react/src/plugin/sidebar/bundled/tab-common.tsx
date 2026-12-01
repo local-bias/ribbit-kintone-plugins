@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import clsx from 'clsx';
-import { PluginConditionBase, SidebarProps } from '.';
+import type { PluginConditionBase, SidebarProps } from '.';
 
 type SidebarCommonTabProps<T extends PluginConditionBase> = Pick<
   SidebarProps<T>,

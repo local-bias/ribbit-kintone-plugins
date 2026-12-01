@@ -1,3 +1,6 @@
+import { restorePluginConfig as restoreStorage } from '@konomi-app/kintone-utilities';
+import { produce } from 'immer';
+import { nanoid } from 'nanoid';
 import { DEFAULT_COLORS } from '@/desktop/static';
 import { DEFAULT_SLOT_DURATION } from '@/schema/calendar';
 import {
@@ -6,9 +9,6 @@ import {
   type PluginCondition,
   type PluginConfig,
 } from '@/schema/plugin-config';
-import { restorePluginConfig as restoreStorage } from '@konomi-app/kintone-utilities';
-import { produce } from 'immer';
-import { nanoid } from 'nanoid';
 import { PLUGIN_ID } from './global';
 
 export const validateCondition = (condition: unknown): PluginCondition => {

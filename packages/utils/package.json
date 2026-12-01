@@ -9,7 +9,6 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
-    "@repo/constants": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/file-saver": "catalog:",
     "clsx": "catalog:",
@@ -23,6 +22,7 @@
     "tailwind-merge": "^2.0.0 || ^3.0.0"
   },
   "dependencies": {
-    "@konomi-app/ketch": "catalog:"
+    "@konomi-app/ketch": "catalog:",
+    "@repo/constants": "workspace:*"
   }
 }

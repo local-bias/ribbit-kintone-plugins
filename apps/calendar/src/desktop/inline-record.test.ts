@@ -108,6 +108,12 @@ const {
   isInlineViewFrame,
   isInlineViewPage,
   isValidRecordId,
+  INLINE_MESSAGE,
+  isCancelGuardHistoryState,
+  shouldTreatPopStateAsCreateCancel,
+  isMobileCreateContext,
+  isMobileCreateCancelTarget,
+  hasCreateValidationError,
 } = await import('./inline-record');
 
 describe('isInlineEditFrame / isInlineCreateFrame', () => {
@@ -515,5 +521,298 @@ describe('applyInlineCreateInitialValues', () => {
     const event = buildEvent();
     expect(() => applyInlineCreateInitialValues(event)).not.toThrow();
     expect(event.record.title.value).toBe('');
+  });
+});
+
+describe('isMobileCreateContext', () => {
+  const originalMobile = globalThis.kintone.mobile;
+
+  afterEach(() => {
+    globalThis.kintone.app.getId = () => null;
+    (globalThis.kintone as { mobile?: unknown }).mobile = originalMobile;
+    globalThis.kintone.mobile.app.getId = () => null;
+  });
+
+  it('prefers the event type prefix when provided', () => {
+    setLocation('https://example.cybozu.com/k/1/edit?calendar_inline_create=1');
+    expect(isMobileCreateContext('mobile.app.record.create.show')).toBe(true);
+    expect(isMobileCreateContext('app.record.create.show')).toBe(false);
+  });
+
+  it('falls back to the URL pathname and kintone mobile app id when event type is omitted', () => {
+    setLocation('https://example.cybozu.com/k/m/1/edit?calendar_inline_create=1');
+    expect(isMobileCreateContext()).toBe(true);
+
+    setLocation('https://example.cybozu.com/k/guest/5/m/1/edit?calendar_inline_create=1');
+    expect(isMobileCreateContext()).toBe(true);
+
+    setLocation('https://example.cybozu.com/k/1/edit?calendar_inline_create=1');
+    expect(isMobileCreateContext()).toBe(false);
+
+    (globalThis.kintone as { mobile?: unknown }).mobile = undefined;
+    expect(isMobileCreateContext()).toBe(false);
+
+    (globalThis.kintone as { mobile?: unknown }).mobile = originalMobile;
+    globalThis.kintone.mobile.app.getId = () => 1;
+    expect(isMobileCreateContext()).toBe(true);
+  });
+});
+
+describe('shouldTreatPopStateAsCreateCancel', () => {
+  const guardHref = 'https://example.cybozu.com/k/1/edit?calendar_inline_create=1';
+
+  it('treats popstate back to the pre-guard state on the same URL as cancel', () => {
+    expect(
+      shouldTreatPopStateAsCreateCancel({
+        isSubmitting: false,
+        historyState: null,
+        currentHref: guardHref,
+        guardHref,
+      })
+    ).toBe(true);
+  });
+
+  it('ignores popstate while the record is being submitted', () => {
+    expect(
+      shouldTreatPopStateAsCreateCancel({
+        isSubmitting: true,
+        historyState: null,
+        currentHref: guardHref,
+        guardHref,
+      })
+    ).toBe(false);
+  });
+
+  it('ignores popstate when returning to the guard state itself', () => {
+    const guardState = { calendarInlineCreateCancelGuard: true };
+    expect(isCancelGuardHistoryState(guardState)).toBe(true);
+    expect(
+      shouldTreatPopStateAsCreateCancel({
+        isSubmitting: false,
+        historyState: guardState,
+        currentHref: guardHref,
+        guardHref,
+      })
+    ).toBe(false);
+  });
+
+  it('ignores popstate caused by a hash or URL change', () => {
+    expect(
+      shouldTreatPopStateAsCreateCancel({
+        isSubmitting: false,
+        historyState: null,
+        currentHref: `${guardHref}#hash`,
+        guardHref,
+      })
+    ).toBe(false);
+  });
+});
+
+describe('hasCreateValidationError', () => {
+  it('detects record-level, field-level, and subtable-row validation errors', () => {
+    expect(hasCreateValidationError({ error: 'error', record: {} })).toBe(true);
+    expect(hasCreateValidationError({ record: { title: { error: 'required' } } })).toBe(true);
+    expect(
+      hasCreateValidationError({
+        record: {
+          items: {
+            type: 'SUBTABLE',
+            value: [{ value: { col: { value: '', error: 'invalid row' } } }],
+          },
+        },
+      })
+    ).toBe(true);
+    expect(
+      hasCreateValidationError({
+        record: {
+          items: {
+            type: 'SUBTABLE',
+            value: [{ value: { col: { value: 'ok', error: null } } }],
+          },
+        },
+      })
+    ).toBe(false);
+    expect(hasCreateValidationError({ record: { title: { error: null } } })).toBe(false);
+    expect(hasCreateValidationError({})).toBe(false);
+  });
+});
+
+describe('isMobileCreateCancelTarget', () => {
+  const fakeElement = (matchedSelectors: string[]) => ({
+    closest: (selector: string) =>
+      selector
+        .split(',')
+        .map((s) => s.trim())
+        .some((s) => matchedSelectors.includes(s))
+        ? {}
+        : null,
+  });
+
+  it('matches mobile record edit toolbar cancel buttons and their child nodes', () => {
+    const cancelButton = fakeElement(['.gaia-mobile-v2-app-record-edittoolbar-cancel']);
+    expect(isMobileCreateCancelTarget(cancelButton as unknown as EventTarget)).toBe(true);
+    expect(
+      isMobileCreateCancelTarget({ parentElement: cancelButton } as unknown as EventTarget)
+    ).toBe(true);
+    expect(
+      isMobileCreateCancelTarget(
+        fakeElement(['.gaia-mobile-v2-app-record-cancel']) as unknown as EventTarget
+      )
+    ).toBe(true);
+  });
+
+  it('does not match save buttons or bottomsheet cancel buttons', () => {
+    expect(
+      isMobileCreateCancelTarget(
+        fakeElement(['.gaia-mobile-v2-app-record-save']) as unknown as EventTarget
+      )
+    ).toBe(false);
+    expect(
+      isMobileCreateCancelTarget(
+        fakeElement(['.gaia-mobile-v2-bottomsheet-cancel']) as unknown as EventTarget
+      )
+    ).toBe(false);
+    expect(isMobileCreateCancelTarget(null)).toBe(false);
+  });
+});
+
+describe('inline create cancel guard integration (mobile vs desktop)', () => {
+  const originalParent = window.parent;
+  const originalHistory = globalThis.history;
+  const originalAddEventListener = window.addEventListener;
+
+  let listeners: Map<string, Array<(event: unknown) => void>>;
+  let postMessage: ReturnType<typeof vi.fn>;
+  let pushState: ReturnType<typeof vi.fn>;
+  let currentHistoryState: unknown;
+
+  const dispatchWindowEvent = (type: string, event: unknown) => {
+    for (const handler of listeners.get(type) ?? []) {
+      handler(event);
+    }
+  };
+
+  beforeEach(() => {
+    vi.resetModules();
+    listeners = new Map();
+    postMessage = vi.fn();
+    currentHistoryState = null;
+    pushState = vi.fn((state: unknown) => {
+      currentHistoryState = state;
+    });
+
+    (window as unknown as { parent: unknown }).parent = { postMessage };
+    (window as unknown as { addEventListener: unknown }).addEventListener = (
+      type: string,
+      handler: (event: unknown) => void
+    ) => {
+      const list = listeners.get(type) ?? [];
+      list.push(handler);
+      listeners.set(type, list);
+    };
+    (globalThis as { history?: unknown }).history = {
+      get state() {
+        return currentHistoryState;
+      },
+      pushState,
+    };
+  });
+
+  afterEach(() => {
+    (window as unknown as { parent: unknown }).parent = originalParent;
+    (window as unknown as { addEventListener: unknown }).addEventListener =
+      originalAddEventListener;
+    (globalThis as { history?: unknown }).history = originalHistory;
+  });
+
+  it('on mobile, does not pushState or close on popstate, and closes only on mobile cancel button click', async () => {
+    setLocation('https://example.cybozu.com/k/m/1/edit?calendar_inline_create=1');
+    const mod = await import('./inline-record');
+
+    mod.applyInlineCreateInitialValues({
+      type: 'mobile.app.record.create.show',
+      record: { title: { value: '' } },
+    });
+
+    expect(pushState).not.toHaveBeenCalled();
+
+    // Even if kintone mobile triggers popstate while saving, the dialog must not be cancelled.
+    dispatchWindowEvent('popstate', { state: null });
+    expect(postMessage).not.toHaveBeenCalled();
+
+    // Clicking the save button must not cancel the dialog.
+    const saveClick = {
+      target: { closest: () => null },
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      stopImmediatePropagation: vi.fn(),
+    };
+    dispatchWindowEvent('click', saveClick);
+    expect(saveClick.preventDefault).not.toHaveBeenCalled();
+    expect(postMessage).not.toHaveBeenCalled();
+
+    // Clicking the mobile toolbar cancel button consumes the event and notifies the parent.
+    const cancelClick = {
+      target: {
+        closest: (selector: string) =>
+          selector.includes('.gaia-mobile-v2-app-record-edittoolbar-cancel') ? {} : null,
+      },
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      stopImmediatePropagation: vi.fn(),
+    };
+    dispatchWindowEvent('click', cancelClick);
+    expect(cancelClick.preventDefault).toHaveBeenCalledTimes(1);
+    expect(cancelClick.stopPropagation).toHaveBeenCalledTimes(1);
+    expect(cancelClick.stopImmediatePropagation).toHaveBeenCalledTimes(1);
+    expect(postMessage).toHaveBeenCalledWith(
+      { type: INLINE_MESSAGE.createCancelled, recordId: undefined, appId: undefined },
+      'https://example.cybozu.com'
+    );
+  });
+
+  it('on desktop, ignores popstate while submitting and allows cancel otherwise', async () => {
+    setLocation('https://example.cybozu.com/k/1/edit?calendar_inline_create=1');
+    const mod = await import('./inline-record');
+
+    mod.applyInlineCreateInitialValues({
+      type: 'app.record.create.show',
+      record: { title: { value: '' } },
+    });
+
+    expect(pushState).toHaveBeenCalledTimes(1);
+
+    // Submitting suppresses popstate cancellation while re-pushing the guard entry.
+    mod.markInlineCreateSubmitting({ record: { title: { error: null } } });
+    dispatchWindowEvent('popstate', { state: null });
+    expect(postMessage).not.toHaveBeenCalled();
+    expect(pushState).toHaveBeenCalledTimes(2);
+
+    // Clicking desktop cancel button clears the submitting guard so the subsequent popstate cancels.
+    dispatchWindowEvent('click', {
+      target: {
+        closest: (selector: string) =>
+          selector.includes('.gaia-ui-actionmenu-cancel') ? {} : null,
+      },
+    });
+    dispatchWindowEvent('popstate', { state: null });
+    expect(postMessage).toHaveBeenCalledWith(
+      { type: INLINE_MESSAGE.createCancelled, recordId: undefined, appId: undefined },
+      'https://example.cybozu.com'
+    );
+  });
+
+  it('on desktop, does not suppress cancel when create.submit has a validation error', async () => {
+    setLocation('https://example.cybozu.com/k/1/edit?calendar_inline_create=1');
+    const mod = await import('./inline-record');
+
+    mod.applyInlineCreateInitialValues({
+      type: 'app.record.create.show',
+      record: { title: { value: '' } },
+    });
+
+    mod.markInlineCreateSubmitting({ error: 'validation failed' });
+    dispatchWindowEvent('popstate', { state: null });
+    expect(postMessage).toHaveBeenCalledTimes(1);
   });
 });

@@ -7,10 +7,10 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
 import { mountShadowApp, type ShadowMount } from '@repo/shadow-dom';
+import { kanbanEdition } from '#edition';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID, PLUGIN_ID } from '@/lib/global';
 import { getConditionFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
-import { kanbanEdition } from '#edition';
 import KanbanApp from './app';
 import {
   applyKanbanInlineCreateInitialValues,
