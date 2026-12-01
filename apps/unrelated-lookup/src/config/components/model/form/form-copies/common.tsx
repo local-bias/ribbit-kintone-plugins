@@ -4,6 +4,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, FormControlLabel, IconButton, Skeleton, Switch, Tooltip } from '@mui/material';
 import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { cn } from '@repo/utils';
 import { produce } from 'immer';
 import { type Atom, type PrimitiveAtom, useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
@@ -11,7 +12,6 @@ import { MoveRight } from 'lucide-react';
 import { Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { getNewCopy } from '@/lib/plugin';
-import { cn } from '@/lib/utils';
 import type { PluginCondition } from '@/schema/plugin-config';
 import SelectSrcFields from '../select-src-fields';
 

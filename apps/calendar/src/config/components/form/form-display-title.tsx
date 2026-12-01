@@ -10,7 +10,6 @@ export default function FormDisplayTitle() {
 
   return (
     <JotaiFieldSelect
-      // @ts-expect-error 型定義不足
       fieldPropertiesAtom={displayTitleFieldsAtom}
       onChange={setFieldCode}
       fieldCode={fieldCode}

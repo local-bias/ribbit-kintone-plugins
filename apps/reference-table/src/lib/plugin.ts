@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import {
   AggregationRoundingModeSchema,
@@ -258,28 +258,9 @@ export const migrateConfig = (anyConfig: unknown): PluginConfig => {
  * エラーが発生した場合は、エラー情報と共にデフォルト設定を返却します
  * @returns {config: PluginConfig, error?: Error} プラグイン設定とエラー情報
  */
-export function restorePluginConfig(): { config: PluginConfig; error?: Error } {
-  try {
-    const storedConfig = primitiveRestore<unknown>(PLUGIN_ID, { debug: !isProd });
-
-    if (!storedConfig) {
-      console.warn('⚠️ 保存された設定が見つかりません。デフォルト設定を使用します。');
-      return { config: createConfig() };
-    }
-
-    const migratedConfig = migrateConfig(storedConfig);
-    return { config: migratedConfig };
-  } catch (error) {
-    console.error('❌ プラグイン設定の復元中にエラーが発生しました', error);
-    const configError =
-      error instanceof Error
-        ? error
-        : new Error(`プラグイン設定の復元に失敗しました: ${String(error)}`);
-
-    // エラーが発生してもデフォルト設定を返すことでアプリケーションは起動する
-    return {
-      config: createConfig(),
-      error: configError,
-    };
-  }
-}
+export const restorePluginConfig = createRestorePluginConfig<unknown, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+  debug: !isProd,
+});

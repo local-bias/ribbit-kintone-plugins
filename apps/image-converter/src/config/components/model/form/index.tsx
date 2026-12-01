@@ -1,8 +1,8 @@
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
+import { JotaiSwitch, JotaiText } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
-import { JotaiSwitch, JotaiText } from '@/components/jotai';
 import {
   commonSettingsShownAtom,
   disableVanillaFileFieldAtom,

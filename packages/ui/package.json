@@ -57,7 +57,7 @@
     "@dnd-kit/utilities": "^3.0.0",
     "@emotion/react": "^11.0.0",
     "@emotion/styled": "^11.0.0",
-    "@konomi-app/k2": "catalog:",
+    "@konomi-app/k2": ">=5.0.0",
     "@mui/material": "^6.0.0 || ^7.0.0",
     "@radix-ui/react-accordion": "^1.0.0",
     "@radix-ui/react-avatar": "^1.0.0",
@@ -74,6 +74,68 @@
     "react-dom": "^19.0.0",
     "react-error-boundary": ">=4.0.0",
     "react-resizable-panels": "^2.0.0 || ^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@dnd-kit/core": {
+      "optional": true
+    },
+    "@dnd-kit/sortable": {
+      "optional": true
+    },
+    "@dnd-kit/utilities": {
+      "optional": true
+    },
+    "@emotion/react": {
+      "optional": true
+    },
+    "@emotion/styled": {
+      "optional": true
+    },
+    "@konomi-app/k2": {
+      "optional": true
+    },
+    "@mui/material": {
+      "optional": true
+    },
+    "@radix-ui/react-accordion": {
+      "optional": true
+    },
+    "@radix-ui/react-avatar": {
+      "optional": true
+    },
+    "@radix-ui/react-context-menu": {
+      "optional": true
+    },
+    "@radix-ui/react-dialog": {
+      "optional": true
+    },
+    "@radix-ui/react-popover": {
+      "optional": true
+    },
+    "@radix-ui/react-scroll-area": {
+      "optional": true
+    },
+    "@radix-ui/react-tooltip": {
+      "optional": true
+    },
+    "@repo/constants": {
+      "optional": true
+    },
+    "@repo/shadow-dom": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react-error-boundary": {
+      "optional": true
+    },
+    "react-resizable-panels": {
+      "optional": true
+    }
   },
   "dependencies": {
     "lit": "catalog:"

@@ -1,5 +1,4 @@
 export * from './check-animation';
-export * from './code';
 export * from './components/ui/accordion';
 export * from './components/ui/avatar';
 export * from './components/ui/badge';

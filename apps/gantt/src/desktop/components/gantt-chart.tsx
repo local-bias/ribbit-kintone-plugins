@@ -17,7 +17,7 @@ import { toast } from '@repo/ui/web-components';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useAtomValue } from 'jotai';
 import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ganttEdition } from '#edition';
+import { ganttDesktopEdition } from '#edition-desktop';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { getGanttRecordFieldCodes } from '@/lib/plugin';
@@ -368,7 +368,7 @@ export const GanttChart: FC = () => {
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
-  const dependencyArrows = ganttEdition.useDependencyArrows(
+  const dependencyArrows = ganttDesktopEdition.useDependencyArrows(
     flatRows,
     layout.dateToX,
     layout.colorMap

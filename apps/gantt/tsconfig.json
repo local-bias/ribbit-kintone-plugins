@@ -4,7 +4,8 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "#edition": ["./src/edition/oss.ts"]
+      "#edition": ["./src/edition/oss.ts"],
+      "#edition-desktop": ["./src/edition/desktop-oss.ts"]
     }
   },
   "files": [

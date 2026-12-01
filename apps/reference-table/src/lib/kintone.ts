@@ -9,20 +9,6 @@ import { isRelatedQueryConditionTypeAllowedForField } from './related-query-cond
 
 export { extractComparableValues } from './field';
 
-export const flatLayout = (layout: kintoneAPI.Layout): kintoneAPI.LayoutField[] => {
-  return layout.flatMap((item: kintoneAPI.Layout[number]) => {
-    switch (item.type) {
-      case 'GROUP':
-        return flatLayout(item.layout);
-      case 'ROW':
-      case 'SUBTABLE':
-        return item.fields;
-      default:
-        return [];
-    }
-  });
-};
-
 const NUMERIC_FIELD_TYPES = new Set<kintoneAPI.FieldPropertyType>([
   'CALC',
   'NUMBER',

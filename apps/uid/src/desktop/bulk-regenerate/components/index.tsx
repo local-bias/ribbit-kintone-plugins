@@ -1,10 +1,10 @@
 import { css } from '@emotion/css';
 import { store } from '@repo/jotai';
+import { clsx } from 'clsx';
 import { Provider, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { isProd } from '@/lib/global';
 import type { PluginCondition } from '@/lib/plugin';
-import { cn } from '@/lib/utils';
 import { useBulkRegenerate } from '../hooks';
 import { isButtonShownAtom } from '../states';
 import { ConditionProvider, useCondition } from './condition-context';
@@ -25,7 +25,7 @@ const Component: FC = () => {
   return (
     <button
       onClick={bulkRegenerate}
-      className={cn(
+      className={clsx(
         '🐸',
         css`
           display: inline-block;

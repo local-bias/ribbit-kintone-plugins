@@ -29,22 +29,18 @@
     "@emotion/css": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
-    "@konomi-app/ketch": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@radix-ui/react-alert-dialog": "catalog:",
     "@radix-ui/react-context-menu": "catalog:",
     "@radix-ui/react-dialog": "catalog:",
     "@radix-ui/react-scroll-area": "catalog:",
-    "@radix-ui/react-slot": "catalog:",
     "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
-    "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "immer": "catalog:",
     "jotai": "catalog:",
@@ -59,9 +55,6 @@
     "tiny-invariant": "catalog:",
     "zod": "catalog:",
     "@repo/plugin": "workspace:*"
-  },
-  "optionalDependencies": {
-    "@uiw/react-json-view": "2.0.0-alpha.46"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",

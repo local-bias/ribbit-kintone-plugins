@@ -1,6 +1,7 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { useMemo } from 'react';
 import { ganttEdition } from '#edition';
+import { ganttDesktopEdition } from '#edition-desktop';
 import { t } from '@/lib/i18n';
 import type { CategorySetting, GanttScale, PluginCondition } from '@/schema/plugin-config';
 
@@ -625,7 +626,7 @@ export function useGanttLayout(params: {
       const categorySortValue = categorySortStr ? Number(categorySortStr) : NaN;
       const predecessorIds =
         ganttEdition.features.dependencies && condition.dependencyFieldCode
-          ? ganttEdition.parsePredecessorIds(record[condition.dependencyFieldCode]?.value)
+          ? ganttDesktopEdition.parsePredecessorIds(record[condition.dependencyFieldCode]?.value)
           : [];
 
       tasks.push({
@@ -649,7 +650,7 @@ export function useGanttLayout(params: {
     }
 
     // 検索フィルタリング（エディションに応じてあいまい検索またはそのまま）
-    const filteredTasks = ganttEdition.filterTasks(tasks, searchQuery);
+    const filteredTasks = ganttDesktopEdition.filterTasks(tasks, searchQuery);
 
     // レンジ計算
     let rangeStart: Date;

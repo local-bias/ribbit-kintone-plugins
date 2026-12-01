@@ -1,5 +1,6 @@
 import { getAllApps, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { appFormFieldsAtom, appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
+import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
 import {
   relatedAppGuestSpaceIdAtom,
@@ -8,7 +9,6 @@ import {
   relatedSubtableCodeAtom,
 } from '@/config/states/plugin';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
-import { flatLayout } from '@/lib/kintone';
 
 const UNSELECTABLE_FIELD_TYPES = new Set<kintoneAPI.FieldPropertyType>([
   'GROUP',

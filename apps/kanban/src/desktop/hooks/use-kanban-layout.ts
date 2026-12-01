@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { fuzzyMatch } from '@repo/utils';
 import { useMemo, useRef } from 'react';
 import {
   type ColumnOption,
@@ -7,7 +8,6 @@ import {
   getColumnOptionsFromRecords,
   isColumnFieldMovable,
 } from '@/lib/column-field';
-import { fuzzyMatch } from '@/lib/fuzzy-search';
 import type { PluginCondition } from '@/schema/plugin-config';
 
 /** カラーパレット（フォールバック用、最大12色） */

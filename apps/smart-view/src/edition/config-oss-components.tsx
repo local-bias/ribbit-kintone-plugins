@@ -2,11 +2,11 @@ import AddIcon from '@mui/icons-material/Add';
 import { IconButton, TextField, Tooltip } from '@mui/material';
 import { JotaiSwitch } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { cn } from '@repo/utils';
 import { GripVertical, Link2Icon } from 'lucide-react';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 
 export const JoinConditionFormOss: FC = () => (
   <div className='space-y-4'>

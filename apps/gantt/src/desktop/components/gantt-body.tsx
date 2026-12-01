@@ -2,7 +2,7 @@ import { useDroppable } from '@dnd-kit/core';
 import styled from '@emotion/styled';
 import type { VirtualItem } from '@tanstack/react-virtual';
 import { type FC, Fragment } from 'react';
-import { ganttEdition } from '#edition';
+import { ganttDesktopEdition } from '#edition-desktop';
 import type { DependencyArrow } from '@/edition/contract';
 import {
   type DateColumn,
@@ -240,7 +240,7 @@ export const GanttBody: FC<GanttBodyProps> = ({
         );
       })}
 
-      <ganttEdition.DependencyArrowLayer
+      <ganttDesktopEdition.DependencyArrowLayer
         arrows={dependencyArrows}
         hoveredTaskId={hoveredTaskId}
         totalHeight={totalSize}

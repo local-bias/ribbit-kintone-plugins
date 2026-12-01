@@ -1,5 +1,5 @@
+import { JotaiSwitch } from '@repo/jotai';
 import { useAtomValue } from 'jotai';
-import { JotaiSwitch } from '@/components/jotai/switch';
 import {
   confirmsRescheduleState,
   enablesDragAndDropState,

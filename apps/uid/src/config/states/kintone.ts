@@ -4,9 +4,9 @@ import {
   getFormLayout,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
+import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { flatLayout } from '@/lib/kintone-api';
 
 const currentAppIdAtom = atom(() => {
   const id = getAppId();

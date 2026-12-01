@@ -4,9 +4,6 @@ import { LANGUAGE } from './global';
 
 const ui = mergeDeep(commonUi, {
   ja: {
-    'common.auth.serverError': 'サーバーエラーが発生しました。管理者へお問い合わせください。',
-    'common.auth.licenseExpired': 'ライセンスの有効期限が切れています。',
-    'common.auth.licenseInvalid': 'ライセンスが無効です',
     'config.condition.memo.label': '条件メモ',
     'config.condition.viewId.label': '対象ビュー',
     'config.condition.viewId.placeholder': 'カスタムビューを選択してください',
@@ -139,9 +136,6 @@ const ui = mergeDeep(commonUi, {
     'desktop.card.priority': '優先度',
   },
   en: {
-    'common.auth.serverError': 'A server error occurred. Please contact the administrator.',
-    'common.auth.licenseExpired': 'The license has expired.',
-    'common.auth.licenseInvalid': 'The license is invalid.',
     'config.condition.memo.label': 'Memo',
     'config.condition.viewId.label': 'Target View',
     'config.condition.viewId.placeholder': 'Select a custom view',

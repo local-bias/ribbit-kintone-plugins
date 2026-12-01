@@ -1,5 +1,6 @@
 import { getAppId, getFormLayout, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -46,26 +47,6 @@ export const fileFieldPropertiesAtom = atom(async (get) => {
 
   return result;
 });
-
-function flatLayout(layout: kintoneAPI.Layout): kintoneAPI.LayoutField[] {
-  const results: kintoneAPI.LayoutField[] = [];
-
-  for (const chunk of layout) {
-    if (chunk.type === 'ROW') {
-      results.push(...chunk.fields);
-      continue;
-    }
-    if (chunk.type === 'GROUP') {
-      results.push(...flatLayout(chunk.layout));
-      continue;
-    }
-    if (chunk.type === 'SUBTABLE') {
-      results.push(...chunk.fields);
-    }
-  }
-
-  return results;
-}
 
 const appLayoutAtom = atom<Promise<kintoneAPI.Layout>>(async () => {
   const app = getAppId();

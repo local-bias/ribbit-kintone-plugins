@@ -1,9 +1,8 @@
 import styled from '@emotion/styled';
-import { JotaiTogglePanel } from '@repo/jotai';
+import { JotaiSwitch, JotaiText, JotaiTogglePanel } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
-import { JotaiSwitch, JotaiText } from '@/components/jotai';
 import { JotaiSelect } from '@/components/jotai/select';
 import {
   commonSettingsShownAtom,

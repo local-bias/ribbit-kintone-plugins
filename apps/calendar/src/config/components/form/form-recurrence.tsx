@@ -21,7 +21,6 @@ const Component: FC = () => {
   return (
     <div className='mt-4 grid gap-4'>
       <JotaiFieldSelect
-        //@ts-expect-error 型定義不足
         fieldPropertiesAtom={recurrenceFieldsAtom}
         onChange={onFieldChange}
         fieldCode={recurrenceField}

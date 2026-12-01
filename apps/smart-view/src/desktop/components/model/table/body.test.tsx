@@ -24,7 +24,7 @@ vi.mock('./cell', () => ({
   },
 }));
 vi.mock('./cell-details-link', () => ({ default: () => null }));
-vi.mock('./cell-actions', () => ({ default: () => null }));
+vi.mock('#edition-desktop', async () => await import('@/edition/desktop-oss'));
 
 const buildRow = (id: string, title: string, items: string[] = []): TableRow => ({
   record: {

@@ -1,64 +1,28 @@
 // @ts-check
-const hp = 'https://konomi.app';
-const cdn = 'https://kintone-plugin.konomi.app';
-const key = 'autocomplete';
+import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 
 /** @satisfies { Plugin.Meta.Config } */
-export default /** @type { const } */ ({
-  id: `ribbit-kintone-plugin-${key}`,
-  pluginReleasePageUrl: `https://ribbit.konomi.app/kintone-plugin/`,
-  server: {
-    port: 35327,
+export default definePluginConfig({
+  key: 'autocomplete',
+  port: 35327,
+  version: '2.1.0',
+  name: {
+    en: 'Input Assistance & Autocomplete Plugin',
+    ja: '入力補助・自動補完プラグイン',
+    zh: '输入辅助与自动补全插件',
+    'zh-TW': '輸入輔助與自動完成外掛',
+    es: 'Complemento de asistencia de entrada y autocompletado',
+    'pt-BR': 'Plugin de assistência de entrada e preenchimento automático',
+    th: 'ปลั๊กอินช่วยกรอกและเติมข้อความอัตโนมัติ',
   },
-  manifest: {
-    base: {
-      manifest_version: 1,
-      version: '2.1.0',
-      type: 'APP',
-      name: {
-        en: 'Input Assistance & Autocomplete Plugin',
-        ja: '入力補助・自動補完プラグイン',
-        zh: '输入辅助与自动补全插件',
-        'zh-TW': '輸入輔助與自動完成外掛',
-        es: 'Complemento de asistencia de entrada y autocompletado',
-        'pt-BR': 'Plugin de assistência de entrada e preenchimento automático',
-        th: 'ปลั๊กอินช่วยกรอกและเติมข้อความอัตโนมัติ',
-      },
-      description: {
-        en: 'This plugin references specific apps and fields and displays selectable input suggestions as a list.',
-        ja: '特定のアプリ、特定のフィールドを参照し、入力候補の一覧として表示・選択できるプラグインです。',
-        zh: '该插件可引用指定的应用和字段，并以列表形式显示可选择的输入候选项。',
-        'zh-TW': '此外掛可參照指定的應用與欄位，並以清單形式顯示可選擇的輸入建議。',
-        es: 'Este complemento hace referencia a aplicaciones y campos específicos y muestra una lista de sugerencias de entrada seleccionables.',
-        'pt-BR':
-          'Este plugin referencia aplicativos e campos específicos e exibe sugestões de entrada em uma lista para seleção.',
-        th: 'ปลั๊กอินนี้อ้างอิงแอปและฟิลด์ที่กำหนด และแสดงรายการคำแนะนำการกรอกให้เลือกได้',
-      },
-      icon: 'icon.png',
-      homepage_url: { ja: hp, en: hp },
-      config: {
-        html: 'config.html',
-        required_params: [],
-      },
-    },
-    prod: {
-      desktop: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      config: {
-        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
-        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
-      },
-    },
-    standalone: {
-      desktop: { js: ['desktop.js'], css: ['desktop.css'] },
-      mobile: { js: ['desktop.js'], css: ['desktop.css'] },
-      config: { js: ['config.js'], css: ['config.css'] },
-    },
+  description: {
+    en: 'This plugin references specific apps and fields and displays selectable input suggestions as a list.',
+    ja: '特定のアプリ、特定のフィールドを参照し、入力候補の一覧として表示・選択できるプラグインです。',
+    zh: '该插件可引用指定的应用和字段，并以列表形式显示可选择的输入候选项。',
+    'zh-TW': '此外掛可參照指定的應用與欄位，並以清單形式顯示可選擇的輸入建議。',
+    es: 'Este complemento hace referencia a aplicaciones y campos específicos y muestra una lista de sugerencias de entrada seleccionables.',
+    'pt-BR':
+      'Este plugin referencia aplicativos e campos específicos e exibe sugestões de entrada em uma lista para seleção.',
+    th: 'ปลั๊กอินนี้อ้างอิงแอปและฟิลด์ที่กำหนด และแสดงรายการคำแนะนำการกรอกให้เลือกได้',
   },
 });

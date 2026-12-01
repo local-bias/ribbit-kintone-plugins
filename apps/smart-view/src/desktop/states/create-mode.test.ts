@@ -5,9 +5,7 @@ import type { TableRow } from '../static';
 import { handleIframeCreateCloseAtom } from './create-mode';
 import { allTableRowsAtom } from './records';
 
-vi.mock('@/lib/auth', () => ({
-  authentication: vi.fn(async () => ({ authorized: true })),
-}));
+vi.mock('#edition-desktop', async () => await import('@/edition/desktop-oss'));
 
 vi.mock('@konomi-app/kintone-utilities', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@konomi-app/kintone-utilities')>()),

@@ -1,6 +1,6 @@
+import { JotaiSwitch } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import type { FC } from 'react';
-import { JotaiSwitch } from '@/components/jotai/switch';
 import {
   enablesAllDayState,
   enablesBackgroundEventState,

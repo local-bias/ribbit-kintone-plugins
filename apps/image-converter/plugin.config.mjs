@@ -1,64 +1,29 @@
 // @ts-check
-const hp = 'https://konomi.app';
-const cdn = 'https://kintone-plugin.konomi.app';
-const key = 'image-converter';
+import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 
 /** @satisfies { Plugin.Meta.Config } */
-export default /** @type { const } */ ({
-  id: `ribbit-kintone-plugin-${key}`,
-  pluginReleasePageUrl: `https://ribbit.konomi.app/kintone-plugin/`,
-  server: {
-    port: 6828,
+export default definePluginConfig({
+  key: 'image-converter',
+  port: 6828,
+  version: '1.0.1',
+  homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
+  name: {
+    en: 'Image Converter Plugin',
+    ja: '画像変換プラグイン',
+    zh: '图像转换插件',
+    'zh-TW': '圖像轉換插件',
+    es: 'Plugin de conversión de imágenes',
+    'pt-BR': 'Plugin de conversão de imagem',
+    th: 'ปลั๊กอินแปลงภาพ',
   },
-  manifest: {
-    base: {
-      manifest_version: 1,
-      version: '1.0.1',
-      type: 'APP',
-      name: {
-        en: 'Image Converter Plugin',
-        ja: '画像変換プラグイン',
-        zh: '图像转换插件',
-        'zh-TW': '圖像轉換插件',
-        es: 'Plugin de conversión de imágenes',
-        'pt-BR': 'Plugin de conversão de imagem',
-        th: 'ปลั๊กอินแปลงภาพ',
-      },
-      description: {
-        en: 'This plugin converts image files to a specified format before uploading them to the file field.',
-        ja: '画像ファイルを予め指定した形式に変換した上で、ファイルフィールドにアップロードします。',
-        zh: '此插件在将图像文件上传到文件字段之前，将其转换为指定的格式。',
-        'zh-TW': '此插件在將圖像文件上傳到文件欄位之前，將其轉換為指定的格式。',
-        es: 'Este complemento convierte archivos de imagen a un formato específico antes de cargarlos en el campo de archivo.',
-        'pt-BR':
-          'Este plugin converte arquivos de imagem para um formato específico antes de carregá-los no campo de arquivo.',
-        th: 'ปลั๊กอินนี้จะแปลงไฟล์ภาพเป็นรูปแบบที่กำหนดก่อนที่จะอัปโหลดไปยังฟิลด์ไฟล์',
-      },
-      icon: 'icon.png',
-      homepage_url: { ja: hp, en: hp, zh: hp, 'zh-TW': hp, es: hp, 'pt-BR': hp, th: hp },
-      config: {
-        html: 'config.html',
-        required_params: [],
-      },
-    },
-    prod: {
-      desktop: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      config: {
-        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
-        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
-      },
-    },
-    standalone: {
-      desktop: { js: ['desktop.js'], css: ['desktop.css'] },
-      mobile: { js: ['desktop.js'], css: ['desktop.css'] },
-      config: { js: ['config.js'], css: ['config.css'] },
-    },
+  description: {
+    en: 'This plugin converts image files to a specified format before uploading them to the file field.',
+    ja: '画像ファイルを予め指定した形式に変換した上で、ファイルフィールドにアップロードします。',
+    zh: '此插件在将图像文件上传到文件字段之前，将其转换为指定的格式。',
+    'zh-TW': '此插件在將圖像文件上傳到文件欄位之前，將其轉換為指定的格式。',
+    es: 'Este complemento convierte archivos de imagen a un formato específico antes de cargarlos en el campo de archivo.',
+    'pt-BR':
+      'Este plugin converte arquivos de imagem para um formato específico antes de carregá-los no campo de arquivo.',
+    th: 'ปลั๊กอินนี้จะแปลงไฟล์ภาพเป็นรูปแบบที่กำหนดก่อนที่จะอัปโหลดไปยังฟิลด์ไฟล์',
   },
 });

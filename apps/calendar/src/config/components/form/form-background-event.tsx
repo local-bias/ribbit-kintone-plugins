@@ -56,7 +56,6 @@ export default function FormBackgroundEvent() {
   return (
     <div className='mt-4 grid gap-4'>
       <JotaiFieldSelect
-        // @ts-expect-error 型定義不足
         fieldPropertiesAtom={checkboxFieldsAtom}
         onChange={onFieldChange}
         fieldCode={fieldCode}

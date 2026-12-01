@@ -1,4 +1,7 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { flatLayout } from '@repo/utils';
+
+export { flatLayout } from '@repo/utils';
 
 /**
  * フィールドとしての表示・非表示を設定しないフィールドタイプ
@@ -36,25 +39,6 @@ export type LayoutHr = {
 
 /** レイアウト要素の要素IDを、未設定なら空文字として取り出します */
 const getElementId = (field: WithElementId<{ type: string }>): string => field.elementId ?? '';
-
-/**
- * フォームレイアウトを平坦化し、フィールドの配列に変換します
- *
- * グループ内のフィールドも再帰的に展開します
- */
-export const flatLayout = (layout: kintoneAPI.Layout): kintoneAPI.LayoutField[] => {
-  return layout.flatMap((item: kintoneAPI.Layout[number]) => {
-    switch (item.type) {
-      case 'GROUP':
-        return flatLayout(item.layout);
-      case 'ROW':
-      case 'SUBTABLE':
-        return item.fields;
-      default:
-        return [];
-    }
-  });
-};
 
 /** フォームレイアウトから、グループフィールドの一覧を取得します */
 export const getLayoutGroups = (layout: kintoneAPI.Layout): kintoneAPI.layout.Group[] => {

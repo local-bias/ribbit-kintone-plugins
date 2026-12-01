@@ -12,11 +12,11 @@ import {
   Typography,
 } from '@mui/material';
 import { JotaiFieldSelect } from '@repo/jotai';
-import { EmbeddableInput as PrimitiveEmbeddableInput } from '@repo/kintone-react';
 import { produce } from 'immer';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { ArrowRightIcon, Link2Icon } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
+import { EmbeddableInput as PrimitiveEmbeddableInput } from '@/config/components/embeddable-input';
 import { bindingsAtom } from '@/config/states/plugin';
 import { isValidCalcExpression } from '@/lib/calc-parser';
 import { t } from '@/lib/i18n';

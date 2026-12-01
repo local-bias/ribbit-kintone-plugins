@@ -10,7 +10,6 @@ export default function FormAssignee() {
 
   return (
     <JotaiFieldSelect
-      // @ts-expect-error 型定義不足
       fieldPropertiesAtom={assigneeFieldsAtom}
       onChange={setFieldCode}
       fieldCode={fieldCode}

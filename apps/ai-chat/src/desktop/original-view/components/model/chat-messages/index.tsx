@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
 import { Loader } from '@repo/ui';
+import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import type { PropsWithChildren } from 'react';
 import { ChatMessageProvider } from '@/desktop/original-view/contexts/chat-message';
@@ -9,7 +10,6 @@ import {
   apiErrorMessageAtom,
   chatMessagesAtom,
 } from '@/desktop/original-view/states/states';
-import { cn } from '@/lib/utils';
 import { ChatContent } from '../../layout/chat-content';
 import QuickReplies from '../input/quick-replies';
 import Commands from './commands';

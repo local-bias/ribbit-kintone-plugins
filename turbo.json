@@ -15,7 +15,6 @@
     // ときにそのまま効くよう、依存関係の宣言として残している。
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       // 各アプリの未署名アセットビルドは .plugin/contents へ直接出力するためキャッシュを無効にする。
       "cache": false
     },
@@ -23,11 +22,27 @@
       "cache": false
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["^check-types"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!AGENTS.md",
+        "!release-notes.json",
+        "!release.config.json",
+        "!src/contents/*.png"
+      ]
     },
     // 同上。packages/* に build スクリプトが無いため実質 no-op。
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!AGENTS.md",
+        "!release-notes.json",
+        "!release.config.json",
+        "!src/contents/*.png"
+      ]
     },
     // ルートの tsconfig.json (scripts/**/*.ts) を検査するルートタスク。
     // ルートパッケージのタスクは `//#` 接頭辞が必須で、`turbo run check-types` では

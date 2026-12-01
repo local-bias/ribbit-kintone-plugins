@@ -2,11 +2,11 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
 import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import { ErrorBoundary } from 'react-error-boundary';
 import { srcAppPropertiesState } from '@/config/states/kintone';
 import { sortCriteriaAtom } from '@/config/states/plugin';
-import { cn } from '@/lib/utils';
 
 const SortOrder = [
   { label: '昇順', value: 'asc' },

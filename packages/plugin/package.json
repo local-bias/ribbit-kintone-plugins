@@ -6,8 +6,16 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./config": {
+      "types": "./src/config.d.ts",
+      "default": "./src/config.mjs"
+    },
     "./react": "./src/react/index.ts",
+    "./react/debug": "./src/react/debug.tsx",
     "./react/toast": "./src/react/toast.tsx"
+  },
+  "dependencies": {
+    "@uiw/react-json-view": "catalog:"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

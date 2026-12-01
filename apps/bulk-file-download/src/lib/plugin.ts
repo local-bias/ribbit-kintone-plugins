@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import {
   type AnyPluginConfig,
@@ -79,28 +79,13 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
  * エラーが発生した場合は、エラー情報と共にデフォルト設定を返却します
  * @returns {config: PluginConfig, error?: Error} プラグイン設定とエラー情報
  */
-export function restorePluginConfig(): { config: PluginConfig; error?: Error } {
-  try {
-    const storedConfig = primitiveRestore<AnyPluginConfig>(PLUGIN_ID);
-
-    if (!storedConfig) {
-      console.warn(`⚠️ ${t('warning.configNotFound')}`);
-      return { config: createConfig() };
-    }
-
-    const migratedConfig = migrateConfig(storedConfig);
-    return { config: migratedConfig };
-  } catch (error) {
-    console.error(`❌ ${t('error.configRestoreError')}`, error);
-    const configError =
-      error instanceof Error
-        ? error
-        : new Error(`${t('error.configRestoreFailed')}: ${String(error)}`);
-
-    // エラーが発生してもデフォルト設定を返すことでアプリケーションは起動する
-    return {
-      config: createConfig(),
-      error: configError,
-    };
-  }
-}
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+  messages: {
+    notFound: () => t('warning.configNotFound'),
+    restoreError: () => t('error.configRestoreError'),
+    restoreFailed: () => t('error.configRestoreFailed'),
+  },
+});

@@ -13,6 +13,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import { JotaiDndContext, JotaiSortableContext, useArray } from '@repo/jotai';
+import { cn } from '@repo/utils';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { GripVertical } from 'lucide-react';
@@ -26,7 +27,6 @@ import {
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getNewViewField } from '@/lib/plugin';
-import { cn } from '@/lib/utils';
 import type { PluginViewField } from '@/schema/plugin-config';
 import Dialog from './dialog';
 

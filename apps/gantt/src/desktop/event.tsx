@@ -6,7 +6,7 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
 import { createRoot, type Root } from 'react-dom/client';
-import { ganttEdition } from '#edition';
+import { ganttDesktopEdition } from '#edition-desktop';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { getGanttRecordFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
@@ -57,7 +57,7 @@ manager.add(['app.record.index.show'], async (event) => {
     cachedRoot = root;
   }
 
-  const auth = await store.get(ganttEdition.authAtom);
+  const auth = await store.get(ganttDesktopEdition.authAtom);
 
   if (!auth.authorized) {
     root.render(

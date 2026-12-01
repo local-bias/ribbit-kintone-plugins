@@ -2,6 +2,7 @@
   "name": "@repo/utils",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
@@ -9,6 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
+    "@konomi-app/kintone-utilities": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/file-saver": "catalog:",
     "clsx": "catalog:",

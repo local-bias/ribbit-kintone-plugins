@@ -43,8 +43,11 @@ export type GanttEdition = {
     readonly search: boolean;
     readonly dependencies: boolean;
   };
-  readonly authAtom: Atom<Promise<GanttAuthResult>>;
   readonly normalizePluginConfig: (config: PluginConfig) => PluginConfig;
+};
+
+export type GanttDesktopEdition = {
+  readonly authAtom: Atom<Promise<GanttAuthResult>>;
   readonly parsePredecessorIds: (rawValue: unknown) => string[];
   readonly filterTasks: <T extends SearchableTask>(tasks: T[], query: string) => T[];
   readonly useDependencyArrows: (

@@ -1,8 +1,7 @@
 import { Slot } from '@radix-ui/react-slot';
+import { cn } from '@repo/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-
-import { cn } from '@/lib/utils';
 
 /**
  * デスクトップ(kintoneのレコード一覧・詳細画面)にのみマウントされるため、

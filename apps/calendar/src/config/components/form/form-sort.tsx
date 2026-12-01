@@ -19,7 +19,6 @@ export default function FormSort() {
   return (
     <div className='grid gap-4'>
       <JotaiFieldSelect
-        // @ts-expect-error 型定義不足
         fieldPropertiesAtom={sortableFieldsAtom}
         onChange={setFieldCode}
         fieldCode={fieldCode}

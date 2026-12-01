@@ -15,7 +15,6 @@ const Component: FC = () => {
 
   return (
     <JotaiFieldSelect
-      //@ts-expect-error 型定義不足
       fieldPropertiesAtom={dateTimeFieldsAtom}
       onChange={onChange}
       fieldCode={fieldCode}

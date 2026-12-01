@@ -1,8 +1,8 @@
+import { cn } from '@repo/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Eye, EyeOff } from 'lucide-react';
 import { type FC, memo, Suspense } from 'react';
 import { t } from '@/lib/i18n-plugin';
-import { cn } from '@/lib/utils';
 import {
   calendarEventCategoryAtom,
   categoryFieldPropertyAtom,

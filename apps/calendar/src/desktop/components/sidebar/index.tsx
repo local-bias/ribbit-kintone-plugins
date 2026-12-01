@@ -1,8 +1,8 @@
+import { cn } from '@repo/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useIsMobile } from '@/desktop/hooks/use-mobile';
 import { sidebarExpandedAtom, toggleSidebarExpandedAtom } from '@/desktop/states/sidebar';
 import { t } from '@/lib/i18n-plugin';
-import { cn } from '@/lib/utils';
 import SidebarContent from './content';
 
 /**

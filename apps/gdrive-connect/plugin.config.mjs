@@ -1,63 +1,27 @@
 // @ts-check
-const hp = 'https://konomi.app';
-const cdn = 'https://kintone-plugin.konomi.app';
-const key = 'gdrive-connect';
+import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 
 /** @satisfies { Plugin.Meta.Config } */
-export default /** @type { const } */ ({
-  id: `ribbit-kintone-plugin-${key}`,
-  pluginReleasePageUrl: `https://ribbit.konomi.app/kintone-plugin/`,
-  server: {
-    port: 37199,
+export default definePluginConfig({
+  key: 'gdrive-connect',
+  port: 37199,
+  version: '0.1.0',
+  name: {
+    en: 'Google Drive Connect',
+    ja: 'Googleドライブ連携プラグイン',
+    zh: 'Google Drive 集成插件',
+    'zh-TW': 'Google Drive 集成插件',
+    es: 'Complemento de integración de Google Drive',
+    'pt-BR': 'Plugin de integração com o Google Drive',
+    th: 'ปลั๊กอินเชื่อมต่อ Google Drive',
   },
-  manifest: {
-    base: {
-      manifest_version: 1,
-      version: '0.1.0',
-      type: 'APP',
-      name: {
-        en: 'Google Drive Connect',
-        ja: 'Googleドライブ連携プラグイン',
-        zh: 'Google Drive 集成插件',
-        'zh-TW': 'Google Drive 集成插件',
-        es: 'Complemento de integración de Google Drive',
-        'pt-BR': 'Plugin de integração com o Google Drive',
-        th: 'ปลั๊กอินเชื่อมต่อ Google Drive',
-      },
-      description: {
-        en: 'Google Drive Integration Plugin',
-        ja: 'Googleドライブと連携するプラグインです',
-        zh: 'Google Drive 集成插件',
-        'zh-TW': 'Google Drive 集成插件',
-        es: 'Complemento de integración de Google Drive',
-        'pt-BR': 'Plugin de integração com o Google Drive',
-        th: 'แม่แบบปลั๊กอิน',
-      },
-      icon: 'icon.png',
-      homepage_url: { ja: hp, en: hp },
-      config: {
-        html: 'config.html',
-        required_params: [],
-      },
-    },
-    prod: {
-      desktop: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      mobile: {
-        js: [`${cdn}/common/desktop.js`, `${cdn}/${key}/desktop.js`],
-        css: [`${cdn}/common/desktop.css`, `${cdn}/${key}/desktop.css`],
-      },
-      config: {
-        js: [`${cdn}/common/config.js`, `${cdn}/${key}/config.js`],
-        css: [`${cdn}/common/config.css`, `${cdn}/${key}/config.css`],
-      },
-    },
-    standalone: {
-      desktop: { js: ['desktop.js'], css: ['desktop.css'] },
-      mobile: { js: ['desktop.js'], css: ['desktop.css'] },
-      config: { js: ['config.js'], css: ['config.css'] },
-    },
+  description: {
+    en: 'Google Drive Integration Plugin',
+    ja: 'Googleドライブと連携するプラグインです',
+    zh: 'Google Drive 集成插件',
+    'zh-TW': 'Google Drive 集成插件',
+    es: 'Complemento de integración de Google Drive',
+    'pt-BR': 'Plugin de integração com o Google Drive',
+    th: 'แม่แบบปลั๊กอิน',
   },
 });

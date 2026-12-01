@@ -486,10 +486,6 @@ export const ui = {
     'desktop.bulkUpdate.confirmButton': '{0}件を更新する',
     'desktop.bulkUpdate.back': '戻る',
     'desktop.bulkUpdate.next': '内容を確認',
-
-    'common.auth.serverError': 'サーバーエラーが発生しました。管理者へお問い合わせください。',
-    'common.auth.licenseExpired': 'ライセンスの有効期限が切れています。',
-    'common.auth.licenseInvalid': 'ライセンスが無効です',
   },
   en: {
     'common.close': 'Close',
@@ -931,9 +927,6 @@ export const ui = {
     'desktop.bulkUpdate.back': 'Back',
     'desktop.bulkUpdate.next': 'Review',
 
-    'common.auth.serverError': 'A server error occurred. Please contact the administrator.',
-    'common.auth.licenseExpired': 'The license has expired.',
-    'common.auth.licenseInvalid': 'The license is invalid',
     'common.config.plusOnly': 'This feature is available only in the Smart View Plus plugin',
     'common.config.freeEdition.singleInputOnly':
       'Only one filter form can be configured in the free edition',
@@ -1382,10 +1375,6 @@ export const ui = {
     'desktop.bulkUpdate.back': 'Volver',
     'desktop.bulkUpdate.next': 'Revisar',
 
-    'common.auth.serverError':
-      'Ocurrió un error del servidor. Póngase en contacto con el administrador.',
-    'common.auth.licenseExpired': 'La licencia ha expirado.',
-    'common.auth.licenseInvalid': 'La licencia es inválida',
     'common.config.plusOnly': 'Esta función solo está disponible en el complemento Smart View Plus',
     'common.config.freeEdition.singleInputOnly':
       'En la versión gratuita solo se puede configurar un formulario de filtrado',
@@ -1820,9 +1809,6 @@ export const ui = {
     'desktop.bulkUpdate.back': '返回',
     'desktop.bulkUpdate.next': '确认内容',
 
-    'common.auth.serverError': '发生服务器错误。请联系管理员。',
-    'common.auth.licenseExpired': '许可证已过期。',
-    'common.auth.licenseInvalid': '许可证无效',
     'common.config.plusOnly': '此功能仅在 Smart View Plus 插件中可用',
     'common.config.freeEdition.singleInputOnly': '免费版仅可设置 1 个筛选表单',
     'common.config.freeEdition.singleRuleOnly': '免费版仅可设置 1 条格式规则',
@@ -2232,9 +2218,6 @@ export const ui = {
     'desktop.bulkUpdate.back': '返回',
     'desktop.bulkUpdate.next': '確認內容',
 
-    'common.auth.serverError': '發生伺服器錯誤。請聯繫管理員。',
-    'common.auth.licenseExpired': '授權已過期。',
-    'common.auth.licenseInvalid': '授權無效',
     'common.config.plusOnly': '此功能僅在 Smart View Plus 插件中可用',
     'common.config.freeEdition.singleInputOnly': '免費版僅可設定 1 個篩選表單',
     'common.config.freeEdition.singleRuleOnly': '免費版僅可設定 1 條格式規則',
@@ -2689,9 +2672,6 @@ export const ui = {
     'desktop.bulkUpdate.back': 'Voltar',
     'desktop.bulkUpdate.next': 'Revisar',
 
-    'common.auth.serverError': 'Ocorreu um erro do servidor. Entre em contato com o administrador.',
-    'common.auth.licenseExpired': 'A licença expirou.',
-    'common.auth.licenseInvalid': 'A licença é inválida',
     'common.config.plusOnly': 'Este recurso está disponível apenas no plugin Smart View Plus',
     'common.config.freeEdition.singleInputOnly':
       'Na versão gratuita, apenas um formulário de filtro pode ser configurado',
@@ -3120,9 +3100,6 @@ export const ui = {
     'desktop.bulkUpdate.back': 'ย้อนกลับ',
     'desktop.bulkUpdate.next': 'ตรวจสอบ',
 
-    'common.auth.serverError': 'เกิดข้อผิดพลาดของเซิร์ฟเวอร์ โปรดติดต่อผู้ดูแลระบบ',
-    'common.auth.licenseExpired': 'ใบอนุญาตหมดอายุแล้ว',
-    'common.auth.licenseInvalid': 'ใบอนุญาตไม่ถูกต้อง',
     'common.config.plusOnly': 'ฟีเจอร์นี้ใช้ได้เฉพาะในปลั๊กอิน Smart View Plus เท่านั้น',
     'common.config.freeEdition.singleInputOnly': 'เวอร์ชันฟรีสามารถตั้งค่าฟอร์มค้นหาแบบกรองได้เพียง 1 รายการ',
     'common.config.freeEdition.singleRuleOnly': 'เวอร์ชันฟรีสามารถตั้งค่ากฎการจัดรูปแบบได้เพียง 1 รายการ',

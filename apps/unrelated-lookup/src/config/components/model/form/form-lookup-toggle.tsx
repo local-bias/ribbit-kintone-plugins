@@ -12,13 +12,13 @@ import {
   Tooltip,
 } from '@mui/material';
 import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { dstAppPropertiesState } from '@/config/states/kintone';
 import { lookupToggleRulesAtom } from '@/config/states/plugin';
-import { cn } from '@/lib/utils';
 import type { LookupToggleOperator } from '@/schema/plugin-config';
 
 const OPERATOR_OPTIONS: { value: LookupToggleOperator; label: string }[] = [

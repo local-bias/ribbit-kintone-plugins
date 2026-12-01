@@ -3,6 +3,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
 import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -21,7 +22,6 @@ import {
   isDynamicConditionTypeAllowedForField,
 } from '@/lib/dynamic-condition';
 import { t } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import SelectSrcFields from './select-src-fields';
 
 const state = getConditionPropertyAtom('dynamicConditions');
