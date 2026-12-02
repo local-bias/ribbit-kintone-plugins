@@ -36,6 +36,8 @@ export const commonUi = {
     'common.config.button.save': 'Save Settings',
     'common.config.button.return': 'Return to Plugin List',
     'common.config.toast.save': 'Settings saved successfully',
+    'common.config.toast.save.description':
+      'Return to the app settings and click the "Update App" button to apply the settings.',
     'common.config.toast.onConditionDelete': 'Settings deleted successfully',
     'common.config.toast.reset': 'Settings reset successfully',
     'common.config.toast.import': 'Settings imported successfully',
@@ -58,6 +60,8 @@ export const commonUi = {
     'common.config.button.save': 'Guardar configuración',
     'common.config.button.return': 'Volver a la lista de complementos',
     'common.config.toast.save': 'Configuración guardada con éxito',
+    'common.config.toast.save.description':
+      'Vuelva a la configuración de la aplicación y haga clic en el botón "Actualizar aplicación" para aplicar los cambios.',
     'common.config.toast.onConditionDelete': 'Configuración eliminada con éxito',
     'common.config.toast.reset': 'Configuración restablecida con éxito',
     'common.config.toast.import': 'Configuración importada con éxito',
@@ -81,6 +85,7 @@ export const commonUi = {
     'common.config.button.save': '保存设置',
     'common.config.button.return': '返回插件列表',
     'common.config.toast.save': '设置保存成功',
+    'common.config.toast.save.description': '返回应用设置并点击“更新应用”按钮，即可应用设置。',
     'common.config.toast.onConditionDelete': '设置删除成功',
     'common.config.toast.reset': '设置重置成功',
     'common.config.toast.import': '设置导入成功',
@@ -91,6 +96,8 @@ export const commonUi = {
     'common.config.error.export': '插件设置导出失败。请联系插件开发者。',
   },
   'zh-TW': {
+    'common.config.rootIsLoading': '等待畫面渲染',
+    'common.config.formIsLoading': '正在載入設定',
     'common.config.sidebar.tab.common.label': '通用設定',
     'common.config.sidebar.tab.label': '設定',
     'common.config.sidebar.tab.defaultLabel': '未設定',
@@ -100,6 +107,8 @@ export const commonUi = {
     'common.config.button.save': '保存設定',
     'common.config.button.return': '返回插件列表',
     'common.config.toast.save': '設定保存成功',
+    'common.config.toast.save.description':
+      '返回應用程式設定並點擊「更新應用程式」按鈕，即可套用設定。',
     'common.config.toast.onConditionDelete': '設定刪除成功',
     'common.config.toast.reset': '設定重置成功',
     'common.config.toast.import': '設定匯入成功',
@@ -110,6 +119,8 @@ export const commonUi = {
     'common.config.error.export': '插件設置匯出失敗。請聯繫插件開發者。',
   },
   'pt-BR': {
+    'common.config.rootIsLoading': 'Aguardando a renderização da tela',
+    'common.config.formIsLoading': 'Carregando informações de configuração',
     'common.config.sidebar.tab.common.label': 'Configuração comum',
     'common.config.sidebar.tab.label': 'Configuração',
     'common.config.sidebar.tab.defaultLabel': 'Não configurado',
@@ -119,6 +130,8 @@ export const commonUi = {
     'common.config.button.save': 'Salvar configuração',
     'common.config.button.return': 'Voltar à lista de plugins',
     'common.config.toast.save': 'Configuração salva com sucesso',
+    'common.config.toast.save.description':
+      'Volte às configurações do aplicativo e clique no botão "Atualizar aplicativo" para aplicar as configurações.',
     'common.config.toast.onConditionDelete': 'Configuração excluída com sucesso',
     'common.config.toast.reset': 'Configuração redefinida com sucesso',
     'common.config.toast.import': 'Configuração importada com sucesso',
@@ -131,6 +144,8 @@ export const commonUi = {
       'Falha ao exportar as configurações do plugin. Entre em contato com o desenvolvedor do plugin.',
   },
   th: {
+    'common.config.rootIsLoading': 'กำลังรอการแสดงผลหน้าจอ',
+    'common.config.formIsLoading': 'กำลังโหลดข้อมูลการตั้งค่า',
     'common.config.sidebar.tab.common.label': 'การตั้งค่าทั่วไป',
     'common.config.sidebar.tab.label': 'การตั้งค่า',
     'common.config.sidebar.tab.defaultLabel': 'ยังไม่ได้ตั้งค่า',
@@ -140,6 +155,7 @@ export const commonUi = {
     'common.config.button.save': 'บันทึกการตั้งค่า',
     'common.config.button.return': 'กลับไปที่รายการปลั๊กอิน',
     'common.config.toast.save': 'บันทึกการตั้งค่าเรียบร้อยแล้ว',
+    'common.config.toast.save.description': 'กลับไปที่การตั้งค่าแอปและคลิกปุ่ม "อัปเดตแอป" เพื่อนำการตั้งค่าไปใช้',
     'common.config.toast.onConditionDelete': 'ลบการตั้งค่าเรียบร้อยแล้ว',
     'common.config.toast.reset': 'รีเซ็ตการตั้งค่าเรียบร้อยแล้ว',
     'common.config.toast.import': 'นำเข้าการตั้งค่าเรียบร้อยแล้ว',
@@ -160,18 +176,30 @@ export function useTranslations<
   UI extends { [lang: string]: { [key: string]: string } },
   Lang extends keyof UI = 'ja',
 >(params: { ui: UI; lang: string; defaultLang?: Lang }) {
-  const { ui, lang, defaultLang = 'ja' } = params;
-  const validLang = lang in ui ? lang : 'ja';
+  const { ui, lang, defaultLang = 'ja' as Lang } = params;
+  const validLang = Object.hasOwn(ui, lang) ? lang : defaultLang;
 
   return function t(key: keyof UI[Lang], ...args: string[]): string {
-    // @ts-expect-error デフォルト言語以外の設定が不十分な場合は、デフォルト言語の設定を使用します
-    let translation: string = ui[validLang][key] ?? ui[defaultLang][key];
+    const keyStr = String(key);
+    const langDict = Object.hasOwn(ui, validLang)
+      ? (ui[validLang as keyof UI] as Record<string, string | undefined>)
+      : undefined;
+    const defaultDict = Object.hasOwn(ui, defaultLang)
+      ? (ui[defaultLang] as Record<string, string | undefined>)
+      : undefined;
+    const langValue = langDict && Object.hasOwn(langDict, keyStr) ? langDict[keyStr] : undefined;
+    const defaultValue =
+      defaultDict && Object.hasOwn(defaultDict, keyStr) ? defaultDict[keyStr] : undefined;
+    const translation = langValue ?? defaultValue ?? '';
 
-    args.forEach((arg, index) => {
-      translation = translation.replace(`{${index}}`, arg);
+    if (args.length === 0) {
+      return translation;
+    }
+
+    return translation.replace(/\{(\d+)\}/g, (match, indexStr: string) => {
+      const index = Number(indexStr);
+      return index < args.length ? (args[index] ?? '') : match;
     });
-
-    return translation;
   };
 }
 

@@ -64,14 +64,18 @@ function buildCssProps(rule: PluginFormatRule): string | null {
   return props.length > 0 ? props.join('; ') : null;
 }
 
+const rawFormatRulesAtom = atom<PluginFormatRule[]>(
+  (get) => get(pluginConditionAtom)?.formatRules ?? []
+);
+
 /**
  * 書式ルール。ルール以外の設定が変わっても評価結果のキャッシュを作り直さないよう分離する。
  * 無料版では先頭の上限件数のみ適用する。
  */
 const formatRulesAtom = atom<PluginFormatRule[]>((get) => {
-  const rules = get(pluginConditionAtom)?.formatRules ?? [];
+  const rules = get(rawFormatRulesAtom);
   const max = smartViewEdition.limits.maxFormatRules;
-  return max !== null ? rules.slice(0, max) : rules;
+  return max !== null && rules.length > max ? rules.slice(0, max) : rules;
 });
 
 /**

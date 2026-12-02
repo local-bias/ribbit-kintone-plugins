@@ -6,9 +6,12 @@ export async function hasNewVersion(pluginId: string, currentVersion: string) {
     const url = `${URL_PLUGIN_CDN}/${pluginId}/version`;
     const ketch = createKetch({ pluginId });
     const response = await ketch(url);
-    const version = await response.text();
-    return version !== currentVersion;
-  } catch (error) {
+    if (!response.ok) {
+      return false;
+    }
+    const version = (await response.text()).trim();
+    return version.length > 0 && version !== currentVersion;
+  } catch {
     return false;
   }
 }

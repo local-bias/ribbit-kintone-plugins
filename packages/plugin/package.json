@@ -18,7 +18,8 @@
     "@uiw/react-json-view": "catalog:"
   },
   "scripts": {
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@konomi-app/kintone-utilities": "catalog:",
@@ -37,6 +38,7 @@
     "react-dom": "catalog:",
     "tiny-invariant": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:",
     "jotai": "catalog:",
     "@repo/kintone-react": "workspace:*"
   },

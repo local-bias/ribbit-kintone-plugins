@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const KINTONE_SETUP_FILE = fileURLToPath(new URL('./kintone-setup.ts', import.meta.url));
 
@@ -14,6 +14,8 @@ export interface AppVitestConfigOptions {
   setupFiles?: string[];
   /** テスト対象ファイルのパターン */
   include?: string[];
+  /** 既定の除外パターン（`node_modules` 等）に追加する除外パターン */
+  exclude?: string[];
 }
 
 /**
@@ -30,6 +32,7 @@ export function createAppVitestConfig(metaUrl: string, options: AppVitestConfigO
     kintoneSetup = true,
     setupFiles = [],
     include,
+    exclude,
   } = options;
 
   const resolvedAliases: Record<string, string> = {
@@ -61,6 +64,9 @@ export function createAppVitestConfig(metaUrl: string, options: AppVitestConfigO
         : {}),
       ...(resolvedSetupFiles.length > 0 ? { setupFiles: resolvedSetupFiles } : {}),
       ...(include ? { include } : {}),
+      ...(exclude && exclude.length > 0
+        ? { exclude: [...configDefaults.exclude, ...exclude] }
+        : {}),
     },
   });
 }

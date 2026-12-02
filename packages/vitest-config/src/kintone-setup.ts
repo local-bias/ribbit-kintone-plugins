@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 /**
  * 日付・日時のテストが実行環境のタイムゾーンに依存しないよう JST に固定する。
@@ -6,6 +6,34 @@ import { vi } from 'vitest';
 process.env.TZ = 'Asia/Tokyo';
 
 const globalRecord = globalThis as Record<string, unknown>;
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => store.clear(),
+    key: (index: number) => [...store.keys()][index] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+}
+
+function isStorageLike(value: unknown): value is Storage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Storage).getItem === 'function' &&
+    typeof (value as Storage).setItem === 'function' &&
+    typeof (value as Storage).clear === 'function'
+  );
+}
 
 /**
  * `detectGuestSpaceId`（`@/lib/global` 経由）などが `location` を参照するため、
@@ -27,6 +55,8 @@ if (typeof globalThis.location === 'undefined') {
  * kintone ランタイムが存在しないテスト環境向けに、`@/lib/global` や
  * `@konomi-app/kintone-utilities` のモジュール読み込み時に参照される最小限のスタブをベースラインとして設定する。
  */
+const defaultProxyStub = vi.fn();
+
 if (typeof globalRecord.kintone === 'undefined') {
   globalRecord.kintone = {
     $PLUGIN_ID: 'test-plugin-id',
@@ -54,29 +84,43 @@ if (typeof globalRecord.kintone === 'undefined') {
     plugin: {
       app: {
         getConfig: () => ({}),
-        proxy: vi.fn(),
+        proxy: defaultProxyStub,
       },
     },
   };
 }
 
 /**
- * Vitest の node 環境には `localStorage` が存在しないため、最低限のインメモリスタブをベースラインとして設定する。
+ * Node.js 25+ では `globalThis.localStorage` が実験的 Web Storage の getter として定義されており、
+ * `--localstorage-file` 未指定のまま参照するだけで `ExperimentalWarning` を出力する。
+ * Vitest の `happy-dom` 環境でも `globalThis.localStorage` は Node 側の getter が露出したままのため、
+ * `Object.getOwnPropertyDescriptor` で getter を評価せずに状態を確認し、
+ * 有効な `Storage` インスタンスが値として直接設定されていない場合はインメモリスタブへ統一する。
  */
-if (typeof globalThis.localStorage === 'undefined') {
-  const store = new Map<string, string>();
-  globalRecord.localStorage = {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      store.set(key, value);
-    },
-    removeItem: (key: string) => {
-      store.delete(key);
-    },
-    clear: () => store.clear(),
-    key: (index: number) => [...store.keys()][index] ?? null,
-    get length() {
-      return store.size;
-    },
-  };
+let fallbackMemoryStorage: Storage | null = null;
+const localStorageDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+if (!localStorageDesc || !('value' in localStorageDesc) || !isStorageLike(localStorageDesc.value)) {
+  fallbackMemoryStorage = createMemoryStorage();
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: fallbackMemoryStorage,
+    configurable: true,
+    writable: true,
+    enumerable: true,
+  });
 }
+
+/**
+ * テストケース間での状態リーク（`localStorage` 残留や `kintone.plugin.app.proxy` のモック履歴）を防止する。
+ */
+afterEach(() => {
+  defaultProxyStub.mockReset();
+  try {
+    fallbackMemoryStorage?.clear();
+    const currentDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    if (currentDesc && 'value' in currentDesc && isStorageLike(currentDesc.value)) {
+      currentDesc.value.clear();
+    }
+  } catch {
+    // 個別テストが読み取り専用・例外送出する localStorage モックを差し込んでいる場合は無視する
+  }
+});

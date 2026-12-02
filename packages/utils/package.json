@@ -7,7 +7,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@konomi-app/kintone-utilities": "catalog:",
@@ -16,7 +17,8 @@
     "clsx": "catalog:",
     "file-saver": "catalog:",
     "tailwind-merge": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",
