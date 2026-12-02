@@ -1,0 +1,7 @@
+/*!
+ * マニフェストで kintone の操作画面（外側の document）に読み込まれる CSS。
+ *
+ * デスクトップ UI はすべて Shadow Root 内に描画するため、外側のページのスタイルには影響を与えず
+ * 共通トークン（--🐸*）のみを @layer theme で定義する。
+ */
+@import "@repo/tailwindcss/tokens.css";
