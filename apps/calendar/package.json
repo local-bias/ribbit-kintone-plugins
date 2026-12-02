@@ -37,7 +37,7 @@
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@mui/x-date-pickers": "^8.25.0",
+    "@mui/x-date-pickers": "catalog:",
     "@radix-ui/react-context-menu": "catalog:",
     "@radix-ui/react-dialog": "catalog:",
     "@radix-ui/react-scroll-area": "catalog:",
