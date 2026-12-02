@@ -8,7 +8,7 @@ import { smartViewDesktopEdition } from '#edition-desktop';
 import { formatAttrAtom } from '@/desktop/states/format-styles';
 import { loadingAtom } from '@/desktop/states/ui';
 import type { TableRow } from '@/desktop/static';
-import { getRecordFromTableRow } from '@/lib/cross-app';
+import { getRecordFromTableRow, getRecordsFromTableRow } from '@/lib/cross-app';
 import { isProd } from '@/lib/global';
 import { getRecordId } from '@/lib/kintone';
 import {
@@ -59,6 +59,28 @@ const getColumnField = (
   return subtable.value[rowIndex]?.value[column.fieldCode];
 };
 
+const getSubtableColumnFields = (
+  record: kintoneAPI.RecordData | null,
+  column: ResolvedTableColumnProps
+): { id: string; field: kintoneAPI.Field }[] => {
+  if (!record || !column.subtableField) {
+    return [];
+  }
+  const subtable = record[column.subtableField.subtableCode];
+  if (subtable?.type !== 'SUBTABLE') {
+    return [];
+  }
+  const fields: { id: string; field: kintoneAPI.Field }[] = [];
+  for (let i = 0; i < subtable.value.length; i++) {
+    const row = subtable.value[i];
+    const field = row?.value[column.fieldCode];
+    if (row && field) {
+      fields.push({ id: row.id || `sub-${i}`, field });
+    }
+  }
+  return fields;
+};
+
 const getSubtableRowCount = (
   record: kintoneAPI.RecordData | null,
   column: ResolvedTableColumnProps
@@ -68,6 +90,120 @@ const getSubtableRowCount = (
   }
   const subtable = record[column.subtableField.subtableCode];
   return subtable?.type === 'SUBTABLE' ? subtable.value.length : 0;
+};
+
+type ColumnRowData =
+  | {
+      kind: 'multiple-join';
+      column: ResolvedTableColumnProps;
+      records: kintoneAPI.RecordData[];
+      isExpandable: true;
+      rowCount: number;
+    }
+  | {
+      kind: 'single';
+      column: ResolvedTableColumnProps;
+      record: kintoneAPI.RecordData | null;
+      isExpandable: boolean;
+      rowCount: number;
+    };
+
+const renderColumnCell = (
+  data: ColumnRowData,
+  colIndex: number,
+  rowIndex: number,
+  spanStyle: { readonly gridRow: string } | undefined
+) => {
+  const { column, isExpandable, rowCount } = data;
+  const { id, fieldCode, width, appId, subtableField } = column;
+  const key = rowIndex === 0 ? id : `${id}-${rowIndex}`;
+  // 展開列(サブテーブル展開列・1:n 結合列)はサブ行(2 行目以降)が同列に並ぶため grid-column を明示する。
+  // それ以外の列は先頭行にのみ配置し、maxExpandedRows 分だけ縦に span させる。
+  const cellStyle = isExpandable ? ({ gridColumn: String(colIndex + 2) } as const) : spanStyle;
+
+  // 1:n 結合先レコード内のサブテーブル子フィールドは、1 結合レコード = 1 行を維持しつつセル内に縦並び表示する
+  if (data.kind === 'multiple-join' && subtableField) {
+    const targetRecord = data.records[rowIndex] ?? null;
+    if (rowIndex > 0 && (rowIndex >= rowCount || !targetRecord)) {
+      return (
+        <td
+          key={key}
+          data-field-code={fieldCode}
+          data-col-index={colIndex + 1}
+          data-empty=''
+          style={cellStyle}
+        />
+      );
+    }
+    const subFields = getSubtableColumnFields(targetRecord, column);
+    const firstSubField = subFields[0];
+    if (!firstSubField) {
+      return (
+        <td
+          key={key}
+          data-field-code={fieldCode}
+          data-col-index={colIndex + 1}
+          data-empty={rowIndex > 0 ? '' : undefined}
+          style={cellStyle}
+        />
+      );
+    }
+    return (
+      <td
+        key={key}
+        data-field-code={fieldCode}
+        data-col-index={colIndex + 1}
+        data-joined-index={rowIndex}
+        style={cellStyle}
+        {...getValueCellAttributes({ width, fieldType: firstSubField.field.type })}
+      >
+        {subFields.map(({ id: subRowId, field: subField }) => (
+          <div key={subRowId} data-subtable-cell-item=''>
+            <TableCell col={column} code={fieldCode} field={subField} appId={appId} />
+          </div>
+        ))}
+      </td>
+    );
+  }
+
+  const isMultipleJoin = data.kind === 'multiple-join';
+  const targetRecord = isMultipleJoin ? (data.records[rowIndex] ?? null) : data.record;
+  const field = isMultipleJoin
+    ? targetRecord?.[fieldCode]
+    : getColumnField(targetRecord, column, rowIndex);
+
+  if (rowIndex > 0 && (rowIndex >= rowCount || !field)) {
+    return (
+      <td
+        key={key}
+        data-field-code={fieldCode}
+        data-col-index={colIndex + 1}
+        data-empty=''
+        style={cellStyle}
+      />
+    );
+  }
+
+  if (!field) {
+    return (
+      <td key={key} data-field-code={fieldCode} data-col-index={colIndex + 1} style={cellStyle}>
+        {!isExpandable && !isProd ? '⚠' : ''}
+      </td>
+    );
+  }
+
+  return (
+    <td
+      key={key}
+      data-field-code={fieldCode}
+      data-col-index={colIndex + 1}
+      data-joined-index={isMultipleJoin ? rowIndex : undefined}
+      style={cellStyle}
+      {...getValueCellAttributes({ width, fieldType: field.type })}
+    >
+      <TableCell col={column} code={fieldCode} field={field} appId={appId} />
+    </td>
+  );
 };
 
 /**
@@ -89,25 +225,39 @@ const RecordTableBodyRow = memo(function RecordTableBodyRow(props: {
   const isActionCellShown = useAtomValue(isActionCellShownAtom);
   const formatAttr = useAtomValue(formatAttrAtom(recordId));
 
-  // 1レコード分の各列の record(参照先テーブル行)と、サブテーブルの行数を集計する。
-  // 多くのレコードでサブテーブルは無いため、追加コストは最小限に抑える。
-  let maxSubtableRows = 1;
-  let hasSubtableColumn = false;
-  const columnRecords = columns.map((column) => {
+  // 1レコード分の各列の参照先レコードと、展開する行数(サブテーブル展開 / 1:n 結合展開)を集計する。
+  // 非 1:n 列では不要な配列アロケーションを避け、record 参照をそのまま保持する。
+  let maxExpandedRows = 1;
+  let hasExpandableColumn = false;
+  const columnRows: ColumnRowData[] = columns.map((column) => {
+    if (column.isMultipleJoinRows) {
+      hasExpandableColumn = true;
+      const records = getRecordsFromTableRow({ row: tableRow, column });
+      if (records.length > maxExpandedRows) {
+        maxExpandedRows = records.length;
+      }
+      return {
+        kind: 'multiple-join',
+        column,
+        records,
+        isExpandable: true,
+        rowCount: records.length,
+      };
+    }
     const record = getRecordFromTableRow({ row: tableRow, column });
     if (!column.subtableField) {
-      return { column, record, subtableRows: 1 };
+      return { kind: 'single', column, record, isExpandable: false, rowCount: 1 };
     }
-    hasSubtableColumn = true;
+    hasExpandableColumn = true;
     const rows = getSubtableRowCount(record, column);
-    if (rows > maxSubtableRows) {
-      maxSubtableRows = rows;
+    if (rows > maxExpandedRows) {
+      maxExpandedRows = rows;
     }
-    return { column, record, subtableRows: rows };
+    return { kind: 'single', column, record, isExpandable: true, rowCount: rows };
   });
 
-  const isExpanded = hasSubtableColumn && maxSubtableRows > 1;
-  const spanStyle = isExpanded ? ({ gridRow: `span ${maxSubtableRows}` } as const) : undefined;
+  const isExpanded = hasExpandableColumn && maxExpandedRows > 1;
+  const spanStyle = isExpanded ? ({ gridRow: `span ${maxExpandedRows}` } as const) : undefined;
 
   const rowProps = {
     'data-record-group': recordId,
@@ -121,35 +271,7 @@ const RecordTableBodyRow = memo(function RecordTableBodyRow(props: {
       <td data-col-index='0' style={spanStyle}>
         <TableCellDetailsLink recordId={recordId} />
       </td>
-      {columnRecords.map(({ column, record }, index) => {
-        const { id, fieldCode, width, appId } = column;
-        const field = getColumnField(record, column, 0);
-        const isSubtableField = !!column.subtableField;
-        // サブテーブル列はサブ行(2 行目以降)が同列に並ぶため、grid-column を明示する。
-        // それ以外の列は maxSubtableRows 分だけ縦に span させる。
-        const cellStyle = isSubtableField
-          ? ({ gridColumn: String(index + 2) } as const)
-          : spanStyle;
-
-        if (!field) {
-          return (
-            <td key={id} data-field-code={fieldCode} data-col-index={index + 1} style={cellStyle}>
-              {!isSubtableField && !isProd ? '⚠' : ''}
-            </td>
-          );
-        }
-        return (
-          <td
-            key={id}
-            data-field-code={fieldCode}
-            data-col-index={index + 1}
-            style={cellStyle}
-            {...getValueCellAttributes({ width, fieldType: field.type })}
-          >
-            <TableCell col={column} code={fieldCode} field={field} appId={appId} />
-          </td>
-        );
-      })}
+      {columnRows.map((data, index) => renderColumnCell(data, index, 0, spanStyle))}
       {isActionCellShown && (
         <ActionsCellContainer style={spanStyle}>
           <TableCellActions tableRow={tableRow} />
@@ -162,50 +284,15 @@ const RecordTableBodyRow = memo(function RecordTableBodyRow(props: {
     return firstRow;
   }
 
-  const subsequentRows = Array.from({ length: maxSubtableRows - 1 }, (_, i) => {
+  const subsequentRows = Array.from({ length: maxExpandedRows - 1 }, (_, i) => {
     const rowIndex = i + 1;
     return (
-      <tr key={`row-${rowIndex}`} {...rowProps}>
-        {columnRecords.map(({ column, record, subtableRows }, index) => {
-          if (!column.subtableField) {
+      <tr key={`row-${rowIndex}`} data-record-id={recordId} {...rowProps}>
+        {columnRows.map((data, index) => {
+          if (!data.isExpandable) {
             return null;
           }
-          const { id, fieldCode, width, appId } = column;
-          const gridColumnStyle = { gridColumn: String(index + 2) } as const;
-          if (rowIndex >= subtableRows) {
-            return (
-              <td
-                key={`${id}-${rowIndex}`}
-                data-field-code={fieldCode}
-                data-col-index={index + 1}
-                data-empty=''
-                style={gridColumnStyle}
-              />
-            );
-          }
-          const field = getColumnField(record, column, rowIndex);
-          if (!field) {
-            return (
-              <td
-                key={`${id}-${rowIndex}`}
-                data-field-code={fieldCode}
-                data-col-index={index + 1}
-                data-empty=''
-                style={gridColumnStyle}
-              />
-            );
-          }
-          return (
-            <td
-              key={`${id}-${rowIndex}`}
-              data-field-code={fieldCode}
-              data-col-index={index + 1}
-              style={gridColumnStyle}
-              {...getValueCellAttributes({ width, fieldType: field.type })}
-            >
-              <TableCell col={column} code={fieldCode} field={field} appId={appId} />
-            </td>
-          );
+          return renderColumnCell(data, index, rowIndex, spanStyle);
         })}
       </tr>
     );
@@ -303,10 +390,24 @@ function useCellDoubleClickHandler() {
     const recordId = cell?.closest<HTMLElement>('tr[data-record-id]')?.dataset.recordId;
     // data-col-index は詳細リンク列を 0 とした列位置のため、表示列のインデックスは 1 を引いた値になる
     const columnIndex = Number(cell?.dataset.colIndex) - 1;
-    if (!cell || !recordId || !event.currentTarget.contains(cell) || !(columnIndex >= 0)) {
+    if (
+      !cell ||
+      !recordId ||
+      !event.currentTarget.contains(cell) ||
+      !(columnIndex >= 0) ||
+      cell.hasAttribute('data-empty')
+    ) {
       return;
     }
-    const opened = await onCellDoubleClick({ recordId, columnIndex, anchorEl: cell });
+    const joinedIndexAttr = cell.dataset.joinedIndex;
+    const parsedJoinedIndex = joinedIndexAttr !== undefined ? Number(joinedIndexAttr) : undefined;
+    const joinedIndex =
+      parsedJoinedIndex !== undefined &&
+      Number.isInteger(parsedJoinedIndex) &&
+      parsedJoinedIndex >= 0
+        ? parsedJoinedIndex
+        : undefined;
+    const opened = await onCellDoubleClick({ recordId, columnIndex, joinedIndex, anchorEl: cell });
     if (opened) {
       // ダブルクリックによる単語選択のハイライトが編集画面の背後に残らないよう解除する。
       // 編集できないセルでは、従来どおりダブルクリックでのテキスト選択を妨げない
@@ -317,7 +418,7 @@ function useCellDoubleClickHandler() {
 
 const HOVERED_ATTRIBUTE = 'data-record-hovered';
 
-/** 同じレコードの<tr>(サブテーブル展開モードでは連続する複数の<tr>)を返す */
+/** 同じレコードの<tr>(展開モードでは連続する複数の<tr>)を返す(属性付与のみのため順序は問わない) */
 const getRecordRows = (row: HTMLElement): HTMLElement[] => {
   const group = row.dataset.recordGroup;
   const rows = [row];
@@ -325,7 +426,7 @@ const getRecordRows = (row: HTMLElement): HTMLElement[] => {
     if (prev.dataset.recordGroup !== group) {
       break;
     }
-    rows.unshift(prev);
+    rows.push(prev);
     prev = prev.previousElementSibling;
   }
   for (let next = row.nextElementSibling; next instanceof HTMLElement; ) {

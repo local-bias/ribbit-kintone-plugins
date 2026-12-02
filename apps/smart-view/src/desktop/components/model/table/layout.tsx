@@ -280,6 +280,11 @@ export const MyTableBody = styled.tbody`
         text-align: right;
       }
 
+      /* 1:n 結合先レコード内のサブテーブル子フィールドをセル内で縦並び表示する際の 1 行ラッパー */
+      div[data-subtable-cell-item] {
+        min-height: 30px;
+      }
+
       /* 詳細リンクセル(先頭列)のみ。サブテーブル展開時の2行目以降に
          リンク型フィールドが来ても影響しないよう data-col-index で判定する */
       &[data-col-index='0'] {

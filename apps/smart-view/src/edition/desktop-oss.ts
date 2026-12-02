@@ -10,8 +10,11 @@ const falseAtom = atom(false);
 
 const noopCellDoubleClickAtom = atom(
   null,
-  async (_get, _set, _params: { recordId: string; columnIndex: number; anchorEl: HTMLElement }) =>
-    false
+  async (
+    _get,
+    _set,
+    _params: { recordId: string; columnIndex: number; joinedIndex?: number; anchorEl: HTMLElement }
+  ) => false
 );
 
 const NoopComponent = () => null;

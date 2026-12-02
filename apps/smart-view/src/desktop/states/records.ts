@@ -133,34 +133,169 @@ const defaultSortedTableRowsAtom = atom<TableRow[]>((get) => {
 });
 
 /**
- * 結合の計算結果のキャッシュ
+ * 結合先レコード => 正規化済みの検索文字列のキャッシュ
  *
- * 結合先レコードは塊ごとに追記されるため、そのたびに全件の結合をやり直さないよう、
- * 前回の結果を使い回す。いずれもオブジェクトの参照をキーにする(一覧の更新処理は、
- * 変更しない行・結合先レコードの参照を保つ)。結合設定・正規化オプションが変わると作り直す
+ * 1:1 結合では結合時にチャンク到着ごとへ分散して計算し、1:n 結合では
+ * アイドル時の事前ウォームアップおよび検索時のオンデマンドで 1 レコードにつき 1 回だけ計算する。
+ * 正規化オプションが変わると作り直す
  */
-type JoinCache = {
-  /** 結合先レコード => 正規化済みの検索文字列。正規化は結合先レコード1件につき1回だけ行う */
-  quickSearchByJoinedRecord: WeakMap<kintoneAPI.RecordData, string>;
-  /** 元の行 => 前回作った結合済みの行。付与する結合先レコードが同じなら、前回の行を返す */
-  joinedRowBySourceRow: WeakMap<TableRow, TableRow>;
-};
-
-const joinCacheAtom = atom<JoinCache>((get) => {
-  get(validJoinConditionsAtom);
+export const joinedQuickSearchCacheAtom = atom<WeakMap<kintoneAPI.RecordData, string>>((get) => {
   get(yuruCharaOptionsAtom);
-  return { quickSearchByJoinedRecord: new WeakMap(), joinedRowBySourceRow: new WeakMap() };
+  return new WeakMap();
 });
 
 /**
- * 結合条件に基づき、各行に結合先レコードと検索用文字列を付与した行一覧
+ * 結合の計算結果のキャッシュ(元の行 => 前回作った結合済みの行)
+ *
+ * 1:1 結合は結合済みの行の `__quickSearch` に正規化済み結合文字列を連結するため、
+ * 1:1 結合が 1 つでもある場合は正規化オプション変更時にも作り直す。
+ * すべての結合が 1:n の場合は `__quickSearch` を連結しないため、正規化オプション変更時は再結合しない
+ */
+const joinedRowCacheAtom = atom<WeakMap<TableRow, TableRow>>((get) => {
+  const joinConditions = get(validJoinConditionsAtom);
+  if (joinConditions.some((j) => !j.isMultipleRowsEnabled)) {
+    get(yuruCharaOptionsAtom);
+  }
+  return new WeakMap();
+});
+
+type JoinedIndexEntry = {
+  /** 前回の入力配列(末尾追記の増分更新判定に使用) */
+  prevRecords: kintoneAPI.RecordData[];
+  /** 結合キー => 結合先レコード配列(外部へ公開済みの配列はミューテートしない) */
+  index: Map<string, kintoneAPI.RecordData[]>;
+};
+
+/** 結合設定IDごとの結合インデックスキャッシュ。結合設定が変わると作り直す */
+const joinedIndexCacheAtom = atom<Map<string, JoinedIndexEntry>>((get) => {
+  get(validJoinConditionsAtom);
+  return new Map();
+});
+
+const EMPTY_JOINED_RECORDS: kintoneAPI.RecordData[] = [];
+
+/** 結合先レコード配列の中身(要素数と各レコードの参照)が一致するか判定する */
+const isSameJoinedRecords = (
+  a: kintoneAPI.RecordData[] | undefined,
+  b: kintoneAPI.RecordData[]
+): boolean => {
+  if (a === b) {
+    return true;
+  }
+  if (!a || a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+/** `next` の先頭が `prev` の全要素と参照一致しているか(チャンクの末尾追記か)判定する */
+const isPrefixReferenceEqual = (
+  prev: kintoneAPI.RecordData[],
+  next: kintoneAPI.RecordData[]
+): boolean => {
+  if (next.length < prev.length) {
+    return false;
+  }
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i] !== next[i]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+/**
+ * 結合キー => 結合先レコード配列 のインデックスを増分更新・再利用する
+ *
+ * - 入力配列が同一参照なら O(1) で既存インデックスを返す
+ * - 末尾追記(チャンク到着)時は増分のみ反映し、変更があったキーの配列だけをコピーオンライトで差し替える
+ * - 置換・途中更新(インライン編集等)時は再構築しつつ、中身が変わらないキーは前回の配列参照を引き継ぐ
+ * これにより、未変更キーの配列参照が不変となり、親行ループは O(1) の参照一致比較(===)で済む
+ */
+const resolveJoinedIndex = (
+  cache: Map<string, JoinedIndexEntry>,
+  joinCondition: { id: string; dstKeyFieldCode: string; isMultipleRowsEnabled: boolean },
+  nextRecords: kintoneAPI.RecordData[]
+): Map<string, kintoneAPI.RecordData[]> => {
+  const entry = cache.get(joinCondition.id);
+  if (entry && entry.prevRecords === nextRecords) {
+    return entry.index;
+  }
+
+  const { dstKeyFieldCode, isMultipleRowsEnabled } = joinCondition;
+
+  if (entry && isPrefixReferenceEqual(entry.prevRecords, nextRecords)) {
+    const { index } = entry;
+    const mutatedKeys = new Set<string>();
+    for (let i = entry.prevRecords.length; i < nextRecords.length; i++) {
+      const joinedRecord = nextRecords[i];
+      if (!joinedRecord) {
+        continue;
+      }
+      const key = getFieldValueAsStringSafely(joinedRecord[dstKeyFieldCode]);
+      const existing = index.get(key);
+      if (!existing) {
+        index.set(key, [joinedRecord]);
+        mutatedKeys.add(key);
+      } else if (isMultipleRowsEnabled) {
+        if (mutatedKeys.has(key)) {
+          existing.push(joinedRecord);
+        } else {
+          index.set(key, [...existing, joinedRecord]);
+          mutatedKeys.add(key);
+        }
+      }
+    }
+    entry.prevRecords = nextRecords;
+    return index;
+  }
+
+  const nextIndex = new Map<string, kintoneAPI.RecordData[]>();
+  for (let i = 0; i < nextRecords.length; i++) {
+    const joinedRecord = nextRecords[i];
+    if (!joinedRecord) {
+      continue;
+    }
+    const key = getFieldValueAsStringSafely(joinedRecord[dstKeyFieldCode]);
+    const existing = nextIndex.get(key);
+    if (!existing) {
+      nextIndex.set(key, [joinedRecord]);
+    } else if (isMultipleRowsEnabled) {
+      existing.push(joinedRecord);
+    }
+  }
+
+  if (entry) {
+    for (const [key, arr] of nextIndex) {
+      const prevArr = entry.index.get(key);
+      if (prevArr && isSameJoinedRecords(prevArr, arr)) {
+        nextIndex.set(key, prevArr);
+      }
+    }
+  }
+
+  cache.set(joinCondition.id, { prevRecords: nextRecords, index: nextIndex });
+  return nextIndex;
+};
+
+/**
+ * 結合条件に基づき、各行に結合先レコード一覧を付与した行一覧
  *
  * 結合結果は行の並び順に依存しないため、ユーザーが選んだ列でのソートより上流に配置する。
- * これによりソート切り替えのたびに結合インデックスの再構築や
- * getYuruChara による検索文字列の再生成が走ることを防ぐ。
+ * これによりソート切り替えのたびに結合インデックスの再構築が走ることを防ぐ。
  * (ユーザーが選んだ列でのソートは結合先のフィールドでも並べ替えるため、結合より下流に置く)
  *
- * 付与する結合先レコードが変わらない行は、前回作った行の参照をそのまま返す。
+ * 1:1 結合(isMultipleRowsEnabled=false)は従来通りチャンク到着時に `__quickSearch` へ連結し、
+ * オプション無効時の検索性能を変更前と完全に一致させる。
+ * 1:n 結合(isMultipleRowsEnabled=true)は巨大文字列連結を避けるため `__quickSearch` へ連結せず、
+ * 検索時に `joinedQuickSearchCacheAtom` を参照する。
+ *
+ * 付与する結合先レコード配列の参照が変わらない行は、前回作った行の参照をそのまま返す。
  * 表の行は参照の一致で描画を省略するため、結合先の塊が届いても変化のない行は描画し直されない
  */
 const joinedTableRowsAtom = atom<TableRow[]>((get) => {
@@ -170,12 +305,44 @@ const joinedTableRowsAtom = atom<TableRow[]>((get) => {
     return records;
   }
 
-  const yuruCharaOptions = get(yuruCharaOptionsAtom);
-  const { quickSearchByJoinedRecord, joinedRowBySourceRow } = get(joinCacheAtom);
+  const joinedRowBySourceRow = get(joinedRowCacheAtom);
+  const indexCache = get(joinedIndexCacheAtom);
+  const conditionCount = joinConditions.length;
 
   isDev && console.time('joining');
 
-  const getJoinedQuickSearch = (joinedRecord: kintoneAPI.RecordData): string => {
+  const indexes: Map<string, kintoneAPI.RecordData[]>[] = [];
+  let hasAnyJoinedRecord = false;
+  for (let i = 0; i < conditionCount; i++) {
+    const joinCondition = joinConditions[i];
+    if (!joinCondition) {
+      continue;
+    }
+    const index = resolveJoinedIndex(
+      indexCache,
+      joinCondition,
+      get(joinedAppRecordsAtom(joinCondition.id))
+    );
+    indexes.push(index);
+    if (index.size > 0) {
+      hasAnyJoinedRecord = true;
+    }
+  }
+
+  // 結合先レコードが1件もない間(取得前)は行オブジェクトの再生成を省略する
+  if (!hasAnyJoinedRecord) {
+    isDev && console.timeEnd('joining');
+    return records;
+  }
+
+  const hasSingleJoinCondition = joinConditions.some((j) => !j.isMultipleRowsEnabled);
+  const yuruCharaOptions = hasSingleJoinCondition ? get(yuruCharaOptionsAtom) : null;
+  const quickSearchByJoinedRecord = hasSingleJoinCondition ? get(joinedQuickSearchCacheAtom) : null;
+
+  const getSingleJoinedQuickSearch = (joinedRecord: kintoneAPI.RecordData): string => {
+    if (!quickSearchByJoinedRecord || !yuruCharaOptions) {
+      return '';
+    }
     let quickSearch = quickSearchByJoinedRecord.get(joinedRecord);
     if (quickSearch === undefined) {
       quickSearch = getYuruChara(getQuickSearchString(joinedRecord), yuruCharaOptions);
@@ -184,48 +351,57 @@ const joinedTableRowsAtom = atom<TableRow[]>((get) => {
     return quickSearch;
   };
 
-  // 結合キー => 結合先レコード のインデックス
-  const indexes = joinConditions.map((joinCondition) => {
-    const index = new Map<string, kintoneAPI.RecordData>();
-    for (const joinedRecord of get(joinedAppRecordsAtom(joinCondition.id))) {
-      const key = getFieldValueAsStringSafely(joinedRecord[joinCondition.dstKeyFieldCode]);
-      if (!index.has(key)) {
-        index.set(key, joinedRecord);
+  // 行ループ内で一時配列を作らないよう再利用バッファに各結合条件の参照を格納する
+  const matchedBuffer: kintoneAPI.RecordData[][] = new Array(conditionCount);
+  const withJoined: TableRow[] = new Array(records.length);
+
+  for (let r = 0; r < records.length; r++) {
+    const row = records[r];
+    if (!row) {
+      continue;
+    }
+    const previous = joinedRowBySourceRow.get(row);
+    let unchanged = previous !== undefined;
+
+    for (let i = 0; i < conditionCount; i++) {
+      const joinCondition = joinConditions[i];
+      const index = indexes[i];
+      if (!joinCondition || !index) {
+        continue;
+      }
+      const key = getFieldValueAsStringSafely(row.record[joinCondition.srcKeyFieldCode]);
+      const matched = index.get(key) ?? EMPTY_JOINED_RECORDS;
+      matchedBuffer[i] = matched;
+      if (unchanged && previous?.joined[joinCondition.id] !== matched) {
+        unchanged = false;
       }
     }
-    return index;
-  });
 
-  // 結合先レコードが1件もない間(取得前)は行オブジェクトの再生成を省略する
-  if (indexes.every((index) => !index.size)) {
-    isDev && console.timeEnd('joining');
-    return records;
-  }
-
-  const withJoined = records.map<TableRow>((row) => {
-    const joinedRecords = joinConditions.map(
-      (joinCondition, i) =>
-        indexes[i]?.get(getFieldValueAsStringSafely(row.record[joinCondition.srcKeyFieldCode])) ??
-        null
-    );
-    const previous = joinedRowBySourceRow.get(row);
-    if (previous && joinConditions.every(({ id }, i) => previous.joined[id] === joinedRecords[i])) {
-      return previous;
+    if (unchanged && previous) {
+      withJoined[r] = previous;
+      continue;
     }
 
     const joined: TableRow['joined'] = {};
     let quickSearch = row.__quickSearch;
-    joinConditions.forEach(({ id }, i) => {
-      const joinedRecord = joinedRecords[i] ?? null;
-      joined[id] = joinedRecord;
-      if (joinedRecord) {
-        quickSearch += `__${getJoinedQuickSearch(joinedRecord)}`;
+    for (let i = 0; i < conditionCount; i++) {
+      const joinCondition = joinConditions[i];
+      const matched = matchedBuffer[i];
+      if (!joinCondition || !matched) {
+        continue;
       }
-    });
+      joined[joinCondition.id] = matched;
+      if (!joinCondition.isMultipleRowsEnabled) {
+        const singleRecord = matched[0];
+        if (singleRecord) {
+          quickSearch += `__${getSingleJoinedQuickSearch(singleRecord)}`;
+        }
+      }
+    }
     const joinedRow: TableRow = { ...row, __quickSearch: quickSearch, joined };
     joinedRowBySourceRow.set(row, joinedRow);
-    return joinedRow;
-  });
+    withJoined[r] = joinedRow;
+  }
 
   isDev && console.timeEnd('joining');
 
@@ -243,17 +419,25 @@ const sortedTableRowsAtom = atom<TableRow[]>((get) => {
     return records;
   }
 
+  const { field, order, joinConditionId } = sorting;
+  // 1:n の複数行展開が有効な結合先列はソート対象外とする
+  if (
+    joinConditionId &&
+    get(validJoinConditionsAtom).find((j) => j.id === joinConditionId)?.isMultipleRowsEnabled
+  ) {
+    return records;
+  }
+
   isDev && console.time('sorting');
 
-  const { field, order, joinConditionId } = sorting;
   const sign = order === 'desc' ? -1 : 1;
 
   // 結合先アプリのフィールドでソートする場合は、自アプリのレコードではなく
-  // 行に付与された結合先レコード(row.joined[joinConditionId])から値を取得する。
+  // 行に付与された結合先レコード(row.joined[joinConditionId][0])から値を取得する。
   // 結合先レコードが存在しない行(結合キー不一致)や対象フィールドを持たない行では
   // undefined になるため、文字列化は getSortFieldValue 側で空文字へフォールバックする。
   const getSortField = (row: TableRow): kintoneAPI.Field | undefined =>
-    (joinConditionId ? row.joined[joinConditionId]?.[field] : row.record[field]) as
+    (joinConditionId ? row.joined[joinConditionId]?.[0]?.[field] : row.record[field]) as
       | kintoneAPI.Field
       | undefined;
 
@@ -295,15 +479,6 @@ const sortedTableRowsAtom = atom<TableRow[]>((get) => {
 
 type RecordPredicate = (record: kintoneAPI.RecordData) => boolean;
 type RowPredicate = (row: TableRow) => boolean;
-
-/**
- * 絞り込み検索条件が評価するレコードを行から取り出す関数
- *
- * 結合先アプリのフィールドを対象とする場合、行に付与された結合先レコードを返す。
- * 結合キーに一致するレコードが無い場合は `null`、結合処理自体が行われていない場合は
- * `undefined` となる。
- */
-type RecordResolver = (row: TableRow) => kintoneAPI.RecordData | null | undefined;
 
 const pad2 = (value: number): string => String(value).padStart(2, '0');
 
@@ -349,23 +524,16 @@ const normalizedFieldValueCacheAtom = atom<NormalizedFieldValueCache>((get) => {
   return new Map();
 });
 
-const getNormalizedFieldValue = (
+const getFieldNormalizedCache = (
   cache: NormalizedFieldValueCache,
-  record: kintoneAPI.RecordData,
-  fieldCode: string,
-  normalize: () => string
-): string => {
+  fieldCode: string
+): WeakMap<kintoneAPI.RecordData, string> => {
   let byRecord = cache.get(fieldCode);
   if (!byRecord) {
     byRecord = new WeakMap();
     cache.set(fieldCode, byRecord);
   }
-  let value = byRecord.get(record);
-  if (value === undefined) {
-    value = normalize();
-    byRecord.set(record, value);
-  }
-  return value;
+  return byRecord;
 };
 
 /**
@@ -395,17 +563,18 @@ const buildExtractedSearchRecordPredicate = (
       if (!words.length) {
         return null;
       }
+      const byRecord = getFieldNormalizedCache(params.normalizedFieldValueCache, fieldCode);
+      const { yuruCharaOptions } = params;
       return (record) => {
         const field = record[fieldCode];
         if (!field) {
           return true;
         }
-        const fieldValue = getNormalizedFieldValue(
-          params.normalizedFieldValueCache,
-          record,
-          fieldCode,
-          () => getYuruChara(getFieldValueAsString(field), params.yuruCharaOptions)
-        );
+        let fieldValue = byRecord.get(record);
+        if (fieldValue === undefined) {
+          fieldValue = getYuruChara(getFieldValueAsString(field), yuruCharaOptions);
+          byRecord.set(record, fieldValue);
+        }
         return words.every((word) => fieldValue.includes(word));
       };
     }
@@ -490,8 +659,9 @@ const buildExtractedSearchRecordPredicate = (
 /**
  * 絞り込み検索条件から、行1件を評価する関数を構築する
  *
- * 結合先アプリのフィールドを対象とする条件では、行に付与された結合先レコードを評価し、
- * 結合キーに一致するレコードが無い行は「値なし」として除外する。
+ * 結合先アプリのフィールドを対象とする条件では、行に付与された結合先レコード配列を評価し、
+ * 1:n で複数レコードがある場合はいずれか 1 件でも条件に一致すればヒットとする。
+ * 結合キーに一致するレコードが無い行(空配列)は「値なし」として除外する。
  * (結合先レコードの取得中は呼び出し側で条件の構築自体を見送るため、ここでは
  * 結合処理前の行を保険として素通しするに留める)
  */
@@ -501,23 +671,38 @@ const buildExtractedSearchPredicate = (
     yuruCharaOptions: GetYuruCharaOptions;
     fieldType?: kintoneAPI.FieldPropertyType;
     normalizedFieldValueCache: NormalizedFieldValueCache;
-    getRecord: RecordResolver;
+    joinConditionId: string | null;
   }
 ): RowPredicate | null => {
   const recordPredicate = buildExtractedSearchRecordPredicate(searchCondition, params);
   if (!recordPredicate) {
     return null;
   }
-  const { getRecord } = params;
+  const { joinConditionId } = params;
+  // 非結合フィールドは一時配列を作らず自アプリのレコードを直接評価する
+  if (!joinConditionId) {
+    return (row) => recordPredicate(row.record);
+  }
   return (row) => {
-    const record = getRecord(row);
-    if (record === undefined) {
+    const records = row.joined[joinConditionId];
+    if (records === undefined) {
       return true;
     }
-    if (record === null) {
+    const len = records.length;
+    if (len === 0) {
       return false;
     }
-    return recordPredicate(record);
+    if (len === 1) {
+      const first = records[0];
+      return first ? recordPredicate(first) : false;
+    }
+    for (let i = 0; i < len; i++) {
+      const joinedRecord = records[i];
+      if (joinedRecord && recordPredicate(joinedRecord)) {
+        return true;
+      }
+    }
+    return false;
   };
 };
 
@@ -569,14 +754,11 @@ const activeExtractedSearchesAtom = atom<ActiveExtractedSearch[]>((get) => {
       }
       const appId = joinCondition?.dstAppId ?? get(currentAppIdAtom);
       const fieldType = get(fieldPropertiesAtom(appId))[c.fieldCode]?.type;
-      const getRecord: RecordResolver = joinCondition
-        ? (row) => row.joined[joinCondition.id]
-        : (row) => row.record;
       const predicate = buildExtractedSearchPredicate(c, {
         yuruCharaOptions,
         fieldType,
         normalizedFieldValueCache,
-        getRecord,
+        joinConditionId: joinCondition?.id ?? null,
       });
       if (!predicate) {
         return [];
@@ -672,11 +854,68 @@ export const filteredTableRowsAtom = atom<TableRow[]>((get) => {
 
   isDev && console.time('filtering');
 
-  const filtered = records.filter(
-    (row) =>
-      words.every((word) => row.__quickSearch.includes(word)) &&
-      predicates.every((predicate) => predicate(row))
-  );
+  // 1:n 結合条件が無い場合(JOIN 未使用・1:1 結合のみ)は、従来通り親行の `__quickSearch` のみを
+  // 評価する高速パスを通る(WeakMap 参照や結合配列ループを一切発生させない)
+  const multipleJoinConditions = words.length
+    ? get(validJoinConditionsAtom).filter((j) => j.isMultipleRowsEnabled)
+    : [];
+
+  let filtered: TableRow[];
+  if (!multipleJoinConditions.length) {
+    filtered = records.filter(
+      (row) =>
+        predicates.every((predicate) => predicate(row)) &&
+        words.every((word) => row.__quickSearch.includes(word))
+    );
+  } else {
+    const yuruCharaOptions = get(yuruCharaOptionsAtom);
+    const quickSearchByJoinedRecord = get(joinedQuickSearchCacheAtom);
+    const multipleJoinIds = multipleJoinConditions.map((j) => j.id);
+    const getJoinedQuickSearch = (joinedRecord: kintoneAPI.RecordData): string => {
+      let quickSearch = quickSearchByJoinedRecord.get(joinedRecord);
+      if (quickSearch === undefined) {
+        quickSearch = getYuruChara(getQuickSearchString(joinedRecord), yuruCharaOptions);
+        quickSearchByJoinedRecord.set(joinedRecord, quickSearch);
+      }
+      return quickSearch;
+    };
+
+    const matchesQuickSearch = (row: TableRow): boolean => {
+      for (let w = 0; w < words.length; w++) {
+        const word = words[w];
+        if (!word || row.__quickSearch.includes(word)) {
+          continue;
+        }
+        let foundInJoined = false;
+        for (let c = 0; c < multipleJoinIds.length; c++) {
+          const joinId = multipleJoinIds[c];
+          const joinedRecords = joinId ? row.joined[joinId] : undefined;
+          if (!joinedRecords?.length) {
+            continue;
+          }
+          for (let j = 0; j < joinedRecords.length; j++) {
+            const joinedRecord = joinedRecords[j];
+            if (joinedRecord && getJoinedQuickSearch(joinedRecord).includes(word)) {
+              foundInJoined = true;
+              break;
+            }
+          }
+          if (foundInJoined) {
+            break;
+          }
+        }
+        if (!foundInJoined) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    // 追加検索条件を先に評価して対象行を絞ってからクイック検索を適用する
+    filtered = records.filter(
+      (row) => predicates.every((predicate) => predicate(row)) && matchesQuickSearch(row)
+    );
+  }
 
   isDev && console.timeEnd('filtering');
 

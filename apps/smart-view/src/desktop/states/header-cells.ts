@@ -32,7 +32,15 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
   }
 
   const cells = tableColumns.map<HeaderCell>(
-    ({ appId, fieldCode, width, joinConditionId, displayName, subtableField }) => {
+    ({
+      appId,
+      fieldCode,
+      width,
+      joinConditionId,
+      displayName,
+      subtableField,
+      isMultipleJoinRows,
+    }) => {
       const isExternalAppField = !!joinConditionId;
       const joinId = joinConditionId || undefined;
       if (subtableField) {
@@ -51,7 +59,8 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
         return {
           label: displayName || found.label,
           width,
-          property: found,
+          // 1:n の複数行展開が有効な結合先列はサブテーブル展開列と同様にソート対象外にする
+          property: isMultipleJoinRows ? null : found,
           isExternalAppField,
           joinConditionId: joinId,
         };

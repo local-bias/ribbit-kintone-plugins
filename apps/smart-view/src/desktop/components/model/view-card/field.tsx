@@ -7,7 +7,8 @@ import { FieldValue } from '../field-value';
 
 type Props = {
   fieldCode: string;
-  field: kintoneAPI.Field | undefined;
+  field?: kintoneAPI.Field | undefined;
+  fields?: { key: string; field: kintoneAPI.Field }[];
   className?: string;
 };
 
@@ -20,7 +21,7 @@ function ViewCardFieldLabel({ fieldCode }: { fieldCode: string }) {
   return <>{label}</>;
 }
 
-function ViewCardFieldComponent({ className, field, fieldCode }: Props) {
+function ViewCardFieldComponent({ className, field, fields, fieldCode }: Props) {
   return (
     <div className={className}>
       <div>
@@ -29,7 +30,15 @@ function ViewCardFieldComponent({ className, field, fieldCode }: Props) {
         </Suspense>
       </div>
       <div>
-        <FieldValue code={fieldCode} field={field} />
+        {fields ? (
+          fields.map((item) => (
+            <div key={item.key}>
+              <FieldValue code={fieldCode} field={item.field} />
+            </div>
+          ))
+        ) : (
+          <FieldValue code={fieldCode} field={field} />
+        )}
       </div>
     </div>
   );

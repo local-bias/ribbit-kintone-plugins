@@ -1637,6 +1637,38 @@ const PluginConfigV27Schema = z.object({
   conditions: z.array(PluginConditionV27Schema),
 });
 
+/**
+ * バージョン28
+ *
+ * - joinConditions に isMultipleRowsEnabled を追加
+ *   - false（既定）: 結合キーに一致した先頭 1 件のみ結合する（従来の 1:1 動作）
+ *   - true: 結合キーに一致した全レコードをサブテーブル行展開と同様に複数行へ展開表示する（1:n）
+ */
+const JoinConditionV28Schema = z.object({
+  /** 設定ID */
+  id: z.string(),
+  /** プラグインを設定しているアプリのキーとなるフィールド */
+  srcKeyFieldCode: z.string(),
+  /** 結合先アプリのアプリID */
+  dstAppId: z.string(),
+  /** 結合先アプリのスペースID */
+  dstSpaceId: z.string().nullable(),
+  /** 結合先アプリのゲストスペースかどうか */
+  isDstAppGuestSpace: z.boolean(),
+  /** 結合先アプリのキーとなるフィールド */
+  dstKeyFieldCode: z.string(),
+  /** trueの場合、一致した複数レコードを複数行に展開表示する（1:n） */
+  isMultipleRowsEnabled: z.boolean().default(false),
+});
+
+const PluginConditionV28Schema = PluginConditionV27Schema.omit({ joinConditions: true }).extend({
+  joinConditions: z.array(JoinConditionV28Schema),
+});
+const PluginConfigV28Schema = z.object({
+  version: z.literal(28),
+  conditions: z.array(PluginConditionV28Schema),
+});
+
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,
   PluginConfigV2Schema,
@@ -1665,9 +1697,10 @@ export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV25Schema,
   PluginConfigV26Schema,
   PluginConfigV27Schema,
+  PluginConfigV28Schema,
 ]);
 
-const LatestPluginConfigSchema = PluginConfigV27Schema;
+const LatestPluginConfigSchema = PluginConfigV28Schema;
 
 export const LatestPluginConditionSchema = LatestPluginConfigSchema.shape.conditions.element;
 

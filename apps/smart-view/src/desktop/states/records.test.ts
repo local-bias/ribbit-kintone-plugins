@@ -374,8 +374,8 @@ describe('filteredTableRowsAtom: アプリ間結合', () => {
     store.set(joinedAppRecordsAtom('j1'), [dstRecord]);
 
     const [first, second] = store.get(filteredTableRowsAtom);
-    expect(first?.joined.j1).toBe(dstRecord);
-    expect(second?.joined.j1).toBeNull();
+    expect(first?.joined.j1).toEqual([dstRecord]);
+    expect(second?.joined.j1).toEqual([]);
   });
 
   test('結合先レコードの値でもクイック検索できる', () => {
@@ -389,14 +389,95 @@ describe('filteredTableRowsAtom: アプリ間結合', () => {
     expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
   });
 
-  test('結合キーが重複する場合は最初の結合先レコードを採用する', () => {
+  test('1:1モードで結合キーが重複する場合は最初の結合先レコードのみを採用する', () => {
     const { store } = buildJoinSetup();
     const firstRecord = buildJoinedRecord('100', { key: textField('K1') });
     const duplicated = buildJoinedRecord('101', { key: textField('K1') });
     store.set(joinedAppRecordsAtom('j1'), [firstRecord, duplicated]);
 
     const [first] = store.get(filteredTableRowsAtom);
-    expect(first?.joined.j1).toBe(firstRecord);
+    expect(first?.joined.j1).toEqual([firstRecord]);
+  });
+
+  test('1:nモード(isMultipleRowsEnabled: true)では結合キーに一致する全レコードを保持し、2件目以降も検索できる', () => {
+    const joinCondition = {
+      ...getNewJoinCondition(),
+      id: 'j1',
+      srcKeyFieldCode: 'key',
+      dstAppId: '2',
+      dstKeyFieldCode: 'key',
+      isMultipleRowsEnabled: true,
+    };
+    const rows = [
+      buildRow('1', { key: textField('K1'), name: textField('りんご') }),
+      buildRow('2', { key: textField('K2'), name: textField('みかん') }),
+    ];
+    const { store } = setup({
+      rows,
+      condition: {
+        joinConditions: [joinCondition],
+        viewFields: [{ ...getNewViewField(), fieldCode: 'partner', joinConditionId: 'j1' }],
+        extractedInputs: [
+          { ...getNewExtractedInput(), type: 'text', fieldCode: 'partner', joinConditionId: 'j1' },
+        ],
+      },
+    });
+    const r1 = buildJoinedRecord('100', { key: textField('K1'), partner: textField('青森農園') });
+    const r2 = buildJoinedRecord('101', { key: textField('K1'), partner: textField('弘前農園') });
+    store.set(joinedAppRecordsAtom('j1'), [r1, r2]);
+    store.set(areAllRecordsReadyAtom('2'), true);
+
+    const [first, second] = store.get(filteredTableRowsAtom);
+    expect(first?.joined.j1).toEqual([r1, r2]);
+    expect(second?.joined.j1).toEqual([]);
+
+    // 親レコードの値 + 2件目の結合先レコードの値で AND クイック検索できる
+    store.set(searchTextAtom, 'りんご 弘前');
+    expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
+
+    // 追加の検索フォームでも 2 件目の結合先レコードに一致すれば親レコードがヒットし、全結合先を保持する
+    store.set(searchTextAtom, '');
+    store.set(extractedSearchConditionsAtom(0), {
+      ...getNewExtractedInput(),
+      type: 'text',
+      fieldCode: 'partner',
+      joinConditionId: 'j1',
+      value: '弘前',
+    });
+    const matched = store.get(filteredTableRowsAtom);
+    expect(recordIds(matched)).toEqual(['1']);
+    expect(matched[0]?.joined.j1).toEqual([r1, r2]);
+  });
+
+  test('1:nモードの結合先列はヘッダーソートの対象外とする', () => {
+    const joinCondition = {
+      ...getNewJoinCondition(),
+      id: 'j1',
+      srcKeyFieldCode: 'key',
+      dstAppId: '2',
+      dstKeyFieldCode: 'key',
+      isMultipleRowsEnabled: true,
+    };
+    const rows = [
+      buildRow('1', { key: textField('K1'), name: textField('りんご') }),
+      buildRow('2', { key: textField('K2'), name: textField('みかん') }),
+    ];
+    const { store } = setup({
+      rows,
+      condition: {
+        joinConditions: [joinCondition],
+        viewFields: [{ ...getNewViewField(), fieldCode: 'partner', joinConditionId: 'j1' }],
+      },
+    });
+    store.set(joinedAppRecordsAtom('j1'), [
+      buildJoinedRecord('100', { key: textField('K1'), partner: textField('う') }),
+      buildJoinedRecord('200', { key: textField('K2'), partner: textField('あ') }),
+    ]);
+
+    store.set(sortingAtom, { field: 'partner', order: 'asc', joinConditionId: 'j1' });
+
+    // 1:n 結合列では並び替えを行わず元の順序を維持する
+    expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1', '2']);
   });
 
   test('結合先レコードが未取得の間は行オブジェクトを再生成しない (参照が同一)', () => {
@@ -511,7 +592,43 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
     expect(rowById(after, '1')).toBe(rowById(before, '1'));
     expect(rowById(after, '3')).toBe(rowById(before, '3'));
     expect(rowById(after, '2')).not.toBe(rowById(before, '2'));
-    expect(rowById(after, '2')?.joined.j1).toBe(k2);
+    expect(rowById(after, '2')?.joined.j1).toEqual([k2]);
+  });
+
+  test('1:nモードで結合先の塊を追記しても、結合先一覧が変わらない行と配列の参照を保ち、変更行の前配列を破壊しない', () => {
+    const { store, k1, k2 } = setupJoin();
+    const condition = store.get(pluginConditionAtom) as PluginCondition;
+    store.set(pluginConditionAtom, {
+      ...condition,
+      joinConditions: condition.joinConditions.map((j) => ({ ...j, isMultipleRowsEnabled: true })),
+    });
+    const k1b = buildJoinedRecord('101', { key: textField('K1'), partner: textField('弘前農園') });
+    store.set(joinedAppRecordsAtom('j1'), [k1, k1b]);
+    const before = store.get(filteredTableRowsAtom);
+    const beforeK1Array = rowById(before, '1')?.joined.j1;
+
+    // K2 の新規追加 + K1 への3件目追記
+    const k1c = buildJoinedRecord('102', { key: textField('K1'), partner: textField('八戸農園') });
+    store.set(joinedAppRecordsAtom('j1'), (prev) => [...prev, k2, k1c]);
+    const after = store.get(filteredTableRowsAtom);
+
+    // K1 の配列はコピーオンライトで差し替わり、前の配列参照は破壊されない
+    expect(beforeK1Array).toEqual([k1, k1b]);
+    expect(rowById(after, '1')?.joined.j1).toEqual([k1, k1b, k1c]);
+    expect(rowById(after, '1')?.joined.j1).not.toBe(beforeK1Array);
+    // 変更のない行(3)は参照維持
+    expect(rowById(after, '3')).toBe(rowById(before, '3'));
+    expect(rowById(after, '2')?.joined.j1).toEqual([k2]);
+
+    // 結合先レコード1件のみ差し替え更新(インライン編集相当)しても、未変更キー(K2)の配列参照は保たれる
+    const beforeUpdate = after;
+    const updatedK1 = { ...k1, partner: textField('津軽農園') };
+    store.set(joinedAppRecordsAtom('j1'), [updatedK1, k1b, k2, k1c]);
+    const afterUpdate = store.get(filteredTableRowsAtom);
+
+    expect(rowById(afterUpdate, '1')?.joined.j1).toEqual([updatedK1, k1b, k1c]);
+    expect(rowById(afterUpdate, '2')).toBe(rowById(beforeUpdate, '2'));
+    expect(rowById(afterUpdate, '2')?.joined.j1).toBe(rowById(beforeUpdate, '2')?.joined.j1);
   });
 
   test('結合先の塊を追記しても、既定ソートを計算し直さない', () => {
@@ -526,7 +643,7 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
     expect(sortField).not.toHaveBeenCalled();
   });
 
-  test('結合先の塊を追記しても、届いている結合先レコードを正規化し直さない', () => {
+  test('1:1モードで結合先の塊を追記しても、届いている結合先レコードを正規化し直さない', () => {
     const { store, k1, k2 } = setupJoin();
     store.set(joinedAppRecordsAtom('j1'), [k1]);
     store.get(filteredTableRowsAtom);
@@ -535,6 +652,34 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
     store.set(joinedAppRecordsAtom('j1'), (prev) => [...prev, k2]);
     store.set(searchTextAtom, '青森');
 
+    expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
+    const normalizedInputs = vi.mocked(getYuruChara).mock.calls.map(([input]) => input);
+    expect(normalizedInputs.some((input) => input.includes('青森農園'))).toBe(false);
+    expect(normalizedInputs.some((input) => input.includes('和歌山農園'))).toBe(true);
+  });
+
+  test('1:nモードでは未検索時に結合先レコードを正規化せず、検索後に追記してもキャッシュ済みを再正規化しない', () => {
+    const { store, k1, k2 } = setupJoin();
+    const condition = store.get(pluginConditionAtom) as PluginCondition;
+    store.set(pluginConditionAtom, {
+      ...condition,
+      joinConditions: condition.joinConditions.map((j) => ({ ...j, isMultipleRowsEnabled: true })),
+    });
+    vi.mocked(getYuruChara).mockClear();
+
+    store.set(joinedAppRecordsAtom('j1'), [k1]);
+    store.get(filteredTableRowsAtom);
+    // 未検索時は 1:n 結合先レコードの同期正規化を行わない
+    const initialInputs = vi.mocked(getYuruChara).mock.calls.map(([input]) => input);
+    expect(initialInputs.some((input) => input.includes('青森農園'))).toBe(false);
+
+    // 初回検索で k1 を正規化してキャッシュする
+    store.set(searchTextAtom, '青森');
+    expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
+    vi.mocked(getYuruChara).mockClear();
+
+    // 塊を追記して再検索しても、キャッシュ済みの k1 は再正規化せず新規の k2 のみ正規化する
+    store.set(joinedAppRecordsAtom('j1'), (prev) => [...prev, k2]);
     expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
     const normalizedInputs = vi.mocked(getYuruChara).mock.calls.map(([input]) => input);
     expect(normalizedInputs.some((input) => input.includes('青森農園'))).toBe(false);
@@ -550,7 +695,7 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
     store.set(joinedAppRecordsAtom('j1'), [updatedK1, k2]);
     const after = store.get(filteredTableRowsAtom);
 
-    expect(rowById(after, '1')?.joined.j1).toBe(updatedK1);
+    expect(rowById(after, '1')?.joined.j1).toEqual([updatedK1]);
     expect(rowById(after, '2')).toBe(rowById(before, '2'));
     store.set(searchTextAtom, '弘前');
     expect(recordIds(store.get(filteredTableRowsAtom))).toEqual(['1']);
@@ -593,7 +738,7 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
   test('結合設定を変えると、結合をやり直す', () => {
     const { store, k1, k2 } = setupJoin();
     store.set(joinedAppRecordsAtom('j1'), [k1, k2]);
-    expect(rowById(store.get(filteredTableRowsAtom), '1')?.joined.j1).toBe(k1);
+    expect(rowById(store.get(filteredTableRowsAtom), '1')?.joined.j1).toEqual([k1]);
     const condition = store.get(pluginConditionAtom) as PluginCondition;
 
     store.set(pluginConditionAtom, {
@@ -601,7 +746,7 @@ describe('filteredTableRowsAtom: 結合先レコードの読み込み中の再�
       joinConditions: condition.joinConditions.map((j) => ({ ...j, dstKeyFieldCode: 'partner' })),
     });
 
-    expect(rowById(store.get(filteredTableRowsAtom), '1')?.joined.j1).toBeNull();
+    expect(rowById(store.get(filteredTableRowsAtom), '1')?.joined.j1).toEqual([]);
   });
 });
 

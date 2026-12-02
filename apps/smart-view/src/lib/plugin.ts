@@ -30,7 +30,7 @@ type LegacyFormatRulesCondition = { formatRules: LegacyFormatRule[] };
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 27,
+  version: 28,
   conditions: [getNewCondition()],
 });
 
@@ -391,6 +391,18 @@ export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
           })),
         });
       }
+      case 27: {
+        return migrateConfig({
+          version: 28,
+          conditions: config.conditions.map((condition) => ({
+            ...condition,
+            joinConditions: condition.joinConditions.map((joinCondition) => ({
+              ...joinCondition,
+              isMultipleRowsEnabled: false,
+            })),
+          })),
+        });
+      }
       default:
         return config;
     }
@@ -423,6 +435,7 @@ export const getNewJoinCondition = (): PluginJoinCondition => ({
   dstSpaceId: null,
   isDstAppGuestSpace: false,
   dstKeyFieldCode: '',
+  isMultipleRowsEnabled: false,
 });
 
 export const getNewExtractedInput = (): PluginExtractedInput => ({

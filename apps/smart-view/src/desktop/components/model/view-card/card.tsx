@@ -59,7 +59,30 @@ function ViewCardComponent({ className, record }: Props) {
         <div className='🐸fields'>
           {viewFields.map((field) => {
             if (field.joinConditionId) {
-              const f = record.joined?.[field.joinConditionId]?.[field.fieldCode];
+              const joinedRecords = record.joined[field.joinConditionId];
+              if (!joinedRecords?.length) {
+                return null;
+              }
+              if (field.isMultipleJoinRows) {
+                const joinedFields: { key: string; field: kintoneAPI.Field }[] = [];
+                for (let i = 0; i < joinedRecords.length; i++) {
+                  const r = joinedRecords[i];
+                  const targetField = r?.[field.fieldCode];
+                  if (r && targetField) {
+                    joinedFields.push({
+                      key: getRecordId(r) || `joined-${i}`,
+                      field: targetField,
+                    });
+                  }
+                }
+                if (!joinedFields.length) {
+                  return null;
+                }
+                return (
+                  <ViewCardField key={field.id} fields={joinedFields} fieldCode={field.fieldCode} />
+                );
+              }
+              const f = joinedRecords[0]?.[field.fieldCode];
               if (!f) {
                 return null;
               }

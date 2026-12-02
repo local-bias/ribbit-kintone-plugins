@@ -41,6 +41,8 @@ import { visibleFieldsAtom } from './visible-fields';
 export type ResolvedTableColumnProps = PluginViewField & {
   appId: string;
   subtableField: SubtableFieldInfo | null;
+  /** 1:n の複数行展開が有効な結合設定に属する列か */
+  isMultipleJoinRows: boolean;
 };
 
 export const pluginConditionAtom = atom<PluginCondition | null>(null);
@@ -94,6 +96,7 @@ export const resolvedTableColumnsAtom = atom<ResolvedTableColumnProps[]>((get) =
           isMiniGraphEnabled,
           appId,
           subtableField: get(subtableFieldInfoMapAtom(appId)).get(field.fieldCode) ?? null,
+          isMultipleJoinRows: false,
         };
       }
       return {
@@ -102,6 +105,7 @@ export const resolvedTableColumnsAtom = atom<ResolvedTableColumnProps[]>((get) =
         appId: joinCondition.dstAppId,
         subtableField:
           get(subtableFieldInfoMapAtom(joinCondition.dstAppId)).get(field.fieldCode) ?? null,
+        isMultipleJoinRows: joinCondition.isMultipleRowsEnabled,
       };
     });
   return tableColumns;
@@ -132,6 +136,7 @@ export const resolvedEditorColumnsAtom = atom<ResolvedTableColumnProps[]>((get) 
           ...field,
           appId,
           subtableField: get(subtableFieldInfoMapAtom(appId)).get(field.fieldCode) ?? null,
+          isMultipleJoinRows: false,
         };
       }
       return {
@@ -139,9 +144,10 @@ export const resolvedEditorColumnsAtom = atom<ResolvedTableColumnProps[]>((get) 
         appId: joinCondition.dstAppId,
         subtableField:
           get(subtableFieldInfoMapAtom(joinCondition.dstAppId)).get(field.fieldCode) ?? null,
+        isMultipleJoinRows: joinCondition.isMultipleRowsEnabled,
       };
     })
-    .filter((field) => !field.subtableField);
+    .filter((field) => !field.subtableField && !field.isMultipleJoinRows);
 });
 
 export const defaultSortConditionAtom = atom<ReturnType<typeof getSortFromQuery>>([]);

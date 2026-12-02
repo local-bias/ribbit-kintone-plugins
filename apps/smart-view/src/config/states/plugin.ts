@@ -152,6 +152,20 @@ export const handleJoinConditionDstKeyFieldCodeChangeAtom = atom(
     );
   }
 );
+export const handleJoinConditionMultipleRowsChangeAtom = atom(
+  null,
+  (_, set, rowIndex: number, value: boolean) => {
+    set(joinConditionsAtom, (current) =>
+      produce(current, (draft) => {
+        const draftItem = draft[rowIndex];
+        if (!draftItem) {
+          return;
+        }
+        draftItem.isMultipleRowsEnabled = value;
+      })
+    );
+  }
+);
 
 export const validJoinConditionsAtom = atom((get) => {
   if (!smartViewEdition.features.join) {

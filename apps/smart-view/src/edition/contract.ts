@@ -51,7 +51,7 @@ export type SmartViewDesktopEdition = {
   readonly isRecordUpdatedAtom: (recordId: string) => Atom<boolean>;
   readonly handleCellDoubleClickAtom: WritableAtom<
     null,
-    [{ recordId: string; columnIndex: number; anchorEl: HTMLElement }],
+    [{ recordId: string; columnIndex: number; joinedIndex?: number; anchorEl: HTMLElement }],
     Promise<boolean>
   >;
 };
