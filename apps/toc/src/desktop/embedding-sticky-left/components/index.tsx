@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import TOC from '@/desktop/components/toc';
 import TOCTitle from '@/desktop/components/toc-title';
-import { pluginConfigAtom } from '@/desktop/state';
+import { pluginConfigAtom, visibleTocHeadingsAtom } from '@/desktop/state';
 
 interface ContainerProps {
   $minWidth: number;
@@ -35,8 +35,13 @@ const EmbeddingContainer = styled.div<ContainerProps>`
 
 export function StickyLeftEmbedding() {
   const { common } = useAtomValue(pluginConfigAtom);
+  const visibleHeadings = useAtomValue(visibleTocHeadingsAtom);
   const maxWidth = common.maxWidth ?? 250;
   const minWidth = Math.min(maxWidth, 200);
+
+  if (visibleHeadings.length === 0) {
+    return null;
+  }
 
   return (
     <EmbeddingContainer $minWidth={minWidth} $maxWidth={common.maxWidth}>

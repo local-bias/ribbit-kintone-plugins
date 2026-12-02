@@ -1,10 +1,9 @@
-import { getFormLayout, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { getAppId } from '@lb-ribbit/kintone-xapp';
-import { flatLayout } from '@repo/utils';
+import { getAppId, getFormFields, getFormLayout } from '@konomi-app/kintone-utilities';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { getUserDefinedFields } from '@/lib/kintone-api';
+import { buildFormLayoutCatalog } from '@/lib/layout';
 
 export const appFieldsAtom = atom(async () => {
   const properties = await getUserDefinedFields({ preview: true, guestSpaceId: GUEST_SPACE_ID });
@@ -14,24 +13,34 @@ export const appFieldsAtom = atom(async () => {
   return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
 });
 
-export const appLayoutAtom = atom(async () => {
+export const appFormPropertiesAtom = atom(async () => {
   const app = getAppId();
   if (!app) {
     throw new Error('アプリのフィールド情報が取得できませんでした');
+  }
+
+  const { properties } = await getFormFields({ app, preview: true, guestSpaceId: GUEST_SPACE_ID });
+  return properties;
+});
+
+export const appLayoutAtom = atom(async () => {
+  const app = getAppId();
+  if (!app) {
+    throw new Error('アプリのレイアウト情報が取得できませんでした');
   }
 
   const { layout } = await getFormLayout({ app, preview: true, guestSpaceId: GUEST_SPACE_ID });
   return layout;
 });
 
-export const appSpacesAtom = eagerAtom((get) => {
+export const appLayoutCatalogAtom = eagerAtom((get) => {
   const layout = get(appLayoutAtom);
-
-  const fields = flatLayout(layout);
-
-  const spaces = fields.filter((field) => field.type === 'SPACER') as kintoneAPI.layout.Spacer[];
-
-  const filtered = spaces.filter((space) => space.elementId);
-
-  return filtered;
+  const properties = get(appFormPropertiesAtom);
+  return buildFormLayoutCatalog(layout, properties);
 });
+
+export const appGroupsAtom = eagerAtom((get) => get(appLayoutCatalogAtom).groups);
+
+export const appLabelsAtom = eagerAtom((get) => get(appLayoutCatalogAtom).labels);
+
+export const appSpacesAtom = eagerAtom((get) => get(appLayoutCatalogAtom).spaces);

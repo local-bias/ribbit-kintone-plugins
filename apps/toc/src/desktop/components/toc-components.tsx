@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { sanitizeColor } from '@/lib/color';
 
 // 目次コンテナ
 export const TOCContainer = styled.ul`
@@ -10,12 +11,13 @@ export const TOCContainer = styled.ul`
 `;
 
 // 各目次アイテム
-export const TOCItem = styled.li<{ $active?: boolean; $color?: string }>`
+export const TOCItem = styled.li<{ $active?: boolean; $color?: string; $level?: 0 | 1 }>`
   box-sizing: border-box;
   list-style: none;
   padding: 8px 12px;
+  padding-left: ${({ $level }) => ($level === 1 ? '24px' : '12px')};
   cursor: pointer;
-  font-size: 13px;
+  font-size: ${({ $level }) => ($level === 1 ? '12px' : '13px')};
   line-height: 1.5;
   color: var(--🐸foreground, #333);
   transition: all 0.2s ease;
@@ -26,17 +28,19 @@ export const TOCItem = styled.li<{ $active?: boolean; $color?: string }>`
     background-color: rgba(0, 0, 0, 0.04);
   }
 
-  ${({ $active, $color }) =>
-    $active &&
-    `
-    background-color: color-mix(in oklab, ${$color} 10%, transparent);
-    border-left-color: ${$color};
+  ${({ $active, $color }) => {
+    if (!$active) return '';
+    const safeColor = sanitizeColor($color);
+    return `
+    background-color: color-mix(in oklab, ${safeColor} 10%, transparent);
+    border-left-color: ${safeColor};
     font-weight: 500;
 
     &:hover {
-      background-color: color-mix(in oklab, ${$color} 20%, transparent);
+      background-color: color-mix(in oklab, ${safeColor} 20%, transparent);
     }
-  `}
+  `;
+  }}
 `;
 
 // タイトルコンテナ

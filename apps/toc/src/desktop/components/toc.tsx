@@ -1,29 +1,25 @@
 import { useAtomValue } from 'jotai';
-import { onTocItemClick } from '@/desktop/actions';
-import { activeSpaceIdAtom } from '@/desktop/heading-observer';
-import { pluginConfigAtom } from '@/desktop/state';
+import { scrollToHeading } from '@/desktop/actions';
+import { activeHeadingIdAtom, visibleTocHeadingsAtom } from '@/desktop/state';
 import { TOCContainer, TOCItem } from './toc-components';
 
 export default function TOC() {
-  const { conditions } = useAtomValue(pluginConfigAtom);
-  const activeSpaceId = useAtomValue(activeSpaceIdAtom);
-
-  const onItemClick = (e: React.MouseEvent<HTMLLIElement>) => {
-    onTocItemClick(e.nativeEvent);
-  };
+  const headings = useAtomValue(visibleTocHeadingsAtom);
+  const activeHeadingId = useAtomValue(activeHeadingIdAtom);
 
   return (
     <TOCContainer>
-      {conditions.map((c, i) => (
+      {headings.map((heading) => (
         <TOCItem
-          key={i}
+          key={heading.id}
           className='ribbit-toc-heading'
-          data-space-id={c.spaceId}
-          onClick={onItemClick}
-          $color={c.color}
-          $active={activeSpaceId === c.spaceId}
+          data-heading-id={heading.id}
+          onClick={() => scrollToHeading(heading.id)}
+          $color={heading.color}
+          $active={activeHeadingId === heading.id}
+          $level={heading.level}
         >
-          {c.label}
+          {heading.label}
         </TOCItem>
       ))}
     </TOCContainer>

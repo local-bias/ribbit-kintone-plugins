@@ -2,6 +2,8 @@ import { PluginConfigImportButton } from '@repo/kintone-react';
 import { useSetAtom } from 'jotai';
 import { useSnackbar } from 'notistack';
 import { type ChangeEventHandler, type FC, memo, useCallback } from 'react';
+import { migrateConfig } from '@/lib/plugin';
+import { AnyPluginConfigSchema } from '@/schema/plugin-config';
 import { storageAtom } from '../../../states/plugin';
 
 const onFileLoad = (file: File | Blob, encoding = 'UTF-8') => {
@@ -36,7 +38,8 @@ const Component: FC = () => {
         }
         const fileEvent = await onFileLoad(file);
         const text = (fileEvent.target?.result ?? '') as string;
-        setStorage(JSON.parse(text));
+        const parsed = AnyPluginConfigSchema.parse(JSON.parse(text));
+        setStorage(migrateConfig(parsed));
         enqueueSnackbar('設定情報をインポートしました', { variant: 'success' });
       } catch (error) {
         enqueueSnackbar(

@@ -1,48 +1,57 @@
-import { getSpaceElement } from '@konomi-app/kintone-utilities';
-import { atom } from 'jotai';
 import { store } from '@/lib/store';
-import { pluginConfigAtom } from './state';
-
-/** 現在アクティブな（表示中の）spaceId */
-export const activeSpaceIdAtom = atom<string | null>(null);
+import { getStickyHeaderOffset } from './actions';
+import { activeHeadingIdAtom } from './state';
+import type { ResolvedTocHeading } from './target-resolver';
 
 /** IntersectionObserverのインスタンス */
 let headingObserver: IntersectionObserver | null = null;
+
+/** 監視対象DOM要素から見出しIDを引くためのマップ */
+let elementToHeadingId = new WeakMap<Element, string>();
+
+/**
+ * グループ要素は配下フィールド全体を含み縦に長いため、ヘッダー要素（.group-label-gaia）を
+ * 監視対象にすることで子見出しとのアクティブ切替精度を高める
+ */
+const getObserveElement = (heading: ResolvedTocHeading): HTMLElement => {
+  if (heading.targetType === 'group') {
+    return heading.element.querySelector<HTMLElement>('.group-label-gaia') ?? heading.element;
+  }
+  return heading.element;
+};
 
 /**
  * 見出し要素の監視を開始
  * スクロール位置に応じて現在表示中の見出しを追跡する
  */
-export function startHeadingObserver() {
-  // 既存のオブザーバーをクリーンアップ
-  stopHeadingObserver();
+export function startHeadingObserver(headings: ResolvedTocHeading[]) {
+  stopHeadingObserver({ preserveActiveIfIncluded: headings });
 
-  const { conditions } = store.get(pluginConfigAtom);
-  if (!conditions.length) {
+  if (!headings.length || typeof IntersectionObserver === 'undefined') {
+    store.set(activeHeadingIdAtom, null);
     return;
   }
 
-  // kintoneヘッダーを考慮したrootMargin
-  // 上部140pxはヘッダー領域として除外
-  const rootMargin = '-140px 0px -60% 0px';
+  const headerOffset = getStickyHeaderOffset();
+  const rootMargin = `-${headerOffset}px 0px -60% 0px`;
+
+  elementToHeadingId = new WeakMap<Element, string>();
 
   headingObserver = new IntersectionObserver(
     (entries) => {
-      // 画面内に入った要素のうち、最も上にあるものを選択
       const visibleEntries = entries.filter((entry) => entry.isIntersecting);
 
       if (visibleEntries.length === 0) {
         return;
       }
 
-      // 最も画面上部に近い要素を取得
       const topEntry = visibleEntries.reduce((prev, current) => {
         return prev.boundingClientRect.top < current.boundingClientRect.top ? prev : current;
       });
 
-      const spaceId = (topEntry.target as HTMLElement).dataset.ribbitTocSpaceId;
-      if (spaceId) {
-        store.set(activeSpaceIdAtom, spaceId);
+      const headingId = elementToHeadingId.get(topEntry.target);
+      if (headingId) {
+        store.set(activeHeadingIdAtom, headingId);
       }
     },
     {
@@ -51,24 +60,29 @@ export function startHeadingObserver() {
     }
   );
 
-  // 各条件のスペース要素を監視対象に追加
-  for (const condition of conditions) {
-    const spaceElement = getSpaceElement(condition.spaceId);
-    if (spaceElement) {
-      // data属性でspaceIdを紐付け
-      spaceElement.dataset.ribbitTocSpaceId = condition.spaceId;
-      headingObserver.observe(spaceElement);
-    }
+  for (const heading of headings) {
+    const observeTarget = getObserveElement(heading);
+    elementToHeadingId.set(observeTarget, heading.id);
+    headingObserver.observe(observeTarget);
   }
 }
 
 /**
  * 見出し要素の監視を停止
  */
-export function stopHeadingObserver() {
+export function stopHeadingObserver(options?: { preserveActiveIfIncluded?: ResolvedTocHeading[] }) {
   if (headingObserver) {
     headingObserver.disconnect();
     headingObserver = null;
   }
-  store.set(activeSpaceIdAtom, null);
+
+  const preserveList = options?.preserveActiveIfIncluded;
+  if (preserveList) {
+    const currentActive = store.get(activeHeadingIdAtom);
+    if (currentActive && !preserveList.some((h) => h.id === currentActive)) {
+      store.set(activeHeadingIdAtom, null);
+    }
+  } else {
+    store.set(activeHeadingIdAtom, null);
+  }
 }
