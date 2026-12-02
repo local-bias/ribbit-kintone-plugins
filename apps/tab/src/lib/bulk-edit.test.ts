@@ -15,10 +15,14 @@ import {
   buildBulkEditRows,
   countAnonymousElements,
   countUnassignedElements,
+  filterBulkEditRows,
+  getGroupAssignmentKeys,
   readAssignments,
   toAssignmentKey,
   toggleAllAssignments,
   toggleAssignment,
+  toggleGroupAssignments,
+  toggleRowAssignments,
 } from './bulk-edit';
 
 /** テスト環境にはDOMParserが無いため、タグを取り除くだけの簡易な実装で代用する */
@@ -342,5 +346,102 @@ describe('割り当ての操作', () => {
   test('countAnonymousElements: 要素IDが未設定で割り当てられない要素を数える', () => {
     // スペース・ラベル・罫線が1件ずつ
     expect(countAnonymousElements(rows)).toBe(3);
+  });
+
+  test('toggleRowAssignments: 1要素を全タブへまとめて割り当て・解除できる', () => {
+    const assigned = toggleRowAssignments({
+      assignments: { [key]: ['a'] },
+      assignmentKey: key,
+      conditionIds: ['a', 'b', 'c'],
+      assigned: true,
+    });
+    expect(assigned[key]).toStrictEqual(['a', 'b', 'c']);
+
+    const cleared = toggleRowAssignments({
+      assignments: assigned,
+      assignmentKey: key,
+      conditionIds: ['a', 'b', 'c'],
+      assigned: false,
+    });
+    expect(cleared[key]).toStrictEqual([]);
+  });
+
+  test('getGroupAssignmentKeys / toggleGroupAssignments: グループと配下要素をまとめて切り替えられる', () => {
+    expect(getGroupAssignmentKeys(rows, '請求先')).toStrictEqual([
+      'group:請求先',
+      'label:基本情報',
+      'field:請求先名',
+    ]);
+
+    const added = toggleGroupAssignments({
+      assignments: {},
+      rows,
+      groupCode: '請求先',
+      conditionId: 'a',
+      assigned: true,
+    });
+    expect(added['group:請求先']).toStrictEqual(['a']);
+    expect(added['label:基本情報']).toStrictEqual(['a']);
+    expect(added['field:請求先名']).toStrictEqual(['a']);
+    expect(added['field:顧客名']).toBeUndefined();
+
+    const removed = toggleGroupAssignments({
+      assignments: added,
+      rows,
+      groupCode: '請求先',
+      conditionId: 'a',
+      assigned: false,
+    });
+    expect(removed['group:請求先']).toStrictEqual([]);
+    expect(removed['label:基本情報']).toStrictEqual([]);
+    expect(removed['field:請求先名']).toStrictEqual([]);
+  });
+});
+
+describe('filterBulkEditRows', () => {
+  const rows = buildRows();
+  const assignments = readAssignments({
+    rows,
+    conditions: [condition({ id: 'a', fieldDisplayMode: 'add', fields: ['顧客名'] })],
+  });
+
+  test('フィルタ未指定のときはマーカー行も含めて全行を返す', () => {
+    expect(
+      filterBulkEditRows({ rows, assignments, keyword: '', type: 'all', onlyUnassigned: false })
+    ).toBe(rows);
+  });
+
+  test('キーワードは表示名とキー(フィールドコード/要素ID)の両方で絞り込む', () => {
+    const byName = filterBulkEditRows({
+      rows,
+      assignments,
+      keyword: 'お客様',
+      type: 'all',
+      onlyUnassigned: false,
+    });
+    expect(elementRows(byName).map((r) => r.assignmentKey)).toStrictEqual(['field:顧客名']);
+
+    const byKey = filterBulkEditRows({
+      rows,
+      assignments,
+      keyword: 'SUMMARY',
+      type: 'all',
+      onlyUnassigned: false,
+    });
+    expect(elementRows(byKey).map((r) => r.assignmentKey)).toStrictEqual(['space:summary']);
+  });
+
+  test('種別と未割り当てフラグを組み合わせて絞り込める', () => {
+    const unassignedFields = filterBulkEditRows({
+      rows,
+      assignments,
+      keyword: '',
+      type: 'field',
+      onlyUnassigned: true,
+    });
+    expect(elementRows(unassignedFields).map((r) => r.assignmentKey)).toStrictEqual([
+      'field:明細',
+      'field:請求先名',
+    ]);
   });
 });

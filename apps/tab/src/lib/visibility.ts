@@ -1,4 +1,4 @@
-import type { DisplayMode } from '@/schema/plugin-config';
+import type { DisplayMode, PluginCondition } from '@/schema/plugin-config';
 import type { LayoutLabel } from './kintone';
 
 /**
@@ -56,4 +56,35 @@ export const shouldShowLabel = (params: {
     (label.elementId !== '' && selected.includes(label.elementId)) ||
     (label.text !== '' && selected.includes(label.text));
   return shouldShow(displayMode, isSelected);
+};
+
+/**
+ * 指定したタブを選択したときに、対象フィールドが実際に画面上へ表示されるかどうかを判定します
+ *
+ * フィールド自身が非表示の場合だけでなく、フィールドを含むグループフィールドが
+ * 非表示に設定されている場合も「表示されない」とみなします。
+ */
+export const isFieldVisibleInCondition = (params: {
+  condition: PluginCondition;
+  fieldCode: string;
+  fieldToGroupMap?: ReadonlyMap<string, string>;
+}): boolean => {
+  const { condition, fieldCode, fieldToGroupMap } = params;
+  const fieldShown = shouldShowKey({
+    displayMode: condition.fieldDisplayMode,
+    selected: condition.fields,
+    key: fieldCode,
+  });
+  if (!fieldShown) {
+    return false;
+  }
+  const groupCode = fieldToGroupMap?.get(fieldCode);
+  if (!groupCode) {
+    return true;
+  }
+  return shouldShowKey({
+    displayMode: condition.groupDisplayMode,
+    selected: condition.groups,
+    key: groupCode,
+  });
 };

@@ -1,27 +1,30 @@
 import { isMobile, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
-import { RECORD_LAYOUT_CLASS, RECORD_ROOT_SELECTOR } from '@/lib/constants';
+import { RECORD_ROOT_SELECTOR } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';
 import { isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getWatchedFieldCodes } from '@/lib/tab-visibility';
-import { shouldShowKey } from '@/lib/visibility';
+import { getRequiredFieldCodes } from '@/lib/required-fields';
+import { getWatchedFieldCodes, isAllFieldsTab } from '@/lib/tab-visibility';
+import { isFieldVisibleInCondition } from '@/lib/visibility';
 import type { TargetScreen } from '@/schema/plugin-config';
-import { refresh } from './actions';
+import { refresh, restoreAllElements } from './actions';
 import App from './components';
 import {
+  currentAppFieldsAtom,
+  currentAppFieldToGroupMapAtom,
   currentRecordAtom,
   currentScreenAtom,
   missingRequiredFieldCodesAtom,
   pluginCommonConfigAtom,
   resolveViewerAtom,
   selectedConditionAtom,
-  selectedTabIndexAtom,
+  selectedTabIdAtom,
   validPluginConditionsAtom,
   visiblePluginConditionsAtom,
 } from './public-state';
-import { mountTabList } from './render';
-import { handleInitialTabResolveAtom, handleVisibleConditionsChangeAtom } from './states/tab';
+import { detachTabLayout, mountTabList } from './render';
+import { handleInitialTabResolveAtom, handleVisibleConditionsSyncAtom } from './states/tab';
 
 const SHOW_EVENTS = [
   'app.record.create.show',
@@ -46,21 +49,50 @@ const toTargetScreen = (eventType: string): TargetScreen => {
 };
 
 /**
- * 表示条件が参照するフィールドの変更を監視し、タブの表示を再評価します
+ * 現在の表示対象タブ数に応じて、タブUIのマウント状態と要素の表示状態を同期します
  *
- * 監視対象のフィールドコードは設定情報から決まるため、一度だけ登録します
+ * - 表示できるタブが0件のときは横並びレイアウトを解除し、非表示にしていた要素をすべて戻します
+ * - 1件以上のときはタブUIを描画し、選択中のタブ設定を反映します
  */
-let watchRegistered = false;
-const registerFieldWatchers = () => {
-  if (watchRegistered) {
+const syncTabPresentation = async (options?: { forceRefresh?: boolean }) => {
+  const visible = store.get(visiblePluginConditionsAtom);
+  if (visible.length === 0) {
+    detachTabLayout();
+    await restoreAllElements();
     return;
   }
-  watchRegistered = true;
+
+  const target = document.querySelector(RECORD_ROOT_SELECTOR);
+  if (!target) {
+    console.warn(`[plugin] ${t('desktop.error.rootNotFound')}`, RECORD_ROOT_SELECTOR);
+    return;
+  }
+
+  mountTabList(<App />, target);
+  await refresh({ force: options?.forceRefresh });
+};
+
+/**
+ * 表示条件・必須フィールドの変更監視を重複なく登録します
+ */
+const watchedConditionCodes = new Set<string>();
+const watchedRequiredCodes = new Set<string>();
+let conditionWatchRegistered = false;
+let requiredWatchRegistered = false;
+
+const registerConditionFieldWatchers = () => {
+  if (conditionWatchRegistered) {
+    return;
+  }
+  conditionWatchRegistered = true;
 
   const conditions = store.get(validPluginConditionsAtom);
   const codes = getWatchedFieldCodes(conditions);
   if (codes.length === 0) {
     return;
+  }
+  for (const code of codes) {
+    watchedConditionCodes.add(code);
   }
 
   const events = ['app.record.create.change', 'app.record.edit.change'].flatMap((prefix) =>
@@ -68,15 +100,58 @@ const registerFieldWatchers = () => {
   );
 
   // changeイベントのハンドラはPromiseを返却できないため、
-  // レコードの反映だけを同期的に行い、再描画は待たずに実行します
-  // (待たない以上、失敗はここで受け止めないとunhandled rejectionになります)
+  // レコードの反映と選択タブIDの整合を同期的に行い、再描画は待たずに実行します
   manager.addChangeEvents(events, (event) => {
     store.set(currentRecordAtom, event.record);
-    store.set(handleVisibleConditionsChangeAtom).catch((error: unknown) => {
+    store.set(handleVisibleConditionsSyncAtom);
+    syncTabPresentation().catch((error: unknown) => {
       console.error(`[plugin] ${t('desktop.error.render')}`, error);
     });
     return event;
   });
+};
+
+/**
+ * 必須フィールドの入力・クリアを監視し、タブの未入力バッジをリアルタイムに更新します
+ *
+ * すでに表示条件の監視対象になっているフィールドは重複登録しません。
+ * フィールド情報の取得に失敗しても、タブ本体の動作には影響させません。
+ */
+const registerRequiredFieldWatchers = async () => {
+  if (requiredWatchRegistered) {
+    return;
+  }
+  if (!store.get(pluginCommonConfigAtom).notifiesMissingRequiredFields) {
+    return;
+  }
+  if (store.get(currentScreenAtom) === 'detail') {
+    return;
+  }
+
+  try {
+    const fields = await store.get(currentAppFieldsAtom);
+    const codes = getRequiredFieldCodes(fields).filter(
+      (code) => !watchedConditionCodes.has(code) && !watchedRequiredCodes.has(code)
+    );
+    requiredWatchRegistered = true;
+    if (codes.length === 0) {
+      return;
+    }
+    for (const code of codes) {
+      watchedRequiredCodes.add(code);
+    }
+
+    const events = ['app.record.create.change', 'app.record.edit.change'].flatMap((prefix) =>
+      codes.map((code) => `${prefix}.${code}`)
+    );
+
+    manager.addChangeEvents(events, (event) => {
+      store.set(currentRecordAtom, event.record);
+      return event;
+    });
+  } catch (error) {
+    isDev && console.warn('[plugin] 必須フィールドの変更監視を登録できませんでした', error);
+  }
 };
 
 /**
@@ -98,24 +173,15 @@ const renderTabs = async (event: kintoneAPI.js.Event) => {
   store.set(currentRecordAtom, event.record);
   await store.set(resolveViewerAtom);
 
-  // 表示できるタブが1つも無い場合は、レイアウトを変更せずに何もしない
-  if (store.get(visiblePluginConditionsAtom).length === 0) {
-    return;
-  }
+  // 初期表示時に表示できるタブが0件でも、その後の入力で条件を満たしてタブが出現しうるため
+  // フィールド変更監視は常に先に登録しておく
+  registerConditionFieldWatchers();
 
-  await store.set(handleInitialTabResolveAtom);
-  registerFieldWatchers();
+  store.set(handleInitialTabResolveAtom);
+  await syncTabPresentation({ forceRefresh: true });
 
-  const target = document.querySelector(RECORD_ROOT_SELECTOR);
-  if (!target) {
-    console.warn(`[plugin] ${t('desktop.error.rootNotFound')}`, RECORD_ROOT_SELECTOR);
-    return;
-  }
-  target.classList.add(RECORD_LAYOUT_CLASS);
-
-  mountTabList(<App />, target);
-
-  await refresh();
+  // 必須バッジのリアルタイム更新は補助機能のため、タブ描画後に登録する
+  await registerRequiredFieldWatchers();
 };
 
 /**
@@ -152,40 +218,39 @@ const switchToTabWithMissingRequiredField = async (event: kintoneAPI.js.Event) =
 
   store.set(currentRecordAtom, event.record);
 
-  const missing = await store.get(missingRequiredFieldCodesAtom);
+  const [missing, fieldToGroupMap] = await Promise.all([
+    store.get(missingRequiredFieldCodesAtom),
+    store.get(currentAppFieldToGroupMapAtom),
+  ]);
   if (missing.length === 0) {
     return;
   }
 
-  const selected = await store.get(selectedConditionAtom);
-  const isVisibleInSelectedTab =
-    selected !== null &&
+  const hasVisibleMissingField = (condition: (typeof conditions)[number]) =>
     missing.some((code) =>
-      shouldShowKey({
-        displayMode: selected.fieldDisplayMode,
-        selected: selected.fields,
-        key: code,
+      isFieldVisibleInCondition({
+        condition,
+        fieldCode: code,
+        fieldToGroupMap,
       })
     );
-  if (isVisibleInSelectedTab) {
+
+  const conditions = store.get(visiblePluginConditionsAtom);
+  const selected = store.get(selectedConditionAtom);
+  if (selected !== null && hasVisibleMissingField(selected)) {
     return;
   }
 
-  const conditions = await store.get(visiblePluginConditionsAtom);
-  const targetIndex = conditions.findIndex((condition) =>
-    missing.some((code) =>
-      shouldShowKey({
-        displayMode: condition.fieldDisplayMode,
-        selected: condition.fields,
-        key: code,
-      })
-    )
-  );
-  if (targetIndex === -1) {
+  // まずは通常の個別タブから探し、見つからなければ「すべて表示」タブも含めて探す
+  const targetCondition =
+    conditions.find(
+      (condition) => !isAllFieldsTab(condition) && hasVisibleMissingField(condition)
+    ) ?? conditions.find(hasVisibleMissingField);
+  if (!targetCondition) {
     return;
   }
 
-  store.set(selectedTabIndexAtom, targetIndex);
+  store.set(selectedTabIdAtom, targetCondition.id);
   await refresh();
   isDev && console.log('⚠ 未入力の必須フィールドを含むタブへ切り替えました', missing);
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { PLUGIN_ROOT_ID } from '@/lib/constants';
+import { PLUGIN_ROOT_ID, RECORD_LAYOUT_CLASS, RECORD_ROOT_SELECTOR } from '@/lib/constants';
 
 let root: Root | null = null;
 let container: HTMLElement | null = null;
@@ -17,6 +17,7 @@ let container: HTMLElement | null = null;
  * 生成済みのものを再利用します。
  */
 export const mountTabList = (component: ReactNode, parentElement: Element) => {
+  parentElement.classList.add(RECORD_LAYOUT_CLASS);
   if (!container) {
     container = document.createElement('div');
     // タブUIのCSSはこのidを起点に詳細度を確保しているため、必ず付与する
@@ -29,4 +30,12 @@ export const mountTabList = (component: ReactNode, parentElement: Element) => {
   }
   root ??= createRoot(container);
   root.render(component);
+};
+
+/**
+ * 表示できるタブが0件になったときに、レコード画面の横並びレイアウトを解除します
+ */
+export const detachTabLayout = () => {
+  const target = document.querySelector(RECORD_ROOT_SELECTOR);
+  target?.classList.remove(RECORD_LAYOUT_CLASS);
 };

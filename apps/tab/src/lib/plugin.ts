@@ -1,6 +1,7 @@
 import { restorePluginConfig as restore } from '@konomi-app/kintone-utilities';
 import { nanoid } from 'nanoid';
 import {
+  type AllFieldsTabPosition,
   type AnyPluginConfig,
   type FieldConditionValue,
   LatestPluginConditionSchema,
@@ -97,6 +98,8 @@ const createCommonConfig = (): PluginCommonConfig => ({
   notifiesMissingRequiredFields: true,
   newElementPolicy: DEFAULT_NEW_ELEMENT_POLICY,
   collapsesEmptyRows: true,
+  allFieldsTabPosition: 'none',
+  scrollsToTopOnTabChange: false,
 });
 
 /**
@@ -121,6 +124,9 @@ const toArray = <T>(value: unknown, fallback: T[] = []): T[] =>
  *
  * 設定情報はスキーマ検証を通していないため、値の型も信頼せずに扱います。
  */
+const isAllFieldsTabPosition = (value: unknown): value is AllFieldsTabPosition =>
+  value === 'none' || value === 'first' || value === 'last';
+
 const normalizeCommonConfig = (value: unknown): PluginCommonConfig => {
   const common = (value ?? {}) as Partial<Record<keyof PluginCommonConfig, unknown>>;
   const defaults = createCommonConfig();
@@ -142,6 +148,13 @@ const normalizeCommonConfig = (value: unknown): PluginCommonConfig => {
       typeof common.collapsesEmptyRows === 'boolean'
         ? common.collapsesEmptyRows
         : defaults.collapsesEmptyRows,
+    allFieldsTabPosition: isAllFieldsTabPosition(common.allFieldsTabPosition)
+      ? common.allFieldsTabPosition
+      : defaults.allFieldsTabPosition,
+    scrollsToTopOnTabChange:
+      typeof common.scrollsToTopOnTabChange === 'boolean'
+        ? common.scrollsToTopOnTabChange
+        : defaults.scrollsToTopOnTabChange,
   };
 };
 

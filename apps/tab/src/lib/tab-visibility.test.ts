@@ -8,7 +8,14 @@ vi.mock('./global', () => ({
   PLUGIN_ID: 'test-plugin-id',
 }));
 
-import { getWatchedFieldCodes, isTabVisible, type TabVisibilityContext } from './tab-visibility';
+import {
+  ALL_FIELDS_TAB_ID,
+  applyAllFieldsTab,
+  getWatchedFieldCodes,
+  isAllFieldsTab,
+  isTabVisible,
+  type TabVisibilityContext,
+} from './tab-visibility';
 
 const baseContext: TabVisibilityContext = {
   screen: 'detail',
@@ -156,7 +163,7 @@ describe('getWatchedFieldCodes', () => {
     expect(new Set(getWatchedFieldCodes(conditions))).toEqual(new Set(['種別', '状態']));
   });
 
-  test('サブテーブル内のフィールドはサブテーブルのコードを返す', () => {
+  test('サブテーブル内のフィールドはサブテーブルと内部フィールドの両方のコードを返す', () => {
     const conditions = [
       condition({
         displayConditions: [
@@ -170,10 +177,50 @@ describe('getWatchedFieldCodes', () => {
       }),
     ];
 
-    expect(getWatchedFieldCodes(conditions)).toEqual(['明細']);
+    expect(new Set(getWatchedFieldCodes(conditions))).toEqual(new Set(['明細', '単価']));
   });
 
   test('条件が無ければ空配列を返す', () => {
     expect(getWatchedFieldCodes([condition()])).toEqual([]);
+  });
+});
+
+describe('applyAllFieldsTab', () => {
+  const base = [condition({ id: 'a', tabName: '基本' }), condition({ id: 'b', tabName: '詳細' })];
+
+  test('`none`のときはそのまま返す', () => {
+    expect(applyAllFieldsTab({ conditions: base, position: 'none', tabName: 'すべて表示' })).toBe(
+      base
+    );
+  });
+
+  test('`first`のときは先頭に「すべて表示」タブを差し込む', () => {
+    const result = applyAllFieldsTab({
+      conditions: base,
+      position: 'first',
+      tabName: 'すべて表示',
+    });
+    expect(result).toHaveLength(3);
+    const [first, second] = result;
+    expect(first?.id).toBe(ALL_FIELDS_TAB_ID);
+    expect(first?.tabName).toBe('すべて表示');
+    expect(first && isAllFieldsTab(first)).toBe(true);
+    expect(second && isAllFieldsTab(second)).toBe(false);
+  });
+
+  test('`last`のときは末尾に「すべて表示」タブを差し込む', () => {
+    const result = applyAllFieldsTab({
+      conditions: base,
+      position: 'last',
+      tabName: 'すべて表示',
+    });
+    expect(result).toHaveLength(3);
+    expect(result[2]?.id).toBe(ALL_FIELDS_TAB_ID);
+  });
+
+  test('通常の表示対象タブが0件のときは差し込まない', () => {
+    expect(applyAllFieldsTab({ conditions: [], position: 'first', tabName: 'すべて表示' })).toEqual(
+      []
+    );
   });
 });

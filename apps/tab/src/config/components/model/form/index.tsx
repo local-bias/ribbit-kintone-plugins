@@ -3,8 +3,9 @@ import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo
 import { useAtom, useAtomValue } from 'jotai';
 import {
   currentAppFieldsAtom,
-  currentAppGroupCodesAtom,
+  currentAppGroupOptionsAtom,
   currentAppHrElementIdsAtom,
+  currentAppLabelDisplayMapAtom,
   currentAppLabelKeysAtom,
   currentAppSpacerElementIdsAtom,
   cybozuGroupsAtom,
@@ -87,9 +88,9 @@ function GroupsSelect() {
 
   return (
     <AsyncFormField label={label}>
-      <StringMultiSelect
+      <EntityMultiSelect
         valuesAtom={groupsAtom}
-        optionsAtom={currentAppGroupCodesAtom}
+        optionsAtom={currentAppGroupOptionsAtom}
         label={label}
         placeholder={t('config.condition.groups.placeholder')}
         noOptionsText={t('config.condition.groups.empty')}
@@ -115,20 +116,28 @@ function SpacesSelect() {
   );
 }
 
+function LabelsSelectContent({ label }: { label: string }) {
+  const labelMap = useAtomValue(currentAppLabelDisplayMapAtom);
+  return (
+    <StringMultiSelect
+      freeSolo
+      valuesAtom={labelsAtom}
+      optionsAtom={currentAppLabelKeysAtom}
+      label={label}
+      placeholder={t('config.condition.labels.placeholder')}
+      noOptionsText={t('config.condition.labels.empty')}
+      labelMap={labelMap}
+    />
+  );
+}
+
 function LabelsSelect() {
   const displayMode = useAtomValue(labelDisplayModeAtom);
   const label = t(`config.condition.labels.label.${displayMode}`);
 
   return (
     <AsyncFormField label={label}>
-      <StringMultiSelect
-        freeSolo
-        valuesAtom={labelsAtom}
-        optionsAtom={currentAppLabelKeysAtom}
-        label={label}
-        placeholder={t('config.condition.labels.placeholder')}
-        noOptionsText={t('config.condition.labels.empty')}
-      />
+      <LabelsSelectContent label={label} />
     </AsyncFormField>
   );
 }

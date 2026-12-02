@@ -8,14 +8,22 @@ type Props = {
   /** 選択肢を提供するatom */
   optionsAtom: Atom<Promise<EntityOption[]>>;
   label: string;
+  placeholder?: string;
+  noOptionsText?: string;
 };
 
 /**
- * ユーザー・グループ・組織のように、コードと表示名を持つ選択肢から複数選択します
+ * ユーザー・グループ・組織・グループフィールドのように、コードと表示名を持つ選択肢から複数選択します
  *
  * 選択肢に存在しないコード(削除されたユーザーなど)も、設定情報からは失われないよう保持します
  */
-export function EntityMultiSelect({ valuesAtom, optionsAtom, label }: Props) {
+export function EntityMultiSelect({
+  valuesAtom,
+  optionsAtom,
+  label,
+  placeholder,
+  noOptionsText,
+}: Props) {
   const options = useAtomValue(optionsAtom);
   const [values, setValues] = useAtom(valuesAtom);
 
@@ -28,11 +36,14 @@ export function EntityMultiSelect({ valuesAtom, optionsAtom, label }: Props) {
       multiple
       value={selected}
       options={options}
+      noOptionsText={noOptionsText}
       isOptionEqualToValue={(option, value) => option.code === value.code}
-      getOptionLabel={(option) => option.name || option.code}
+      getOptionLabel={(option) =>
+        option.name && option.name !== option.code ? `${option.name} (${option.code})` : option.code
+      }
       onChange={(_, next) => setValues(next.map((option) => option.code))}
       sx={{ width: 480, maxWidth: '100%' }}
-      renderInput={(params) => <TextField {...params} label={label} />}
+      renderInput={(params) => <TextField {...params} label={label} placeholder={placeholder} />}
     />
   );
 }

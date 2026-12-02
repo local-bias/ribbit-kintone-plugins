@@ -1,6 +1,7 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { describe, expect, test } from 'vitest';
 import {
+  getFieldToGroupMap,
   getLabelKey,
   getLayoutHrElementIds,
   getLayoutHrs,
@@ -76,5 +77,26 @@ describe('getLayoutHrs', () => {
 describe('getLayoutSpacers', () => {
   test('要素IDを持たないスペースは対象外とする', () => {
     expect(getLayoutSpacers(layout).map((spacer) => spacer.elementId)).toStrictEqual(['summary']);
+  });
+});
+
+describe('getFieldToGroupMap', () => {
+  test('グループ内のフィールドコードから親グループコードへの対応表を返す', () => {
+    const layoutWithFields: kintoneAPI.Layout = [
+      row({ type: 'SINGLE_LINE_TEXT', code: '顧客名' } as kintoneAPI.LayoutField),
+      {
+        type: 'GROUP',
+        code: '請求先',
+        layout: [
+          row(
+            { type: 'SINGLE_LINE_TEXT', code: '請求先名' } as kintoneAPI.LayoutField,
+            label('見出し')
+          ),
+        ],
+      } as kintoneAPI.Layout[number],
+    ];
+    const map = getFieldToGroupMap(layoutWithFields);
+    expect(map.get('請求先名')).toBe('請求先');
+    expect(map.has('顧客名')).toBe(false);
   });
 });

@@ -16,6 +16,8 @@ type Props = {
    * 選択肢から消えた値を保持できるよう`true`を指定します
    */
   freeSolo?: boolean;
+  /** キーから表示ラベルへの対応表(要素ID付きラベルの文言併記などに使用) */
+  labelMap?: Readonly<Record<string, string>>;
 };
 
 /**
@@ -25,7 +27,15 @@ type Props = {
  * 文字列そのものが識別子となる設定で使用します
  */
 export function StringMultiSelect(props: Props) {
-  const { valuesAtom, optionsAtom, label, placeholder, noOptionsText, freeSolo = false } = props;
+  const {
+    valuesAtom,
+    optionsAtom,
+    label,
+    placeholder,
+    noOptionsText,
+    freeSolo = false,
+    labelMap,
+  } = props;
   const options = useAtomValue(optionsAtom);
   const [values, setValues] = useAtom(valuesAtom);
 
@@ -36,6 +46,7 @@ export function StringMultiSelect(props: Props) {
       value={values}
       options={options}
       noOptionsText={noOptionsText}
+      getOptionLabel={(option) => labelMap?.[option] ?? option}
       onChange={(_, selected) => setValues([...selected])}
       sx={{ width: 480, maxWidth: '100%' }}
       renderInput={(params) => <TextField {...params} label={label} placeholder={placeholder} />}

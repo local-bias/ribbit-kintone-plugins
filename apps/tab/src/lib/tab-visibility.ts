@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import type { PluginCondition, TargetScreen } from '@/schema/plugin-config';
-import { evaluateCondition } from './condition';
+import { evaluateCondition } from '@repo/kintone-react/condition';
+import type { AllFieldsTabPosition, PluginCondition, TargetScreen } from '@/schema/plugin-config';
 
 /** タブの表示可否を判定するために必要な、画面側の状態 */
 export type TabVisibilityContext = {
@@ -97,11 +97,63 @@ export const isTabVisible = (
 /**
  * `displayConditions`が参照しているフィールドコードの一覧を返します
  *
- * 値の変更を監視して表示条件を再評価するために使用します
+ * 値の変更を監視して表示条件を再評価するために使用します。
+ * サブテーブル内フィールドの場合、行の追加・削除はサブテーブルのコードで、
+ * セル内の値編集はテーブル内フィールドのコードでchangeイベントが発火するため、両方を返します。
  */
 export const getWatchedFieldCodes = (conditions: PluginCondition[]): string[] => {
   const codes = conditions.flatMap((condition) =>
-    condition.displayConditions.map((target) => target.subtableCode || target.fieldCode)
+    condition.displayConditions.flatMap((target) =>
+      target.subtableCode ? [target.subtableCode, target.fieldCode] : [target.fieldCode]
+    )
   );
   return [...new Set(codes.filter((code) => code !== ''))];
+};
+
+/** 全ての要素を表示する仮想タブの固定ID */
+export const ALL_FIELDS_TAB_ID = '__ribbit-tab-all__';
+
+/** 指定したタブが「すべて表示」タブかどうかを判定します */
+export const isAllFieldsTab = (condition: Pick<PluginCondition, 'id'>): boolean =>
+  condition.id === ALL_FIELDS_TAB_ID;
+
+/** 全てのフィールド・グループ・スペース・ラベル・罫線を表示する仮想タブを生成します */
+export const createAllFieldsTabCondition = (tabName: string): PluginCondition => ({
+  id: ALL_FIELDS_TAB_ID,
+  tabName,
+  fieldDisplayMode: 'sub',
+  fields: [],
+  labelDisplayMode: 'sub',
+  labels: [],
+  groupDisplayMode: 'sub',
+  groups: [],
+  spaceDisplayMode: 'sub',
+  spaceIds: [],
+  hrDisplayMode: 'sub',
+  hrs: [],
+  targetScreens: ['create', 'edit', 'detail'],
+  displayConditions: [],
+  displayConditionLogic: 'and',
+  viewerUsers: [],
+  viewerGroups: [],
+  viewerOrganizations: [],
+  statuses: [],
+});
+
+/**
+ * 表示対象のタブ一覧へ、共通設定に応じて「すべて表示」タブを差し込みます
+ *
+ * 通常の表示対象タブが0件のときは、タブUI自体を表示しないため差し込みません。
+ */
+export const applyAllFieldsTab = (params: {
+  conditions: PluginCondition[];
+  position: AllFieldsTabPosition;
+  tabName: string;
+}): PluginCondition[] => {
+  const { conditions, position, tabName } = params;
+  if (position === 'none' || conditions.length === 0) {
+    return conditions;
+  }
+  const allTab = createAllFieldsTabCondition(tabName);
+  return position === 'first' ? [allTab, ...conditions] : [...conditions, allTab];
 };

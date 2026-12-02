@@ -10,7 +10,6 @@ import {
   endOfMonth,
   endOfWeek,
   endOfYear,
-  format,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -33,8 +32,21 @@ type DateRange = {
   end: string;
 };
 
-const DATE_FORMAT = 'yyyy-MM-dd';
 const MONDAY_START_WEEK_OPTIONS = { weekStartsOn: 1 } as const;
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
+
+/**
+ * ローカル時刻の日付を `yyyy-MM-dd` へ整形する。
+ * `date-fns/format` はロケール定義を取り込みバンドルが膨らむため自前で組み立てる。
+ */
+function toDateString(date: Date): string {
+  return [
+    String(date.getFullYear()).padStart(4, '0'),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
 
 /**
  * kintone クエリ文字列に埋め込む文字列値をエスケープする。
@@ -102,8 +114,8 @@ function resolveDateQueryValue(condition: DateValueCondition): string {
 
 function createDateRange(start: Date, end: Date): DateRange {
   return {
-    start: format(start, DATE_FORMAT),
-    end: format(end, DATE_FORMAT),
+    start: toDateString(start),
+    end: toDateString(end),
   };
 }
 
@@ -132,7 +144,7 @@ function createYearRange(date: Date, offset: number): DateRange {
  * DatePreset からクライアントサイド評価用の日付範囲を返す。
  * week 系プリセットは週の開始日（月曜日）を基準とする。
  */
-function resolveDatePresetRange(preset: DatePreset): DateRange {
+function resolveDatePresetRange(preset: DatePreset): DateRange | null {
   const today = startOfDay(new Date());
 
   switch (preset) {
@@ -160,13 +172,15 @@ function resolveDatePresetRange(preset: DatePreset): DateRange {
       return createYearRange(today, 0);
     case 'nextYear':
       return createYearRange(today, 1);
+    default:
+      return null;
   }
 }
 
 /**
  * DateValueCondition からクライアントサイド評価用の比較日付範囲を返す。
  */
-function resolveComparisonDateRange(condition: DateValueCondition): DateRange {
+function resolveComparisonDateRange(condition: DateValueCondition): DateRange | null {
   switch (condition.dateValueType) {
     case 'fixed':
       return { start: condition.dateValue, end: condition.dateValue };
@@ -180,12 +194,14 @@ function resolveComparisonDateRange(condition: DateValueCondition): DateRange {
           return createSingleDateRange(addMonths(today, offset));
         case 'year':
           return createSingleDateRange(addYears(today, offset));
+        default:
+          return null;
       }
-      // 単位が想定外の値のときは、移植元（kintone-utilities-react 4.0.0）と同じくプリセットとして扱う
-      return resolveDatePresetRange(condition.datePreset);
     }
     case 'preset':
       return resolveDatePresetRange(condition.datePreset);
+    default:
+      return null;
   }
 }
 
@@ -208,17 +224,111 @@ function evaluateDateCondition(
       return comparisonRange.end < datePart;
     case 'dateAfterOrEqual':
       return comparisonRange.start <= datePart;
+    default:
+      return false;
   }
 }
 
 /**
- * フィールド値から YYYY-MM-DD 形式の日付部分を抽出する。
- * DATETIME 型 "2024-01-15T09:00:00Z" → "2024-01-15"
- * DATE 型はそのまま "2024-01-15"
+ * フィールド値からローカルタイムゾーンの YYYY-MM-DD 形式の日付部分を抽出する。
+ * - DATE 型 ("2024-01-15") はそのまま返す（UTC 解釈による日付ずれを防ぐ）
+ * - DATETIME / CREATED_TIME / UPDATED_TIME ("2024-01-15T16:00:00Z") はローカル日付へ変換して返す
  */
 function extractDatePart(fieldValue: string): string {
   if (!fieldValue) return '';
+  if (DATE_ONLY_PATTERN.test(fieldValue)) {
+    return fieldValue;
+  }
+  if (fieldValue.includes('T')) {
+    const parsed = new Date(fieldValue);
+    if (!Number.isNaN(parsed.getTime())) {
+      return toDateString(parsed);
+    }
+  }
   return fieldValue.substring(0, 10);
+}
+
+/**
+ * フィールドの値を、比較用の文字列として安全に取り出す。
+ * レコード追加画面の作成者・更新者など、型定義に反して `null` が入る場合でも例外を投げない。
+ */
+function toComparableValue(field: kintoneAPI.RecordData[string] | undefined): string {
+  if (!field) {
+    return '';
+  }
+  try {
+    return getFieldValueAsString(field);
+  } catch {
+    return '';
+  }
+}
+
+/** HH:mm 形式の時刻文字列を 0:00 からの経過分数へ変換する */
+function parseTimeToMinutes(value: string): number | null {
+  const match = TIME_PATTERN.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+/**
+ * 数値または時刻の大小比較用の数値ペアへ変換する。
+ * 空文字や変換不能な値の場合は `null` を返し、`Number('') === 0` による誤判定を防ぐ。
+ */
+function toComparableNumberPair(
+  fieldValue: string,
+  conditionValue: string,
+  fieldType: string | undefined
+): [number, number] | null {
+  if (fieldValue.trim() === '' || conditionValue.trim() === '') {
+    return null;
+  }
+  if (fieldType === 'TIME') {
+    const lhs = parseTimeToMinutes(fieldValue);
+    const rhs = parseTimeToMinutes(conditionValue);
+    return lhs !== null && rhs !== null ? [lhs, rhs] : null;
+  }
+  const lhs = Number(fieldValue);
+  const rhs = Number(conditionValue);
+  if (!Number.isFinite(lhs) || !Number.isFinite(rhs)) {
+    return null;
+  }
+  return [lhs, rhs];
+}
+
+/**
+ * 選択系・エンティティ系フィールドの実値から、比較用の文字列配列を取り出す。
+ * USER_SELECT / ORGANIZATION_SELECT / GROUP_SELECT / CREATOR / MODIFIER は
+ * `{ code, name }` オブジェクトから `code` を抽出する。
+ */
+function extractSelectFieldValues(value: unknown): string[] {
+  const toCodeOrString = (item: unknown): string | null => {
+    if (typeof item === 'string') {
+      return item !== '' ? item : null;
+    }
+    if (
+      typeof item === 'object' &&
+      item !== null &&
+      'code' in item &&
+      typeof (item as { code: unknown }).code === 'string'
+    ) {
+      const code = (item as { code: string }).code;
+      return code !== '' ? code : null;
+    }
+    return null;
+  };
+
+  if (Array.isArray(value)) {
+    return value.map(toCodeOrString).filter((v): v is string => v !== null);
+  }
+  const single = toCodeOrString(value);
+  return single !== null ? [single] : [];
 }
 
 // ─── 公開関数 ─────────────────────────────────────────────────────────────────
@@ -331,7 +441,7 @@ export function evaluateCondition(
   }
 
   const field = record[fieldCode];
-  const fieldValue = field ? getFieldValueAsString(field) : '';
+  const fieldValue = toComparableValue(field);
 
   if (conditionType === 'empty') return fieldValue === '';
   if (conditionType === 'full') return fieldValue !== '';
@@ -339,18 +449,40 @@ export function evaluateCondition(
   if (isGeneralValueCondition(condition)) {
     const { conditionValue } = condition;
     switch (conditionType) {
-      case 'equal':
+      case 'equal': {
+        if (field?.type === 'TIME') {
+          const pair = toComparableNumberPair(fieldValue, conditionValue, field.type);
+          if (pair !== null) {
+            return pair[0] === pair[1];
+          }
+        }
         return fieldValue === conditionValue;
-      case 'notEqual':
+      }
+      case 'notEqual': {
+        if (field?.type === 'TIME') {
+          const pair = toComparableNumberPair(fieldValue, conditionValue, field.type);
+          if (pair !== null) {
+            return pair[0] !== pair[1];
+          }
+        }
         return fieldValue !== conditionValue;
-      case 'greaterOrEqual':
-        return Number(fieldValue) >= Number(conditionValue);
-      case 'greater':
-        return Number(fieldValue) > Number(conditionValue);
-      case 'lessOrEqual':
-        return Number(fieldValue) <= Number(conditionValue);
-      case 'less':
-        return Number(fieldValue) < Number(conditionValue);
+      }
+      case 'greaterOrEqual': {
+        const pair = toComparableNumberPair(fieldValue, conditionValue, field?.type);
+        return pair !== null && pair[0] >= pair[1];
+      }
+      case 'greater': {
+        const pair = toComparableNumberPair(fieldValue, conditionValue, field?.type);
+        return pair !== null && pair[0] > pair[1];
+      }
+      case 'lessOrEqual': {
+        const pair = toComparableNumberPair(fieldValue, conditionValue, field?.type);
+        return pair !== null && pair[0] <= pair[1];
+      }
+      case 'less': {
+        const pair = toComparableNumberPair(fieldValue, conditionValue, field?.type);
+        return pair !== null && pair[0] < pair[1];
+      }
       case 'includes':
         return fieldValue.includes(conditionValue);
       case 'notIncludes':
@@ -362,7 +494,7 @@ export function evaluateCondition(
     const datePart = extractDatePart(fieldValue);
     if (!datePart) return false;
     const comparisonRange = resolveComparisonDateRange(condition);
-    if (!comparisonRange.start || !comparisonRange.end) return false;
+    if (!comparisonRange?.start || !comparisonRange.end) return false;
     return evaluateDateCondition(datePart, condition.conditionType, comparisonRange);
   }
 
@@ -373,11 +505,7 @@ export function evaluateCondition(
       .map((v) => v.trim())
       .filter(Boolean);
     if (conditionValues.length === 0) return false;
-    const fieldValues: string[] = Array.isArray(field.value)
-      ? (field.value as string[])
-      : field.value
-        ? [field.value as string]
-        : [];
+    const fieldValues = extractSelectFieldValues(field.value);
     if (conditionType === 'selectIncludes') {
       return conditionValues.some((cv) => fieldValues.includes(cv));
     }
@@ -396,9 +524,9 @@ function evaluateSubtableCondition(
   record: kintoneAPI.RecordData
 ): boolean {
   const { subtableCode, conditionType } = condition;
-  const subtableField = record[subtableCode!];
+  const subtableField = subtableCode ? record[subtableCode] : undefined;
 
-  if (!subtableField || subtableField.type !== 'SUBTABLE') {
+  if (subtableField?.type !== 'SUBTABLE') {
     return conditionType === 'empty';
   }
 

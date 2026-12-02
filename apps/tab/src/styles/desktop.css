@@ -141,6 +141,15 @@
   list-style: none;
 }
 
+#ribbit-tab-plugin-root .ribbit-tab__row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 /**
  * kintoneはレコード画面の`button`要素にも独自のスタイルを当てているため、
  * 見た目に影響するプロパティは全て明示的に打ち消します。
@@ -157,7 +166,7 @@
   width: 100%;
   min-height: 48px;
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px 30px 12px 20px;
   border: 0;
   border-right: 2px solid transparent;
   border-radius: 0;
@@ -195,12 +204,12 @@
 
 /**
  * 未入力の必須フィールドを含むタブに付ける印です。
- * ラベルの折り返し位置を変えないよう、行の流れから外して右上に重ねます。
+ * 右端のリンクコピーボタンと重ならないよう左上に配置します。
  */
 #ribbit-tab-plugin-root .ribbit-tab__badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 8px;
+  left: 8px;
   box-sizing: border-box;
   width: 8px;
   height: 8px;
@@ -208,6 +217,68 @@
   padding: 0;
   border-radius: 50%;
   background-color: var(--ribbit-tab-badge);
+}
+
+/**
+ * タブの共有URL(`?tab=...`)をコピーする補助ボタンです。
+ * 普段は視覚的なノイズにならないよう隠し、ホバー・フォーカス・コピー直後のみ表示します。
+ */
+#ribbit-tab-plugin-root .ribbit-tab__copy {
+  appearance: none;
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--ribbit-tab-text);
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+#ribbit-tab-plugin-root .ribbit-tab__row:hover .ribbit-tab__copy,
+#ribbit-tab-plugin-root .ribbit-tab__row:focus-within .ribbit-tab__copy,
+#ribbit-tab-plugin-root .ribbit-tab__copy.ribbit-tab__copy--copied {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  #ribbit-tab-plugin-root .ribbit-tab__row.ribbit-tab__row--selected .ribbit-tab__copy {
+    opacity: 0.7;
+    pointer-events: auto;
+  }
+}
+
+#ribbit-tab-plugin-root .ribbit-tab__copy:hover {
+  background-color: rgb(0 0 0 / 8%);
+  color: var(--ribbit-tab-primary);
+}
+
+#ribbit-tab-plugin-root .ribbit-tab__copy:focus-visible {
+  outline: 2px solid var(--ribbit-tab-primary);
+  outline-offset: -2px;
+}
+
+#ribbit-tab-plugin-root .ribbit-tab__copy.ribbit-tab__copy--copied {
+  color: #16a34a;
 }
 
 #ribbit-tab-plugin-root .ribbit-tab__item:hover {
@@ -227,7 +298,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   #ribbit-tab-plugin-root .ribbit-tab__item,
+  #ribbit-tab-plugin-root .ribbit-tab__copy,
   #ribbit-tab-plugin-root .ribbit-tab__sticky::-webkit-scrollbar-thumb {
     transition: none;
+  }
+}
+
+@media print {
+  #ribbit-tab-plugin-root {
+    display: none;
   }
 }

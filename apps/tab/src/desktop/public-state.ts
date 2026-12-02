@@ -6,8 +6,10 @@ import {
 import { appFormFieldsAtom, appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isDev, LOGIN_USER } from '@/lib/global';
+import { t } from '@/lib/i18n';
 import {
   filterTargetFields,
+  getFieldToGroupMap,
   getLayoutGroups,
   getLayoutHrs,
   getLayoutLabels,
@@ -15,8 +17,13 @@ import {
 } from '@/lib/kintone';
 import { isUsagePluginConditionMet, normalizeTabWidth, restorePluginConfig } from '@/lib/plugin';
 import { findMissingRequiredFieldCodes } from '@/lib/required-fields';
-import { isTabVisible, type TabVisibilityContext } from '@/lib/tab-visibility';
-import { shouldShowKey } from '@/lib/visibility';
+import {
+  applyAllFieldsTab,
+  isAllFieldsTab,
+  isTabVisible,
+  type TabVisibilityContext,
+} from '@/lib/tab-visibility';
+import { isFieldVisibleInCondition } from '@/lib/visibility';
 import type { PluginCondition, TargetScreen } from '@/schema/plugin-config';
 
 export const pluginConfigAtom = atom(restorePluginConfig());
@@ -63,6 +70,11 @@ const currentAppFormLayoutAtom = atom(async (get) =>
 /** このアプリのグループフィールドのフィールドコード一覧 */
 export const currentAppGroupCodesAtom = atom(async (get) =>
   getLayoutGroups(await get(currentAppFormLayoutAtom)).map((group) => group.code)
+);
+
+/** グループに所属するフィールドコードから親グループコードへの対応表 */
+export const currentAppFieldToGroupMapAtom = atom(async (get) =>
+  getFieldToGroupMap(await get(currentAppFormLayoutAtom))
 );
 
 /** このアプリのスペースフィールドの要素ID一覧 */
@@ -145,21 +157,55 @@ export const visiblePluginConditionsAtom = atom<PluginCondition[]>((get) => {
     viewer: get(resolvedViewerAtom),
     status: get(currentStatusAtom),
   };
-  return get(validPluginConditionsAtom).filter((condition) => isTabVisible(condition, context));
+  const visible = get(validPluginConditionsAtom).filter((condition) =>
+    isTabVisible(condition, context)
+  );
+  return applyAllFieldsTab({
+    conditions: visible,
+    position: get(pluginCommonConfigAtom).allFieldsTabPosition,
+    tabName: t('desktop.tab.allFields'),
+  });
 });
 
-/** 現在選択されているタブのインデックス */
-export const selectedTabIndexAtom = atom(0);
+/**
+ * 現在選択されているタブのID
+ *
+ * 配列インデックスではなくIDで保持することで、表示条件の再評価によって
+ * 選択中より前のタブが出現・消滅しても選択中のタブがずれないようにします。
+ */
+export const selectedTabIdAtom = atom<string | null>(null);
 
 /** 現在選択されているタブの設定 */
 export const selectedConditionAtom = atom<PluginCondition | null>((get) => {
   const conditions = get(visiblePluginConditionsAtom);
-  return conditions[get(selectedTabIndexAtom)] ?? conditions[0] ?? null;
+  const selectedId = get(selectedTabIdAtom);
+  if (selectedId) {
+    const found = conditions.find((condition) => condition.id === selectedId);
+    if (found) {
+      return found;
+    }
+  }
+  return conditions[0] ?? null;
+});
+
+/** 現在選択されているタブのインデックス */
+export const selectedTabIndexAtom = atom<number>((get) => {
+  const conditions = get(visiblePluginConditionsAtom);
+  const selected = get(selectedConditionAtom);
+  if (!selected) {
+    return 0;
+  }
+  const index = conditions.findIndex((condition) => condition.id === selected.id);
+  return index === -1 ? 0 : index;
 });
 
 /** 未入力の必須フィールドのフィールドコード */
 export const missingRequiredFieldCodesAtom = atom<Promise<string[]>>(async (get) => {
   if (!get(pluginCommonConfigAtom).notifiesMissingRequiredFields) {
+    return [];
+  }
+  // 詳細画面ではフィールドを編集できないため、未入力バッジは追加・編集画面のみに表示する
+  if (get(currentScreenAtom) === 'detail') {
     return [];
   }
   return findMissingRequiredFieldCodes({
@@ -171,24 +217,30 @@ export const missingRequiredFieldCodesAtom = atom<Promise<string[]>>(async (get)
 /**
  * 未入力の必須フィールドを含むタブのIDの集合
  *
- * タブに印を付けて、保存できない原因が見えるようにするために使用します
+ * タブに印を付けて、保存できない原因が見えるようにするために使用します。
+ * フィールドが属するグループ自体が非表示のタブや、「すべて表示」タブには印を付けません。
  */
 export const conditionIdsWithMissingRequiredAtom = atom<Promise<Set<string>>>(async (get) => {
   const missing = await get(missingRequiredFieldCodesAtom);
   if (missing.length === 0) {
     return new Set<string>();
   }
-  const conditions = get(visiblePluginConditionsAtom);
+  const [conditions, fieldToGroupMap] = await Promise.all([
+    get(visiblePluginConditionsAtom),
+    get(currentAppFieldToGroupMapAtom),
+  ]);
   return new Set(
     conditions
-      .filter((condition) =>
-        missing.some((code) =>
-          shouldShowKey({
-            displayMode: condition.fieldDisplayMode,
-            selected: condition.fields,
-            key: code,
-          })
-        )
+      .filter(
+        (condition) =>
+          !isAllFieldsTab(condition) &&
+          missing.some((code) =>
+            isFieldVisibleInCondition({
+              condition,
+              fieldCode: code,
+              fieldToGroupMap,
+            })
+          )
       )
       .map((condition) => condition.id)
   );

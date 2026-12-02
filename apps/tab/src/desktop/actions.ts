@@ -4,6 +4,7 @@ import { RECORD_ROOT_SELECTOR } from '@/lib/constants';
 import { classifyEmptyRows } from '@/lib/empty-rows';
 import { isDev } from '@/lib/global';
 import type { LayoutHr, LayoutLabel } from '@/lib/kintone';
+import { createAllFieldsTabCondition } from '@/lib/tab-visibility';
 import { shouldShowKey, shouldShowLabel } from '@/lib/visibility';
 import type { PluginCondition } from '@/schema/plugin-config';
 import {
@@ -35,19 +36,19 @@ const setElementShown = (element: HTMLElement | null | undefined, shown: boolean
   element.style.display = shown ? '' : 'none';
 };
 
-/**
- * 現在選択されているタブの設定に従って、レコード画面の表示・非表示を更新します
- *
- * フィールド・グループ・スペース・ラベル・罫線のそれぞれについて、
- * 「指定したものだけ表示」「指定したものを非表示」を適用します
- */
-export const refresh = async () => {
-  const condition = await store.get(selectedConditionAtom);
-  if (!condition) {
-    isDev && console.warn('[plugin] 表示対象のタブが存在しないため、更新をスキップしました');
-    return;
-  }
+/** kintoneヘッダーの高さに合わせたスクロール基準位置(px)。`desktop.css`の`--ribbit-tab-header-offset`と揃える */
+const RECORD_HEADER_OFFSET = 130;
 
+/** 最後に表示状態を適用したタブのID。未適用または復元済みの場合は`null` */
+let lastAppliedConditionId: string | null = null;
+
+/** 非同期のメタデータ取得を跨いだ競合(レースコンディション)を防ぐための世代番号 */
+let applyGeneration = 0;
+
+/** 全ての要素を表示状態へ戻すための仮想条件 */
+const SHOW_ALL_CONDITION = createAllFieldsTabCondition('');
+
+const fetchAppLayoutMetadata = async () => {
   const [fields, groupCodes, spacerElementIds, labels, hrs] = await Promise.all([
     store.get(currentAppFieldsAtom),
     store.get(currentAppGroupCodesAtom),
@@ -55,6 +56,14 @@ export const refresh = async () => {
     store.get(currentAppLabelsAtom),
     store.get(currentAppHrsAtom),
   ]);
+  return { fields, groupCodes, spacerElementIds, labels, hrs };
+};
+
+const applyConditionToElements = (
+  condition: PluginCondition,
+  metadata: Awaited<ReturnType<typeof fetchAppLayoutMetadata>>
+) => {
+  const { fields, groupCodes, spacerElementIds, labels, hrs } = metadata;
 
   applyFieldVisibility(
     condition,
@@ -64,11 +73,93 @@ export const refresh = async () => {
   applySpaceVisibility(condition, spacerElementIds);
   applyLabelVisibility(condition, labels);
   applyHorizontalRuleVisibility(condition, hrs);
+};
+
+/**
+ * 畳んでいた空行を元に戻し、遅延監視を解除します
+ */
+const resetCollapsedRows = () => {
+  deferredRowObserver?.disconnect();
+  deferredRowObserver = null;
+  for (const row of getLayoutRows()) {
+    row.style.display = '';
+  }
+};
+
+/**
+ * タブによって非表示にしていた全ての要素を表示状態へ戻します
+ *
+ * 編集中に表示条件が変わり表示可能なタブが0件になったとき、
+ * 直前のタブで隠れていたフィールドが残らないようにするために使用します。
+ */
+export const restoreAllElements = async () => {
+  const generation = ++applyGeneration;
+  const hadApplied = lastAppliedConditionId !== null;
+  lastAppliedConditionId = null;
+  resetCollapsedRows();
+  if (!hadApplied) {
+    return;
+  }
+  const metadata = await fetchAppLayoutMetadata();
+  if (generation !== applyGeneration) {
+    return;
+  }
+  applyConditionToElements(SHOW_ALL_CONDITION, metadata);
+  isDev && console.log('✨ restored all elements');
+};
+
+/**
+ * タブを切り替えた際に、下にスクロールしていればレコード画面の先頭へ戻します
+ */
+export const scrollToRecordTop = () => {
+  const target = document.querySelector<HTMLElement>(RECORD_ROOT_SELECTOR);
+  if (!target) {
+    return;
+  }
+  const { top } = target.getBoundingClientRect();
+  if (top >= RECORD_HEADER_OFFSET) {
+    return;
+  }
+  const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  globalThis.scrollTo?.({
+    top: Math.max(0, globalThis.scrollY + top - RECORD_HEADER_OFFSET),
+    behavior: reducedMotion ? 'auto' : 'smooth',
+  });
+};
+
+/**
+ * 現在選択されているタブの設定に従って、レコード画面の表示・非表示を更新します
+ *
+ * フィールド・グループ・スペース・ラベル・罫線のそれぞれについて、
+ * 「指定したものだけ表示」「指定したものを非表示」を適用します
+ */
+export const refresh = async (options?: { force?: boolean }) => {
+  const condition = store.get(selectedConditionAtom);
+  if (!condition) {
+    await restoreAllElements();
+    isDev && console.warn('[plugin] 表示対象のタブが存在しないため、全要素を表示状態へ戻しました');
+    return;
+  }
+
+  if (!options?.force && lastAppliedConditionId === condition.id) {
+    return;
+  }
+
+  const generation = ++applyGeneration;
+  const metadata = await fetchAppLayoutMetadata();
+  if (generation !== applyGeneration) {
+    return;
+  }
+
+  applyConditionToElements(condition, metadata);
 
   if (store.get(pluginCommonConfigAtom).collapsesEmptyRows) {
     collapseEmptyRows();
+  } else {
+    resetCollapsedRows();
   }
 
+  lastAppliedConditionId = condition.id;
   isDev && console.log('✨ refreshed', condition.tabName);
 };
 

@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { describe, expect, test } from 'vitest';
-import { findMissingRequiredFieldCodes } from './required-fields';
+import { findMissingRequiredFieldCodes, getRequiredFieldCodes } from './required-fields';
 
 const field = (code: string, type: string, required: boolean): kintoneAPI.FieldProperty =>
   ({ code, type, label: code, required }) as unknown as kintoneAPI.FieldProperty;
@@ -91,5 +91,11 @@ describe('findMissingRequiredFieldCodes', () => {
 
   test('レコードが無い場合は空配列を返す', () => {
     expect(findMissingRequiredFieldCodes({ fields, record: null })).toEqual([]);
+  });
+});
+
+describe('getRequiredFieldCodes', () => {
+  test('自動値フィールドを除いた必須フィールドのコードのみ返す', () => {
+    expect(getRequiredFieldCodes(fields)).toEqual(['必須テキスト', '必須数値', '必須ユーザー']);
   });
 });

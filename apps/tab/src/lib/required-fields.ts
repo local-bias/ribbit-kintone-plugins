@@ -36,6 +36,21 @@ const isFieldValueEmpty = (field: kintoneAPI.RecordData[string]): boolean => {
 };
 
 /**
+ * アプリのフィールド情報から、必須チェックの対象となるフィールドコードを返します
+ *
+ * サブテーブル内や自動で値が入るフィールドは対象外とします。
+ */
+export const getRequiredFieldCodes = (fields: kintoneAPI.FieldProperty[]): string[] =>
+  fields
+    .filter((field): field is RequiredFieldProperty => {
+      if (UNCHECKED_FIELD_TYPES.has(field.type)) {
+        return false;
+      }
+      return (field as RequiredFieldProperty).required === true;
+    })
+    .map((field) => field.code);
+
+/**
  * 未入力の必須フィールドのフィールドコードを返します
  *
  * kintoneは非表示のフィールドも必須チェックの対象にするため、
@@ -56,19 +71,11 @@ export const findMissingRequiredFieldCodes = (params: {
     return [];
   }
 
-  return fields
-    .filter((field): field is RequiredFieldProperty => {
-      if (UNCHECKED_FIELD_TYPES.has(field.type)) {
-        return false;
-      }
-      return (field as RequiredFieldProperty).required === true;
-    })
-    .map((field) => field.code)
-    .filter((code) => {
-      const field = record[code];
-      if (!field) {
-        return false;
-      }
-      return isFieldValueEmpty(field);
-    });
+  return getRequiredFieldCodes(fields).filter((code) => {
+    const field = record[code];
+    if (!field) {
+      return false;
+    }
+    return isFieldValueEmpty(field);
+  });
 };

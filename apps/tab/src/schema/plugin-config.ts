@@ -36,6 +36,14 @@ export const ConditionLogicSchema = z.enum(['and', 'or']);
  */
 export const NewElementPolicySchema = z.enum(['show', 'hide']);
 
+/**
+ * 「すべて表示」タブの表示位置
+ * - `none`: 表示しない
+ * - `first`: タブ一覧の先頭に表示する
+ * - `last`: タブ一覧の末尾に表示する
+ */
+export const AllFieldsTabPositionSchema = z.enum(['none', 'first', 'last']);
+
 /** `FieldConditionValue`をZodスキーマとして扱うためのラッパー */
 const FieldConditionValueSchema = z.unknown() as z.ZodType<FieldConditionValue>;
 
@@ -195,6 +203,18 @@ const PluginCommonConfigV5Schema = PluginCommonConfigV4Schema.extend({
    * 非表示にした分の余白が残ることがあります。既定値は`true`です。
    */
   collapsesEmptyRows: z.boolean(),
+  /**
+   * 全てのフィールド・要素を表示する「すべて表示」タブを自動追加する位置
+   *
+   * 既定値は`none`(表示しない)です。
+   */
+  allFieldsTabPosition: AllFieldsTabPositionSchema,
+  /**
+   * タブを切り替えたときにレコード画面の先頭へスクロールするかどうか
+   *
+   * 既定値は`false`です。
+   */
+  scrollsToTopOnTabChange: z.boolean(),
 });
 const PluginConfigV5Schema = z.object({
   version: z.literal(5),
@@ -234,6 +254,9 @@ export type ConditionLogic = z.infer<typeof ConditionLogicSchema>;
 
 /** 🔌 フォームへ後から追加された要素の扱い */
 export type NewElementPolicy = z.infer<typeof NewElementPolicySchema>;
+
+/** 🔌 「すべて表示」タブの表示位置 */
+export type AllFieldsTabPosition = z.infer<typeof AllFieldsTabPositionSchema>;
 
 /** 🔌 過去全てのバージョンを含むプラグインの設定情報 */
 export type AnyPluginConfig = z.infer<typeof AnyPluginConfigSchema>;

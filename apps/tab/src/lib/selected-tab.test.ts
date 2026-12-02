@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { PluginCondition } from '@/schema/plugin-config';
-import { getSelectedTabStorageKey, resolveInitialTabIndex } from './selected-tab';
+import { buildTabShareUrl, getSelectedTabStorageKey, resolveInitialTabIndex } from './selected-tab';
 
 const condition = (id: string, tabName: string) => ({ id, tabName }) as PluginCondition;
 
@@ -55,5 +55,22 @@ describe('resolveInitialTabIndex', () => {
     expect(
       resolveInitialTabIndex({ conditions, search: '?record=10&tab=履歴', storedId: null })
     ).toBe(2);
+  });
+});
+
+describe('buildTabShareUrl', () => {
+  test('既存のクエリパラメータとハッシュを保ったままtabパラメータを設定する', () => {
+    const url = buildTabShareUrl('https://example.cybozu.com/k/1/show?record=10#top', '見積');
+    const parsed = new URL(url);
+    expect(parsed.searchParams.get('record')).toBe('10');
+    expect(parsed.searchParams.get('tab')).toBe('見積');
+    expect(parsed.hash).toBe('#top');
+  });
+
+  test('既存のtabパラメータは新しいタブ名で上書きする', () => {
+    const url = buildTabShareUrl('https://example.cybozu.com/k/1/show?record=10&tab=基本', '履歴');
+    const parsed = new URL(url);
+    expect(parsed.searchParams.get('tab')).toBe('履歴');
+    expect(parsed.searchParams.getAll('tab')).toEqual(['履歴']);
   });
 });

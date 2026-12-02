@@ -77,3 +77,14 @@ export const resolveInitialTabIndex = (params: {
 
   return 0;
 };
+
+/**
+ * 指定したタブを直接開くための共有URLを生成します
+ *
+ * 既存のクエリパラメータやハッシュはそのまま保ち、`tab`パラメータだけを差し替えます。
+ */
+export const buildTabShareUrl = (currentHref: string, tabName: string): string => {
+  const url = new URL(currentHref);
+  url.searchParams.set(TAB_QUERY_PARAM, tabName);
+  return url.toString();
+};

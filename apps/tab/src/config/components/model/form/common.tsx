@@ -1,14 +1,23 @@
-import { JotaiNumber, JotaiSwitch } from '@repo/jotai';
+import { JotaiNumber, JotaiRadio, JotaiSwitch } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import {
+  allFieldsTabPositionAtom,
   collapsesEmptyRowsAtom,
   notifiesMissingRequiredFieldsAtom,
   remembersSelectedTabAtom,
+  scrollsToTopOnTabChangeAtom,
   tabWidthAtom,
 } from '@/config/states/plugin';
 import { DEFAULT_TAB_WIDTH, MAX_TAB_WIDTH, MIN_TAB_WIDTH } from '@/lib/constants';
 import { t } from '@/lib/i18n';
+import type { AllFieldsTabPosition } from '@/schema/plugin-config';
 import { BulkEdit } from './bulk-edit';
+
+const ALL_FIELDS_TAB_OPTIONS: { label: string; value: AllFieldsTabPosition }[] = [
+  { label: t('config.common.allFieldsTab.none'), value: 'none' },
+  { label: t('config.common.allFieldsTab.first'), value: 'first' },
+  { label: t('config.common.allFieldsTab.last'), value: 'last' },
+];
 
 /**
  * 共通設定タブの内容です
@@ -69,6 +78,23 @@ export default function CommonSettings() {
         <JotaiSwitch
           atom={collapsesEmptyRowsAtom}
           label={t('config.common.collapsesEmptyRows.label')}
+        />
+      </PluginFormSection>
+      <PluginFormSection>
+        <PluginFormTitle>{t('config.common.allFieldsTab.title')}</PluginFormTitle>
+        <PluginFormDescription last>
+          {t('config.common.allFieldsTab.description')}
+        </PluginFormDescription>
+        <JotaiRadio atom={allFieldsTabPositionAtom} options={ALL_FIELDS_TAB_OPTIONS} />
+      </PluginFormSection>
+      <PluginFormSection>
+        <PluginFormTitle>{t('config.common.scrollsToTopOnTabChange.title')}</PluginFormTitle>
+        <PluginFormDescription last>
+          {t('config.common.scrollsToTopOnTabChange.description')}
+        </PluginFormDescription>
+        <JotaiSwitch
+          atom={scrollsToTopOnTabChangeAtom}
+          label={t('config.common.scrollsToTopOnTabChange.label')}
         />
       </PluginFormSection>
     </div>

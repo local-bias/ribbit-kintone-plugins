@@ -48,6 +48,23 @@ export const getLayoutGroups = (layout: kintoneAPI.Layout): kintoneAPI.layout.Gr
 };
 
 /**
+ * グループフィールドに所属する各フィールドコードから、親グループのフィールドコードへの対応表を返します
+ */
+export const getFieldToGroupMap = (layout: kintoneAPI.Layout): Map<string, string> => {
+  const map = new Map<string, string>();
+  for (const group of getLayoutGroups(layout)) {
+    for (const row of group.layout) {
+      for (const field of row.fields) {
+        if ('code' in field && typeof field.code === 'string' && field.code !== '') {
+          map.set(field.code, group.code);
+        }
+      }
+    }
+  }
+  return map;
+};
+
+/**
  * フォームレイアウトから、要素IDを持つスペースフィールドの一覧を取得します
  *
  * 要素IDを持たないスペースはDOMから特定できないため、対象外とします

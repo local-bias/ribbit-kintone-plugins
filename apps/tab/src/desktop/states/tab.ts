@@ -2,10 +2,10 @@ import { getAppId } from '@konomi-app/kintone-utilities';
 import { atom } from 'jotai';
 import { isDev } from '@/lib/global';
 import { getSelectedTabStorageKey, resolveInitialTabIndex } from '@/lib/selected-tab';
-import { refresh } from '../actions';
+import { refresh, scrollToRecordTop } from '../actions';
 import {
   pluginCommonConfigAtom,
-  selectedTabIndexAtom,
+  selectedTabIdAtom,
   visiblePluginConditionsAtom,
 } from '../public-state';
 
@@ -41,43 +41,64 @@ const writeStoredConditionId = (conditionId: string) => {
 /**
  * URLの指定と前回の選択状態から、初期表示するタブを決定します
  */
-export const handleInitialTabResolveAtom = atom(null, async (get, set) => {
-  const conditions = await get(visiblePluginConditionsAtom);
+export const handleInitialTabResolveAtom = atom(null, (get, set) => {
+  const conditions = get(visiblePluginConditionsAtom);
+  if (conditions.length === 0) {
+    set(selectedTabIdAtom, null);
+    return;
+  }
   const { remembersSelectedTab } = get(pluginCommonConfigAtom);
   const index = resolveInitialTabIndex({
     conditions,
     search: globalThis.location?.search ?? '',
     storedId: remembersSelectedTab ? readStoredConditionId() : null,
   });
-  set(selectedTabIndexAtom, index);
+  set(selectedTabIdAtom, conditions[index]?.id ?? conditions[0]?.id ?? null);
 });
 
 /**
- * 表示条件の再評価によってタブの一覧が変わったあと、選択状態を整合させて再描画します
+ * 表示条件の再評価によってタブの一覧が変わったあと、選択中のタブIDを整合させます
  *
- * 選択中のタブが表示対象から外れた場合は、先頭のタブへ寄せます
+ * - 現在選択中のタブが表示対象に残っていれば、並び位置が変わってもそのまま維持します
+ * - 0件から復帰した場合や選択中タブが消えた場合は、初期解決(または先頭タブ)へ寄せます
  */
-export const handleVisibleConditionsChangeAtom = atom(null, async (get, set) => {
-  const conditions = await get(visiblePluginConditionsAtom);
-  if (get(selectedTabIndexAtom) >= conditions.length) {
-    set(selectedTabIndexAtom, 0);
+export const handleVisibleConditionsSyncAtom = atom(null, (get, set) => {
+  const conditions = get(visiblePluginConditionsAtom);
+  if (conditions.length === 0) {
+    set(selectedTabIdAtom, null);
+    return;
   }
-  await refresh();
+  const currentId = get(selectedTabIdAtom);
+  if (currentId && conditions.some((condition) => condition.id === currentId)) {
+    return;
+  }
+  // 未選択(初期0件からの出現)ならURL・記憶から解決、選択中タブが消えた場合は先頭へ寄せる
+  if (currentId === null) {
+    set(handleInitialTabResolveAtom);
+  } else {
+    set(selectedTabIdAtom, conditions[0]?.id ?? null);
+  }
 });
 
 /**
  * タブの選択を切り替え、レコード画面の表示状態を更新します
  */
 export const handleTabChangeAtom = atom(null, async (get, set, index: number) => {
-  set(selectedTabIndexAtom, index);
+  const conditions = get(visiblePluginConditionsAtom);
+  const condition = conditions[index];
+  if (!condition) {
+    return;
+  }
+  set(selectedTabIdAtom, condition.id);
 
-  if (get(pluginCommonConfigAtom).remembersSelectedTab) {
-    const conditions = await get(visiblePluginConditionsAtom);
-    const condition = conditions[index];
-    if (condition) {
-      writeStoredConditionId(condition.id);
-    }
+  const common = get(pluginCommonConfigAtom);
+  if (common.remembersSelectedTab) {
+    writeStoredConditionId(condition.id);
   }
 
   await refresh();
+
+  if (common.scrollsToTopOnTabChange) {
+    scrollToRecordTop();
+  }
 });

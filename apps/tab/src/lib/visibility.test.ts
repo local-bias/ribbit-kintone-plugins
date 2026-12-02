@@ -1,5 +1,18 @@
-import { describe, expect, test } from 'vitest';
-import { shouldShow, shouldShowKey, shouldShowLabel } from './visibility';
+import { describe, expect, test, vi } from 'vitest';
+import type { PluginCondition } from '@/schema/plugin-config';
+import {
+  isFieldVisibleInCondition,
+  shouldShow,
+  shouldShowKey,
+  shouldShowLabel,
+} from './visibility';
+
+vi.mock('./global', () => ({
+  isProd: true,
+  PLUGIN_ID: 'test-plugin-id',
+}));
+
+import { getNewCondition } from './plugin';
 
 describe('shouldShow', () => {
   test('`add`は選択された対象のみを表示する', () => {
@@ -58,5 +71,53 @@ describe('shouldShowLabel', () => {
     expect(shouldShowLabel({ displayMode: 'sub', selected: [''], label: label('', '') })).toBe(
       true
     );
+  });
+});
+
+describe('isFieldVisibleInCondition', () => {
+  const fieldToGroupMap = new Map([['請求先名', '請求先グループ']]);
+  const makeCondition = (overrides: Partial<PluginCondition> = {}): PluginCondition => ({
+    ...getNewCondition(),
+    ...overrides,
+  });
+
+  test('グループ外のフィールドはフィールド自身の設定のみで判定する', () => {
+    const condition = makeCondition({ fieldDisplayMode: 'add', fields: ['顧客名'] });
+    expect(isFieldVisibleInCondition({ condition, fieldCode: '顧客名', fieldToGroupMap })).toBe(
+      true
+    );
+    expect(isFieldVisibleInCondition({ condition, fieldCode: '備考', fieldToGroupMap })).toBe(
+      false
+    );
+  });
+
+  test('グループ内のフィールドは、フィールド自身と親グループの両方が表示設定のときのみtrue', () => {
+    const groupHidden = makeCondition({
+      fieldDisplayMode: 'add',
+      fields: ['請求先名'],
+      groupDisplayMode: 'sub',
+      groups: ['請求先グループ'],
+    });
+    expect(
+      isFieldVisibleInCondition({
+        condition: groupHidden,
+        fieldCode: '請求先名',
+        fieldToGroupMap,
+      })
+    ).toBe(false);
+
+    const bothShown = makeCondition({
+      fieldDisplayMode: 'add',
+      fields: ['請求先名'],
+      groupDisplayMode: 'add',
+      groups: ['請求先グループ'],
+    });
+    expect(
+      isFieldVisibleInCondition({
+        condition: bothShown,
+        fieldCode: '請求先名',
+        fieldToGroupMap,
+      })
+    ).toBe(true);
   });
 });

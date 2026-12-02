@@ -6,7 +6,8 @@
   "description": "kintone プラグインの設定画面と利用画面で使う React 部品",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./condition": "./src/condition.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

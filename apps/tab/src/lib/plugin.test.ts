@@ -29,6 +29,8 @@ describe('createConfig', () => {
       notifiesMissingRequiredFields: true,
       newElementPolicy: 'show',
       collapsesEmptyRows: true,
+      allFieldsTabPosition: 'none',
+      scrollsToTopOnTabChange: false,
     });
     expect(config.conditions).toHaveLength(1);
   });
@@ -220,6 +222,8 @@ describe('migrateConfig', () => {
       notifiesMissingRequiredFields: true,
       newElementPolicy: 'show',
       collapsesEmptyRows: true,
+      allFieldsTabPosition: 'none',
+      scrollsToTopOnTabChange: false,
     });
     expect(migrated.conditions).toEqual(config.conditions);
   });
@@ -253,6 +257,31 @@ describe('migrateConfig', () => {
     expect(
       migrateConfig({ ...config, common: { ...config.common, tabWidth: 10000 } }).common.tabWidth
     ).toBe(MAX_TAB_WIDTH);
+  });
+
+  test('`allFieldsTabPosition`と`scrollsToTopOnTabChange`は有効な値を保持し、不正値は既定値へ倒す', () => {
+    const config = createConfig();
+    const valid = migrateConfig({
+      ...config,
+      common: {
+        ...config.common,
+        allFieldsTabPosition: 'first',
+        scrollsToTopOnTabChange: true,
+      },
+    });
+    expect(valid.common.allFieldsTabPosition).toBe('first');
+    expect(valid.common.scrollsToTopOnTabChange).toBe(true);
+
+    const invalid = migrateConfig({
+      ...config,
+      common: {
+        ...config.common,
+        allFieldsTabPosition: 'invalid' as never,
+        scrollsToTopOnTabChange: 'yes' as never,
+      },
+    });
+    expect(invalid.common.allFieldsTabPosition).toBe('none');
+    expect(invalid.common.scrollsToTopOnTabChange).toBe(false);
   });
 });
 

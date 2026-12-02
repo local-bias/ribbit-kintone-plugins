@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'tab',
   port: 6327,
-  version: '3.1.2',
+  version: '3.2.0',
   name: {
     en: 'Vertical Tab Plugin',
     ja: '垂直タブプラグイン',

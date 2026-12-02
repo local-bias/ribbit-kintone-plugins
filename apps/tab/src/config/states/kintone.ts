@@ -1,19 +1,22 @@
-import {
-  getAppStatus,
-  getCybozuGroups,
-  getCybozuOrganizations,
-  getCybozuUsers,
-} from '@konomi-app/kintone-utilities';
+import { getAppStatus, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
 import { createCurrentAppFieldsAtom } from '@repo/plugin/react';
 import { atom } from 'jotai';
 import { buildBulkEditRows } from '@/lib/bulk-edit';
+import {
+  type CybozuEntity,
+  fetchAllCybozuGroups,
+  fetchAllCybozuOrganizations,
+  fetchAllCybozuUsers,
+} from '@/lib/cybozu';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import {
   filterTargetFields,
+  getLabelKey,
   getLayoutGroups,
   getLayoutHrElementIds,
   getLayoutLabelKeys,
+  getLayoutLabels,
   getLayoutSpacers,
 } from '@/lib/kintone';
 
@@ -29,10 +32,20 @@ const currentAppFormLayoutAtom = atom(async (get) => {
   return await get(appFormLayoutState({ app, guestSpaceId: GUEST_SPACE_ID, preview: true }));
 });
 
-/** このアプリのグループフィールドのフィールドコード一覧 */
-export const currentAppGroupCodesAtom = atom(async (get) =>
-  getLayoutGroups(await get(currentAppFormLayoutAtom)).map((group) => group.code)
-);
+/** このアプリのグループフィールドの選択肢一覧(コードと表示名) */
+export const currentAppGroupOptionsAtom = atom<Promise<EntityOption[]>>(async (get) => {
+  const [layout, fields] = await Promise.all([
+    get(currentAppFormLayoutAtom),
+    get(allCurrentAppFieldsAtom),
+  ]);
+  const labelByCode = new Map(
+    fields.map((field: kintoneAPI.FieldProperty) => [field.code, field.label])
+  );
+  return getLayoutGroups(layout).map((group) => ({
+    code: group.code,
+    name: labelByCode.get(group.code) || group.code,
+  }));
+});
 
 /** このアプリのスペースフィールドの要素ID一覧 */
 export const currentAppSpacerElementIdsAtom = atom(async (get) =>
@@ -47,6 +60,27 @@ export const currentAppSpacerElementIdsAtom = atom(async (get) =>
 export const currentAppLabelKeysAtom = atom(async (get) =>
   getLayoutLabelKeys(await get(currentAppFormLayoutAtom))
 );
+
+/**
+ * ラベルのキー(要素IDまたは文言)から設定画面での表示名への対応表
+ *
+ * 要素IDが設定されているラベルは、要素IDだけでは判別しにくいため文言を併記します
+ */
+export const currentAppLabelDisplayMapAtom = atom<Promise<Record<string, string>>>(async (get) => {
+  const labels = getLayoutLabels(await get(currentAppFormLayoutAtom));
+  const map: Record<string, string> = {};
+  for (const label of labels) {
+    const key = getLabelKey(label);
+    if (!key) {
+      continue;
+    }
+    map[key] =
+      label.elementId && label.text && label.text !== label.elementId
+        ? `${label.text} (${label.elementId})`
+        : key;
+  }
+  return map;
+});
 
 /** このアプリの罫線のうち、要素IDが設定されているものの要素ID一覧 */
 export const currentAppHrElementIdsAtom = atom(async (get) =>
@@ -83,29 +117,15 @@ export const currentAppStatusNamesAtom = atom(async (get) => {
 });
 
 /**
- * ユーザー・グループ・組織の選択肢
- *
- * `@konomi-app/kintone-utilities`の戻り値はグローバルの`cybozu`名前空間に依存しており、
- * 本プラグインでは型定義を読み込んでいないため、必要なプロパティのみに絞って受け取ります。
+ * ユーザー・グループ・組織・グループフィールドのように、コードと表示名を持つ選択肢
  */
-export type EntityOption = { code: string; name: string };
+export type EntityOption = CybozuEntity;
 
-const toEntityOption = ({ code, name }: EntityOption): EntityOption => ({ code, name });
+/** kintone環境の全ユーザー(100件超の環境にも対応) */
+export const cybozuUsersAtom = atom<Promise<EntityOption[]>>(fetchAllCybozuUsers);
 
-/** kintone環境の全ユーザー */
-export const cybozuUsersAtom = atom<Promise<EntityOption[]>>(async () => {
-  const { users } = await getCybozuUsers();
-  return users.map(toEntityOption);
-});
+/** kintone環境の全グループ(100件超の環境にも対応) */
+export const cybozuGroupsAtom = atom<Promise<EntityOption[]>>(fetchAllCybozuGroups);
 
-/** kintone環境の全グループ */
-export const cybozuGroupsAtom = atom<Promise<EntityOption[]>>(async () => {
-  const { groups } = await getCybozuGroups();
-  return groups.map(toEntityOption);
-});
-
-/** kintone環境の全組織 */
-export const cybozuOrganizationsAtom = atom<Promise<EntityOption[]>>(async () => {
-  const { organizations } = await getCybozuOrganizations();
-  return organizations.map(toEntityOption);
-});
+/** kintone環境の全組織(100件超の環境にも対応) */
+export const cybozuOrganizationsAtom = atom<Promise<EntityOption[]>>(fetchAllCybozuOrganizations);

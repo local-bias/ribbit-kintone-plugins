@@ -24,6 +24,8 @@ export type BulkEditElementRow = {
   name: string;
   /** グループフィールドの内側にあるかどうか */
   nested: boolean;
+  /** グループフィールドの内側にある場合、親グループのフィールドコード */
+  parentGroupCode?: string;
   /** 同じ`assignmentKey`を持つ行が他にも存在するかどうか */
   duplicated: boolean;
 };
@@ -106,6 +108,7 @@ export const buildBulkEditRows = (params: {
     key: string;
     name: string;
     nested: boolean;
+    parentGroupCode?: string;
   }) => {
     rows.push({
       kind: 'element',
@@ -116,11 +119,17 @@ export const buildBulkEditRows = (params: {
     });
   };
 
-  const pushField = (code: string, nested: boolean) => {
-    pushElement({ type: 'field', key: code, name: labelByCode.get(code) ?? code, nested });
+  const pushField = (code: string, nested: boolean, parentGroupCode?: string) => {
+    pushElement({
+      type: 'field',
+      key: code,
+      name: labelByCode.get(code) ?? code,
+      nested,
+      ...(parentGroupCode ? { parentGroupCode } : {}),
+    });
   };
 
-  const walkRow = (row: kintoneAPI.layout.Row, nested: boolean) => {
+  const walkRow = (row: kintoneAPI.layout.Row, nested: boolean, parentGroupCode?: string) => {
     for (const field of row.fields) {
       switch (field.type) {
         case 'LABEL': {
@@ -133,7 +142,13 @@ export const buildBulkEditRows = (params: {
             rows.push({ kind: 'anonymousLabel', id: nextId(), nested });
             break;
           }
-          pushElement({ type: 'label', key, name: text || elementId, nested });
+          pushElement({
+            type: 'label',
+            key,
+            name: text || elementId,
+            nested,
+            ...(parentGroupCode ? { parentGroupCode } : {}),
+          });
           break;
         }
         case 'HR': {
@@ -142,7 +157,13 @@ export const buildBulkEditRows = (params: {
             rows.push({ kind: 'anonymousHr', id: nextId(), nested });
             break;
           }
-          pushElement({ type: 'hr', key: elementId, name: elementId, nested });
+          pushElement({
+            type: 'hr',
+            key: elementId,
+            name: elementId,
+            nested,
+            ...(parentGroupCode ? { parentGroupCode } : {}),
+          });
           break;
         }
         case 'SPACER': {
@@ -152,6 +173,7 @@ export const buildBulkEditRows = (params: {
               key: field.elementId,
               name: field.elementId,
               nested,
+              ...(parentGroupCode ? { parentGroupCode } : {}),
             });
           } else {
             rows.push({ kind: 'anonymousSpace', id: nextId(), nested });
@@ -159,7 +181,7 @@ export const buildBulkEditRows = (params: {
           break;
         }
         default: {
-          pushField(field.code, nested);
+          pushField(field.code, nested, parentGroupCode);
           break;
         }
       }
@@ -184,7 +206,7 @@ export const buildBulkEditRows = (params: {
           nested: false,
         });
         for (const row of item.layout) {
-          walkRow(row, true);
+          walkRow(row, true, item.code);
         }
         break;
       }
@@ -367,6 +389,98 @@ export const toggleAllAssignments = (params: {
       }),
     assignments
   );
+};
+
+/** 1つの要素について、全てのタブへの割り当てをまとめて切り替えます */
+export const toggleRowAssignments = (params: {
+  assignments: BulkEditAssignments;
+  assignmentKey: string;
+  conditionIds: readonly string[];
+  assigned: boolean;
+}): BulkEditAssignments => {
+  const { assignments, assignmentKey, conditionIds, assigned } = params;
+  return {
+    ...assignments,
+    [assignmentKey]: assigned ? [...conditionIds] : [],
+  };
+};
+
+/** 指定したグループ自身と、その配下に属する要素の`assignmentKey`を重複なく返します */
+export const getGroupAssignmentKeys = (rows: BulkEditRow[], groupCode: string): string[] => {
+  const keys = new Set<string>();
+  for (const row of rows) {
+    if (row.kind !== 'element') {
+      continue;
+    }
+    if ((row.type === 'group' && row.key === groupCode) || row.parentGroupCode === groupCode) {
+      keys.add(row.assignmentKey);
+    }
+  }
+  return [...keys];
+};
+
+/** 指定したグループ自身と配下の要素をまとめて、1つのタブへ割り当て・解除します */
+export const toggleGroupAssignments = (params: {
+  assignments: BulkEditAssignments;
+  rows: BulkEditRow[];
+  groupCode: string;
+  conditionId: string;
+  assigned: boolean;
+}): BulkEditAssignments => {
+  const { assignments, rows, groupCode, conditionId, assigned } = params;
+  return getGroupAssignmentKeys(rows, groupCode).reduce<BulkEditAssignments>(
+    (acc, assignmentKey) =>
+      toggleAssignment({
+        assignments: acc,
+        assignmentKey,
+        conditionId,
+        assigned,
+      }),
+    assignments
+  );
+};
+
+export type BulkEditTypeFilter = BulkEditElementType | 'all';
+
+/**
+ * 一括編集の行を、検索キーワード・種別・未割り当て状態で絞り込みます
+ *
+ * いずれかのフィルタが有効なときは、割り当て対象外の案内行(マーカー行)を除外します。
+ */
+export const filterBulkEditRows = (params: {
+  rows: BulkEditRow[];
+  assignments: BulkEditAssignments;
+  keyword: string;
+  type: BulkEditTypeFilter;
+  onlyUnassigned: boolean;
+}): BulkEditRow[] => {
+  const { rows, assignments, keyword, type, onlyUnassigned } = params;
+  const normalizedKeyword = keyword.trim().toLowerCase();
+  const isFiltered = normalizedKeyword !== '' || type !== 'all' || onlyUnassigned;
+
+  if (!isFiltered) {
+    return rows;
+  }
+
+  return rows.filter((row) => {
+    if (row.kind !== 'element') {
+      return false;
+    }
+    if (type !== 'all' && row.type !== type) {
+      return false;
+    }
+    if (onlyUnassigned && (assignments[row.assignmentKey] ?? []).length > 0) {
+      return false;
+    }
+    if (normalizedKeyword !== '') {
+      const matchesName = row.name.toLowerCase().includes(normalizedKeyword);
+      const matchesKey = row.key.toLowerCase().includes(normalizedKeyword);
+      if (!matchesName && !matchesKey) {
+        return false;
+      }
+    }
+    return true;
+  });
 };
 
 /**

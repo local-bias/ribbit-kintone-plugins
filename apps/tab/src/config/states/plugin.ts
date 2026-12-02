@@ -45,6 +45,12 @@ export const newElementPolicyAtom = getCommonPropertyAtom('newElementPolicy');
 /** 共通設定: 表示できる要素が無くなった行を、行ごと畳むかどうか */
 export const collapsesEmptyRowsAtom = getCommonPropertyAtom('collapsesEmptyRows');
 
+/** 共通設定: 「すべて表示」タブを自動追加する位置 */
+export const allFieldsTabPositionAtom = getCommonPropertyAtom('allFieldsTabPosition');
+
+/** 共通設定: タブ切り替え時にレコード画面の先頭へ戻るかどうか */
+export const scrollsToTopOnTabChangeAtom = getCommonPropertyAtom('scrollsToTopOnTabChange');
+
 export const tabNameAtom = getConditionPropertyAtom('tabName');
 export const fieldDisplayModeAtom = getConditionPropertyAtom('fieldDisplayMode');
 export const fieldsAtom = getConditionPropertyAtom('fields');
