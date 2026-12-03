@@ -1,3 +1,3 @@
-# 📊 ガントチャートプラグイン
+# ガントチャートプラグイン
 
-[ドキュメント](https://ribbit.konomi.app/kintone-plugin/gantt)
+ガントチャートを表示し、プロジェクトのスケジュール管理を支援するプラグインです。開発制約は [AGENTS.md](./AGENTS.md) を参照。

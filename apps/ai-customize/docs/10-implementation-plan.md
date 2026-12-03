@@ -57,7 +57,7 @@ P-1が完了するまで本実装へ進まない。特に `new Function` の本�
 - [ ] private/public別のレコードACL・フィールドACLをテンプレートで再現し、REST API直接更新も拒否される
 - [ ] 通常/ゲストスペースの同一app ID fixtureで対象座標の分離を確認する
 - [ ] 100件、1コード128KiB、有効コード合計2MiBの取得・構文検査・評価の所要時間を測り、上限値を確定する
-- [ ] 結果を [12-preimplementation-review.md](./12-preimplementation-review.md) の検証表へ追記する
+- [ ] 検証結果を本ドキュメントへ記録する
 
 ### P0: 足場
 
@@ -65,7 +65,7 @@ P-1が完了するまで本実装へ進まない。特に `new Function` の本�
   - `plugin.config.mjs`: `key = 'ai-customize'`、`port: 6329`(既存27ポートと未衝突を確認済み)、`version: '1.0.0'`
   - manifest の `name` / `description` を8言語ぶん記述。v1ではmobile bundleを登録しない
   - **catalogへ新規登録しない。** catalog未登録の依存は `apps/ai-chat` / `apps/tab` と同じレンジを直書きする
-    (`catalogMode: strict` のため、catalogへ入れると全アプリの書き換えが必要になる → [02](./02-architecture.md) 5章)
+    (`catalogMode: strict` のため、catalogへ入れると全アプリの書き換えが必要になる)
 - [ ] **配信先の確保**: prod manifestは `https://kintone-plugin.konomi.app/ai-customize/{desktop,config}.{js,css}` を指す。
       この実体は別リポジトリ(`kintone-plugin-admin/assets-pages/public/`)にあり、**`ai-customize/` を先に作らないと
       本番プラグインは何も読み込めない**。P0のうちに空ディレクトリと配信経路を用意し、P5のリリース手順に組み込む
@@ -110,7 +110,7 @@ P-1が完了するまで本実装へ進まない。特に `new Function` の本�
 - [x] `getRecordACLEvaluate` による編集可否判定とキャッシュ
 - [x] 有効スイッチ(レコード更新 / ローカル無効化のフォールバック)
 - [x] 権限チップ、詳細での使用箇所の表示、拒否の記録(同じ内容をまとめて件数表示)
-- [x] 権限スイッチ(付与時の確認)、外部通信の3択と通信先の一覧編集(→ [06](./06-ui.md))。変更はこのタブのファサードへ即時反映
+- [x] 権限スイッチ(付与時の確認)、外部通信の3択と通信先の一覧編集。変更はこのタブのファサードへ即時反映
 - [x] 影響範囲の変更(`canPublish`)、詳細でのコード編集・複製・削除
 - [x] `src/lib/asset-order.ts`(並べ替え後の採番) + テスト
 - [x] 実行順のドラッグ並べ替え(`@dnd-kit`。`updateAllRecords` で一括更新、楽観的更新、権限による無効化)
@@ -171,7 +171,7 @@ P-1が完了するまで本実装へ進まない。特に `new Function` の本�
 - [ ] アイコン(`icon.png`)
 - [ ] 手動テスト全シナリオ
 - [ ] `code-reviewer` / `security-reviewer` によるレビュー
-- [ ] [08-security.md](./08-security.md) の導入前チェックリストを埋める
+- [ ] 導入前のセキュリティチェック（ACL・権限既定値・外部通信制限・APIキー保護）を完了する
 
 ## 3. 見積もりの目安
 
@@ -190,7 +190,7 @@ P-1が完了するまで本実装へ進まない。特に `new Function` の本�
 ### リポジトリ規約
 
 - **依存のバージョンは `catalog:` を使う**。catalog登録済みの依存にレンジを直書きすると更新時に落ちる。
-- `jotai` は `@repo/jotai` 経由でimportする。`apps/*` から `jotai` を直接importしない。
+- 状態管理は Jotai を使い、共通の `store` / `states` / `loadable` は `@repo/jotai` を参照する。
 - Tailwind は desktop 側で `rad:` プレフィックス + preflight なし。ただし**kintoneのDOMへ差し込むUIには効かない**ため、ランチャーとパネルは emotion で書く(→ 02)。
 - `node_modules` 経由の `@repo/*` のクラスを使う場合は `@source` の明示が必要。
 - `ComponentManager`(`@konomi-app/kintone-utilities-react`)は操作画面で使わない。約760KB増える。`apps/tab/src/desktop/render.ts` の自前実装を写す。
