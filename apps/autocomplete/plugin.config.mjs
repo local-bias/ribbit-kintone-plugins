@@ -19,7 +19,7 @@ export default definePluginConfig({
     en: 'This plugin references specific apps and fields and displays selectable input suggestions as a list.',
     ja: '特定のアプリ、特定のフィールドを参照し、入力候補の一覧として表示・選択できるプラグインです。',
     zh: '该插件可引用指定的应用和字段，并以列表形式显示可选择的输入候选项。',
-    'zh-TW': '此外掛可參照指定的應用與欄位，並以清單形式顯示可選擇的輸入建議。',
+    'zh-TW': '可參照指定應用程式的指定欄位，將其顯示為輸入候選清單並直接選取的外掛。',
     es: 'Este complemento hace referencia a aplicaciones y campos específicos y muestra una lista de sugerencias de entrada seleccionables.',
     'pt-BR':
       'Este plugin referencia aplicativos e campos específicos e exibe sugestões de entrada em uma lista para seleção.',

@@ -10,7 +10,7 @@ export default definePluginConfig({
     en: 'Vertical Tab Plugin',
     ja: '垂直タブプラグイン',
     zh: '垂直标签插件',
-    'zh-TW': '垂直分頁外掛程式',
+    'zh-TW': '頁籤顯示外掛',
     es: 'Complemento de pestañas verticales',
     'pt-BR': 'Plugin de guia vertical',
     th: 'ปลั๊กอินแท็บแนวตั้ง',
@@ -20,7 +20,7 @@ export default definePluginConfig({
     en: 'Adds vertical tabs that follow the scroll to the record screen, and switches the fields shown for each tab.',
     ja: 'レコード画面にスクロールへ追従する垂直方向のタブを追加し、タブごとに表示するフィールドを切り替えます',
     zh: '在记录界面添加跟随滚动的垂直标签，并按标签切换显示的字段。',
-    'zh-TW': '在記錄畫面新增跟隨捲動的垂直分頁，並依分頁切換顯示的欄位。',
+    'zh-TW': '實作可隨捲動固定顯示的垂直頁籤，用於切換顯示的欄位群組。',
     es: 'Agrega pestañas verticales que siguen el desplazamiento a la pantalla de registro y cambia los campos mostrados en cada pestaña.',
     'pt-BR':
       'Adiciona guias verticais que acompanham a rolagem à tela de registro e alterna os campos exibidos em cada guia.',

@@ -11,7 +11,7 @@ export default definePluginConfig({
     en: 'Sort Subtable Plugin',
     ja: 'サブテーブル並び替えプラグイン',
     zh: '子表排序插件',
-    'zh-TW': '子表排序外掛程式',
+    'zh-TW': '子表格排序外掛',
     es: 'Complemento de ordenación de subtablas',
     'pt-BR': 'Plugin de ordenação de subtabela',
     th: 'ปลั๊กอินจัดเรียงตารางย่อย',
@@ -21,7 +21,7 @@ export default definePluginConfig({
     en: 'Add a button to sort the rows of the subtable based on a specific column.',
     ja: 'サブテーブルの行を特定の列を基準にソートできるボタンを追加します。',
     zh: '在子表中添加一个按钮，根据特定列对行进行排序。',
-    'zh-TW': '在子表中添加一個按鈕，根據特定列對行進行排序。',
+    'zh-TW': '新增按鈕，讓子表格的資料列可依指定欄位排序。',
     es: 'Agrega un botón para ordenar las filas de la subtabla según una columna específica.',
     'pt-BR':
       'Adiciona um botão para classificar as linhas da subtabela com base em uma coluna específica.',

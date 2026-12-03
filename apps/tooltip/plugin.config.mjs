@@ -11,7 +11,7 @@ export default definePluginConfig({
     en: 'Tool chip plugin',
     ja: 'ツールチップ プラグイン',
     zh: '工具提示插件',
-    'zh-TW': '工具提示插件',
+    'zh-TW': '工具提示外掛',
     es: 'Complemento de herramienta',
     'pt-BR': 'Complemento de ferramenta',
     th: 'ปลั๊กอินเครื่องมือ',
@@ -20,7 +20,7 @@ export default definePluginConfig({
     en: 'Add an icon to a specific field and display a hint when the cursor is combined.',
     ja: '特定のフィールドにアイコンを追加し、カーソルを合わせた際にヒントを表示します。',
     zh: '将图标添加到特定字段并在您将鼠标悬停在该字段上时显示提示',
-    'zh-TW': '將圖示添加到特定欄位，並在游標懸停時顯示提示',
+    'zh-TW': '在指定欄位附近加入圖示，游標移上時顯示提示說明。可作為標籤欄位的替代方案使用。',
     es: 'Agrega un icono a un campo específico y muestra una pista cuando el cursor se combina.',
     'pt-BR':
       'Adicione um ícone a um campo específico e exiba uma dica quando o cursor for combinado.',

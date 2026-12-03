@@ -21,7 +21,8 @@ export default definePluginConfig({
     en: 'Automatically saves record drafts to IndexedDB and restores them after tab crashes or session expiration.',
     ja: '入力途中のレコードをブラウザ（IndexedDB）に自動保存し、タブ終了やセッション切れ時にも復元できるプラグインです。',
     zh: '将编辑中的记录自动保存到浏览器（IndexedDB），即使标签页崩溃或会话过期也可恢复。',
-    'zh-TW': '將編輯中的記錄自動儲存至瀏覽器（IndexedDB），即使分頁當機或工作階段過期也能還原。',
+    'zh-TW':
+      '將編輯中的記錄定期自動儲存至瀏覽器（IndexedDB），即使分頁關閉或工作階段過期，也能先檢視差異並安全還原的外掛。',
     es: 'Guarda automáticamente los borradores de registros en IndexedDB y permite restaurarlos tras cierres de pestaña o expiración de sesión.',
     'pt-BR':
       'Salva automaticamente rascunhos de registros no IndexedDB e os restaura após fechamento de aba ou expiração de sessão.',

@@ -10,7 +10,7 @@ export default definePluginConfig({
     en: 'calendar plugin',
     ja: 'カレンダープラグイン',
     zh: '日历插件',
-    'zh-TW': '日曆插件',
+    'zh-TW': '行事曆外掛',
     es: 'plugin de calendario',
     'pt-BR': 'plugin de calendário',
     th: 'ปลั๊กอินปฏิทิน',
@@ -19,7 +19,8 @@ export default definePluginConfig({
     en: 'A calendar plugin that can be used as a scheduler using the open source library fullcalendar',
     ja: 'オープンソースライブラリであるfullcalendarを使用し、スケジューラーとして利用できるカレンダーを実装します',
     zh: '使用开源库fullcalendar，实现可用作调度程序的日历',
-    'zh-TW': '使用開源庫fullcalendar，實現可用作調度程序的日曆',
+    'zh-TW':
+      '以類似 Google 日曆的設計，實作可直覺登錄行程的行事曆。清單支援月、週、日檢視，也可登錄整日行程。',
     es: 'Un plugin de calendario que se puede utilizar como programador utilizando la biblioteca de código abierto fullcalendar',
     'pt-BR':
       'Um plugin de calendário que pode ser usado como um agendador usando a biblioteca de código aberto fullcalendar',

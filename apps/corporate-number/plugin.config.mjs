@@ -23,7 +23,7 @@ export default definePluginConfig({
     ja: '国税庁の法人番号・インボイスWeb-APIと連携し、法人番号や適格請求書発行事業者登録番号から企業情報・住所・インボイス登録状況を自動入力するプラグインです。',
     zh: '与日本国税厅法人编号及发票Web-API联动，根据法人编号或适格发票发行事业者注册号自动填入企业信息、地址和发票注册状态的插件。',
     'zh-TW':
-      '與日本國稅廳法人編號及發票Web-API連動，根據法人編號或適格發票發行事業者註冊號自動填入企業資訊、地址與發票註冊狀態的外掛。',
+      '與日本國稅廳法人編號及適格發票發行事業者 Web-API 連動，依據法人編號或發票登錄號碼自動填入公司名稱、地址、發票登錄狀態與登記閉鎖資訊的外掛。',
     es: 'Rellena automáticamente datos de empresas, direcciones y estado de registro de facturas japonesas a partir de números corporativos o de factura usando las Web-API de la NTA.',
     'pt-BR':
       'Preenche automaticamente dados de empresas, endereços e status de registro de faturas japonesas a partir de números corporativos ou de fatura usando as Web-APIs da NTA.',

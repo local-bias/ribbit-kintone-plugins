@@ -10,7 +10,7 @@ export default definePluginConfig({
     en: 'Tagging Plugin',
     ja: 'タグ付けプラグイン',
     zh: '标签插件',
-    'zh-TW': '標籤插件',
+    'zh-TW': '標籤外掛',
     es: 'Plugin de Etiquetas',
     'pt-BR': 'Plugin de Marcação',
     th: 'ปลั๊กอินแท็ก',
@@ -20,7 +20,7 @@ export default definePluginConfig({
     ja: '任意の文字列をタグとして複数登録することのできるフィールドを追加します。このプラグインを使用することで、タグの区切りを統一化することが可能です。',
     zh: '添加一个字段，允许将任意字符串作为标签进行多次注册。通过使用此插件，可以统一标签的分隔符。',
     'zh-TW':
-      '添加一個字段，允許將任意字符串作為標籤進行多次註冊。通過使用此插件，可以統一標籤的分隔符。',
+      '新增可將任意文字登錄為多個標籤的欄位。使用本外掛可統一標籤的分隔方式。點擊標籤後，即可篩選出包含相同標籤的記錄。',
     es: 'Agregar un campo que permita múltiples registros de cadenas arbitrarias como etiquetas. Al usar este complemento, es posible estandarizar el delimitador de las etiquetas。',
     'pt-BR':
       'Adicionar um campo que permite múltiplas inscrições de strings arbitrárias como tags. Ao usar este plugin, é possível padronizar o delimitador para tags。',
