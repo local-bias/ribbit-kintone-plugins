@@ -14,8 +14,8 @@ export default definePluginConfig({
     zh: '法人编号・发票编号自动填充插件',
     'zh-TW': '法人編號・發票編號自動填入外掛',
     es: 'Plugin de autocompletado de número corporativo y factura',
-    'pt-BR': 'Plugin de preenchimento automático de número corporativo e fatura',
-    th: 'ปลั๊กอินกรอกข้อมูลอัตโนมัติจากหมายเลขนิติบุคคลและใบกำกับภาษี',
+    'pt-BR': 'Autopreenchimento de Número Corporativo e Fatura',
+    th: 'ปลั๊กอินกรอกข้อมูลนิติบุคคลและใบกำกับภาษีอัตโนมัติ',
     ms: 'Pemalam Autoisi Nombor Korporat & Invois',
   },
   description: {
