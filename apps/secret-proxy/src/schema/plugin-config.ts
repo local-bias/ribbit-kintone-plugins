@@ -1,0 +1,82 @@
+import { nanoid } from 'nanoid';
+import { z } from 'zod';
+
+/**
+ * kintone.plugin.app.proxy / setProxyConfig がサポートする HTTP メソッド。
+ */
+export const PROXY_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE'] as const;
+
+export const ProxyHttpMethodSchema = z.enum(PROXY_HTTP_METHODS);
+export type ProxyHttpMethod = z.infer<typeof ProxyHttpMethodSchema>;
+
+/**
+ * kintone.plugin.app.proxy.upload がサポートする HTTP メソッド。
+ */
+export const PROXY_UPLOAD_METHODS = ['POST', 'PUT'] as const;
+export type ProxyUploadMethod = (typeof PROXY_UPLOAD_METHODS)[number];
+
+// ─── V1 ────────────────────────────────
+
+export const PluginConditionV1Schema = z.object({
+  /** 条件ID（Jotai管理用） */
+  id: z.string(),
+  /** プロファイル識別キー（window.ribbitSecretProxy.request で使用） */
+  profileKey: z.string(),
+  /** 条件メモ（用途・説明） */
+  memo: z.string(),
+  /** プロファイルの有効/無効 */
+  enabled: z.boolean(),
+  /** 許可するベースURL（https://、前方一致） */
+  urlPrefix: z.string(),
+  /** 許可するHTTPメソッド */
+  methods: z.array(ProxyHttpMethodSchema),
+  /** 登録済み秘匿ヘッダーのキー名一覧（実値は setProxyConfig に秘匿保存） */
+  secretHeaderNames: z.array(z.string()),
+  /** 登録済み秘匿パラメータのキー名一覧（実値は setProxyConfig に秘匿保存） */
+  secretDataKeys: z.array(z.string()),
+});
+
+export type PluginConditionV1 = z.infer<typeof PluginConditionV1Schema>;
+
+export const PluginConfigV1Schema = z.object({
+  version: z.literal(1),
+  conditions: z.array(PluginConditionV1Schema),
+});
+
+export type PluginConfigV1 = z.infer<typeof PluginConfigV1Schema>;
+
+// ─── 最新バージョン ─────────────────────────
+
+export const LatestPluginConditionSchema = PluginConditionV1Schema;
+export const LatestPluginConfigSchema = PluginConfigV1Schema;
+
+export type PluginCondition = PluginConditionV1;
+export type PluginConfig = PluginConfigV1;
+export type AnyPluginConfig = PluginConfigV1;
+
+export const getNewCondition = (): PluginCondition => ({
+  id: nanoid(),
+  profileKey: '',
+  memo: '',
+  enabled: true,
+  urlPrefix: '',
+  methods: ['GET'],
+  secretHeaderNames: [],
+  secretDataKeys: [],
+});
+
+export const createConfig = (): PluginConfig => ({
+  version: 1,
+  conditions: [getNewCondition()],
+});
+
+/**
+ * 過去バージョンの設定を最新スキーマへマイグレーションする。
+ */
+export const migrateConfig = (config: AnyPluginConfig): PluginConfig => {
+  const parsed = LatestPluginConfigSchema.safeParse(config);
+  if (parsed.success) {
+    return parsed.data;
+  }
+  return createConfig();
+};

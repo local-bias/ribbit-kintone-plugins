@@ -1,0 +1,13 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-04",
+    "emoji": "🎉",
+    "content": [
+      "初回リリース：APIキーや認証ヘッダーを kintone.plugin.app.setProxyConfig に秘匿保存し、PC・モバイルのカスタマイズJSから window.ribbitSecretProxy 経由で外部APIを呼び出せる機能を公開",
+      "プロファイル指定（request）・Fetch互換（fetch）・proxy互換（proxy）・バイナリアップロード（upload）・メタデータ参照（listProfiles / hasProfile）に対応",
+      "登録済みURL（https://・前方一致）とHTTPメソッドのみ実行を許可するホワイトリスト制御を搭載"
+    ],
+    "requiresZipReload": true
+  }
+]
