@@ -1,0 +1,8 @@
+/*!
+ * マニフェストで kintone のデスクトップ画面（外側の document）に読み込まれる CSS。
+ *
+ * 照合ダッシュボードは Shadow Root 内に描画し、Tailwind のスタイルは desktop.js から Shadow Root に入れる
+ * （src/styles/desktop-shadow.css を ?inline で読み込む）。外側の kintone ページに影響を与えないよう
+ * 共通デザイントークン（--🐸*）のみ @layer theme で定義する。
+ */
+@import "@repo/tailwindcss/tokens.css";
