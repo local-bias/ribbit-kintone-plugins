@@ -1,7 +1,13 @@
 import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { previewBlobAtom, previewFileNameAtom, previewKindAtom } from '../../public-state';
+import {
+  previewBlobAtom,
+  previewFileKeyAtom,
+  previewFileNameAtom,
+  previewKindAtom,
+  previewRequestIdAtom,
+} from '../../public-state';
 import { ErrorPlaceholder, LoadingPlaceholder } from './placeholder';
 import ArchivePreview from './renderers/archive';
 import AudioPreview from './renderers/audio';
@@ -51,8 +57,12 @@ function PreviewContent() {
 }
 
 export default function Preview() {
+  const fileKey = useAtomValue(previewFileKeyAtom);
+  const requestId = useAtomValue(previewRequestIdAtom);
+
   return (
     <ErrorBoundary
+      resetKeys={[fileKey, requestId]}
       fallback={<ErrorPlaceholder message='このファイルのプレビュー中にエラーが発生しました。' />}
     >
       <Suspense fallback={<LoadingPlaceholder />}>

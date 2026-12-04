@@ -2,9 +2,16 @@ import { Drawer as MuiDrawer } from '@mui/material';
 import { LoaderWithLabel } from '@repo/ui';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { FileX2 } from 'lucide-react';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { PluginErrorBoundary } from '@/components/error-boundary';
-import { handleDrawerCloseAtom, previewFileAtom, showDrawerAtom } from '../public-state';
+import { toSafePdfBlob } from '@/lib/files';
+import {
+  handleDrawerCloseAtom,
+  previewFileAtom,
+  previewFileKeyAtom,
+  previewFileNameAtom,
+  showDrawerAtom,
+} from '../public-state';
 
 function Placeholder() {
   return (
@@ -27,17 +34,66 @@ function ErrorPlaceholder() {
 
 function PDFPreview() {
   const pdfFile = useAtomValue(previewFileAtom);
-  if (!pdfFile) {
+  const fileName = useAtomValue(previewFileNameAtom);
+  const [state, setState] = useState<
+    { status: 'loading' } | { status: 'ready'; url: string } | { status: 'error' }
+  >({ status: 'loading' });
+
+  useEffect(() => {
+    if (!pdfFile) {
+      setState({ status: 'error' });
+      return;
+    }
+
+    let active = true;
+    let objectUrl: string | null = null;
+    setState({ status: 'loading' });
+
+    toSafePdfBlob(pdfFile)
+      .then((safeBlob) => {
+        if (!active) {
+          return;
+        }
+        if (!safeBlob) {
+          setState({ status: 'error' });
+          return;
+        }
+        objectUrl = URL.createObjectURL(safeBlob);
+        setState({ status: 'ready', url: objectUrl });
+      })
+      .catch(() => {
+        if (active) {
+          setState({ status: 'error' });
+        }
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [pdfFile]);
+
+  if (state.status === 'loading') {
+    return <Placeholder />;
+  }
+  if (state.status === 'error') {
     return <ErrorPlaceholder />;
   }
 
   return (
-    <iframe src={URL.createObjectURL(pdfFile)} className='rad:border-0 rad:w-full rad:h-full' />
+    <iframe
+      src={state.url}
+      title={fileName ?? 'PDF プレビュー'}
+      className='rad:border-0 rad:w-full rad:h-full'
+    />
   );
 }
 
 export default function Drawer() {
   const open = useAtomValue(showDrawerAtom);
+  const fileKey = useAtomValue(previewFileKeyAtom);
   const onClose = useSetAtom(handleDrawerCloseAtom);
 
   return (
@@ -48,11 +104,13 @@ export default function Drawer() {
         onClose={onClose}
         slotProps={{ paper: { className: 'rad:w-[80svw]' } }}
       >
-        <PluginErrorBoundary>
-          <Suspense fallback={<Placeholder />}>
-            <PDFPreview />
-          </Suspense>
-        </PluginErrorBoundary>
+        {fileKey ? (
+          <PluginErrorBoundary key={fileKey}>
+            <Suspense fallback={<Placeholder />}>
+              <PDFPreview />
+            </Suspense>
+          </PluginErrorBoundary>
+        ) : null}
       </MuiDrawer>
     </div>
   );

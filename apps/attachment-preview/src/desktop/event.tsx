@@ -15,15 +15,44 @@ import { createPreviewButton, registerAttachmentPreviewIntegration } from './act
 import App from './components';
 import { fileFieldsAtom, targetRecordAtom } from './public-state';
 
+const ROOT_COMPONENT_ID = `🐸${config.id}-root`;
+
 const componentManager = ComponentManager.getInstance();
 componentManager.debug = isDev;
 
-componentManager.renderComponent({
-  id: `🐸${config.id}-root`,
-  component: <App />,
-  parentElement: document.body,
+let mountedRootElement: Element | null = null;
+
+/**
+ * プレビュードロワーのルートコンポーネントをマウントします。
+ * `document.body` が未構築の場合は `DOMContentLoaded` 完了後にマウントし、
+ * DOM から切り離された場合は再接続します。
+ */
+function ensureDrawerMounted(): void {
+  if (mountedRootElement?.isConnected && componentManager.hasComponent(ROOT_COMPONENT_ID)) {
+    return;
+  }
+  if (!document.body) {
+    return;
+  }
+  componentManager.renderComponent({
+    id: ROOT_COMPONENT_ID,
+    component: <App />,
+    parentElement: document.body,
+    onRootElementReady: (element) => {
+      mountedRootElement = element;
+    },
+  });
+}
+
+if (document.body) {
+  ensureDrawerMounted();
+} else {
+  document.addEventListener('DOMContentLoaded', ensureDrawerMounted, { once: true });
+}
+
+const previewIntegration = registerAttachmentPreviewIntegration({
+  onBeforeOpen: ensureDrawerMounted,
 });
-registerAttachmentPreviewIntegration();
 
 type FileField = kintoneAPI.field.File & { code: string };
 
@@ -53,11 +82,14 @@ function appendButtonsToListItems(field: FileField, listItems: HTMLLIElement[]) 
     if (!targetFile) continue;
 
     listItem.append(
-      createPreviewButton({
-        key: targetFile.fileKey,
-        name: targetFile.name,
-        contentType: targetFile.contentType,
-      })
+      createPreviewButton(
+        {
+          fileKey: targetFile.fileKey,
+          fileName: targetFile.name,
+          contentType: targetFile.contentType,
+        },
+        previewIntegration.api.open
+      )
     );
     cloned.value = cloned.value.toSpliced(targetFileIndex, 1);
   }
@@ -76,11 +108,14 @@ function appendButtonsToAnchors(field: FileField, anchorElements: HTMLAnchorElem
     if (!targetFile) continue;
 
     anchorElement.append(
-      createPreviewButton({
-        key: targetFile.fileKey,
-        name: targetFile.name,
-        contentType: targetFile.contentType,
-      })
+      createPreviewButton(
+        {
+          fileKey: targetFile.fileKey,
+          fileName: targetFile.name,
+          contentType: targetFile.contentType,
+        },
+        previewIntegration.api.open
+      )
     );
     cloned.value = cloned.value.toSpliced(targetFileIndex, 1);
   }

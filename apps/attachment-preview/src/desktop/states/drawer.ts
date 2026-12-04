@@ -4,19 +4,21 @@ import {
   previewContentTypeAtom,
   previewFileKeyAtom,
   previewFileNameAtom,
+  previewRequestIdAtom,
   showDrawerAtom,
 } from '../public-state';
 
 export type OpenPreviewParams = {
-  key: string;
-  name: string;
+  fileKey: string;
+  fileName: string;
   contentType?: string;
 };
 
-export const handleDrawerOpenAtom = atom(null, (_, set, params: OpenPreviewParams) => {
-  set(previewFileKeyAtom, params.key);
-  set(previewFileNameAtom, params.name);
+export const handleDrawerOpenAtom = atom(null, (get, set, params: OpenPreviewParams) => {
+  set(previewFileKeyAtom, params.fileKey);
+  set(previewFileNameAtom, params.fileName);
   set(previewContentTypeAtom, params.contentType ?? null);
+  set(previewRequestIdAtom, get(previewRequestIdAtom) + 1);
   set(showDrawerAtom, true);
 });
 

@@ -1,60 +1,24 @@
 import { css } from '@emotion/css';
-import { store } from '@repo/jotai';
-import { handleDrawerOpenAtom, type OpenPreviewParams } from './states/drawer';
+import type { AttachmentPreviewOpenParams } from './integration';
 
-const PREVIEW_OPEN_EVENT = 'ribbit-kintone-plugin-attachment-preview:open';
+export {
+  ATTACHMENT_PREVIEW_API_VERSION,
+  ATTACHMENT_PREVIEW_CLOSE_EVENT,
+  ATTACHMENT_PREVIEW_GLOBAL_KEY,
+  ATTACHMENT_PREVIEW_OPEN_EVENT,
+  ATTACHMENT_PREVIEW_READY_EVENT,
+  type AttachmentPreviewApi,
+  type AttachmentPreviewIntegrationHandle,
+  type AttachmentPreviewOpenParams,
+  type AttachmentPreviewReadyEventDetail,
+  type AttachmentPreviewTargetParams,
+  registerAttachmentPreviewIntegration,
+} from './integration';
 
-type PreviewOpenEvent = CustomEvent<{
-  fileKey?: unknown;
-  fileName?: unknown;
-  contentType?: unknown;
-  onHandled?: unknown;
-}>;
-
-type PreviewWindow = Window &
-  typeof globalThis & {
-    ribbitKintoneAttachmentPreview?: {
-      open: (params: OpenPreviewParams) => void;
-    };
-  };
-
-let isIntegrationRegistered = false;
-
-export function openPreview(params: OpenPreviewParams) {
-  store.set(handleDrawerOpenAtom, params);
-}
-
-/**
- * 外部スクリプトからプレビューを開けるよう、グローバルAPIとカスタムイベントを登録します。
- */
-export function registerAttachmentPreviewIntegration() {
-  if (isIntegrationRegistered) {
-    return;
-  }
-
-  const previewWindow = window as PreviewWindow;
-  previewWindow.ribbitKintoneAttachmentPreview = { open: openPreview };
-  previewWindow.addEventListener(PREVIEW_OPEN_EVENT, (event) => {
-    const detail = (event as PreviewOpenEvent).detail;
-    const fileKey = detail?.fileKey;
-    const fileName = detail?.fileName;
-    if (typeof fileKey !== 'string' || !fileKey) {
-      return;
-    }
-    if (typeof fileName !== 'string' || !fileName) {
-      return;
-    }
-    const contentType = typeof detail.contentType === 'string' ? detail.contentType : undefined;
-
-    if (typeof detail.onHandled === 'function') {
-      detail.onHandled();
-    }
-    openPreview({ key: fileKey, name: fileName, contentType });
-  });
-  isIntegrationRegistered = true;
-}
-
-export function createPreviewButton(params: OpenPreviewParams) {
+export function createPreviewButton(
+  params: AttachmentPreviewOpenParams,
+  onOpen: (params: AttachmentPreviewOpenParams) => boolean
+) {
   const buttonElement = document.createElement('span');
   buttonElement.classList.add(css`
     padding: 1px 6px;
@@ -74,7 +38,7 @@ export function createPreviewButton(params: OpenPreviewParams) {
   buttonElement.addEventListener('click', (e) => {
     e.stopPropagation();
     e.preventDefault();
-    openPreview(params);
+    onOpen(params);
   });
   return buttonElement;
 }

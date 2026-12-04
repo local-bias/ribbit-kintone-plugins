@@ -1,3 +1,4 @@
+import type { KintoneFileIntegrationParams } from '@repo/plugin';
 import { atom } from 'jotai';
 import { RESET } from 'jotai/utils';
 import {
@@ -6,11 +7,14 @@ import {
   selectedFileContentKeyAtom,
 } from '../public-state';
 
+export type OpenZipPreviewParams = KintoneFileIntegrationParams;
+
 export const showDrawerAtom = atom(false);
 
-export const handleDrawerOpenAtom = atom(null, (_, set, params: { key: string; name: string }) => {
-  set(previewZipFileKeyAtom, params.key);
-  set(previewZipFileNameAtom, params.name);
+export const handleDrawerOpenAtom = atom(null, (_, set, params: OpenZipPreviewParams) => {
+  set(previewZipFileKeyAtom, params.fileKey);
+  set(previewZipFileNameAtom, params.fileName);
+  set(selectedFileContentKeyAtom, RESET);
   set(showDrawerAtom, true);
 });
 

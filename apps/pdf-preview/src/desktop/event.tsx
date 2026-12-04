@@ -10,20 +10,50 @@ import { ComponentManager } from '@repo/kintone-react';
 import { clone, entries } from 'remeda';
 import config from '@/../plugin.config.mjs';
 import { manager } from '@/lib/event-manager';
+import { isPdfFileTarget } from '@/lib/files';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { createPreviewButton, registerPdfPreviewIntegration } from './actions';
 import App from './components';
 import { fileFieldsWithPDFAtom, targetRecordAtom } from './public-state';
 
+const ROOT_COMPONENT_ID = `🐸${config.id}-root`;
+
 const componentManager = ComponentManager.getInstance();
 componentManager.debug = isDev;
 
-componentManager.renderComponent({
-  id: `🐸${config.id}-root`,
-  component: <App />,
-  parentElement: document.body,
+let mountedRootElement: Element | null = null;
+
+/**
+ * プレビュードロワーのルートコンポーネントをマウントします。
+ * `document.body` が未構築の場合は `DOMContentLoaded` 完了後にマウントし、
+ * DOM から切り離された場合は再接続します。
+ */
+function ensureDrawerMounted(): void {
+  if (mountedRootElement?.isConnected && componentManager.hasComponent(ROOT_COMPONENT_ID)) {
+    return;
+  }
+  if (!document.body) {
+    return;
+  }
+  componentManager.renderComponent({
+    id: ROOT_COMPONENT_ID,
+    component: <App />,
+    parentElement: document.body,
+    onRootElementReady: (element) => {
+      mountedRootElement = element;
+    },
+  });
+}
+
+if (document.body) {
+  ensureDrawerMounted();
+} else {
+  document.addEventListener('DOMContentLoaded', ensureDrawerMounted, { once: true });
+}
+
+const previewIntegration = registerPdfPreviewIntegration({
+  onBeforeOpen: ensureDrawerMounted,
 });
-registerPdfPreviewIntegration();
 
 manager.add(['app.record.index.show'], async (event) => {
   const { records } = await getRecords({
@@ -51,7 +81,7 @@ manager.add(['app.record.index.show'], async (event) => {
     ).map(([code, { type, value }]) => ({ code, type, value }));
 
     const filter = (file: kintoneAPI.field.File['value'][number]) =>
-      file.contentType === 'application/pdf';
+      isPdfFileTarget({ fileName: file.name, contentType: file.contentType });
 
     const pdfFields = fileFields
       .filter((field) => field.value.some(filter))
@@ -71,7 +101,16 @@ manager.add(['app.record.index.show'], async (event) => {
         const targetFile = field.value[targetFileIndex];
         if (!targetFile) continue;
 
-        listItem.append(createPreviewButton(targetFile.fileKey));
+        listItem.append(
+          createPreviewButton(
+            {
+              fileKey: targetFile.fileKey,
+              fileName: targetFile.name,
+              contentType: targetFile.contentType,
+            },
+            previewIntegration.api.open
+          )
+        );
         field.value = field.value.toSpliced(targetFileIndex, 1);
       }
     }
@@ -100,7 +139,16 @@ manager.add(['app.record.detail.show', 'app.record.edit.show'], async (event) =>
         const targetFile = field.value[targetFileIndex];
         if (!targetFile) continue;
 
-        listItem.append(createPreviewButton(targetFile.fileKey));
+        listItem.append(
+          createPreviewButton(
+            {
+              fileKey: targetFile.fileKey,
+              fileName: targetFile.name,
+              contentType: targetFile.contentType,
+            },
+            previewIntegration.api.open
+          )
+        );
         field.value = field.value.toSpliced(targetFileIndex, 1);
       }
     } else {
@@ -115,7 +163,16 @@ manager.add(['app.record.detail.show', 'app.record.edit.show'], async (event) =>
         const targetFile = field.value[targetFileIndex];
         if (!targetFile) continue;
 
-        anchorElement.append(createPreviewButton(targetFile.fileKey));
+        anchorElement.append(
+          createPreviewButton(
+            {
+              fileKey: targetFile.fileKey,
+              fileName: targetFile.name,
+              contentType: targetFile.contentType,
+            },
+            previewIntegration.api.open
+          )
+        );
         field.value = field.value.toSpliced(targetFileIndex, 1);
       }
     }

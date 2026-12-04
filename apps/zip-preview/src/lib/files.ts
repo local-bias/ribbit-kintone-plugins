@@ -1,5 +1,27 @@
+import { type KintoneFileTargetParams, normalizeKintoneFileTargetParams } from '@repo/plugin';
 import type zip from 'jszip';
 import { z } from 'zod';
+
+const ZIP_MIME_TYPES = new Set([
+  'application/zip',
+  'application/x-zip-compressed',
+  'application/x-zip',
+]);
+
+/**
+ * ファイル名または MIME タイプから ZIP プレビュー対象かどうかを判定します。
+ */
+export function isZipFileTarget(params: KintoneFileTargetParams): boolean {
+  const normalized = normalizeKintoneFileTargetParams(params);
+  if (!normalized) {
+    return false;
+  }
+  if (normalized.fileName.toLowerCase().endsWith('.zip')) {
+    return true;
+  }
+  const mime = normalized.contentType?.toLowerCase().split(';')[0]?.trim();
+  return mime !== undefined && ZIP_MIME_TYPES.has(mime);
+}
 
 export function formatFileSize(bytes?: number): string {
   if (bytes === undefined) return '';

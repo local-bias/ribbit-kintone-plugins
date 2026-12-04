@@ -5,7 +5,12 @@ import { atomWithReset } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
 import zip from 'jszip';
 import { entries } from 'remeda';
-import { type FileContent, getUncompressedSize, sortFileContents } from '@/lib/files';
+import {
+  type FileContent,
+  getUncompressedSize,
+  isZipFileTarget,
+  sortFileContents,
+} from '@/lib/files';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 
@@ -38,7 +43,7 @@ export const fileFieldsAtom = atom<(kintoneAPI.field.File & { code: string })[]>
 export const fileFieldsWithZipAtom = atom((get) => {
   const fields = get(fileFieldsAtom);
   const filter = (file: kintoneAPI.field.File['value'][number]) =>
-    file.contentType === 'application/zip' || file.contentType === 'application/x-zip-compressed';
+    isZipFileTarget({ fileName: file.name, contentType: file.contentType });
   return fields
     .filter((field) => field.value.some(filter))
     .map((field) => ({ code: field.code, type: field.type, value: field.value.filter(filter) }));

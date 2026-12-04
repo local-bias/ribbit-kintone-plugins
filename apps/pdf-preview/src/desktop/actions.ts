@@ -1,51 +1,24 @@
 import { css } from '@emotion/css';
-import { store } from '@repo/jotai';
-import { handleDrawerOpenAtom, previewFileKeyAtom } from './public-state';
+import type { PdfPreviewOpenParams } from './integration';
 
-const PDF_PREVIEW_OPEN_EVENT = 'ribbit-kintone-plugin-pdf-preview:open';
+export {
+  PDF_PREVIEW_API_VERSION,
+  PDF_PREVIEW_CLOSE_EVENT,
+  PDF_PREVIEW_GLOBAL_KEY,
+  PDF_PREVIEW_OPEN_EVENT,
+  PDF_PREVIEW_READY_EVENT,
+  type PdfPreviewApi,
+  type PdfPreviewIntegrationHandle,
+  type PdfPreviewOpenParams,
+  type PdfPreviewReadyEventDetail,
+  type PdfPreviewTargetParams,
+  registerPdfPreviewIntegration,
+} from './integration';
 
-type PdfPreviewOpenEvent = CustomEvent<{
-  fileKey?: unknown;
-  onHandled?: unknown;
-}>;
-
-type PdfPreviewWindow = Window &
-  typeof globalThis & {
-    ribbitKintonePdfPreview?: {
-      open: (fileKey: string) => void;
-    };
-  };
-
-let isIntegrationRegistered = false;
-
-export function openPreview(fileKey: string) {
-  store.set(previewFileKeyAtom, fileKey);
-  store.set(handleDrawerOpenAtom);
-}
-
-export function registerPdfPreviewIntegration() {
-  if (isIntegrationRegistered) {
-    return;
-  }
-
-  const previewWindow = window as PdfPreviewWindow;
-  previewWindow.ribbitKintonePdfPreview = { open: openPreview };
-  previewWindow.addEventListener(PDF_PREVIEW_OPEN_EVENT, (event) => {
-    const detail = (event as PdfPreviewOpenEvent).detail;
-    const fileKey = detail?.fileKey;
-    if (typeof fileKey !== 'string' || !fileKey) {
-      return;
-    }
-
-    if (typeof detail.onHandled === 'function') {
-      detail.onHandled();
-    }
-    openPreview(fileKey);
-  });
-  isIntegrationRegistered = true;
-}
-
-export function createPreviewButton(fileKey: string) {
+export function createPreviewButton(
+  params: PdfPreviewOpenParams,
+  onOpen: (params: PdfPreviewOpenParams) => boolean
+) {
   const buttonElement = document.createElement('span');
   buttonElement.classList.add(css`
     padding: 1px 6px;
@@ -65,7 +38,7 @@ export function createPreviewButton(fileKey: string) {
   buttonElement.addEventListener('click', (e) => {
     e.stopPropagation();
     e.preventDefault();
-    openPreview(fileKey);
+    onOpen(params);
   });
   return buttonElement;
 }

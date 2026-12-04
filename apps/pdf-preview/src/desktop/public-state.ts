@@ -3,6 +3,7 @@ import { appFormFieldsAtom, appViewsAtom, currentAppIdAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { entries } from 'remeda';
+import { isPdfFileTarget, type PdfPreviewOpenParams } from '@/lib/files';
 import { GUEST_SPACE_ID, isDev, LANGUAGE } from '@/lib/global';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 
@@ -36,13 +37,14 @@ export const fileFieldsAtom = atom<(kintoneAPI.field.File & { code: string })[]>
 export const fileFieldsWithPDFAtom = atom((get) => {
   const fields = get(fileFieldsAtom);
   const filter = (file: kintoneAPI.field.File['value'][number]) =>
-    file.contentType === 'application/pdf';
+    isPdfFileTarget({ fileName: file.name, contentType: file.contentType });
   return fields
     .filter((field) => field.value.some(filter))
     .map((field) => ({ code: field.code, type: field.type, value: field.value.filter(filter) }));
 });
 
 export const previewFileKeyAtom = atom<string | null>(null);
+export const previewFileNameAtom = atom<string | null>(null);
 
 const fileAtom = atomFamily((fileKey: string) =>
   atom(async () => {
@@ -59,11 +61,15 @@ export const previewFileAtom = atom(async (get) => {
 });
 
 export const showDrawerAtom = atom(false);
-export const handleDrawerOpenAtom = atom(null, (_, set) => {
+export const handleDrawerOpenAtom = atom(null, (_, set, params: PdfPreviewOpenParams) => {
+  set(previewFileKeyAtom, params.fileKey);
+  set(previewFileNameAtom, params.fileName ?? null);
   set(showDrawerAtom, true);
 });
 export const handleDrawerCloseAtom = atom(null, (_, set) => {
   set(showDrawerAtom, false);
+  set(previewFileKeyAtom, null);
+  set(previewFileNameAtom, null);
 });
 
 // 一覧で動作する際に必要となるアプリ情報

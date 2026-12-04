@@ -1,9 +1,9 @@
-import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { atomWithReset } from 'jotai/utils';
-import { atomFamily } from 'jotai-family';
 import { entries } from 'remeda';
+import { downloadAttachmentFile } from '@/lib/download-file';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import { getPreviewKind, type PreviewKind } from '@/lib/preview';
@@ -39,6 +39,8 @@ export const fileFieldsAtom = atom<(kintoneAPI.field.File & { code: string })[]>
 export const previewFileKeyAtom = atomWithReset<string | null>(null);
 export const previewFileNameAtom = atomWithReset<string | null>(null);
 export const previewContentTypeAtom = atomWithReset<string | null>(null);
+/** プレビュー要求の世代番号（リトライや ErrorBoundary のリセットキーに使用） */
+export const previewRequestIdAtom = atom(0);
 
 /** 現在プレビュー対象のファイルのプレビュー種別 */
 export const previewKindAtom = atom<PreviewKind | null>((get) => {
@@ -48,21 +50,19 @@ export const previewKindAtom = atom<PreviewKind | null>((get) => {
   return getPreviewKind(fileName, contentType);
 });
 
-const fileBlobAtom = atomFamily((fileKey: string) =>
-  atom(async () => {
-    const blob = await downloadFile({ fileKey, guestSpaceId: GUEST_SPACE_ID, debug: isDev });
-    isDev && console.log('📄 file downloaded', { fileKey, blob });
-    return blob;
-  })
-);
-
 /** プレビュー対象ファイルのBlob（ダウンロード結果） */
 export const previewBlobAtom = atom(async (get) => {
   const fileKey = get(previewFileKeyAtom);
+  // 同一ファイルの再試行時に再評価させるため世代番号を購読する
+  get(previewRequestIdAtom);
   if (!fileKey) {
     return null;
   }
-  return get(fileBlobAtom(fileKey));
+  return downloadAttachmentFile({
+    fileKey,
+    guestSpaceId: GUEST_SPACE_ID,
+    debug: isDev,
+  });
 });
 
 export const showDrawerAtom = atom(false);

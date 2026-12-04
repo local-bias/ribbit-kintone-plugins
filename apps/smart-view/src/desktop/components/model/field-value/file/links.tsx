@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { dispatchPluginIntegrationEvent } from '@repo/plugin';
 import { toast } from '@repo/ui/web-components';
 import type { MouseEvent } from 'react';
 
@@ -16,24 +17,44 @@ type AvailableFilePreviews = Readonly<{
   zip: boolean;
 }>;
 
-const PDF_PREVIEW_OPEN_EVENT = 'ribbit-kintone-plugin-pdf-preview:open';
-const ZIP_PREVIEW_OPEN_EVENT = 'ribbit-kintone-plugin-zip-preview:open';
+type FilePreviewParams = {
+  fileKey: string;
+  fileName: string;
+  contentType?: string;
+};
+
+type FilePreviewTargetParams = {
+  fileName: string;
+  contentType?: string;
+};
 
 type FilePreviewWindow = Window &
   typeof globalThis & {
     ribbitKintonePdfPreview?: {
-      open: (fileKey: string) => void;
+      version?: number;
+      open: ((params: FilePreviewParams) => boolean | undefined) | ((fileKey: string) => void);
+      canPreview?: (params: FilePreviewTargetParams) => boolean;
     };
     ribbitKintoneZipPreview?: {
-      open: (params: { fileKey: string; fileName: string }) => void;
+      version?: number;
+      open: (params: FilePreviewParams) => boolean | undefined;
+      canPreview?: (params: FilePreviewTargetParams) => boolean;
     };
   };
 
 function isPdfFile(file: kintoneAPI.field.File['value'][number]) {
+  const canPreview = (window as FilePreviewWindow).ribbitKintonePdfPreview?.canPreview;
+  if (typeof canPreview === 'function') {
+    return canPreview({ fileName: file.name, contentType: file.contentType });
+  }
   return file.contentType === 'application/pdf';
 }
 
 function isZipFile(file: kintoneAPI.field.File['value'][number]) {
+  const canPreview = (window as FilePreviewWindow).ribbitKintoneZipPreview?.canPreview;
+  if (typeof canPreview === 'function') {
+    return canPreview({ fileName: file.name, contentType: file.contentType });
+  }
   return (
     file.contentType === 'application/zip' || file.contentType === 'application/x-zip-compressed'
   );
@@ -71,49 +92,44 @@ function getFilePreviewType(
   return null;
 }
 
-function openPdfPreview(fileKey: string) {
-  const openPreview = getPdfPreviewOpen();
-  if (openPreview) {
-    openPreview(fileKey);
+function openPdfPreview(file: kintoneAPI.field.File['value'][number]) {
+  const params: FilePreviewParams = {
+    fileKey: file.fileKey,
+    fileName: file.name,
+    contentType: file.contentType,
+  };
+  const api = (window as FilePreviewWindow).ribbitKintonePdfPreview;
+  if (api && typeof api.open === 'function') {
+    if (typeof api.version === 'number') {
+      return (api.open as (input: FilePreviewParams) => boolean | undefined)(params) !== false;
+    }
+    (api.open as (fileKey: string) => void)(file.fileKey);
     return true;
   }
 
-  const previewWindow = window as FilePreviewWindow;
-  let handled = false;
-  previewWindow.dispatchEvent(
-    new CustomEvent(PDF_PREVIEW_OPEN_EVENT, {
-      detail: {
-        fileKey,
-        onHandled: () => {
-          handled = true;
-        },
-      },
-    })
-  );
-  return handled;
+  return dispatchPluginIntegrationEvent({
+    pluginKey: 'pdf-preview',
+    action: 'open',
+    detail: params,
+  });
 }
 
 function openZipPreview(file: kintoneAPI.field.File['value'][number]) {
+  const params: FilePreviewParams = {
+    fileKey: file.fileKey,
+    fileName: file.name,
+    contentType: file.contentType,
+  };
   const openPreview = getZipPreviewOpen();
   if (openPreview) {
-    openPreview({ fileKey: file.fileKey, fileName: file.name });
-    return true;
+    return openPreview(params) !== false;
   }
 
-  const previewWindow = window as FilePreviewWindow;
-  let handled = false;
-  previewWindow.dispatchEvent(
-    new CustomEvent(ZIP_PREVIEW_OPEN_EVENT, {
-      detail: {
-        fileKey: file.fileKey,
-        fileName: file.name,
-        onHandled: () => {
-          handled = true;
-        },
-      },
-    })
-  );
-  return handled;
+  return dispatchPluginIntegrationEvent({
+    pluginKey: 'zip-preview',
+    action: 'open',
+    detail: params,
+  });
 }
 
 function openFilePreview(
@@ -121,7 +137,7 @@ function openFilePreview(
   previewType: FilePreviewType
 ) {
   if (previewType === 'pdf') {
-    return openPdfPreview(file.fileKey);
+    return openPdfPreview(file);
   }
   return openZipPreview(file);
 }
