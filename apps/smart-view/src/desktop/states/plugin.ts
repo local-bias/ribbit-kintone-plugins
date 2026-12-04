@@ -212,7 +212,12 @@ let extractedUrlSyncTimerId: number | undefined;
 
 observe((get) => {
   const condition = get(pluginConditionAtom);
-  if (!condition) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.clearTimeout(extractedUrlSyncTimerId);
+  extractedUrlSyncTimerId = undefined;
+  if (!condition || typeof location === 'undefined' || typeof history === 'undefined') {
     return;
   }
   // atomの依存関係を登録するため、値の読み取りはデバウンス前に同期的に行う
@@ -228,8 +233,20 @@ observe((get) => {
     }
     return { key, serialized };
   });
-  window.clearTimeout(extractedUrlSyncTimerId);
+
+  const currentParams = new URLSearchParams(location.search);
+  const needsSync = entries.some(({ key, serialized }) =>
+    !serialized ? currentParams.has(key) : currentParams.get(key) !== serialized
+  );
+  if (!needsSync) {
+    return;
+  }
+
   extractedUrlSyncTimerId = window.setTimeout(() => {
+    extractedUrlSyncTimerId = undefined;
+    if (typeof location === 'undefined' || typeof history === 'undefined') {
+      return;
+    }
     const url = new URL(location.href);
     let mutated = false;
     for (const { key, serialized } of entries) {
