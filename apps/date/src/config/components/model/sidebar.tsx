@@ -10,7 +10,10 @@ const Sidebar: FC = () => {
     const { condition, index } = params;
     return (
       <div>
-        <div className='text-[11px] leading-4 text-gray-400'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
+        <div className='text-[11px] leading-4 text-gray-400'>
+          {`${t('common.config.sidebar.tab.label')}${index + 1}`}
+          {condition.targetSubtableCode ? ` (${condition.targetSubtableCode})` : ''}
+        </div>
         <div>{condition.targetFieldCode || t('common.config.sidebar.tab.defaultLabel')}</div>
       </div>
     );

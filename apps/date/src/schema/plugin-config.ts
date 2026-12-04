@@ -126,17 +126,31 @@ const PluginConfigV3Schema = z.object({
   common: z.object({}),
   conditions: z.array(PluginConditionV3Schema),
 });
-type PluginConfigV3 = z.infer<typeof PluginConfigV3Schema>;
 
-export type PluginConfig = PluginConfigV3;
+const PluginConditionV4Schema = PluginConditionV3Schema.extend({
+  /**
+   * 対象フィールドがサブテーブル内にある場合のサブテーブルのフィールドコード。
+   * トップレベルフィールドの場合は空文字 `''`。
+   */
+  targetSubtableCode: z.string(),
+});
+const PluginConfigV4Schema = z.object({
+  version: z.literal(4),
+  common: z.object({}),
+  conditions: z.array(PluginConditionV4Schema),
+});
+type PluginConfigV4 = z.infer<typeof PluginConfigV4Schema>;
+
+export type PluginConfig = PluginConfigV4;
 export type PluginCondition = PluginConfig['conditions'][number];
 
-export const LatestPluginConditionSchema = PluginConditionV3Schema;
+export const LatestPluginConditionSchema = PluginConditionV4Schema;
 
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,
   PluginConfigV2Schema,
   PluginConfigV3Schema,
+  PluginConfigV4Schema,
 ]);
 
 /**

@@ -10,12 +10,47 @@ type Props = {
   condition: PluginCondition;
 };
 
-const Label: FC<{ fieldCode: string }> = ({ fieldCode }) => {
+const resolveFieldLabel = (
+  fieldProperties: ReturnType<typeof useAtomValue<typeof currentAppFormFieldsAtom>>,
+  fieldCode: string,
+  subtableCode: string
+): string => {
+  if (subtableCode) {
+    const subtable = fieldProperties.find(
+      (field) => field.type === 'SUBTABLE' && field.code === subtableCode
+    );
+    if (subtable?.type === 'SUBTABLE') {
+      const innerField = Object.values(subtable.fields).find((field) => field.code === fieldCode);
+      if (innerField) {
+        const subtableLabel = subtable.label || subtable.code;
+        return `${subtableLabel} / ${innerField.label}`;
+      }
+    }
+  }
+
+  const topLevelProperty = fieldProperties.find(
+    (field) => field.type !== 'SUBTABLE' && field.code === fieldCode
+  );
+  if (topLevelProperty) {
+    return topLevelProperty.label;
+  }
+
+  for (const field of fieldProperties) {
+    if (field.type === 'SUBTABLE') {
+      const innerField = Object.values(field.fields).find((inner) => inner.code === fieldCode);
+      if (innerField) {
+        const subtableLabel = field.label || field.code;
+        return `${subtableLabel} / ${innerField.label}`;
+      }
+    }
+  }
+
+  return fieldCode;
+};
+
+const Label: FC<{ fieldCode: string; subtableCode: string }> = ({ fieldCode, subtableCode }) => {
   const fieldProperties = useAtomValue(currentAppFormFieldsAtom);
-
-  const property = fieldProperties.find((field) => field.code === fieldCode);
-
-  const fieldName = property?.label ?? fieldCode;
+  const fieldName = resolveFieldLabel(fieldProperties, fieldCode, subtableCode);
 
   return (
     <>
@@ -38,7 +73,7 @@ const Component = ({ condition, className }: Props & { className?: string }) => 
           </>
         }
       >
-        <Label fieldCode={condition.targetFieldCode} />
+        <Label fieldCode={condition.targetFieldCode} subtableCode={condition.targetSubtableCode} />
       </Suspense>
     </div>
   );

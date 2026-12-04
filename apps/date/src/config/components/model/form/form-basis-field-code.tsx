@@ -1,7 +1,7 @@
 import { JotaiFieldSelect } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { targetFieldsAtom } from '@/config/states/kintone';
+import { basisDateFieldsAtom } from '@/config/states/kintone';
 import { basisFieldCodeAtom, basisTypeAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
@@ -15,7 +15,7 @@ function FormComponent() {
 
   return (
     <JotaiFieldSelect
-      fieldPropertiesAtom={targetFieldsAtom}
+      fieldPropertiesAtom={basisDateFieldsAtom}
       fieldCode={fieldCode}
       onChange={onChange}
       label={t('config.condition.basisFieldCode.label')}

@@ -6,7 +6,7 @@ const ui = mergeDeep(commonUi, {
   ja: {
     'config.condition.targetFieldCode.title': '対象フィールド',
     'config.condition.targetFieldCode.description':
-      'プラグインによって制御する対象となるフィールドを指定してください。',
+      'プラグインによって制御する対象となるフィールドを指定してください。テーブル内のフィールドも選択できます。',
     'config.condition.targetFieldCode.label': '対象フィールド',
     'config.condition.targetFieldCode.placeholder': 'フィールド名(フィールドコード)',
     'config.condition.isTargetFieldDisabled.label': 'フィールドを直接編集することを禁止する',
@@ -54,7 +54,7 @@ const ui = mergeDeep(commonUi, {
   en: {
     'config.condition.targetFieldCode.title': 'Target Field',
     'config.condition.targetFieldCode.description':
-      'Specify the field to be controlled by the plugin.',
+      'Specify the field to be controlled by the plugin. Fields inside a table can also be selected.',
     'config.condition.targetFieldCode.label': 'Target Field',
     'config.condition.targetFieldCode.placeholder': 'Field Name (Field Code)',
     'config.condition.isTargetFieldDisabled.label': 'Prohibit direct editing of the field',
@@ -116,7 +116,7 @@ const ui = mergeDeep(commonUi, {
   es: {
     'config.condition.targetFieldCode.title': 'Campo objetivo',
     'config.condition.targetFieldCode.description':
-      'Especifique el campo que será controlado por el plugin.',
+      'Especifique el campo que será controlado por el plugin. También puede seleccionar campos dentro de una tabla.',
     'config.condition.targetFieldCode.label': 'Campo objetivo',
     'config.condition.targetFieldCode.placeholder': 'Nombre del campo (código del campo)',
     'config.condition.isTargetFieldDisabled.label': 'Prohibir la edición directa del campo',
@@ -179,7 +179,8 @@ const ui = mergeDeep(commonUi, {
   },
   zh: {
     'config.condition.targetFieldCode.title': '目标字段',
-    'config.condition.targetFieldCode.description': '请指定由插件控制的目标字段。',
+    'config.condition.targetFieldCode.description':
+      '请指定由插件控制的目标字段。也可以选择表格内的字段。',
     'config.condition.targetFieldCode.label': '目标字段',
     'config.condition.targetFieldCode.placeholder': '字段名（字段代码）',
     'config.condition.isTargetFieldDisabled.label': '禁止直接编辑字段',

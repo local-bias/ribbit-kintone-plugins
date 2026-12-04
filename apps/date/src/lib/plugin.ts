@@ -63,6 +63,7 @@ export const getNewAdjustment = (): Adjustment => ({
 export const getNewCondition = (): PluginCondition => ({
   id: nanoid(),
   targetFieldCode: '',
+  targetSubtableCode: '',
   isTargetFieldDisabled: false,
   basisType: 'currentDate',
   basisFieldCode: '',
@@ -81,7 +82,7 @@ export const getNewCondition = (): PluginCondition => ({
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 3,
+  version: 4,
   common: {},
   conditions: [getNewCondition()],
 });
@@ -124,10 +125,20 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
         })),
       });
     }
-    case 3:
+    case 3: {
+      return migrateConfig({
+        version: 4,
+        common: anyConfig.common ?? {},
+        conditions: anyConfig.conditions.map((condition) => ({
+          ...condition,
+          targetSubtableCode: '',
+        })),
+      });
+    }
+    case 4:
     default:
       // もし新しいバージョンを追加したらここに追加する
-      // return migrateConfig({ version: 2, ...anyConfig });
+      // return migrateConfig({ version: 5, ...anyConfig });
       return anyConfig;
   }
 };

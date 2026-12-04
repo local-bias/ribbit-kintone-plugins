@@ -7,12 +7,11 @@ import {
   updateAllRecords,
 } from '@konomi-app/kintone-utilities';
 import { dialog } from '@repo/ui/web-components';
-import { DateTime } from 'luxon';
 import { z } from 'zod';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import type { PluginCondition } from '@/schema/plugin-config';
-import { getAdjustedDate, validateRecord } from '../common-actions';
+import { buildBulkUpdatePayload } from '../common-actions';
 
 export const useBulkUpdate = (params: { condition: PluginCondition }) => {
   const { condition } = params;
@@ -46,81 +45,15 @@ export const useBulkUpdate = (params: { condition: PluginCondition }) => {
       }
 
       // Step 2: 更新対象レコードの構築・バリデーション結果の収集
-      const recordsToUpdate: UpdateAllRecordsParams['records'] = [];
-      const skipped: { id: string; reason: string }[] = [];
+      let recordsToUpdate: UpdateAllRecordsParams['records'];
+      let skipped: { id: string; reason: string }[];
 
       try {
-        for (const record of targetRecords) {
-          const validationResult = validateRecord({ record, condition });
-          if (!validationResult.valid) {
-            if (!isProd) {
-              console.warn(validationResult.errorMessage);
-            }
-            skipped.push({
-              id: String(record.$id?.value ?? ''),
-              reason: validationResult.errorMessage,
-            });
-            continue;
-          }
-
-          const targetField = record[condition.targetFieldCode]!;
-          const basisField = record[condition.basisFieldCode];
-          const targetFieldType = targetField.type;
-
-          const basisDate =
-            condition.basisType === 'currentDate'
-              ? DateTime.local()
-              : DateTime.fromISO(basisField!.value as string);
-
-          if (!basisDate.isValid) {
-            const reason = `${t('desktop.validation.error.basisFieldCode.invalid')} (${basisDate.invalidReason ?? ''})`;
-            if (!isProd) {
-              console.warn(reason, record);
-            }
-            skipped.push({ id: String(record.$id?.value ?? ''), reason });
-            continue;
-          }
-
-          let adjustedDate: DateTime;
-          try {
-            adjustedDate = getAdjustedDate({ basisDate, record, condition });
-          } catch (error) {
-            if (!isProd) {
-              console.warn('[date/bulk-update] getAdjustedDate failed; skipping record.', {
-                record,
-                error,
-              });
-            }
-            skipped.push({
-              id: String(record.$id?.value ?? ''),
-              reason: getErrorMessage(error),
-            });
-            continue;
-          }
-
-          if (!adjustedDate.isValid) {
-            if (!isProd) {
-              console.warn(
-                '[date/bulk-update] Adjusted date is invalid; skipping record.',
-                record,
-                adjustedDate.invalidReason
-              );
-            }
-            skipped.push({
-              id: String(record.$id?.value ?? ''),
-              reason: adjustedDate.invalidReason ?? 'Invalid adjusted date',
-            });
-            continue;
-          }
-
-          const value =
-            targetFieldType === 'DATE' ? adjustedDate.toFormat('yyyy-MM-dd') : adjustedDate.toISO();
-
-          recordsToUpdate.push({
-            id: record.$id!.value as string,
-            record: { [condition.targetFieldCode]: { value } },
-          });
-        }
+        ({ recordsToUpdate, skipped } = buildBulkUpdatePayload({
+          records: targetRecords,
+          condition,
+          isProd,
+        }));
       } catch (error) {
         if (!isProd) {
           console.error(error);
@@ -289,8 +222,11 @@ function parseKintoneFieldErrors(error: unknown): { fieldCode: string; message: 
       const parsed = fieldErrorSchema.safeParse(value);
       if (!parsed.success) continue;
 
+      const subtableMatch = key.match(/^records\[\d+\]\.(.+)\.value\[\d+\]\.value\.(.+)\.value$/);
       const match = key.match(/^records\[\d+\]\.(.+)\.value$/);
-      const fieldCode = match?.[1] ?? key;
+      const fieldCode = subtableMatch
+        ? `${subtableMatch[1]} / ${subtableMatch[2]}`
+        : (match?.[1] ?? key);
 
       for (const message of parsed.data.messages) {
         const dedupeKey = `${fieldCode}::${message}`;
