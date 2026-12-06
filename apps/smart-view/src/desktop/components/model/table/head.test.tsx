@@ -1,12 +1,18 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import {
+  INDEX_TOOLTIP_INTEGRATION,
+  type IndexTooltipApi,
+  registerPluginIntegration,
+} from '@repo/plugin';
 import { createStore, Provider } from 'jotai';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fieldPropertiesAtom, propertiesReadyAtom } from '@/desktop/states/kintone';
 import { pluginConditionAtom } from '@/desktop/states/plugin';
 import { getNewCondition, getNewViewField } from '@/lib/plugin';
 import RecordTableHead from './head';
+import { IndexTooltipVisibilityContext } from './header-tooltip';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -15,13 +21,15 @@ describe('RecordTableHead', () => {
   let root: Root;
   let store: ReturnType<typeof createStore>;
 
-  const render = () =>
+  const render = (isVisible = true) =>
     act(() => {
       root.render(
         <Provider store={store}>
-          <table>
-            <RecordTableHead />
-          </table>
+          <IndexTooltipVisibilityContext value={isVisible}>
+            <table>
+              <RecordTableHead />
+            </table>
+          </IndexTooltipVisibilityContext>
         </Provider>
       );
     });
@@ -97,5 +105,50 @@ describe('RecordTableHead', () => {
     expect(fixedTh?.getAttribute('title')).toBe('fixed');
     expect(autoTh?.hasAttribute('data-custom-width')).toBe(false);
     expect(autoTh?.hasAttribute('title')).toBe(false);
+  });
+
+  test('ツールチップが後から登録されても表示名に関係なくフィールドコードで連携し、列を外すと破棄する', () => {
+    const condition = {
+      ...getNewCondition(),
+      viewFields: [{ ...getNewViewField(), fieldCode: 'fixed', displayName: '任意の見出し' }],
+    };
+    store.set(pluginConditionAtom, condition);
+
+    const shadowRoot = container.attachShadow({ mode: 'open' });
+    act(() => root.unmount());
+    root = createRoot(shadowRoot);
+    render();
+    expect(shadowRoot.querySelector('slot')).toBeNull();
+
+    const unmountTooltip = vi.fn();
+    const mountIndexTooltip = vi.fn(() => unmountTooltip);
+    const register = () =>
+      registerPluginIntegration<IndexTooltipApi>({
+        ...INDEX_TOOLTIP_INTEGRATION,
+        api: { version: INDEX_TOOLTIP_INTEGRATION.version, mountIndexTooltip },
+      });
+    let integration: ReturnType<typeof register> | undefined;
+
+    try {
+      act(() => {
+        integration = register();
+      });
+      const slot = shadowRoot.querySelector('th slot');
+      expect(slot).not.toBeNull();
+      expect(mountIndexTooltip).toHaveBeenCalledExactlyOnceWith('fixed', slot);
+
+      render(false);
+      expect(unmountTooltip).toHaveBeenCalledTimes(1);
+      expect(shadowRoot.querySelector('slot')).toBeNull();
+
+      render();
+      expect(mountIndexTooltip).toHaveBeenCalledTimes(2);
+
+      act(() => store.set(pluginConditionAtom, { ...condition, viewFields: [] }));
+      expect(unmountTooltip).toHaveBeenCalledTimes(2);
+      expect(shadowRoot.querySelector('slot')).toBeNull();
+    } finally {
+      integration?.unregister();
+    }
   });
 });

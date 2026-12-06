@@ -10,6 +10,7 @@ import { errorAtom, isActionCellShownAtom, pluginConditionAtom } from '../../../
 import { sortingAtom } from '../../../states/sorting';
 import { SORTABLE_FIELDS } from '../../../static';
 import { hasCustomWidth } from './column-width';
+import { HeaderTooltip, useIndexTooltipApi } from './header-tooltip';
 import { MyTableHead } from './layout';
 
 const ActionsHeaderCell = styled.th`
@@ -25,12 +26,13 @@ function RecordTableHeaderComponent() {
   const condition = useAtomValue(pluginConditionAtom);
   const onCellClick = useSetAtom(handleHeaderCellClickAtom);
   const isActionCellShown = useAtomValue(isActionCellShownAtom);
+  const tooltipApi = useIndexTooltipApi();
 
   const sortable = smartViewEdition.features.sortable && !!condition?.isSortable;
 
   return (
     <>
-      {cells.map(({ label, width, property, joinConditionId }, i) => {
+      {cells.map(({ fieldCode, label, width, property, joinConditionId }, i) => {
         const isSortable = sortable && !!property && SORTABLE_FIELDS.includes(property.type);
         const isActiveSort =
           sorting.field === property?.code && sorting.joinConditionId === joinConditionId;
@@ -46,6 +48,9 @@ function RecordTableHeaderComponent() {
             }
           >
             <span className='header-label'>{label}</span>
+            {tooltipApi && !joinConditionId && (
+              <HeaderTooltip api={tooltipApi} fieldCode={fieldCode} />
+            )}
             {!isActiveSort ? (
               ''
             ) : sorting.order === 'desc' ? (

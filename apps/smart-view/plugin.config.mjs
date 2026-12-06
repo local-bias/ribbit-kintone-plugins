@@ -9,7 +9,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "9.1.0",
+      "version": "9.2.0",
       "type": "APP",
       "name": {
         "en": "faster search plugin",

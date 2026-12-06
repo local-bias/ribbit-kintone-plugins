@@ -6,6 +6,7 @@ import { resolvedTableColumnsAtom } from './plugin';
 import { type Sorting, sortingAtom } from './sorting';
 
 export type HeaderCell = {
+  fieldCode: string;
   label: string;
   width: number;
   property: kintoneAPI.FieldProperty | null;
@@ -23,6 +24,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
 
   if (!propertiesReady) {
     return tableColumns.map((field) => ({
+      fieldCode: field.fieldCode,
       label: field.fieldCode,
       width: field.width,
       property: null,
@@ -45,6 +47,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
       const joinId = joinConditionId || undefined;
       if (subtableField) {
         return {
+          fieldCode,
           label: displayName || `${subtableField.subtableLabel} / ${subtableField.fieldLabel}`,
           width,
           property: null,
@@ -57,6 +60,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
 
       if (found) {
         return {
+          fieldCode,
           label: displayName || found.label,
           width,
           // 1:n の複数行展開が有効な結合先列はサブテーブル展開列と同様にソート対象外にする
@@ -66,6 +70,7 @@ export const headerCellsAtom = atom<HeaderCell[]>((get) => {
         };
       }
       return {
+        fieldCode,
         label: displayName || fieldCode,
         width,
         property: null,

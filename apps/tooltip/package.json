@@ -1,6 +1,6 @@
 {
   "name": "tooltip",
-  "version": "3.9.1",
+  "version": "3.10.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -81,6 +81,7 @@
     "@kintone/cli": "catalog:",
     "@tailwindcss/cli": "catalog:",
     "cross-env": "catalog:",
+    "happy-dom": "catalog:",
     "@repo/vitest-config": "workspace:*",
     "vitest": "catalog:"
   }

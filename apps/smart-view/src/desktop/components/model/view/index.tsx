@@ -3,6 +3,7 @@ import { type PropsWithChildren, useDeferredValue } from 'react';
 import { errorAtom, viewTypeAtom } from '@/desktop/states/plugin';
 import { awaitingSearchReasonAtom, isOriginalTableShownAtom } from '@/desktop/states/records';
 import TableView from '../table';
+import { IndexTooltipVisibilityContext } from '../table/header-tooltip';
 import CardView from '../view-card';
 import EmptyStateView from './empty';
 import ErrorNofitication from './error';
@@ -39,7 +40,11 @@ function EmptyGuard({ children }: PropsWithChildren) {
     <>
       {isAwaitingSearch && <SearchPromptView reason={awaitingSearchReason} />}
       {!isAwaitingSearch && !isOriginalTableShown && <EmptyStateView />}
-      <div style={{ display: isContentShown ? 'contents' : 'none' }}>{children}</div>
+      <div style={{ display: isContentShown ? 'contents' : 'none' }}>
+        <IndexTooltipVisibilityContext value={isContentShown}>
+          {children}
+        </IndexTooltipVisibilityContext>
+      </div>
     </>
   );
 }

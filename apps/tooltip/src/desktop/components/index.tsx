@@ -30,6 +30,7 @@ type Props = {
   design: TooltipDesign;
   fieldId: string;
   supportsFocusTrigger: boolean;
+  inline?: boolean;
 };
 
 type RadixSide = 'top' | 'bottom' | 'left' | 'right';
@@ -41,6 +42,15 @@ function toRadixSide(placement: TooltipPlacement): RadixSide | undefined {
 const TriggerContainer = styled.span`
   position: relative;
   margin-left: 4px;
+
+  &[data-inline] {
+    display: inline-flex;
+
+    > button {
+      position: static;
+      transform: none;
+    }
+  }
 `;
 
 const triggerStyles = `
@@ -103,16 +113,19 @@ const PopoverTooltipContainer: FC<{
   condition: PluginCondition;
   design: TooltipDesign;
   fieldId: string;
-}> = ({ condition, design, fieldId }) => {
+  inline?: boolean;
+}> = ({ condition, design, fieldId, inline }) => {
   const tooltipHtml = getTooltipContentHtml(condition);
   const side = toRadixSide(design.placement);
 
   return (
-    <TriggerContainer>
+    <TriggerContainer data-inline={inline ? '' : undefined}>
       <Popover>
         <StyledPopoverTrigger
           type='button'
           tabIndex={-1}
+          // 見出しの title（省略された見出しの全文表示）がアイコン上に重ならないよう打ち消す
+          title={inline ? '' : undefined}
           aria-label='ヒントを表示'
           onClick={(event) => event.stopPropagation()}
         >
@@ -203,17 +216,20 @@ const FocusTooltipContainer: FC<{
 const HoverTooltipContainer: FC<{
   condition: PluginCondition;
   design: TooltipDesign;
-}> = ({ condition, design }) => {
+  inline?: boolean;
+}> = ({ condition, design, inline }) => {
   const tooltipHtml = getTooltipContentHtml(condition);
   const side = toRadixSide(design.placement);
 
   return (
     <TooltipProvider>
-      <TriggerContainer>
+      <TriggerContainer data-inline={inline ? '' : undefined}>
         <Tooltip delayDuration={0}>
           <StyledTooltipTrigger
             type='button'
             tabIndex={-1}
+            // 見出しの title（省略された見出しの全文表示）がアイコン上に重ならないよう打ち消す
+            title={inline ? '' : undefined}
             aria-label='ヒントを表示'
             onClick={(event) => event.stopPropagation()}
           >
@@ -236,23 +252,33 @@ const HoverTooltipContainer: FC<{
   );
 };
 
-const TooltipContainer: FC<Props> = ({ condition, design, fieldId, supportsFocusTrigger }) => {
-  if (isMobile()) {
-    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
-  }
-
-  if (design.trigger === 'click') {
-    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+const TooltipContainer: FC<Props> = ({
+  condition,
+  design,
+  fieldId,
+  supportsFocusTrigger,
+  inline,
+}) => {
+  if (
+    isMobile() ||
+    design.trigger === 'click' ||
+    (design.trigger === 'focus' && !supportsFocusTrigger)
+  ) {
+    return (
+      <PopoverTooltipContainer
+        condition={condition}
+        design={design}
+        fieldId={fieldId}
+        inline={inline}
+      />
+    );
   }
 
   if (design.trigger === 'focus') {
-    if (supportsFocusTrigger) {
-      return <FocusTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
-    }
-    return <PopoverTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
+    return <FocusTooltipContainer condition={condition} design={design} fieldId={fieldId} />;
   }
 
-  return <HoverTooltipContainer condition={condition} design={design} />;
+  return <HoverTooltipContainer condition={condition} design={design} inline={inline} />;
 };
 
 export default TooltipContainer;

@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'tooltip',
   port: 3940,
-  version: '3.9.1',
+  version: '3.10.0',
   homepageUrl: 'https://konomi.app/',
   name: {
     en: 'Tool chip plugin',
