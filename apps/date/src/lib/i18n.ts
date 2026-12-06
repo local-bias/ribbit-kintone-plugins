@@ -19,6 +19,32 @@ const ui = mergeDeep(commonUi, {
     'config.condition.basisFieldCode.label': '基準フィールド',
     'config.condition.adjustments.title': '日付の制御',
     'config.condition.adjustments.description': '基準日から加算・減算を行う方法を設定します',
+    'config.condition.calculations.title': '計算設定',
+    'config.condition.calculations.description':
+      '他フィールドの値に応じて実行する計算を複数登録できます。上から順に適用条件を評価し、最初に一致した計算が実行されます。',
+    'config.condition.calculations.defaultLabel': '計算',
+    'config.condition.calculations.label.field': '計算名（任意）',
+    'config.condition.calculations.label.placeholder': '例: 通常納期、特急対応など',
+    'config.condition.calculations.add': '計算を追加',
+    'config.condition.calculations.moveUp': '上へ移動（優先度を上げる）',
+    'config.condition.calculations.moveDown': '下へ移動（優先度を下げる）',
+    'config.condition.calculations.duplicate': 'この計算を複製',
+    'config.condition.calculations.delete': 'この計算を削除',
+    'config.condition.calculations.matchConditions.title': '適用条件',
+    'config.condition.calculations.matchConditions.description':
+      'この計算を実行する条件を設定します。条件を指定しない場合は、すべてのレコードに一致する既定の計算として扱われます。',
+    'config.condition.calculations.matchConditions.always': '条件なし（常に適用）',
+    'config.condition.calculations.matchConditions.shadowingWarning':
+      '適用条件が未設定のため、この計算が常に優先され、これより下の計算は実行されません。条件を設定するか、末尾へ移動してください。',
+    'config.condition.calculations.matchConditions.add': '適用条件を追加',
+    'config.condition.calculations.matchConditions.delete': 'この条件を削除',
+    'config.condition.calculations.matchConditions.logic': '複数条件の結合方法',
+    'config.condition.calculations.matchConditions.logic.and': 'すべての条件を満たす（AND）',
+    'config.condition.calculations.matchConditions.logic.or': 'いずれかの条件を満たす（OR）',
+    'config.condition.calculations.matchConditions.summaryCount': '件の条件',
+    'config.condition.calculations.unmatchedBehavior.title': 'いずれの計算にも一致しない場合の動作',
+    'config.condition.calculations.unmatchedBehavior.keep': '対象フィールドの値を変更しない',
+    'config.condition.calculations.unmatchedBehavior.clear': '対象フィールドの値を空にする',
     'config.condition.bulkUpdate.title': '一括更新',
     'config.condition.bulkUpdate.description':
       '一覧の検索条件に一致するレコードを一括更新することができます。設定を有効にすると、一覧に一括更新ボタンを表示します。',
@@ -50,6 +76,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.validation.error.targetFieldCode.invalid':
       '更新対象となるフィールドが日付フィールドではありません。',
     'desktop.validation.error.basisFieldCode.invalid': '計算の基準となるフィールドの値が不正です。',
+    'desktop.validation.error.noMatchingCalculation': '一致する計算条件がありません。',
   },
   en: {
     'config.condition.targetFieldCode.title': 'Target Field',
@@ -68,6 +95,32 @@ const ui = mergeDeep(commonUi, {
     'config.condition.adjustments.title': 'Date Control',
     'config.condition.adjustments.description':
       'Set how to add or subtract from the reference date',
+    'config.condition.calculations.title': 'Calculation Rules',
+    'config.condition.calculations.description':
+      'You can register multiple calculations and switch them dynamically based on other field values. Rules are evaluated from top to bottom, and the first matching calculation is applied.',
+    'config.condition.calculations.defaultLabel': 'Calculation ',
+    'config.condition.calculations.label.field': 'Calculation Name (optional)',
+    'config.condition.calculations.label.placeholder': 'e.g. Standard, Urgent',
+    'config.condition.calculations.add': 'Add Calculation',
+    'config.condition.calculations.moveUp': 'Move up (higher priority)',
+    'config.condition.calculations.moveDown': 'Move down (lower priority)',
+    'config.condition.calculations.duplicate': 'Duplicate calculation',
+    'config.condition.calculations.delete': 'Delete calculation',
+    'config.condition.calculations.matchConditions.title': 'Applying Conditions',
+    'config.condition.calculations.matchConditions.description':
+      'Specify conditions for when this calculation applies. If no condition is set, it matches all records as a default fallback.',
+    'config.condition.calculations.matchConditions.always': 'No condition (always apply)',
+    'config.condition.calculations.matchConditions.shadowingWarning':
+      'Because no condition is set, this calculation always matches first and calculations below it will not run. Add a condition or move this calculation to the bottom.',
+    'config.condition.calculations.matchConditions.add': 'Add condition',
+    'config.condition.calculations.matchConditions.delete': 'Delete condition',
+    'config.condition.calculations.matchConditions.logic': 'Condition Combination',
+    'config.condition.calculations.matchConditions.logic.and': 'Match all conditions (AND)',
+    'config.condition.calculations.matchConditions.logic.or': 'Match any condition (OR)',
+    'config.condition.calculations.matchConditions.summaryCount': ' condition(s)',
+    'config.condition.calculations.unmatchedBehavior.title': 'When no calculation matches',
+    'config.condition.calculations.unmatchedBehavior.keep': 'Keep current target field value',
+    'config.condition.calculations.unmatchedBehavior.clear': 'Clear target field value',
     'config.condition.bulkUpdate.title': 'Bulk Update',
     'config.condition.bulkUpdate.description':
       'You can bulk update records that match the search criteria in the list. When enabled, a bulk update button will be displayed in the list.',
@@ -112,6 +165,7 @@ const ui = mergeDeep(commonUi, {
       'The target field for the update is not a date field.',
     'desktop.validation.error.basisFieldCode.invalid':
       'The value of the reference field for the calculation is invalid.',
+    'desktop.validation.error.noMatchingCalculation': 'No calculation condition matched.',
   },
   es: {
     'config.condition.targetFieldCode.title': 'Campo objetivo',
@@ -130,6 +184,34 @@ const ui = mergeDeep(commonUi, {
     'config.condition.adjustments.title': 'Control de fecha',
     'config.condition.adjustments.description':
       'Configure cómo sumar o restar días a la fecha de referencia',
+    'config.condition.calculations.title': 'Reglas de cálculo',
+    'config.condition.calculations.description':
+      'Puede registrar múltiples cálculos y cambiarlos dinámicamente según el valor de otros campos. Se evalúan de arriba a abajo y se aplica el primero que coincida.',
+    'config.condition.calculations.defaultLabel': 'Cálculo ',
+    'config.condition.calculations.label.field': 'Nombre del cálculo (opcional)',
+    'config.condition.calculations.label.placeholder': 'Ej: Estándar, Urgente',
+    'config.condition.calculations.add': 'Agregar cálculo',
+    'config.condition.calculations.moveUp': 'Subir (mayor prioridad)',
+    'config.condition.calculations.moveDown': 'Bajar (menor prioridad)',
+    'config.condition.calculations.duplicate': 'Duplicar cálculo',
+    'config.condition.calculations.delete': 'Eliminar cálculo',
+    'config.condition.calculations.matchConditions.title': 'Condiciones de aplicación',
+    'config.condition.calculations.matchConditions.description':
+      'Especifique las condiciones para aplicar este cálculo. Si no se define ninguna condición, se aplicará siempre como cálculo predeterminado.',
+    'config.condition.calculations.matchConditions.always': 'Sin condición (aplicar siempre)',
+    'config.condition.calculations.matchConditions.shadowingWarning':
+      'Al no tener condiciones, este cálculo siempre coincidirá primero y los cálculos inferiores no se ejecutarán. Agregue una condición o muévalo al final.',
+    'config.condition.calculations.matchConditions.add': 'Agregar condición',
+    'config.condition.calculations.matchConditions.delete': 'Eliminar condición',
+    'config.condition.calculations.matchConditions.logic': 'Combinación de condiciones',
+    'config.condition.calculations.matchConditions.logic.and':
+      'Cumplir todas las condiciones (AND)',
+    'config.condition.calculations.matchConditions.logic.or': 'Cumplir alguna condición (OR)',
+    'config.condition.calculations.matchConditions.summaryCount': ' condición(es)',
+    'config.condition.calculations.unmatchedBehavior.title': 'Cuando ningún cálculo coincide',
+    'config.condition.calculations.unmatchedBehavior.keep':
+      'Mantener el valor actual del campo objetivo',
+    'config.condition.calculations.unmatchedBehavior.clear': 'Vaciar el campo objetivo',
     'config.condition.bulkUpdate.title': 'Actualización masiva',
     'config.condition.bulkUpdate.description':
       'Puede actualizar en masa los registros que coincidan con los criterios de búsqueda de la lista. Si habilita esta configuración, se mostrará un botón de actualización masiva en la lista.',
@@ -176,6 +258,7 @@ const ui = mergeDeep(commonUi, {
       'El campo objetivo para la actualización no es un campo de fecha.',
     'desktop.validation.error.basisFieldCode.invalid':
       'El valor del campo de referencia es inválido.',
+    'desktop.validation.error.noMatchingCalculation': 'Ninguna condición de cálculo coincidió.',
   },
   zh: {
     'config.condition.targetFieldCode.title': '目标字段',
@@ -193,6 +276,32 @@ const ui = mergeDeep(commonUi, {
     'config.condition.basisFieldCode.label': '基准字段',
     'config.condition.adjustments.title': '日期控制',
     'config.condition.adjustments.description': '设置从基准日期加减的方法',
+    'config.condition.calculations.title': '计算规则',
+    'config.condition.calculations.description':
+      '可以根据其他字段的值注册多个计算规则并动态切换。系统将从上到下依次评估条件，并执行第一个匹配的计算。',
+    'config.condition.calculations.defaultLabel': '计算',
+    'config.condition.calculations.label.field': '计算名称（可选）',
+    'config.condition.calculations.label.placeholder': '例如：常规交期、加急处理',
+    'config.condition.calculations.add': '添加计算',
+    'config.condition.calculations.moveUp': '上移（提高优先级）',
+    'config.condition.calculations.moveDown': '下移（降低优先级）',
+    'config.condition.calculations.duplicate': '复制此计算',
+    'config.condition.calculations.delete': '删除此计算',
+    'config.condition.calculations.matchConditions.title': '适用条件',
+    'config.condition.calculations.matchConditions.description':
+      '设置执行此计算的条件。如果未设置条件，则作为适用于所有记录的默认计算。',
+    'config.condition.calculations.matchConditions.always': '无条件（始终适用）',
+    'config.condition.calculations.matchConditions.shadowingWarning':
+      '由于未设置适用条件，此计算将始终优先执行，其下方的计算不会被执行。请添加条件或将此计算移至末尾。',
+    'config.condition.calculations.matchConditions.add': '添加条件',
+    'config.condition.calculations.matchConditions.delete': '删除此条件',
+    'config.condition.calculations.matchConditions.logic': '多条件组合方式',
+    'config.condition.calculations.matchConditions.logic.and': '满足所有条件（AND）',
+    'config.condition.calculations.matchConditions.logic.or': '满足任意条件（OR）',
+    'config.condition.calculations.matchConditions.summaryCount': '个条件',
+    'config.condition.calculations.unmatchedBehavior.title': '无任何计算匹配时的操作',
+    'config.condition.calculations.unmatchedBehavior.keep': '保持目标字段当前值不变',
+    'config.condition.calculations.unmatchedBehavior.clear': '清空目标字段的值',
     'config.condition.bulkUpdate.title': '批量更新',
     'config.condition.bulkUpdate.description':
       '可以批量更新符合列表搜索条件的记录。启用设置后，将在列表中显示批量更新按钮。',
@@ -231,6 +340,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.validation.error.basisFieldCode': '不存在计算基准字段。',
     'desktop.validation.error.targetFieldCode.invalid': '更新目标字段不是日期字段。',
     'desktop.validation.error.basisFieldCode.invalid': '计算基准字段的值无效。',
+    'desktop.validation.error.noMatchingCalculation': '没有匹配的计算条件。',
   },
   'zh-TW': {},
 } as const);

@@ -1,27 +1,33 @@
+import { commonUi } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
   ja: {
+    ...commonUi.ja,
     'common.cancel': 'キャンセル',
     'common.clear': 'クリア',
     'common.get': '取得',
   },
   en: {
+    ...commonUi.en,
     'common.cancel': 'Cancel',
     'common.clear': 'Clear',
     'common.get': 'Get',
   },
   es: {
+    ...commonUi.es,
     'common.cancel': 'Cancelar',
     'common.clear': 'Limpiar',
     'common.get': 'Obtener',
   },
   zh: {
+    ...commonUi.zh,
     'common.cancel': '取消',
     'common.clear': '清除',
     'common.get': '获取',
   },
   'zh-TW': {
+    ...commonUi['zh-TW'],
     'common.cancel': '取消',
     'common.clear': '清除',
     'common.get': '取得',

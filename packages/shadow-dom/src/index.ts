@@ -13,6 +13,11 @@ export {
   type ShadowMount,
   type ShadowMountOptions,
 } from './mount';
-export { mountPluginConfig, type PluginConfigMountOptions } from './plugin-config';
+export {
+  mountPluginConfig,
+  type PluginConfigMountOptions,
+  type RenderPluginConfigOptions,
+  renderPluginConfig,
+} from './plugin-config';
 export { ShadowPortal, type ShadowPortalProps } from './portal';
 export { createStyleSheet, getBaseStyleSheet, lazyStyleSheet } from './style-sheet';

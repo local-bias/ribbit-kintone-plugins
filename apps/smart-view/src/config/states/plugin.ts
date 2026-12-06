@@ -1,84 +1,69 @@
+import { createCustomViewSyncHook, createToastPluginConfigStore } from '@repo/plugin/react/toast';
+import { toast } from '@repo/ui/web-components';
 import { produce } from 'immer';
-import { atom, type SetStateAction } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
+import { atom } from 'jotai';
 import { smartViewEdition } from '#edition';
-import { restorePluginConfig } from '@/lib/plugin';
-import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
+import { t } from '@/lib/i18n';
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/statics';
+import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 import type { ViewFieldProperty } from './app-fields';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom<PluginConfig>(initialConfig);
-
-/**
- * プラグイン設定の読み込み時に発生したエラーを保持するatom
- * エラーがない場合はnull
- */
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
-export const pluginConditionsAtom = atom(
-  (get) => get(pluginConfigAtom).conditions,
-  (_, set, newValue: SetStateAction<PluginCondition[]>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.conditions = typeof newValue === 'function' ? newValue(draft.conditions) : newValue;
-      })
-    );
-  }
-);
-
-export const loadingCountAtom = atom<number>(0);
-export const loadingAtom = atom<boolean>((get) => get(loadingCountAtom) > 0);
-
-export const tabIndexAtom = atom<number>(0);
-
-export const selectedConditionIdAtom = atomWithDefault<string>((get) => {
-  const config = get(pluginConfigAtom);
-  const [firstCondition] = config.conditions;
-  return firstCondition?.id ?? '';
-});
-
-export const selectedConditionAtom = atom(
-  (get) => {
-    const conditions = get(pluginConditionsAtom);
-    const selectedConditionId = get(selectedConditionIdAtom);
-    return conditions.find((condition) => condition.id === selectedConditionId) ?? conditions[0]!;
-  },
-  (get, set, newValue: SetStateAction<PluginCondition>) => {
-    const selectedConditionId = get(selectedConditionIdAtom);
-    const conditions = get(pluginConditionsAtom);
-    const index = conditions.findIndex((condition) => condition.id === selectedConditionId);
-    if (index === -1) {
-      return;
-    }
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        const draftCondition = draft.conditions[index];
-        if (!draftCondition) {
-          return;
+export const {
+  pluginConfigAtom,
+  configErrorAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom,
+  hasMultipleConditionsAtom,
+  conditionsLengthAtom,
+  selectedConditionIdAtom,
+  selectedConditionAtom,
+  getConditionPropertyAtom,
+  isConditionIdUnselectedAtom,
+} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: false,
+  saveWithReturnAction: true,
+  afterSave: async (ctx) => {
+    let permissionDenied = false;
+    const syncViews = createCustomViewSyncHook<PluginConfig>({
+      getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
+      viewRootId: VIEW_ROOT_ID,
+      guestSpaceId: GUEST_SPACE_ID,
+      debug: isDev,
+      onPermissionDenied: (error) => {
+        console.error(error);
+        permissionDenied = true;
+      },
+      onError: (error) => {
+        console.error(error);
+      },
+    });
+    await syncViews(ctx);
+    if (permissionDenied) {
+      toast.warning(
+        '設定を更新しましたが、システム管理権限がないため、一覧の更新がスキップされました。',
+        {
+          action: {
+            label: t('common.config.button.return'),
+            onClick: () => history.back(),
+          },
         }
-        draft.conditions[index] =
-          typeof newValue === 'function' ? newValue(draftCondition) : newValue;
-      })
-    );
-  }
-);
-
-export const conditionLengthAtom = atom<number>((get) => get(pluginConditionsAtom).length);
-
-export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-  atom(
-    (get) => {
-      return get(selectedConditionAtom)[property];
-    },
-    (_, set, newValue: SetStateAction<PluginCondition[T]>) => {
-      set(selectedConditionAtom, (condition) =>
-        produce(condition, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
       );
+      return { skipSuccessNotification: true };
     }
-  );
+    return undefined;
+  },
+});
 
 export const viewIdAtom = getConditionPropertyAtom('viewId');
 export const viewFieldsAtom = getConditionPropertyAtom('viewFields');

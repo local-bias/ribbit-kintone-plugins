@@ -44,8 +44,7 @@ export const {
 
 export const targetFieldCodeAtom = getConditionPropertyAtom('targetFieldCode');
 export const targetSubtableCodeAtom = getConditionPropertyAtom('targetSubtableCode');
-export const basisTypeAtom = getConditionPropertyAtom('basisType');
-export const basisFieldCodeAtom = getConditionPropertyAtom('basisFieldCode');
-export const adjustmentsAtom = getConditionPropertyAtom('adjustments');
+export const calculationsAtom = getConditionPropertyAtom('calculations');
+export const unmatchedBehaviorAtom = getConditionPropertyAtom('unmatchedBehavior');
 export const isTargetFieldDisabledAtom = getConditionPropertyAtom('isTargetFieldDisabled');
 export const isBulkUpdateButtonVisibleAtom = getConditionPropertyAtom('isBulkUpdateButtonVisible');

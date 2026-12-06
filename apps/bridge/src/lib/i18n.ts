@@ -1,7 +1,9 @@
+import { commonUi, useTranslations as createTranslations } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
   ja: {
+    ...commonUi.ja,
     'common.config.rootIsLoading': '画面の描画を待機しています',
     'common.config.formIsLoading': '設定情報を取得しています',
     'common.config.sidebar.tab.common.label': '共通設定',
@@ -230,6 +232,7 @@ export const ui = {
       '次の連携設定は、更新準備中にエラーが発生したため実行されません。',
   },
   en: {
+    ...commonUi.en,
     'common.config.rootIsLoading': 'Waiting for the screen to render',
     'common.config.formIsLoading': 'Loading the configuration',
     'common.config.sidebar.tab.common.label': 'Common settings',
@@ -452,6 +455,7 @@ export const ui = {
       'The following settings failed during the check and will not be run.',
   },
   es: {
+    ...commonUi.es,
     'common.config.rootIsLoading': 'Esperando a que se renderice la pantalla',
     'common.config.formIsLoading': 'Cargando la configuración',
     'common.config.sidebar.tab.common.label': 'Configuración común',
@@ -680,6 +684,7 @@ export const ui = {
       'La siguiente configuración falló durante la comprobación y no se ejecutará.',
   },
   zh: {
+    ...commonUi.zh,
     'common.config.rootIsLoading': '正在等待画面渲染',
     'common.config.formIsLoading': '正在获取配置信息',
     'common.config.sidebar.tab.common.label': '通用设置',
@@ -899,14 +904,14 @@ const isSupportedLang = (lang: string): lang is Language => lang in ui;
  */
 export function useTranslations(lang: string = defaultLang) {
   const validLang = isSupportedLang(lang) ? lang : defaultLang;
-
-  return function t(key: keyof (typeof ui)[typeof defaultLang]): string {
-    // 各言語のキーが揃っていることは i18n.test.ts で担保しているが、
-    // 万一欠けていた場合はデフォルト言語の設定を使用します
-    return (ui[validLang] as Record<string, string>)[key] ?? ui[defaultLang][key];
-  };
+  return createTranslations({
+    ui,
+    lang: validLang,
+    defaultLang,
+  });
 }
 
+// biome-ignore lint/correctness/useHookAtTopLevel: useTranslations は React Hook ではなく翻訳関数ファクトリ
 export const t = useTranslations(LANGUAGE as Language);
 
 /**

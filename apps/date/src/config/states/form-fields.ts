@@ -32,10 +32,11 @@ export const buildFieldSubtableCodeMap = (
 };
 
 /**
- * 最新のフォーム定義に基づき、各条件の `targetSubtableCode` を同期します。
- * - サブテーブル内に存在する対象フィールド: 親サブテーブルコードを設定
- * - トップレベルに存在する対象フィールド: 空文字 `''` を設定
- * - フォームに見つからない対象フィールド: 既存の `targetSubtableCode` を維持
+ * 最新のフォーム定義に基づき、各条件の `targetSubtableCode` および
+ * 各計算の適用条件 `matchConditions[].subtableCode` を同期します。
+ * - サブテーブル内に存在するフィールド: 親サブテーブルコードを設定
+ * - トップレベルに存在するフィールド: 対象は空文字 `''`、適用条件は `undefined` を設定
+ * - フォームに見つからないフィールド: 既存のサブテーブルコードを維持
  */
 export const syncConditionsSubtableCode = (
   conditions: PluginCondition[],
@@ -48,32 +49,64 @@ export const syncConditionsSubtableCode = (
 
   let changed = false;
   const nextConditions = conditions.map((condition) => {
+    let nextTargetSubtableCode = condition.targetSubtableCode;
     if (!condition.targetFieldCode) {
-      if (condition.targetSubtableCode === '') {
-        return condition;
+      nextTargetSubtableCode = '';
+    } else {
+      const mappedSubtableCode = subtableMap.get(condition.targetFieldCode);
+      if (mappedSubtableCode !== undefined) {
+        nextTargetSubtableCode = mappedSubtableCode;
+      } else if (topLevelCodes.has(condition.targetFieldCode)) {
+        nextTargetSubtableCode = '';
       }
-      changed = true;
-      return { ...condition, targetSubtableCode: '' };
     }
 
-    const mappedSubtableCode = subtableMap.get(condition.targetFieldCode);
-    if (mappedSubtableCode !== undefined) {
-      if (condition.targetSubtableCode === mappedSubtableCode) {
-        return condition;
+    let calculationsChanged = false;
+    const nextCalculations = condition.calculations.map((calculation) => {
+      let matchConditionsChanged = false;
+      const nextMatchConditions = calculation.matchConditions.map((matchCondition) => {
+        if (!matchCondition.fieldCode) {
+          if (matchCondition.subtableCode === undefined) {
+            return matchCondition;
+          }
+          matchConditionsChanged = true;
+          return { ...matchCondition, subtableCode: undefined };
+        }
+        const mapped = subtableMap.get(matchCondition.fieldCode);
+        if (mapped !== undefined) {
+          if (matchCondition.subtableCode === mapped) {
+            return matchCondition;
+          }
+          matchConditionsChanged = true;
+          return { ...matchCondition, subtableCode: mapped };
+        }
+        if (topLevelCodes.has(matchCondition.fieldCode)) {
+          if (matchCondition.subtableCode === undefined) {
+            return matchCondition;
+          }
+          matchConditionsChanged = true;
+          return { ...matchCondition, subtableCode: undefined };
+        }
+        return matchCondition;
+      });
+
+      if (!matchConditionsChanged) {
+        return calculation;
       }
-      changed = true;
-      return { ...condition, targetSubtableCode: mappedSubtableCode };
+      calculationsChanged = true;
+      return { ...calculation, matchConditions: nextMatchConditions };
+    });
+
+    if (nextTargetSubtableCode === condition.targetSubtableCode && !calculationsChanged) {
+      return condition;
     }
 
-    if (topLevelCodes.has(condition.targetFieldCode)) {
-      if (condition.targetSubtableCode === '') {
-        return condition;
-      }
-      changed = true;
-      return { ...condition, targetSubtableCode: '' };
-    }
-
-    return condition;
+    changed = true;
+    return {
+      ...condition,
+      targetSubtableCode: nextTargetSubtableCode,
+      calculations: calculationsChanged ? nextCalculations : condition.calculations,
+    };
   });
 
   return changed ? nextConditions : conditions;

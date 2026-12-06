@@ -3,14 +3,43 @@ import { notistackConfigNotifier } from './notistack';
 import {
   type CommonPluginConfigBase,
   type CreatePluginConfigStoreParamsBase,
+  type CreateSinglePluginConfigStoreParamsBase,
   createPluginConfigStoreBase,
+  createSinglePluginConfigStoreBase,
   type PluginAtomsWithCommon,
   type PluginAtomsWithoutCommon,
   type PluginConfigBase,
+  type SingleStoreActions,
   type StoreActions,
 } from './store-base';
 
-export type { CommonPluginConfigBase, PluginConfigBase, SaveHookContext } from './store-base';
+export type {
+  CommonPluginConfigBase,
+  PluginConfigBase,
+  SaveHookContext,
+  SaveHookResult,
+} from './store-base';
+
+type SingleStoreParams<
+  Config extends Record<string, unknown>,
+  AnyConfig = unknown,
+> = CreateSinglePluginConfigStoreParamsBase<Config, AnyConfig> & {
+  /** 通知アダプタ。既定値は `notistackConfigNotifier` */
+  notifier?: PluginConfigNotifier;
+};
+
+/**
+ * 単一設定（`conditions` 配列を持たない設定オブジェクト）向けのプラグイン設定ストアを生成します（既定通知: notistack）。
+ */
+export function createSinglePluginConfigStore<
+  Config extends Record<string, unknown>,
+  AnyConfig = unknown,
+>(params: SingleStoreParams<Config, AnyConfig>): SingleStoreActions<Config> {
+  return createSinglePluginConfigStoreBase({
+    ...params,
+    notifier: params.notifier ?? notistackConfigNotifier,
+  });
+}
 
 type StoreParams<
   Config extends PluginConfigBase,
@@ -24,7 +53,7 @@ type StoreParams<
  * 共通設定(`common`)を持たないプラグイン設定向けオーバーロード。
  */
 export function createPluginConfigStore<Config extends PluginConfigBase, AnyConfig = unknown>(
-  params: StoreParams<Config, AnyConfig> & {
+  params: Omit<StoreParams<Config, AnyConfig>, 'initialSelection'> & {
     enableCommonCondition: false;
   }
 ): StoreActions<Config> & PluginAtomsWithoutCommon<Config>;

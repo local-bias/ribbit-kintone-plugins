@@ -4128,6 +4128,9 @@ importers:
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@repo/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -4343,6 +4346,9 @@ importers:
       '@mui/material':
         specifier: 'catalog:'
         version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@repo/jotai':
+        specifier: workspace:*
+        version: link:../../packages/jotai
       '@repo/kintone-react':
         specifier: workspace:*
         version: link:../../packages/kintone-react
@@ -11130,8 +11136,8 @@ packages:
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
-  tapable@2.3.5:
-    resolution: {integrity: sha512-d3v8XoKcB6f2Ez2phHYI8ywkzkSoApnmrgnEkd9JWSZAaWpUI9xWYJFpe1Qorw+iUCnPGAXSZzCQXxmsMib8IA==}
+  tapable@2.3.6:
+    resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
   tar@7.5.22:
@@ -14709,7 +14715,7 @@ snapshots:
   enhanced-resolve@5.27.2:
     dependencies:
       graceful-fs: 4.2.12
-      tapable: 2.3.5
+      tapable: 2.3.6
 
   entities@4.5.0: {}
 
@@ -17292,7 +17298,7 @@ snapshots:
 
   tailwindcss@4.3.5: {}
 
-  tapable@2.3.5: {}
+  tapable@2.3.6: {}
 
   tar@7.5.22:
     dependencies:

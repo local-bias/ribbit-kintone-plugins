@@ -1,3 +1,4 @@
+import { store } from '@repo/jotai';
 import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
@@ -6,7 +7,6 @@ import { Suspense } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { t } from '@/lib/i18n-plugin';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
-import { store } from '@/lib/store';
 import Announcement from './components/announcement';
 import Footer from './components/footer';
 import Form from './components/form';

@@ -1,13 +1,6 @@
 import { getFieldValueAsString, type kintoneAPI } from '@konomi-app/kintone-utilities';
 
-/**
- * kintoneクエリの文字列リテラルに値を埋め込む際のエスケープを行います
- *
- * レコードの値はユーザーが自由に入力できるため、エスケープせずに埋め込むと
- * `"` を含む値でクエリが壊れたり、条件そのものを書き換えられたりします。
- */
-export const escapeQueryValue = (value: string): string =>
-  value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+export { escapeQueryValue } from '@repo/utils';
 
 /**
  * 更新先アプリの絞り込み条件と、キーによる絞り込み条件を結合します

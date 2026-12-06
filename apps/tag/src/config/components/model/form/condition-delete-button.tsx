@@ -1,28 +1,11 @@
-import { PluginConditionDeleteButton } from '@repo/kintone-react';
-import { produce } from 'immer';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { type FC, memo } from 'react';
-import { pluginConditionsAtom, pluginConfigAtom, tabIndexAtom } from '../../../states/plugin';
+import { ConfigConditionDeleteButton } from '@repo/plugin/react';
+import { handlePluginConditionDeleteAtom, hasMultipleConditionsAtom } from '@/config/states/plugin';
 
-const Container: FC = () => {
-  const setPluginConfig = useSetAtom(pluginConfigAtom);
-  const [tabIndex, setTabIndex] = useAtom(tabIndexAtom);
-  const conditions = useAtomValue(pluginConditionsAtom);
-
-  const onClick = async () => {
-    setPluginConfig((current) =>
-      produce(current, (draft) => {
-        draft.conditions.splice(tabIndex, 1);
-      })
-    );
-    setTabIndex((i: number) => (i === 0 ? i : i - 1));
-  };
-
-  if (conditions.length < 2) {
-    return null;
-  }
-
-  return <PluginConditionDeleteButton {...{ onClick }} />;
-};
-
-export default memo(Container);
+export default function ConditionDeleteButton() {
+  return (
+    <ConfigConditionDeleteButton
+      hasMultipleConditionsAtom={hasMultipleConditionsAtom}
+      deleteConditionAtom={handlePluginConditionDeleteAtom}
+    />
+  );
+}

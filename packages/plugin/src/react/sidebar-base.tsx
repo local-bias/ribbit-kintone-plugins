@@ -1,15 +1,20 @@
 import { BundledSidebar } from '@repo/kintone-react';
 import type { TranslationFunction } from '@repo/utils';
-import { type PrimitiveAtom, useAtom, type WritableAtom } from 'jotai';
-import type { ReactNode } from 'react';
+import { useAtom, type WritableAtom } from 'jotai';
+import type { ReactNode, SetStateAction } from 'react';
 import type { PluginConfigNotifier } from './notifier';
 
 type ConditionBase = { id: string };
 
+export type ConfigSidebarContextMenuItem<Condition extends ConditionBase> = {
+  component: ReactNode | ((condition: Condition) => ReactNode);
+  onClick: (condition: Condition) => void;
+};
+
 export type ConfigSidebarPropsBase<Condition extends ConditionBase> = {
   t: TranslationFunction;
   /** {@link createPluginConfigStore}が生成した条件リストのatom */
-  pluginConditionsAtom: PrimitiveAtom<Condition[]>;
+  pluginConditionsAtom: WritableAtom<Condition[], [SetStateAction<Condition[]>], void>;
   /** {@link createPluginConfigStore}が生成した選択中条件IDのatom */
   // biome-ignore lint/suspicious/noExplicitAny: RESETシンボルを含むsetterシグネチャを緩く受け取るため
   selectedConditionIdAtom: WritableAtom<string | null, [any], void>;
@@ -19,8 +24,14 @@ export type ConfigSidebarPropsBase<Condition extends ConditionBase> = {
   isPluginConditionMet: (condition: Condition) => boolean;
   /** 共通設定タブを表示するかどうか。既定値は`true` */
   commonTab?: boolean;
+  /** 条件追加ボタンのラベル */
+  appendButtonLabel?: string;
+  /** 共通設定タブのラベル */
+  commonTabLabel?: string;
   /** 各条件タブのラベルを描画するコンポーネント */
   labelComponent?: (params: { condition: Condition; index: number }) => ReactNode;
+  /** 条件タブの右クリックメニューへ追加する項目 */
+  contextMenuItems?: ConfigSidebarContextMenuItem<Condition>[];
   /** 条件削除時の追加ハンドラ */
   onConditionDelete?: (deletedId: string) => void;
 };
@@ -35,7 +46,10 @@ export function ConfigSidebarBase<Condition extends ConditionBase>(
     getNewCondition,
     isPluginConditionMet,
     commonTab = true,
+    appendButtonLabel,
+    commonTabLabel,
     labelComponent,
+    contextMenuItems,
     notifier,
     onConditionDelete: onConditionDeleteProp,
   } = props;
@@ -73,6 +87,9 @@ export function ConfigSidebarBase<Condition extends ConditionBase>(
       onSelectedConditionChange={onSelectedConditionChange}
       selectedConditionId={selectedConditionId}
       commonTab={commonTab}
+      appendButtonLabel={appendButtonLabel}
+      commonTabLabel={commonTabLabel}
+      contextMenuItems={contextMenuItems}
       onConditionDelete={onConditionDelete}
       context={{
         onCopy: () => {
@@ -81,6 +98,9 @@ export function ConfigSidebarBase<Condition extends ConditionBase>(
         onPaste: () => {
           notifier.success(t('common.config.sidebar.context.onPaste'));
           return null;
+        },
+        onPasteFailure: () => {
+          notifier.error(t('common.config.sidebar.context.onPasteFailure'));
         },
         onPasteValidation: (condition) => isPluginConditionMet(condition),
         onPasteValidationError: () => {

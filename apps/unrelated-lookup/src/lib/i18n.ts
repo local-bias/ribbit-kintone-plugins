@@ -1,7 +1,9 @@
+import { commonUi } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
   ja: {
+    ...commonUi.ja,
     'common.cancel': 'キャンセル',
     'common.clear': 'クリア',
     'common.get': '取得',
@@ -104,6 +106,7 @@ export const ui = {
       '{0}のルックアップを実行しましたが、正しく取得することができませんでした。入力値に誤りがないか確認してください。',
   },
   en: {
+    ...commonUi.en,
     'common.cancel': 'Cancel',
     'common.clear': 'Clear',
     'common.get': 'Get',
@@ -161,6 +164,7 @@ export const ui = {
       'Lookup for {0} was executed, but it could not be retrieved correctly. Please check if there is an error in the input value.',
   },
   es: {
+    ...commonUi.es,
     'common.cancel': 'Cancelar',
     'common.clear': 'Limpiar',
     'common.get': 'Obtener',
@@ -222,6 +226,7 @@ export const ui = {
       'Se ejecutó la búsqueda de {0}, pero no se pudo obtener correctamente. Por favor, verifique si hay algún error en el valor ingresado.',
   },
   zh: {
+    ...commonUi.zh,
     'common.cancel': '取消',
     'common.clear': '清除',
     'common.get': '获取',
@@ -268,6 +273,7 @@ export const ui = {
       '执行{0}的查找时，未能正确获取。请检查输入值是否有误。',
   },
   'zh-TW': {
+    ...commonUi['zh-TW'],
     'common.cancel': '取消',
     'common.clear': '清除',
     'common.get': '取得',

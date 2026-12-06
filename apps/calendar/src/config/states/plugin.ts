@@ -1,80 +1,42 @@
+import { createCustomViewSyncHook, createPluginConfigStore } from '@repo/plugin/react';
 import { produce } from 'immer';
 import { atom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
 import type { SetStateAction } from 'react';
-import { restorePluginConfig } from '@/lib/plugin';
-import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import { GUEST_SPACE_ID } from '@/lib/global';
+import { t } from '@/lib/i18n-plugin';
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/static';
+import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
-export const pluginConfigAtom = atom<PluginConfig>(restorePluginConfig());
-
-export const loadingCountAtom = atom<number>(0);
-
-/**
- * 読み込み中かどうか
- *
- * この状態は読み取り専用です。読み込み状態を変更する場合は`loadingCountAtom`を使用してください。
- *
- * @see loadingCountAtom
- */
-export const loadingAtom = atom<boolean>((get) => get(loadingCountAtom) > 0);
-
-export const tabIndexAtom = atom<number>(0);
-
-// export const conditionsAtom = focusAtom(pluginConfigAtom, (optic) => optic.prop('conditions'));
-export const pluginConditionsAtom = atom(
-  (get) => {
-    const storage = get(pluginConfigAtom);
-    return storage?.conditions ?? [];
-  },
-  (_, set, newValue: SetStateAction<PluginCondition[]>) => {
-    set(pluginConfigAtom, (current) => ({
-      ...current,
-      conditions: typeof newValue === 'function' ? newValue(current.conditions) : newValue,
-    }));
-  }
-);
-
-export const selectedConditionIdAtom = atomWithDefault<string>((get) => {
-  const config = get(pluginConfigAtom);
-  return config.conditions[0]?.id ?? '';
+export const {
+  pluginConfigAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom,
+  hasMultipleConditionsAtom,
+  conditionsLengthAtom,
+  selectedConditionIdAtom,
+  selectedConditionAtom,
+  getConditionPropertyAtom,
+  isConditionIdUnselectedAtom,
+} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: false,
+  beforeSave: createCustomViewSyncHook<PluginConfig>({
+    getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
+    viewRootId: VIEW_ROOT_ID,
+    viewRootClassName: '🐸',
+    guestSpaceId: GUEST_SPACE_ID,
+    debug: process.env.NODE_ENV === 'development',
+  }),
 });
-
-export const selectedConditionAtom = atom(
-  (get) => {
-    const conditions = get(pluginConditionsAtom);
-    const selectedConditionId = get(selectedConditionIdAtom);
-    return conditions.find((condition) => condition.id === selectedConditionId) ?? conditions[0]!;
-  },
-  (get, set, newValue: SetStateAction<PluginCondition>) => {
-    const selectedConditionId = get(selectedConditionIdAtom);
-    const conditions = get(pluginConditionsAtom);
-    const index = conditions.findIndex((condition) => condition.id === selectedConditionId);
-    if (index === -1) {
-      return;
-    }
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        const target = draft.conditions[index];
-        if (!target) return;
-        draft.conditions[index] = typeof newValue === 'function' ? newValue(target) : newValue;
-      })
-    );
-  }
-);
-
-export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-  atom(
-    (get) => {
-      return get(selectedConditionAtom)[property];
-    },
-    (_, set, newValue: SetStateAction<PluginCondition[T]>) => {
-      set(selectedConditionAtom, (condition) =>
-        produce(condition, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
-      );
-    }
-  );
 
 export const getCalendarEventAtom = <T extends keyof PluginCondition['calendarEvent']>(
   property: T

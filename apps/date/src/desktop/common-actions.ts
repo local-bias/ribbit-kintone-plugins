@@ -3,10 +3,11 @@ import {
   type kintoneAPI,
   type UpdateAllRecordsParams,
 } from '@konomi-app/kintone-utilities';
+import { evaluateCondition, type FieldConditionValue } from '@repo/kintone-react/condition';
 import { DateTime } from 'luxon';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
-import type { PluginCondition } from '@/schema/plugin-config';
+import type { Adjustment, DateCalculation, PluginCondition } from '@/schema/plugin-config';
 
 export type SubtableRow = {
   id?: string | null;
@@ -18,7 +19,9 @@ export type TargetLocation =
   | { kind: 'subtable'; subtableCode: string; subtable: kintoneAPI.field.Subtable }
   | { kind: 'not-found' };
 
-export type ComputeFieldValueResult = { ok: true; value: string } | { ok: false; reason: string };
+export type ComputeFieldValueResult =
+  | { ok: true; value: string }
+  | { ok: false; kind: 'unmatched' | 'error'; reason: string };
 
 /**
  * 現在のコンテキスト（サブテーブル行優先、なければレコード本体）からフィールドを取得します。
@@ -90,46 +93,136 @@ export const resolveTargetLocation = (params: {
   return { kind: 'not-found' };
 };
 
-export const validateRecord = (params: {
+/**
+ * 単一の適用条件（FieldConditionValue）をレコード／サブテーブル行のコンテキストで評価します。
+ */
+export const evaluateMatchCondition = (params: {
+  matchCondition: FieldConditionValue;
   record: kintoneAPI.RecordData;
   row?: SubtableRow;
-  condition: PluginCondition;
-}): { valid: true } | { valid: false; errorMessage: string } => {
-  const { record, row, condition } = params;
+  targetSubtableCode?: string;
+}): boolean => {
+  const { matchCondition, record, row, targetSubtableCode } = params;
 
-  const targetField = row
-    ? row.value[condition.targetFieldCode]
-    : record[condition.targetFieldCode];
-  const basisField = getFieldInContext({
-    record,
-    row,
-    fieldCode: condition.basisFieldCode,
-  });
+  if (matchCondition.conditionType === 'always') {
+    return true;
+  }
+  if (!matchCondition.fieldCode) {
+    return false;
+  }
+
+  // サブテーブル行コンテキストで、同一サブテーブル内のフィールドを参照する条件は
+  // 対象行の値に対してのみ評価する（他行の値による誤一致を防ぐ）
+  if (row) {
+    const effectiveSubtableCode = targetSubtableCode || undefined;
+    const isSameSubtable =
+      matchCondition.subtableCode !== undefined
+        ? matchCondition.subtableCode === effectiveSubtableCode ||
+          (!effectiveSubtableCode && matchCondition.fieldCode in row.value)
+        : matchCondition.fieldCode in row.value;
+    if (isSameSubtable) {
+      const flatCondition = {
+        ...matchCondition,
+        subtableCode: undefined,
+      } as FieldConditionValue;
+      return evaluateCondition(flatCondition, row.value as unknown as kintoneAPI.RecordData);
+    }
+  }
+
+  return evaluateCondition(matchCondition, record);
+};
+
+/**
+ * 1つの計算ルールが現在のレコード／サブテーブル行に一致するかを判定します。
+ * 適用条件が空配列の場合は常に一致します。
+ */
+export const isCalculationMatched = (params: {
+  calculation: DateCalculation;
+  record: kintoneAPI.RecordData;
+  row?: SubtableRow;
+  targetSubtableCode?: string;
+}): boolean => {
+  const { calculation, record, row, targetSubtableCode } = params;
+  const { matchConditions, matchConditionLogic } = calculation;
+  if (matchConditions.length === 0) {
+    return true;
+  }
+  const evaluate = (matchCondition: FieldConditionValue) =>
+    evaluateMatchCondition({ matchCondition, record, row, targetSubtableCode });
+  return matchConditionLogic === 'or'
+    ? matchConditions.some(evaluate)
+    : matchConditions.every(evaluate);
+};
+
+/**
+ * 登録された複数の計算ルールを上から順に評価し、最初に一致した計算ルールを返します。
+ */
+export const resolveMatchingCalculation = (params: {
+  condition: PluginCondition;
+  record: kintoneAPI.RecordData;
+  row?: SubtableRow;
+  targetSubtableCode?: string;
+}): DateCalculation | undefined => {
+  const { condition, record, row, targetSubtableCode = condition.targetSubtableCode } = params;
+  return condition.calculations.find((calculation) =>
+    isCalculationMatched({ calculation, record, row, targetSubtableCode })
+  );
+};
+
+export const validateTargetField = (params: {
+  record: kintoneAPI.RecordData;
+  row?: SubtableRow;
+  targetFieldCode: string;
+}): { valid: true; targetField: kintoneAPI.Field } | { valid: false; errorMessage: string } => {
+  const { record, row, targetFieldCode } = params;
+  const targetField = row ? row.value[targetFieldCode] : record[targetFieldCode];
 
   if (!targetField) {
     return {
       valid: false,
-      errorMessage: `${condition.targetFieldCode}: ${t('desktop.validation.error.targetFieldCode')}`,
+      errorMessage: `${targetFieldCode}: ${t('desktop.validation.error.targetFieldCode')}`,
     };
   }
-  if (condition.basisType === 'field' && !basisField) {
-    return {
-      valid: false,
-      errorMessage: `${condition.basisFieldCode}: ${t('desktop.validation.error.basisFieldCode')}`,
-    };
-  }
-
   if (targetField.type !== 'DATE' && targetField.type !== 'DATETIME') {
     return {
       valid: false,
-      errorMessage: `${condition.targetFieldCode}: ${t('desktop.validation.error.targetFieldCode.invalid')}`,
+      errorMessage: `${targetFieldCode}: ${t('desktop.validation.error.targetFieldCode.invalid')}`,
     };
   }
-  if (condition.basisType === 'field' && typeof basisField?.value !== 'string') {
-    return {
-      valid: false,
-      errorMessage: `${condition.basisFieldCode}: ${t('desktop.validation.error.basisFieldCode.invalid')}`,
-    };
+  return { valid: true, targetField };
+};
+
+export const validateRecord = (params: {
+  record: kintoneAPI.RecordData;
+  row?: SubtableRow;
+  targetFieldCode: string;
+  calculation: DateCalculation;
+}): { valid: true } | { valid: false; errorMessage: string } => {
+  const { record, row, targetFieldCode, calculation } = params;
+
+  const targetValidation = validateTargetField({ record, row, targetFieldCode });
+  if (!targetValidation.valid) {
+    return targetValidation;
+  }
+
+  if (calculation.basisType === 'field') {
+    const basisField = getFieldInContext({
+      record,
+      row,
+      fieldCode: calculation.basisFieldCode,
+    });
+    if (!basisField) {
+      return {
+        valid: false,
+        errorMessage: `${calculation.basisFieldCode}: ${t('desktop.validation.error.basisFieldCode')}`,
+      };
+    }
+    if (typeof basisField.value !== 'string') {
+      return {
+        valid: false,
+        errorMessage: `${calculation.basisFieldCode}: ${t('desktop.validation.error.basisFieldCode.invalid')}`,
+      };
+    }
   }
   return { valid: true };
 };
@@ -138,11 +231,11 @@ export const getAdjustedDate = (params: {
   basisDate: DateTime;
   record: kintoneAPI.RecordData;
   row?: SubtableRow;
-  condition: PluginCondition;
+  adjustments: Adjustment[];
 }): DateTime => {
-  const { basisDate, record, row, condition } = params;
+  const { basisDate, record, row, adjustments } = params;
   let adjusted = basisDate;
-  for (const adjustment of condition.adjustments) {
+  for (const adjustment of adjustments) {
     const { target, type, basisType, basisFieldCode, staticValue } = adjustment;
 
     let basisValue: number | string = staticValue;
@@ -203,59 +296,89 @@ export const computeAdjustedFieldValue = (params: {
   record: kintoneAPI.RecordData;
   row?: SubtableRow;
   condition: PluginCondition;
+  targetSubtableCode?: string;
   now?: DateTime;
 }): ComputeFieldValueResult => {
-  const { record, row, condition, now } = params;
+  const { record, row, condition, targetSubtableCode = condition.targetSubtableCode, now } = params;
 
-  const validationResult = validateRecord({ record, row, condition });
-  if (!validationResult.valid) {
-    return { ok: false, reason: validationResult.errorMessage };
+  const targetValidation = validateTargetField({
+    record,
+    row,
+    targetFieldCode: condition.targetFieldCode,
+  });
+  if (!targetValidation.valid) {
+    return { ok: false, kind: 'error', reason: targetValidation.errorMessage };
   }
 
-  const targetField = row
-    ? row.value[condition.targetFieldCode]
-    : record[condition.targetFieldCode];
-  if (!targetField) {
+  const matchedCalculation = resolveMatchingCalculation({
+    condition,
+    record,
+    row,
+    targetSubtableCode,
+  });
+  if (!matchedCalculation) {
+    if (condition.unmatchedBehavior === 'clear') {
+      return { ok: true, value: '' };
+    }
     return {
       ok: false,
-      reason: `${condition.targetFieldCode}: ${t('desktop.validation.error.targetFieldCode')}`,
+      kind: 'unmatched',
+      reason: t('desktop.validation.error.noMatchingCalculation'),
     };
   }
+
+  const validationResult = validateRecord({
+    record,
+    row,
+    targetFieldCode: condition.targetFieldCode,
+    calculation: matchedCalculation,
+  });
+  if (!validationResult.valid) {
+    return { ok: false, kind: 'error', reason: validationResult.errorMessage };
+  }
+
   const basisField = getFieldInContext({
     record,
     row,
-    fieldCode: condition.basisFieldCode,
+    fieldCode: matchedCalculation.basisFieldCode,
   });
 
   const basisDate =
-    condition.basisType === 'currentDate'
+    matchedCalculation.basisType === 'currentDate'
       ? (now ?? DateTime.local())
       : DateTime.fromISO(typeof basisField?.value === 'string' ? basisField.value : '');
 
   if (!basisDate.isValid) {
     return {
       ok: false,
+      kind: 'error',
       reason: `${t('desktop.validation.error.basisFieldCode.invalid')} (${basisDate.invalidReason ?? ''})`,
     };
   }
 
   let adjustedDate: DateTime;
   try {
-    adjustedDate = getAdjustedDate({ basisDate, record, row, condition });
+    adjustedDate = getAdjustedDate({
+      basisDate,
+      record,
+      row,
+      adjustments: matchedCalculation.adjustments,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, reason: message };
+    return { ok: false, kind: 'error', reason: message };
   }
 
   if (!adjustedDate.isValid) {
     return {
       ok: false,
+      kind: 'error',
       reason: adjustedDate.invalidReason ?? 'Invalid adjusted date',
     };
   }
 
   const value =
-    targetField.type === 'DATE'
+    targetValidation.targetField.type === 'DATE'
       ? adjustedDate.toFormat('yyyy-MM-dd')
       : (adjustedDate.toISO() ?? '');
 
@@ -290,12 +413,27 @@ export const buildRegisteredEvents = (condition: PluginCondition): string[] => {
   }
 
   const monitoredFieldCodes = new Set<string>();
-  if (condition.basisType === 'field' && condition.basisFieldCode) {
-    monitoredFieldCodes.add(condition.basisFieldCode);
-  }
-  for (const adjustment of condition.adjustments) {
-    if (adjustment.basisType === 'field' && adjustment.basisFieldCode) {
-      monitoredFieldCodes.add(adjustment.basisFieldCode);
+  const monitoredSubtableOnlyCodes = new Set<string>();
+
+  for (const calculation of condition.calculations) {
+    if (calculation.basisType === 'field' && calculation.basisFieldCode) {
+      monitoredFieldCodes.add(calculation.basisFieldCode);
+    }
+    for (const adjustment of calculation.adjustments) {
+      if (adjustment.basisType === 'field' && adjustment.basisFieldCode) {
+        monitoredFieldCodes.add(adjustment.basisFieldCode);
+      }
+    }
+    for (const matchCondition of calculation.matchConditions) {
+      if (matchCondition.conditionType === 'always' || !matchCondition.fieldCode) {
+        continue;
+      }
+      if (matchCondition.subtableCode) {
+        monitoredSubtableOnlyCodes.add(matchCondition.subtableCode);
+        monitoredSubtableOnlyCodes.add(matchCondition.fieldCode);
+      } else {
+        monitoredFieldCodes.add(matchCondition.fieldCode);
+      }
     }
   }
 
@@ -304,6 +442,10 @@ export const buildRegisteredEvents = (condition: PluginCondition): string[] => {
     if (!isSubtableTarget) {
       events.push(`app.record.index.edit.change.${fieldCode}`);
     }
+  }
+
+  for (const code of monitoredSubtableOnlyCodes) {
+    events.push(`app.record.create.change.${code}`, `app.record.edit.change.${code}`);
   }
 
   return Array.from(new Set(events));
@@ -340,7 +482,8 @@ const resolveTargetSubtableRows = (params: {
     ) {
       return [changedRow];
     }
-    return [];
+    // 別サブテーブルのフィールド変更に連動して発火した場合は、対象サブテーブルの全行を再評価する
+    return subtable.value;
   }
 
   return subtable.value;
@@ -374,7 +517,11 @@ export const applyConditionToEvent = (params: {
 
     const result = computeAdjustedFieldValue({ record, condition, now });
     if (!result.ok) {
-      console.warn(result.reason);
+      if (result.kind === 'error') {
+        console.warn(result.reason);
+      } else if (process.env.NODE_ENV === 'development') {
+        console.log('unmatched', result.reason);
+      }
       return;
     }
 
@@ -404,9 +551,19 @@ export const applyConditionToEvent = (params: {
       (targetField as { disabled?: boolean }).disabled = true;
     }
 
-    const result = computeAdjustedFieldValue({ record, row, condition, now });
+    const result = computeAdjustedFieldValue({
+      record,
+      row,
+      condition,
+      targetSubtableCode: location.subtableCode,
+      now,
+    });
     if (!result.ok) {
-      console.warn(result.reason);
+      if (result.kind === 'error') {
+        console.warn(result.reason);
+      } else if (process.env.NODE_ENV === 'development') {
+        console.log('unmatched', result.reason);
+      }
       continue;
     }
 
@@ -484,7 +641,13 @@ export const buildBulkUpdatePayload = (params: {
     const updatedRows: SubtableUpdateRow[] = [];
 
     for (const row of rows) {
-      const result = computeAdjustedFieldValue({ record, row, condition, now });
+      const result = computeAdjustedFieldValue({
+        record,
+        row,
+        condition,
+        targetSubtableCode: location.subtableCode,
+        now,
+      });
       if (result.ok) {
         updatedRowCount += 1;
         updatedRows.push({

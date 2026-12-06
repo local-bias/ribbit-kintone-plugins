@@ -47,7 +47,8 @@
     "zod": "catalog:",
     "tailwind-merge": "catalog:",
     "@repo/kintone-react": "workspace:*",
-    "@repo/plugin": "workspace:*"
+    "@repo/plugin": "workspace:*",
+    "@repo/utils": "workspace:*"
   },
   "devDependencies": {
     "@konomi-app/k2": "catalog:",

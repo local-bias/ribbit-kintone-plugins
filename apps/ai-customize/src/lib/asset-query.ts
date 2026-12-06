@@ -1,3 +1,4 @@
+import { escapeQueryValue } from '@repo/utils';
 import type { PluginCommonConfig } from '@/schema/plugin-config';
 import { MAX_ASSETS_PER_APP } from './constants';
 
@@ -14,9 +15,7 @@ export type TargetCoordinate = {
   appId: string;
 };
 
-/** クエリの文字列値に埋め込むため、`\`と`"`をエスケープします */
-export const escapeQueryValue = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+export { escapeQueryValue };
 
 const quote = (value: string): string => `"${escapeQueryValue(value)}"`;
 

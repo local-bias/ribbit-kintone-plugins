@@ -2,12 +2,81 @@ import { JotaiFieldSelect } from '@repo/jotai';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { fieldSubtableCodeMapAtom, targetFieldsAtom } from '@/config/states/kintone';
 import {
-  adjustmentsAtom,
-  basisFieldCodeAtom,
+  calculationsAtom,
   targetFieldCodeAtom,
   targetSubtableCodeAtom,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
+import type { DateCalculation } from '@/schema/plugin-config';
+
+const isOutOfScopeField = (
+  fieldCode: string,
+  subtableMap: Map<string, string>,
+  nextSubtableCode: string,
+  explicitSubtableCode?: string
+): boolean => {
+  if (!fieldCode) {
+    return false;
+  }
+  const fieldSubtableCode = subtableMap.get(fieldCode) ?? explicitSubtableCode ?? '';
+  return fieldSubtableCode !== '' && fieldSubtableCode !== nextSubtableCode;
+};
+
+/**
+ * 対象フィールドのスコープ変更に伴い、別サブテーブルに属する参照フィールドをクリア・除外します。
+ * （トップレベルフィールドおよび同一サブテーブル内のフィールドは維持します）
+ */
+export const sanitizeCalculationsForSubtableScope = (
+  calculations: DateCalculation[],
+  subtableMap: Map<string, string>,
+  nextSubtableCode: string
+): DateCalculation[] => {
+  let hasChanged = false;
+
+  const nextCalculations = calculations.map((calc) => {
+    let calcChanged = false;
+
+    let nextBasisFieldCode = calc.basisFieldCode;
+    if (isOutOfScopeField(calc.basisFieldCode, subtableMap, nextSubtableCode)) {
+      nextBasisFieldCode = '';
+      calcChanged = true;
+    }
+
+    const nextAdjustments = calc.adjustments.map((adj) => {
+      if (isOutOfScopeField(adj.basisFieldCode, subtableMap, nextSubtableCode)) {
+        calcChanged = true;
+        return { ...adj, basisFieldCode: '' };
+      }
+      return adj;
+    });
+
+    const nextMatchConditions = calc.matchConditions.filter((mc) => {
+      const outOfScope = isOutOfScopeField(
+        mc.fieldCode,
+        subtableMap,
+        nextSubtableCode,
+        mc.subtableCode
+      );
+      if (outOfScope) {
+        calcChanged = true;
+      }
+      return !outOfScope;
+    });
+
+    if (!calcChanged) {
+      return calc;
+    }
+    hasChanged = true;
+    return {
+      ...calc,
+      basisFieldCode: nextBasisFieldCode,
+      adjustments: nextAdjustments,
+      matchConditions: nextMatchConditions,
+    };
+  });
+
+  return hasChanged ? nextCalculations : calculations;
+};
 
 const handleTargetFieldCodeChangeAtom = atom(null, async (get, set, value: string) => {
   const subtableMap = await get(fieldSubtableCodeMapAtom);
@@ -16,38 +85,14 @@ const handleTargetFieldCodeChangeAtom = atom(null, async (get, set, value: strin
   set(targetFieldCodeAtom, value);
   set(targetSubtableCodeAtom, nextSubtableCode);
 
-  // 別のサブテーブルに属する基準フィールド・調整値フィールドはスコープ外になるためクリアする
-  // （トップレベルフィールドおよび同じサブテーブル内のフィールドは維持する）
-  const currentBasisFieldCode = get(basisFieldCodeAtom);
-  if (currentBasisFieldCode) {
-    const basisSubtableCode = subtableMap.get(currentBasisFieldCode) ?? '';
-    if (basisSubtableCode !== '' && basisSubtableCode !== nextSubtableCode) {
-      set(basisFieldCodeAtom, '');
-    }
-  }
-
-  const currentAdjustments = get(adjustmentsAtom);
-  const hasOutOfScopeAdjustmentField = currentAdjustments.some((adj) => {
-    if (!adj.basisFieldCode) {
-      return false;
-    }
-    const adjSubtableCode = subtableMap.get(adj.basisFieldCode) ?? '';
-    return adjSubtableCode !== '' && adjSubtableCode !== nextSubtableCode;
-  });
-  if (hasOutOfScopeAdjustmentField) {
-    set(
-      adjustmentsAtom,
-      currentAdjustments.map((adj) => {
-        if (!adj.basisFieldCode) {
-          return adj;
-        }
-        const adjSubtableCode = subtableMap.get(adj.basisFieldCode) ?? '';
-        if (adjSubtableCode !== '' && adjSubtableCode !== nextSubtableCode) {
-          return { ...adj, basisFieldCode: '' };
-        }
-        return adj;
-      })
-    );
+  const currentCalculations = get(calculationsAtom);
+  const nextCalculations = sanitizeCalculationsForSubtableScope(
+    currentCalculations,
+    subtableMap,
+    nextSubtableCode
+  );
+  if (nextCalculations !== currentCalculations) {
+    set(calculationsAtom, nextCalculations);
   }
 });
 

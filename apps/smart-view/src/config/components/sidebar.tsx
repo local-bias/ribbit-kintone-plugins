@@ -1,8 +1,7 @@
 import { Skeleton } from '@mui/material';
-import { BundledSidebar } from '@repo/kintone-react';
-import { toast } from '@repo/ui/web-components';
-import { useAtom, useAtomValue } from 'jotai';
-import { type FC, Suspense } from 'react';
+import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { useAtomValue } from 'jotai';
+import { type FC, Suspense, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getNewCondition, validatePluginCondition } from '@/lib/plugin';
@@ -32,52 +31,21 @@ const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, i
 };
 
 const Sidebar: FC = () => {
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
-  const label = (params: { condition: PluginCondition; index: number }) => <Label {...params} />;
-
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? conditions[0]?.id ?? '');
-  };
-
-  const onConditionDelete = () => {
-    toast.success(t('config.app.sidebar.toast.delete'));
-  };
+  const label = useCallback(
+    (params: { condition: PluginCondition; index: number }) => <Label {...params} />,
+    []
+  );
 
   return (
-    <BundledSidebar
+    <ToastConfigSidebar
+      t={t}
       appendButtonLabel={t('config.app.sidebar.append-button.label')}
-      conditions={conditions}
-      setConditions={setConditions}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={validatePluginCondition}
+      commonTab={false}
       labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
-      onConditionDelete={onConditionDelete}
-      context={{
-        onCopy: () => {
-          console.log('copied');
-          toast.success(t('config.app.sidebar.toast.copy'));
-        },
-        onPaste: () => {
-          toast.success(t('config.app.sidebar.toast.paste'));
-          return null;
-        },
-        onPasteFailure: () => {
-          toast.error(t('config.app.sidebar.toast.paste.failure'));
-        },
-        onPasteValidation: (condition) => {
-          try {
-            validatePluginCondition(condition);
-          } catch (error) {
-            return false;
-          }
-          return true;
-        },
-        onPasteValidationError: () => {
-          toast.error(t('config.app.sidebar.toast.paste.error.validation'));
-        },
-      }}
     />
   );
 };

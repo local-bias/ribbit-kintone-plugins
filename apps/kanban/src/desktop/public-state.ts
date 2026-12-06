@@ -1,18 +1,18 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
-import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import type { PluginCondition } from '@/schema/plugin-config';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom<PluginConfig>(initialConfig);
-
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
-export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);
-export const validPluginConditionsAtom = atom((get) =>
-  get(pluginConditionsAtom).filter(isUsagePluginConditionMet)
-);
+export const {
+  pluginConfigAtom,
+  configErrorAtom,
+  pluginConditionsAtom,
+  validPluginConditionsAtom,
+} = createDesktopPluginConfigAtoms({
+  restorePluginConfig,
+  isConditionMet: isUsagePluginConditionMet,
+});
 
 /** 現在表示対象の条件 */
 export const currentConditionAtom = atom<PluginCondition | null>(null);

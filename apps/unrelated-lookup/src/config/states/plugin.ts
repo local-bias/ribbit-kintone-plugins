@@ -1,78 +1,37 @@
+import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
 import { produce } from 'immer';
 import { atom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
 import { nanoid } from 'nanoid';
-import type { SetStateAction } from 'react';
-import { restorePluginConfig } from '@/lib/plugin';
-import type { PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import { PLUGIN_NAME } from '@/lib/constants';
+import { t } from '@/lib/i18n';
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 import { kintoneAppsAtom, kintoneSpacesAtom } from './kintone';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom<PluginConfig>(initialConfig);
-
-/**
- * プラグイン設定の読み込み時に発生したエラーを保持するatom
- * エラーがない場合はnull
- */
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
-export const pluginConditionsAtom = atom(
-  (get) => get(pluginConfigAtom).conditions,
-  (_, set, newValue: SetStateAction<PluginCondition[]>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.conditions = typeof newValue === 'function' ? newValue(draft.conditions) : newValue;
-      })
-    );
-  }
-);
-
-export const selectedConditionIdAtom = atomWithDefault<string>((get) => {
-  const config = get(pluginConfigAtom);
-  const [firstCondition] = config.conditions;
-  return firstCondition?.id ?? '';
+export const {
+  pluginConfigAtom,
+  configErrorAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom,
+  hasMultipleConditionsAtom,
+  conditionsLengthAtom,
+  selectedConditionIdAtom,
+  selectedConditionAtom,
+  getConditionPropertyAtom,
+  isConditionIdUnselectedAtom,
+} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: false,
+  saveWithReturnAction: true,
 });
-
-export const selectedConditionAtom = atom(
-  (get) => {
-    const conditions = get(pluginConditionsAtom);
-    const selectedConditionId = get(selectedConditionIdAtom);
-    return conditions.find((condition) => condition.id === selectedConditionId) ?? conditions[0]!;
-  },
-  (get, set, newValue: SetStateAction<PluginCondition>) => {
-    const selectedConditionId = get(selectedConditionIdAtom);
-    const conditions = get(pluginConditionsAtom);
-    const index = conditions.findIndex((condition) => condition.id === selectedConditionId);
-    if (index === -1) {
-      return;
-    }
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        const draftCondition = draft.conditions[index];
-        if (!draftCondition) {
-          return;
-        }
-        draft.conditions[index] =
-          typeof newValue === 'function' ? newValue(draftCondition) : newValue;
-      })
-    );
-  }
-);
-
-export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-  atom(
-    (get) => {
-      return get(selectedConditionAtom)[property];
-    },
-    (_, set, newValue: SetStateAction<PluginCondition[T]>) => {
-      set(selectedConditionAtom, (condition) =>
-        produce(condition, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
-      );
-    }
-  );
 
 export const dstFieldAtom = getConditionPropertyAtom('dstField');
 export const srcAppIdAtom = getConditionPropertyAtom('srcAppId');

@@ -3,7 +3,12 @@ import {
   getCybozuUserOrganizations,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
+import {
+  appFormFieldsAtom,
+  appFormLayoutState,
+  createDesktopPluginConfigAtoms,
+  currentAppIdAtom,
+} from '@repo/jotai';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isDev, LOGIN_USER } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -26,7 +31,11 @@ import {
 import { isFieldVisibleInCondition } from '@/lib/visibility';
 import type { PluginCondition, TargetScreen } from '@/schema/plugin-config';
 
-export const pluginConfigAtom = atom(restorePluginConfig());
+export const { pluginConfigAtom, pluginConditionsAtom, validPluginConditionsAtom } =
+  createDesktopPluginConfigAtoms({
+    restorePluginConfig,
+    isConditionMet: isUsagePluginConditionMet,
+  });
 
 /** 共通設定 */
 export const pluginCommonConfigAtom = atom((get) => get(pluginConfigAtom).common);
@@ -43,14 +52,6 @@ export const currentScreenAtom = atom<TargetScreen>('detail');
 
 /** 現在のレコード。取得できていない場合は`null` */
 export const currentRecordAtom = atom<kintoneAPI.RecordData | null>(null);
-
-/** 設定されている全てのタブ */
-export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);
-
-/** 設定として成立しているタブ */
-export const validPluginConditionsAtom = atom((get) =>
-  get(pluginConditionsAtom).filter(isUsagePluginConditionMet)
-);
 
 /** 表示対象となる、このアプリのフィールド一覧 */
 export const currentAppFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) =>

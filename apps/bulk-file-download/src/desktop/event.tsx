@@ -11,6 +11,7 @@ import {
 import { currentAppIdAtom, store } from '@repo/jotai';
 import { ComponentManager } from '@repo/kintone-react';
 import { toast } from '@repo/ui/web-components';
+import { downloadBlob } from '@repo/utils';
 import { format as formatDateFns } from 'date-fns';
 import JSZip from 'jszip';
 import config from '@/../plugin.config.mjs';
@@ -161,14 +162,7 @@ async function downloadFilesAsZip(
 
   const zipBlob = await zip.generateAsync({ type: 'blob' });
   const resolvedName = await resolveTemplateVariables(zipFileName || 'attachments');
-  const url = URL.createObjectURL(zipBlob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${resolvedName}.zip`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(zipBlob, `${resolvedName}.zip`);
 }
 
 function renderDownloadButton(params: {

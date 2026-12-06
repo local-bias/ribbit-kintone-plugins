@@ -1,8 +1,10 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { describe, expect, it } from 'vitest';
-import { getNewCondition } from '@/lib/plugin';
+import { sanitizeCalculationsForSubtableScope } from '@/config/components/model/form/form-target-field-code';
+import { getNewCalculation, getNewCondition } from '@/lib/plugin';
 import {
   buildFieldSubtableCodeMap,
+  getConditionCandidateFields,
   getScopedCandidateFields,
   getTargetCandidateFields,
   syncConditionsSubtableCode,
@@ -140,10 +142,46 @@ describe('config kintone field selectors', () => {
     ]);
   });
 
-  it('syncConditionsSubtableCode は最新フォーム定義に合わせて targetSubtableCode を同期する', () => {
+  it('getConditionCandidateFields は対象スコープに応じてトップレベルまたは同一サブテーブルを含める', () => {
+    expect(getConditionCandidateFields(sampleFields, '').map((f) => f.code)).toEqual([
+      'top_date',
+      'top_days',
+    ]);
+    expect(getConditionCandidateFields(sampleFields, 'table_a').map((f) => f.code)).toEqual([
+      'top_date',
+      'top_days',
+      'table_a',
+    ]);
+  });
+
+  it('syncConditionsSubtableCode は最新フォーム定義に合わせて targetSubtableCode と matchConditions.subtableCode を同期する', () => {
     const conditions = [
-      // トップレベルだった設定が table_a へ移動していたケース
-      { ...getNewCondition(), targetFieldCode: 'a_due', targetSubtableCode: '' },
+      // トップレベルだった設定が table_a へ移動していたケース + matchCondition も移動
+      {
+        ...getNewCondition(),
+        targetFieldCode: 'a_due',
+        targetSubtableCode: '',
+        calculations: [
+          {
+            ...getNewCalculation(),
+            matchConditions: [
+              { fieldCode: 'a_days', conditionType: 'equal' as const, conditionValue: '5' },
+              {
+                fieldCode: 'top_days',
+                subtableCode: 'table_a',
+                conditionType: 'equal' as const,
+                conditionValue: '10',
+              },
+              {
+                fieldCode: 'missing_cond_field',
+                subtableCode: 'old_table',
+                conditionType: 'equal' as const,
+                conditionValue: 'x',
+              },
+            ],
+          },
+        ],
+      },
       // サブテーブルだった設定がトップレベルへ移動していたケース
       { ...getNewCondition(), targetFieldCode: 'top_date', targetSubtableCode: 'table_a' },
       // table_a だった設定が table_b へ移動していたケース
@@ -163,8 +201,60 @@ describe('config kintone field selectors', () => {
       'table_b',
       'legacy_table',
     ]);
+    expect(synced[0]?.calculations[0]?.matchConditions.map((mc) => mc.subtableCode)).toEqual([
+      'table_a',
+      undefined,
+      'old_table',
+    ]);
 
     // 変更が不要な場合は同一参照を返す
     expect(syncConditionsSubtableCode(synced, sampleFields)).toBe(synced);
+  });
+
+  it('sanitizeCalculationsForSubtableScope はスコープ外の適用条件を always に置換せず除外し、基準・調整フィールドをクリアする', () => {
+    const subtableMap = buildFieldSubtableCodeMap(sampleFields);
+    const calc = {
+      ...getNewCalculation(),
+      basisType: 'field' as const,
+      basisFieldCode: 'a_start',
+      adjustments: [
+        {
+          target: 'day' as const,
+          type: 'add' as const,
+          basisType: 'field' as const,
+          basisFieldCode: 'a_days',
+          staticValue: 0,
+        },
+        {
+          target: 'day' as const,
+          type: 'add' as const,
+          basisType: 'field' as const,
+          basisFieldCode: 'top_days',
+          staticValue: 0,
+        },
+      ],
+      matchConditionLogic: 'or' as const,
+      matchConditions: [
+        { fieldCode: 'top_days', conditionType: 'equal' as const, conditionValue: '10' },
+        {
+          fieldCode: 'a_days',
+          subtableCode: 'table_a',
+          conditionType: 'selectIncludes' as const,
+          conditionValue: '5',
+        },
+      ],
+    };
+
+    // トップレベルへ変更した場合: table_a のフィールドのみクリア・除外し、トップレベル条件は維持する
+    const sanitizedForTop = sanitizeCalculationsForSubtableScope([calc], subtableMap, '');
+    expect(sanitizedForTop[0]?.basisFieldCode).toBe('');
+    expect(sanitizedForTop[0]?.adjustments.map((a) => a.basisFieldCode)).toEqual(['', 'top_days']);
+    expect(sanitizedForTop[0]?.matchConditions).toEqual([
+      { fieldCode: 'top_days', conditionType: 'equal', conditionValue: '10' },
+    ]);
+
+    // 同一サブテーブル（table_a）のままの場合は変更なし（同一参照）
+    const original = [calc];
+    expect(sanitizeCalculationsForSubtableScope(original, subtableMap, 'table_a')).toBe(original);
   });
 });

@@ -31,10 +31,5 @@ export const {
 
 export const commonSettingsShownAtom = atom((get) => get(selectedConditionIdAtom) === null);
 
-export const isConditionDeleteButtonShownAtom = atom((get) => {
-  const conditions = get(pluginConditionsAtom);
-  return conditions.length > 1;
-});
-
 export const dropzoneDescriptionAtom = getConditionPropertyAtom('dropzoneDescription');
 export const disableVanillaFileFieldAtom = getConditionPropertyAtom('disableVanillaFileField');

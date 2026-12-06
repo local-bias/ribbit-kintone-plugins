@@ -21,7 +21,7 @@ export const {
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
 } = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => restorePluginConfig().config,
+  restorePluginConfig,
   createConfig,
   migrateConfig,
   t,

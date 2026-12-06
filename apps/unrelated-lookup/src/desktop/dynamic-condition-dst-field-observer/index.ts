@@ -1,4 +1,4 @@
-import { pluginConditionsAtom } from '@/config/states/plugin';
+import { pluginConditionsAtom } from '@/desktop/states';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
 import { store } from '@/lib/store';

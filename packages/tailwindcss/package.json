@@ -10,6 +10,14 @@
     "check-types": "tsc --noEmit",
     "test": "vitest run"
   },
+  "peerDependencies": {
+    "@tailwindcss/postcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tailwindcss/postcss": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",

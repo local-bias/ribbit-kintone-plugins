@@ -10,8 +10,6 @@ import {
 } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
-const { config: initialConfig } = restorePluginConfig();
-
 export const {
   pluginConfigAtom,
   handlePluginConfigResetAtom,
@@ -27,7 +25,7 @@ export const {
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
 } = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => initialConfig,
+  restorePluginConfig,
   createConfig,
   migrateConfig,
   t,

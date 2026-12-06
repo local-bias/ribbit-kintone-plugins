@@ -1,12 +1,13 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
 import { Button } from '@mui/material';
+import { handleLoadingEndAtom, handleLoadingStartAtom, loadingAtom } from '@repo/jotai';
 import { toast } from '@repo/ui/web-components';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
 import invariant from 'tiny-invariant';
 import { allAppViewsAtom } from '@/config/states/kintone';
-import { loadingAtom, loadingCountAtom, viewIdAtom } from '@/config/states/plugin';
+import { viewIdAtom } from '@/config/states/plugin';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { VIEW_ROOT_ID } from '@/lib/statics';
@@ -17,7 +18,7 @@ const ViewCreateButton: FC = () => {
   const onClick = useAtomCallback(
     useCallback(async (get, set) => {
       try {
-        set(loadingCountAtom, (c) => c + 1);
+        set(handleLoadingStartAtom);
         const allViews = await get(allAppViewsAtom);
 
         const views = Object.entries(allViews);
@@ -58,7 +59,7 @@ const ViewCreateButton: FC = () => {
         isDev && console.error(error);
         toast.error(t('config.app.toast.createViewFailed'));
       } finally {
-        set(loadingCountAtom, (c) => c - 1);
+        set(handleLoadingEndAtom);
       }
     }, [])
   );

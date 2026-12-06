@@ -110,6 +110,29 @@ export const basisFieldsState = eagerAtom((get) => {
   return getScopedCandidateFields(fields, targetSubtableCode, isAdjustmentBasisField);
 });
 
+/**
+ * 計算の適用条件（FieldConditionInput）で選択できるフィールド一覧を構築します。
+ * `FieldConditionInput` は `SUBTABLE` 型を内部でグループ展開するため、
+ * サブテーブル対象時はトップレベル + 同一サブテーブル（SUBTABLEごと）を返します。
+ */
+export const getConditionCandidateFields = (
+  fields: kintoneAPI.FieldProperty[],
+  targetSubtableCode: string
+): kintoneAPI.FieldProperty[] => {
+  return fields.filter((field) => {
+    if (field.type === 'SUBTABLE') {
+      return Boolean(targetSubtableCode) && field.code === targetSubtableCode;
+    }
+    return true;
+  });
+};
+
+export const conditionCandidateFieldsAtom = eagerAtom((get) => {
+  const fields = get(currentAppFormFieldsAtom);
+  const targetSubtableCode = get(selectedTargetSubtableCodeAtom);
+  return getConditionCandidateFields(fields, targetSubtableCode);
+});
+
 export const flatFieldsState = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
   return fields.flatMap((field) => {

@@ -1,7 +1,9 @@
+import { commonUi, useTranslations as createTranslations } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
   ja: {
+    ...commonUi.ja,
     'error.config.root':
       'プラグインのHTMLに、ルート要素が存在しません。プラグイン設定をレンダリングするためには、id="settings"の要素が必要です。',
 
@@ -113,6 +115,7 @@ export const ui = {
     'desktop.bulkRegenerate.dialog.actions.close': '閉じる',
   },
   en: {
+    ...commonUi.en,
     'error.config.root':
       'Root element not found in plugin HTML. An element with id="settings" is required to render plugin settings.',
 
@@ -224,6 +227,7 @@ export const ui = {
     'desktop.bulkRegenerate.dialog.actions.close': 'Close',
   },
   es: {
+    ...commonUi.es,
     'error.config.root':
       'No se encontró el elemento raíz en el HTML del plugin. Se requiere un elemento con id="settings" para renderizar la configuración del plugin.',
 
@@ -345,6 +349,7 @@ export const ui = {
     'desktop.bulkRegenerate.dialog.actions.close': 'Cerrar',
   },
   zh: {
+    ...commonUi.zh,
     'error.config.root': '插件HTML中未找到根元素。渲染插件设置需要id="settings"元素。',
 
     'config.condition.fieldCode.title': '目标字段',
@@ -464,10 +469,12 @@ const isSupportedLang = (lang: string): lang is Language => lang in ui;
  */
 export function useTranslations(lang: string = defaultLang) {
   const validLang = isSupportedLang(lang) ? lang : defaultLang;
-
-  return function t(key: keyof (typeof ui)[typeof defaultLang]): string {
-    return ui[validLang][key] ?? ui[defaultLang][key];
-  };
+  return createTranslations({
+    ui,
+    lang: validLang,
+    defaultLang,
+  });
 }
 
+// biome-ignore lint/correctness/useHookAtTopLevel: useTranslations は React Hook ではなく翻訳関数ファクトリ
 export const t = useTranslations(LANGUAGE);

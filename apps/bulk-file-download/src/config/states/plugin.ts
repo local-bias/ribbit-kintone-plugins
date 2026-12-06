@@ -19,7 +19,7 @@ export const {
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
 } = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => restorePluginConfig().config,
+  restorePluginConfig,
   createConfig,
   migrateConfig,
   t,

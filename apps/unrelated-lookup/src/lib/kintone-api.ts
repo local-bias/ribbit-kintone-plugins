@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { escapeQueryValue } from '@repo/utils';
 
 export const FIELD_TYPES_META = [
   '__ID__',
@@ -251,16 +252,7 @@ export const someFieldValue = (field: kintoneAPI.RecordData[string], searchValue
   }
 };
 
-/**
- * クエリーの文字列リテラルに値を埋め込む際のエスケープを行います。
- *
- * kintoneのクエリーでは、値に含まれる`\`と`"`をエスケープする必要があります。
- * `\`のエスケープによって`"`のエスケープが二重に処理されないよう、`\`を先に置換します。
- * @see https://cybozu.dev/ja/kintone/docs/overview/query/
- */
-export const getEscapedQueryValue = (value: string): string => {
-  return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
-};
+export const getEscapedQueryValue = escapeQueryValue;
 
 /** 値をエスケープしたうえで、クエリーの文字列リテラルに変換します */
 const getQueryLiteral = (value: string): string => `"${getEscapedQueryValue(value)}"`;

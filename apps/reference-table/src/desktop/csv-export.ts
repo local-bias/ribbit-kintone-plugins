@@ -1,3 +1,4 @@
+import { downloadBlob } from '@repo/utils';
 import { type FlatTableRow, getFlatTableRowDisplayValue, type TableFieldColumn } from './table';
 
 const CSV_LINE_BREAK = '\r\n';
@@ -48,15 +49,7 @@ export const buildCsvFilename = (params: { baseName: string; now?: Date }): stri
 
 const downloadTextFile = (params: { content: string; filename: string; mimeType: string }) => {
   const blob = new Blob([params.content], { type: params.mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = params.filename;
-  link.style.display = 'none';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, params.filename);
 };
 
 /**

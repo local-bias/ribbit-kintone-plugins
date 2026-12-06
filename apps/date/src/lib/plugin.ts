@@ -4,6 +4,8 @@ import { nanoid } from 'nanoid';
 import {
   type Adjustment,
   type AnyPluginConfig,
+  type DateCalculation,
+  type FieldConditionValue,
   LatestPluginConditionSchema,
   type PluginCondition,
   type PluginConfig,
@@ -15,7 +17,7 @@ export const BASIS_TYPES = [
   { label: 'フィールドの値', value: 'field' },
 ] as const satisfies {
   label: string;
-  value: PluginCondition['basisType'];
+  value: DateCalculation['basisType'];
 }[];
 
 export const ADJUSTMENT_TARGETS = [
@@ -52,6 +54,11 @@ export const isPluginConditionMet = (condition: unknown): boolean => {
   return LatestPluginConditionSchema.safeParse(condition).success;
 };
 
+export const getNewMatchCondition = (): FieldConditionValue => ({
+  fieldCode: '',
+  conditionType: 'always',
+});
+
 export const getNewAdjustment = (): Adjustment => ({
   target: 'year',
   type: 'add',
@@ -60,13 +67,23 @@ export const getNewAdjustment = (): Adjustment => ({
   staticValue: 0,
 });
 
+export const getNewCalculation = (): DateCalculation => ({
+  id: nanoid(),
+  label: '',
+  matchConditions: [],
+  matchConditionLogic: 'and',
+  basisType: 'currentDate',
+  basisFieldCode: '',
+  adjustments: [getNewAdjustment()],
+});
+
 export const getNewCondition = (): PluginCondition => ({
   id: nanoid(),
   targetFieldCode: '',
   targetSubtableCode: '',
   isTargetFieldDisabled: false,
-  basisType: 'currentDate',
-  basisFieldCode: '',
+  calculations: [getNewCalculation()],
+  unmatchedBehavior: 'keep',
   isBulkUpdateButtonVisible: false,
   isBulkUpdateButtonVisibleForSpecificEntities: false,
   visibleFor: [
@@ -75,14 +92,13 @@ export const getNewCondition = (): PluginCondition => ({
       code: '',
     },
   ],
-  adjustments: [getNewAdjustment()],
 });
 
 /**
  * プラグインの設定情報のひな形を返却します
  */
 export const createConfig = (): PluginConfig => ({
-  version: 4,
+  version: 5,
   common: {},
   conditions: [getNewCondition()],
 });
@@ -135,10 +151,33 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
         })),
       });
     }
-    case 4:
+    case 4: {
+      return migrateConfig({
+        version: 5,
+        common: anyConfig.common ?? {},
+        conditions: anyConfig.conditions.map(
+          ({ basisType, basisFieldCode, adjustments, ...rest }) => ({
+            ...rest,
+            calculations: [
+              {
+                id: nanoid(),
+                label: '',
+                matchConditions: [],
+                matchConditionLogic: 'and',
+                basisType,
+                basisFieldCode,
+                adjustments,
+              },
+            ],
+            unmatchedBehavior: 'keep',
+          })
+        ),
+      });
+    }
+    case 5:
     default:
       // もし新しいバージョンを追加したらここに追加する
-      // return migrateConfig({ version: 5, ...anyConfig });
+      // return migrateConfig({ version: 6, ...anyConfig });
       return anyConfig;
   }
 };

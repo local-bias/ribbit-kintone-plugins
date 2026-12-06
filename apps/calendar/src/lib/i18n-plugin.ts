@@ -1,6 +1,6 @@
+import { commonUi, useTranslations } from '@repo/utils';
 import { mergeDeep } from 'remeda';
 import { LANGUAGE } from './global';
-import { commonUi, useTranslations } from './i18n';
 
 const ui = mergeDeep(commonUi, {
   ja: {

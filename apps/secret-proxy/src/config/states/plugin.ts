@@ -29,9 +29,8 @@ import type {
   ProxyHttpMethod,
 } from '@/schema/plugin-config';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
+const restored = restorePluginConfig();
 
-export const configErrorAtom = atom<Error | null>(configError ?? null);
 export const saveErrorAtom = atom<string | null>(null);
 
 /**
@@ -39,7 +38,7 @@ export const saveErrorAtom = atom<string | null>(null);
  * URL・メソッド変更やルール削除・無効化・リセット後の旧シークレットクリーンアップに使用する。
  */
 export const persistedProxyTargetsAtom = atom<PersistedProxyTarget[]>(
-  extractPersistedTargets(initialConfig.conditions)
+  extractPersistedTargets(restored.config.conditions)
 );
 
 /**
@@ -47,13 +46,13 @@ export const persistedProxyTargetsAtom = atom<PersistedProxyTarget[]>(
  * 初期値には保存済みキー名のみ保持し、秘匿値そのものは保持しない。
  */
 export const secretDraftsAtom = atom<Record<string, ConditionSecretDraft>>(
-  buildInitialSecretDrafts(initialConfig.conditions)
+  buildInitialSecretDrafts(restored.config.conditions)
 );
 
 const saveNotifier = createToastConfigNotifier({ t, saveWithReturnAction: true });
 
 const storeBundle = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => initialConfig,
+  restorePluginConfig: () => restored,
   createConfig,
   migrateConfig,
   t,
@@ -64,6 +63,7 @@ const storeBundle = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>(
 
 export const {
   pluginConfigAtom,
+  configErrorAtom,
   exportPluginConfigAtom,
   pluginConditionsAtom,
   hasMultipleConditionsAtom,

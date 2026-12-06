@@ -1,15 +1,16 @@
 import { getApp, getAppId, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
 import { restorePluginConfig } from '@/lib/plugin';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom(initialConfig);
-export const pluginConfigErrorAtom = atom(configError ?? null);
+export const {
+  pluginConfigAtom,
+  configErrorAtom: pluginConfigErrorAtom,
+  pluginConditionsAtom,
+} = createDesktopPluginConfigAtoms({ restorePluginConfig });
 
 export const pluginCommonConfigAtom = atom((get) => get(pluginConfigAtom).common);
-export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);
 
 export const currentAppAtom = atom(getAppId());
 

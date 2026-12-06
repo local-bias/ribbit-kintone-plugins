@@ -1,8 +1,59 @@
 import { produce } from 'immer';
-import { atom, type PrimitiveAtom, type WritableAtom } from 'jotai';
+import { type Atom, atom, type PrimitiveAtom, type WritableAtom } from 'jotai';
 import { atomWithDefault, type RESET } from 'jotai/utils';
 import { focusAtom } from 'jotai-optics';
 import type { SetStateAction } from 'react';
+
+type DesktopRestoreResult<T> = {
+  config: T;
+  error?: Error;
+};
+
+function isDesktopRestoreResult<T extends { conditions: unknown[] }>(
+  value: T | DesktopRestoreResult<T>
+): value is DesktopRestoreResult<T> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'config' in value &&
+    !('conditions' in value && Array.isArray((value as { conditions?: unknown }).conditions))
+  );
+}
+
+/**
+ * デスクトップ画面で参照するプラグイン設定 atom 群を生成します。
+ * `restorePluginConfig` は設定本体を直接返す形式・`{ config, error }` 形式の双方に対応します。
+ */
+export function createDesktopPluginConfigAtoms<T extends { conditions: unknown[] }>(params: {
+  restorePluginConfig: () => T | DesktopRestoreResult<T>;
+  isConditionMet?: (condition: T['conditions'][number]) => boolean;
+  normalizeConfig?: (config: T) => T;
+}): {
+  pluginConfigAtom: PrimitiveAtom<T>;
+  configErrorAtom: PrimitiveAtom<Error | null>;
+  pluginConditionsAtom: Atom<T['conditions']>;
+  validPluginConditionsAtom: Atom<T['conditions'][number][]>;
+} {
+  const restored = params.restorePluginConfig();
+  const rawConfig = isDesktopRestoreResult(restored) ? restored.config : restored;
+  const configError = isDesktopRestoreResult(restored) ? (restored.error ?? null) : null;
+  const initialConfig = params.normalizeConfig ? params.normalizeConfig(rawConfig) : rawConfig;
+
+  const pluginConfigAtom = atom<T>(initialConfig);
+  const configErrorAtom = atom<Error | null>(configError);
+  const pluginConditionsAtom = atom<T['conditions']>((get) => get(pluginConfigAtom).conditions);
+  const validPluginConditionsAtom = atom<T['conditions'][number][]>((get) => {
+    const conditions = get(pluginConditionsAtom);
+    return params.isConditionMet ? conditions.filter(params.isConditionMet) : conditions;
+  });
+
+  return {
+    pluginConfigAtom,
+    configErrorAtom,
+    pluginConditionsAtom,
+    validPluginConditionsAtom,
+  };
+}
 
 // プラグインの基本設定インターフェース
 type PluginConfigBase = {
@@ -78,7 +129,7 @@ type CommonPluginConfigReturnType<T extends CommonPluginConfigBase> = {
  */
 export function usePluginAtoms<T extends CommonPluginConfigBase>(
   pluginConfigAtom: PrimitiveAtom<T>,
-  options: { enableCommonCondition: true }
+  options: { enableCommonCondition: true; initialSelection?: 'common' | 'first' }
 ): CommonPluginConfigReturnType<T> & PluginConfigReturnTypeBase<T>;
 
 /**
@@ -116,11 +167,13 @@ export function usePluginAtoms<
   pluginConfigAtom: PrimitiveAtom<T>,
   options?: {
     enableCommonCondition?: boolean;
+    initialSelection?: 'common' | 'first';
   }
 ): any {
   type Condition = T['conditions'][number];
 
-  const { enableCommonCondition = false } = options || {};
+  const { enableCommonCondition = false, initialSelection } = options || {};
+  const defaultToCommon = enableCommonCondition && initialSelection !== 'first';
 
   const pluginConditionsAtom: WritableAtom<Condition[], [SetStateAction<Condition[]>], void> =
     focusAtom(pluginConfigAtom, (s) => s.prop('conditions'));
@@ -131,7 +184,7 @@ export function usePluginAtoms<
   });
 
   const selectedConditionIdAtom = atomWithDefault<string | null>((get) =>
-    enableCommonCondition ? null : (get(pluginConditionsAtom)[0]?.id ?? null)
+    defaultToCommon ? null : (get(pluginConditionsAtom)[0]?.id ?? null)
   );
 
   const isConditionIdUnselectedAtom = atom((get) => get(selectedConditionIdAtom) === null);

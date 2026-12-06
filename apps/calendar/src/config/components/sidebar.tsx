@@ -1,7 +1,5 @@
-import { BundledSidebar } from '@repo/kintone-react';
-import { useAtom, useAtomValue } from 'jotai';
-import { RESET } from 'jotai/utils';
-import { useSnackbar } from 'notistack';
+import { ConfigSidebar } from '@repo/plugin/react';
+import { useAtomValue } from 'jotai';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { isProd } from '@/lib/global';
@@ -16,10 +14,17 @@ const SidebarLabel: FC<{ viewId: string }> = ({ viewId }) => {
   return <>{view?.name ?? t('config.sidebar.notSet')}</>;
 };
 
+const isPluginConditionMet = (condition: PluginCondition): boolean => {
+  try {
+    validateCondition(condition);
+    return true;
+  } catch (error) {
+    !isProd && console.error(error);
+    return false;
+  }
+};
+
 const Sidebar: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const label = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
 
@@ -35,48 +40,15 @@ const Sidebar: FC = () => {
     );
   }, []);
 
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? RESET);
-  };
-
-  const onConditionDelete = () => {
-    enqueueSnackbar(t('config.toast.settingDeleted'), { variant: 'success' });
-  };
-
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setConditions}
+    <ConfigSidebar
+      t={t}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={isPluginConditionMet}
+      commonTab={false}
       labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
-      onConditionDelete={onConditionDelete}
-      context={{
-        onCopy: () => {
-          console.log('copied');
-          enqueueSnackbar(t('config.toast.settingCopied'), { variant: 'success' });
-        },
-        onPaste: () => {
-          enqueueSnackbar(t('config.toast.settingPasted'), { variant: 'success' });
-          return null;
-        },
-        onPasteFailure: () => {
-          enqueueSnackbar(t('config.toast.settingInvalidFormat'), { variant: 'error' });
-        },
-        onPasteValidation: (condition) => {
-          try {
-            validateCondition(condition);
-          } catch (error) {
-            !isProd && console.error(error);
-            return false;
-          }
-          return true;
-        },
-        onPasteValidationError: () => {
-          enqueueSnackbar(t('config.toast.settingInvalidFormat'), { variant: 'error' });
-        },
-      }}
     />
   );
 };

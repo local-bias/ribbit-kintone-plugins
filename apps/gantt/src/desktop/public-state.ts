@@ -1,26 +1,21 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { ganttEdition } from '#edition';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
-import type { GanttScale, PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import type { GanttScale, PluginCondition } from '@/schema/plugin-config';
 import type { CategoryPathEntry } from './hooks/use-gantt-layout';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom<PluginConfig>(
-  ganttEdition.normalizePluginConfig(initialConfig)
-);
-
-/**
- * プラグイン設定の読み込み時に発生したエラーを保持するatom
- * エラーがない場合はnull
- */
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
-export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);
-export const validPluginConditionsAtom = atom((get) =>
-  get(pluginConditionsAtom).filter(isUsagePluginConditionMet)
-);
+export const {
+  pluginConfigAtom,
+  configErrorAtom,
+  pluginConditionsAtom,
+  validPluginConditionsAtom,
+} = createDesktopPluginConfigAtoms({
+  restorePluginConfig,
+  normalizeConfig: (config) => ganttEdition.normalizePluginConfig(config),
+  isConditionMet: isUsagePluginConditionMet,
+});
 
 /** 現在表示対象の条件 */
 export const currentConditionAtom = atom<PluginCondition | null>(null);

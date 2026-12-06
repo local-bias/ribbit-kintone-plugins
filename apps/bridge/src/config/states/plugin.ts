@@ -1,36 +1,39 @@
+import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
 import { atom, type PrimitiveAtom, type WritableAtom } from 'jotai';
 import type { SetStateAction } from 'react';
-import { restorePluginConfig } from '@/lib/plugin';
-import { usePluginAtoms } from '@/lib/w-plugin';
-import type { PluginConfig } from '@/schema/plugin-config';
-
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigAtom = atom<PluginConfig>(initialConfig);
-
-/**
- * プラグイン設定の読み込み時に発生したエラーを保持するatom
- * エラーがない場合はnull
- */
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
-export const loadingState = atom<boolean>(false);
-
-export const selectedConditionIdState = atom<string | null>(null);
+import { t } from '@/lib/i18n';
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import { PLUGIN_NAME } from '@/lib/static';
+import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 
 export const {
+  pluginConfigAtom,
+  configErrorAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
   pluginConditionsAtom,
-  selectedConditionAtom,
   hasMultipleConditionsAtom,
+  conditionsLengthAtom,
   selectedConditionIdAtom,
-  commonConfigAtom,
+  selectedConditionAtom,
   getConditionPropertyAtom,
+  commonConfigAtom,
   isConditionIdUnselectedAtom,
-} = usePluginAtoms(pluginConfigAtom, {
+  getCommonPropertyAtom,
+} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
   enableCommonCondition: true,
+  saveWithReturnAction: true,
 });
 
-const commonPropertyStateCache = new Map<string, any>();
+const commonPropertyStateCache = new Map<string, unknown>();
 
 type CommonPropertyAtom<K extends keyof PluginConfig['common']> = WritableAtom<
   PluginConfig['common'][K],
@@ -41,8 +44,9 @@ type CommonPropertyAtom<K extends keyof PluginConfig['common']> = WritableAtom<
 const commonPropertyState = <K extends keyof PluginConfig['common']>(
   key: K
 ): CommonPropertyAtom<K> => {
-  if (commonPropertyStateCache.has(key)) {
-    return commonPropertyStateCache.get(key)!;
+  const cached = commonPropertyStateCache.get(key);
+  if (cached) {
+    return cached as CommonPropertyAtom<K>;
   }
   const a = atom(
     (get) => get(pluginConfigAtom).common[key],
@@ -63,7 +67,7 @@ const commonPropertyState = <K extends keyof PluginConfig['common']>(
       }));
     }
   );
-  commonPropertyStateCache.set(key, a as any);
+  commonPropertyStateCache.set(key, a);
   return a as CommonPropertyAtom<K>;
 };
 

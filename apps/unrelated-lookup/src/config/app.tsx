@@ -1,3 +1,4 @@
+import { store } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
@@ -12,7 +13,6 @@ import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { MUIThemeProvider } from '@/lib/components/theme-provider';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/constants';
-import { store } from '@/lib/store';
 import { ConfigErrorAlert } from './components/config-error-alert';
 import Footer from './components/model/footer';
 import Form from './components/model/form';

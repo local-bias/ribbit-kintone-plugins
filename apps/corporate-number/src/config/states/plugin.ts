@@ -7,9 +7,7 @@ import { normalizeCustomBaseUrl } from '@/lib/nta';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const configErrorAtom = atom<Error | null>(configError ?? null);
+const restored = restorePluginConfig();
 
 /**
  * カスタムプロキシ認証ヘッダー値（平文の PluginConfig には含めず setProxyConfig へ秘匿保存する）。
@@ -39,7 +37,7 @@ function extractSavedProxyUrls(common: PluginConfig['common']): string[] {
 /**
  * kintone に保存済みのカスタムプロキシ URL 一覧（旧 URL のクリーンアップ判定に使用）。
  */
-export const persistedProxyUrlsAtom = atom<string[]>(extractSavedProxyUrls(initialConfig.common));
+export const persistedProxyUrlsAtom = atom<string[]>(extractSavedProxyUrls(restored.config.common));
 
 /**
  * 既存の setProxyConfig に認証ヘッダーが保存されているかを確認するヘルパー。
@@ -56,6 +54,7 @@ export const hasSavedProxyAuthHeader = (urls: readonly string[]): boolean => {
 
 export const {
   pluginConfigAtom,
+  configErrorAtom,
   handlePluginConfigResetAtom,
   handlePluginConditionDeleteAtom,
   updatePluginConfig,
@@ -71,7 +70,7 @@ export const {
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
 } = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => initialConfig,
+  restorePluginConfig: () => restored,
   createConfig,
   migrateConfig,
   t,

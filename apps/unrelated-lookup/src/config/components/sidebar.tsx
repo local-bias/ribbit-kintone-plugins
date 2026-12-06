@@ -1,22 +1,28 @@
 import { Chip } from '@mui/material';
-import { BundledSidebar } from '@repo/kintone-react';
-import { toast } from '@repo/ui/web-components';
-import { useAtom } from 'jotai';
-import { RESET } from 'jotai/utils';
+import { ToastConfigSidebar } from '@repo/plugin/react/toast';
 import { Circle, X } from 'lucide-react';
-import { type FC, useCallback } from 'react';
+import { type FC, type ReactNode, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { isProd } from '@/lib/global';
+import { t } from '@/lib/i18n';
 import { getNewCondition, validateCondition } from '@/lib/plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
 
+const isPluginConditionMet = (condition: PluginCondition): boolean => {
+  try {
+    validateCondition(condition);
+    return true;
+  } catch (error) {
+    !isProd && console.error(error);
+    return false;
+  }
+};
+
 const Sidebar: FC = () => {
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const label = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
 
-    let label: string | React.ReactNode = '未設定';
+    let label: string | ReactNode = '未設定';
     if (
       condition.type === 'single' &&
       condition.srcAppId &&
@@ -72,48 +78,15 @@ const Sidebar: FC = () => {
     );
   }, []);
 
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? RESET);
-  };
-
-  const onConditionDelete = () => {
-    toast.success('設定情報を削除しました');
-  };
-
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setConditions}
+    <ToastConfigSidebar
+      t={t}
+      pluginConditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
+      isPluginConditionMet={isPluginConditionMet}
+      commonTab={false}
       labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
-      onConditionDelete={onConditionDelete}
-      context={{
-        onCopy: () => {
-          console.log('copied');
-          toast.success('設定情報をコピーしました');
-        },
-        onPaste: () => {
-          toast.success('設定情報を貼り付けました');
-          return null;
-        },
-        onPasteFailure: () => {
-          toast.error('設定情報の形式が正しくありません');
-        },
-        onPasteValidation: (condition) => {
-          try {
-            validateCondition(condition);
-          } catch (error) {
-            !isProd && console.error(error);
-            return false;
-          }
-          return true;
-        },
-        onPasteValidationError: () => {
-          toast.error('設定情報の形式が正しくありません');
-        },
-      }}
     />
   );
 };

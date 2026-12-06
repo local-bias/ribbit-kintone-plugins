@@ -1,17 +1,18 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
 import { Button } from '@mui/material';
+import { handleLoadingEndAtom, handleLoadingStartAtom, loadingAtom } from '@repo/jotai';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import type { FC } from 'react';
 import { allAppViewsAtom } from '@/config/states/kintone';
-import { loadingAtom, loadingCountAtom, viewIdState } from '@/config/states/plugin';
+import { viewIdState } from '@/config/states/plugin';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { VIEW_ROOT_ID } from '@/lib/static';
 
 const handleCreateNewViewAtom = atom(null, async (get, set) => {
   try {
-    set(loadingCountAtom, (c) => c + 1);
+    set(handleLoadingStartAtom);
     const allViews = get(allAppViewsAtom);
 
     const views = Object.entries(allViews);
@@ -58,7 +59,7 @@ const handleCreateNewViewAtom = atom(null, async (get, set) => {
     process.env.NODE_ENV === 'development' && console.error(error);
     enqueueSnackbar(t('config.toast.viewCreationFailed'), { variant: 'error' });
   } finally {
-    set(loadingCountAtom, (c) => c - 1);
+    set(handleLoadingEndAtom);
   }
 });
 

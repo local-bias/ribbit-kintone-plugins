@@ -5,15 +5,16 @@ import {
   getFormFields,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
+import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 
-export const pluginConfigAtom = atom(restorePluginConfig());
-export const pluginConditionsAtom = atom((get) => get(pluginConfigAtom).conditions);
-export const validPluginConditionsAtom = atom((get) =>
-  get(pluginConditionsAtom).filter(isUsagePluginConditionMet)
-);
+export const { pluginConfigAtom, pluginConditionsAtom, validPluginConditionsAtom } =
+  createDesktopPluginConfigAtoms({
+    restorePluginConfig,
+    isConditionMet: isUsagePluginConditionMet,
+  });
 
 export const loadingCountAtom = atom(0);
 export const loadingAtom = atom((get) => get(loadingCountAtom) > 0);

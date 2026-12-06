@@ -1,7 +1,7 @@
 import { act, useEffect } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { HOST_ATTRIBUTE } from './mount';
-import { mountPluginConfig } from './plugin-config';
+import { mountPluginConfig, renderPluginConfig } from './plugin-config';
 import { getBaseStyleSheet } from './style-sheet';
 
 beforeAll(() => {
@@ -78,5 +78,31 @@ describe('mountPluginConfig', () => {
 
     expect(outside).toHaveBeenCalledTimes(1);
     document.removeEventListener('keydown', outside);
+  });
+});
+
+describe('renderPluginConfig', () => {
+  it('#settings 要素へ CSS 文字列付きで描画する', async () => {
+    createSettings();
+
+    let mount: ReturnType<typeof renderPluginConfig> | undefined;
+    await act(async () => {
+      mount = renderPluginConfig(<p>rendered-config</p>, {
+        key: 'test-plugin',
+        css: '.probe { color: red; }',
+      });
+    });
+
+    expect(mount?.shadowRoot.textContent).toBe('rendered-config');
+    expect(mount?.shadowRoot.adoptedStyleSheets).toHaveLength(3);
+  });
+
+  it('描画先要素が存在しない場合は指定メッセージで例外を投げる', () => {
+    expect(() =>
+      renderPluginConfig(<p>missing</p>, {
+        key: 'test-plugin',
+        errorMessage: 'カスタムルートエラー',
+      })
+    ).toThrow('カスタムルートエラー');
   });
 });

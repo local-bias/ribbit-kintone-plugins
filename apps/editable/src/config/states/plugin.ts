@@ -28,11 +28,6 @@ export const {
   enableCommonCondition: false,
 });
 
-export const isConditionDeleteButtonShownAtom = atom((get) => {
-  const length = get(conditionsLengthAtom);
-  return length > 1;
-});
-
 export const targetFieldAtom = getConditionPropertyAtom('targetField');
 export const handleTargetFieldChangeAtom = atom(null, (_, set, newValue: string) => {
   set(targetFieldAtom, newValue);

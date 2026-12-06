@@ -1,17 +1,18 @@
-import { BundledSidebar } from '@repo/kintone-react';
+import { ConfigSidebar } from '@repo/plugin/react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { RESET } from 'jotai/utils';
 import { Power } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { type FC, type SetStateAction, useCallback, useMemo } from 'react';
+import { type FC, useCallback, useMemo } from 'react';
 import {
   commonConfigAtom,
-  pluginConditionsAtom,
+  sanitizedPluginConditionsAtom,
   selectedConditionIdAtom,
   toggleConditionEnabledAtom,
 } from '@/config/states/plugin';
 import { TooltipIcon } from '@/lib/components/tooltip-icon';
-import { getNewCondition, resolveTooltipDesign, sanitizeCondition } from '@/lib/plugin';
+import { t } from '@/lib/i18n';
+import { getNewCondition, resolveTooltipDesign } from '@/lib/plugin';
 import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
 const SidebarIcon = ({ condition }: { condition: PluginCondition }) => {
@@ -24,9 +25,11 @@ const SidebarIcon = ({ condition }: { condition: PluginCondition }) => {
   return <TooltipIcon iconType={iconType} iconColor={iconColor} />;
 };
 
+const isPluginConditionMet = (condition: PluginCondition): boolean =>
+  LatestPluginConditionSchema.safeParse(condition).success;
+
 const Sidebar: FC = () => {
   const { enqueueSnackbar } = useSnackbar();
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
   const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const commonConfig = useAtomValue(commonConfigAtom);
   const toggleConditionEnabled = useSetAtom(toggleConditionEnabledAtom);
@@ -48,26 +51,14 @@ const Sidebar: FC = () => {
 
   const createNewCondition = useCallback(() => getNewCondition(commonConfig), [commonConfig]);
 
-  const setSanitizedConditions = useCallback(
-    (next: SetStateAction<PluginCondition[]>) => {
-      setConditions((prev) => {
-        const resolved = typeof next === 'function' ? next(prev) : next;
-        return resolved.map((condition) => sanitizeCondition(condition));
-      });
+  const onConditionDelete = useCallback(
+    (deletedId: string) => {
+      if (selectedConditionId === deletedId) {
+        setSelectedConditionId(RESET);
+      }
     },
-    [setConditions]
+    [selectedConditionId, setSelectedConditionId]
   );
-
-  const onSelectedConditionChange = (condition: PluginCondition | null) => {
-    setSelectedConditionId(condition?.id ?? null);
-  };
-
-  const onConditionDelete = (deletedId: string) => {
-    if (selectedConditionId === deletedId) {
-      setSelectedConditionId(RESET);
-    }
-    enqueueSnackbar('設定情報を削除しました', { variant: 'success' });
-  };
 
   const contextMenuItems = useMemo(
     () => [
@@ -98,33 +89,17 @@ const Sidebar: FC = () => {
   );
 
   return (
-    <BundledSidebar
-      conditions={conditions}
-      setConditions={setSanitizedConditions}
+    <ConfigSidebar
+      t={t}
+      pluginConditionsAtom={sanitizedPluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={createNewCondition}
-      labelComponent={label}
-      onSelectedConditionChange={onSelectedConditionChange}
-      selectedConditionId={selectedConditionId}
+      isPluginConditionMet={isPluginConditionMet}
       commonTab
       commonTabLabel='共通設定'
+      labelComponent={label}
       onConditionDelete={onConditionDelete}
       contextMenuItems={contextMenuItems}
-      context={{
-        onCopy: () => {
-          enqueueSnackbar('設定情報をコピーしました', { variant: 'success' });
-        },
-        onPaste: () => {
-          enqueueSnackbar('設定情報を貼り付けました', { variant: 'success' });
-          return null;
-        },
-        onPasteFailure: () => {
-          enqueueSnackbar('設定情報の形式が正しくありません', { variant: 'error' });
-        },
-        onPasteValidation: (condition) => LatestPluginConditionSchema.safeParse(condition).success,
-        onPasteValidationError: () => {
-          enqueueSnackbar('設定情報の形式が正しくありません', { variant: 'error' });
-        },
-      }}
     />
   );
 };

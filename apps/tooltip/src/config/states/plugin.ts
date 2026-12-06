@@ -1,114 +1,87 @@
+import { createPluginConfigStore } from '@repo/plugin/react';
 import { produce } from 'immer';
 import { atom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
 import type { SetStateAction } from 'react';
-import { getNewCondition, resolveTooltipDesign, restorePluginConfig } from '@/lib/plugin';
+import { t } from '@/lib/i18n';
+import {
+  createConfig,
+  migrateConfig,
+  resolveTooltipDesign,
+  restorePluginConfig,
+  sanitizeCondition,
+  sanitizePluginConfig,
+} from '@/lib/plugin';
+import { PLUGIN_NAME } from '@/lib/static';
 import { type ConditionWarning, getConditionWarnings } from '@/lib/tooltip-warnings';
-import type {
-  PluginCommonConfig,
-  PluginCondition,
-  PluginConfig,
-  TooltipDesign,
+import {
+  type AnyPluginConfig,
+  LatestPluginConfigSchema,
+  type PluginCondition,
+  type PluginConfig,
+  type TooltipDesign,
 } from '@/schema/plugin-config';
 import { availableFieldCodesAtom } from './kintone';
 
-export const pluginConfigAtom = atom<PluginConfig>(restorePluginConfig());
-
-export const loadingAtom = atom<boolean>(false);
-
-export const commonConfigAtom = atom(
-  (get) => get(pluginConfigAtom).common,
-  (_, set, newValue: SetStateAction<PluginCommonConfig>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.common = typeof newValue === 'function' ? newValue(draft.common) : newValue;
-      })
-    );
+const migrateImportedConfig = (parsed: unknown): PluginConfig => {
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    !('conditions' in parsed) ||
+    !Array.isArray(parsed.conditions)
+  ) {
+    throw new Error('Invalid plugin config structure');
   }
-);
-
-export const pluginConditionsAtom = atom(
-  (get) => get(pluginConfigAtom).conditions,
-  (_, set, newValue: SetStateAction<PluginCondition[]>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.conditions = typeof newValue === 'function' ? newValue(draft.conditions) : newValue;
-      })
-    );
+  const migrated = migrateConfig(parsed as AnyPluginConfig);
+  const sanitized = sanitizePluginConfig(migrated);
+  const validated = LatestPluginConfigSchema.safeParse(sanitized);
+  if (!validated.success) {
+    throw validated.error;
   }
-);
+  return validated.data;
+};
+
+export const {
+  pluginConfigAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom,
+  hasMultipleConditionsAtom,
+  conditionsLengthAtom,
+  selectedConditionIdAtom,
+  selectedConditionAtom,
+  getConditionPropertyAtom,
+  commonConfigAtom,
+  isConditionIdUnselectedAtom: isCommonSettingsSelectedAtom,
+  getCommonPropertyAtom,
+} = createPluginConfigStore<PluginConfig, unknown>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig: migrateImportedConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: true,
+  initialSelection: 'first',
+  beforeSave: ({ set, pluginConfig }) => {
+    set(pluginConfigAtom, sanitizePluginConfig(pluginConfig));
+  },
+  beforeExport: sanitizePluginConfig,
+});
 
 /**
- * 選択中の条件ID。`null` のときは共通設定タブを表示します。
+ * サイドバー操作（貼り付け・追加・並び替え）時に各条件を自動サニタイズするラッパー atom
  */
-export const selectedConditionIdAtom = atomWithDefault<string | null>((get) => {
-  const config = get(pluginConfigAtom);
-  return config.conditions[0]?.id ?? null;
-});
-
-export const isCommonSettingsSelectedAtom = atom<boolean>(
-  (get) => get(selectedConditionIdAtom) === null
-);
-
-export const selectedConditionAtom = atom(
-  (get) => {
-    const conditions = get(pluginConditionsAtom);
-    const selectedConditionId = get(selectedConditionIdAtom);
-    return (
-      conditions.find((condition) => condition.id === selectedConditionId) ??
-      conditions[0] ??
-      getNewCondition(get(commonConfigAtom))
-    );
-  },
-  (get, set, newValue: SetStateAction<PluginCondition>) => {
-    const selectedConditionId = get(selectedConditionIdAtom);
-    const conditions = get(pluginConditionsAtom);
-    const index = conditions.findIndex((condition) => condition.id === selectedConditionId);
-    if (index === -1) {
-      return;
-    }
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        const target = draft.conditions[index];
-        if (!target) {
-          return;
-        }
-        draft.conditions[index] = typeof newValue === 'function' ? newValue(target) : newValue;
-      })
-    );
+export const sanitizedPluginConditionsAtom = atom(
+  (get) => get(pluginConditionsAtom),
+  (_, set, next: SetStateAction<PluginCondition[]>) => {
+    set(pluginConditionsAtom, (prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next;
+      return resolved.map((condition) => sanitizeCondition(condition));
+    });
   }
 );
-
-export const conditionsLengthAtom = atom<number>((get) => {
-  const conditions = get(pluginConditionsAtom);
-  return conditions.length;
-});
-
-export const getCommonPropertyAtom = <T extends keyof PluginCommonConfig>(property: T) =>
-  atom(
-    (get) => get(commonConfigAtom)[property],
-    (_, set, newValue: SetStateAction<PluginCommonConfig[T]>) => {
-      set(commonConfigAtom, (common) =>
-        produce(common, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
-      );
-    }
-  );
-
-export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-  atom(
-    (get) => {
-      return get(selectedConditionAtom)[property];
-    },
-    (_, set, newValue: SetStateAction<PluginCondition[T]>) => {
-      set(selectedConditionAtom, (condition) =>
-        produce(condition, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
-      );
-    }
-  );
 
 const pickDesign = (source: TooltipDesign): TooltipDesign => ({
   type: source.type,

@@ -1,4 +1,5 @@
 import { Button } from '@mui/material';
+import { downloadBlob } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -9,23 +10,9 @@ import {
   previewRequestIdAtom,
 } from '../public-state';
 
-const DOWNLOAD_URL_REVOKE_DELAY_MS = 1000;
-
 function triggerSafeDownload(blob: Blob, fileName: string | null): void {
   // HTML/SVG 等が同一オリジン上で実行されないよう MIME タイプを octet-stream に固定する
-  const downloadBlob = new Blob([blob], { type: 'application/octet-stream' });
-  const url = URL.createObjectURL(downloadBlob);
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName?.split('/').pop() || 'download';
-    link.rel = 'noopener noreferrer';
-    link.click();
-  } finally {
-    window.setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, DOWNLOAD_URL_REVOKE_DELAY_MS);
-  }
+  downloadBlob(blob, fileName?.split('/').pop() || 'download', { forceOctetStream: true });
 }
 
 function DownloadButton() {

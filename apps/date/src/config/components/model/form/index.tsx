@@ -1,15 +1,9 @@
-import { JotaiRadio, JotaiSwitch } from '@repo/jotai';
+import { JotaiSwitch } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import {
-  basisTypeAtom,
-  isBulkUpdateButtonVisibleAtom,
-  isTargetFieldDisabledAtom,
-} from '@/config/states/plugin';
+import { isBulkUpdateButtonVisibleAtom, isTargetFieldDisabledAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { BASIS_TYPES } from '@/lib/plugin';
 import DeleteButton from './condition-delete-button';
-import AdjustmentsForm from './form-adjustments';
-import BasisFieldCodeForm from './form-basis-field-code';
+import CalculationsForm from './form-calculations';
 import TargetFieldCodeForm from './form-target-field-code';
 
 export default function ConditionForm() {
@@ -29,19 +23,11 @@ export default function ConditionForm() {
         </div>
       </PluginFormSection>
       <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.basisType.title')}</PluginFormTitle>
+        <PluginFormTitle>{t('config.condition.calculations.title')}</PluginFormTitle>
         <PluginFormDescription last>
-          {t('config.condition.basisType.description')}
+          {t('config.condition.calculations.description')}
         </PluginFormDescription>
-        <JotaiRadio options={BASIS_TYPES} atom={basisTypeAtom} />
-      </PluginFormSection>
-      <BasisFieldCodeForm />
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.adjustments.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.adjustments.description')}
-        </PluginFormDescription>
-        <AdjustmentsForm />
+        <CalculationsForm />
       </PluginFormSection>
       <PluginFormSection>
         <PluginFormTitle>{t('config.condition.bulkUpdate.title')}</PluginFormTitle>

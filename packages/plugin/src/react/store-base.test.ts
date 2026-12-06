@@ -5,7 +5,7 @@ import { createStore } from 'jotai';
 import type { ChangeEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PluginConfigNotifier } from './notifier';
-import { createPluginConfigStoreBase } from './store-base';
+import { createPluginConfigStoreBase, createSinglePluginConfigStoreBase } from './store-base';
 
 vi.mock('@konomi-app/kintone-utilities', () => ({
   onFileLoad: vi.fn(),
@@ -189,5 +189,140 @@ describe('createPluginConfigStoreBase', () => {
     expect(() => store.set(actions.exportPluginConfigAtom)).toThrow('disk full');
     expect(notifier.error).toHaveBeenCalledWith(t('common.config.error.export'));
     expect(store.get(loadingAtom)).toBe(false);
+  });
+
+  it('restorePluginConfig が { config, error } 形式を返す場合は configErrorAtom へ保持しリセットでクリアする', () => {
+    const notifier: PluginConfigNotifier = {
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const restoreError = new Error('マイグレーション失敗');
+    const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
+      restorePluginConfig: () => ({
+        config: createDefaultConfig(),
+        error: restoreError,
+      }),
+      createConfig: createDefaultConfig,
+      migrateConfig: (raw) => raw,
+      t,
+      pluginName: 'test-plugin',
+      notifier,
+    });
+    const store = createStore();
+
+    expect(store.get(actions.pluginConfigAtom)).toEqual(createDefaultConfig());
+    expect(store.get(actions.configErrorAtom)).toBe(restoreError);
+
+    store.set(actions.handlePluginConfigResetAtom);
+    expect(store.get(actions.configErrorAtom)).toBeNull();
+  });
+
+  it('正常な設定 JSON のインポート成功時にも configErrorAtom をクリアする', async () => {
+    const notifier: PluginConfigNotifier = {
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const restoreError = new Error('マイグレーション失敗');
+    const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
+      restorePluginConfig: () => ({
+        config: createDefaultConfig(),
+        error: restoreError,
+      }),
+      createConfig: createDefaultConfig,
+      migrateConfig: (raw) => raw,
+      t,
+      pluginName: 'test-plugin',
+      notifier,
+    });
+    const store = createStore();
+
+    expect(store.get(actions.configErrorAtom)).toBe(restoreError);
+
+    const imported = createDefaultConfig();
+    vi.mocked(onFileLoad).mockResolvedValueOnce({
+      target: { result: JSON.stringify(imported) },
+    } as unknown as ProgressEvent<FileReader>);
+    const fakeFile = new File([JSON.stringify(imported)], 'backup.json');
+
+    await store.set(actions.importPluginConfigAtom, {
+      target: { files: [fakeFile], value: 'backup.json' },
+    } as unknown as ChangeEvent<HTMLInputElement>);
+
+    expect(store.get(actions.configErrorAtom)).toBeNull();
+  });
+
+  it('beforeSave / afterSave が skipSuccessNotification: true を返すと既定の成功通知をスキップする', async () => {
+    vi.mocked(storePluginConfig).mockResolvedValue(undefined);
+    const notifier: PluginConfigNotifier = {
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+
+    const actionsBefore = createPluginConfigStoreBase<TestConfig, TestConfig>({
+      restorePluginConfig: createDefaultConfig,
+      createConfig: createDefaultConfig,
+      migrateConfig: (raw) => raw,
+      t,
+      pluginName: 'test-plugin',
+      notifier,
+      beforeSave: async () => ({ skipSuccessNotification: true }),
+    });
+    const store = createStore();
+    await store.set(actionsBefore.updatePluginConfig);
+
+    const actionsAfter = createPluginConfigStoreBase<TestConfig, TestConfig>({
+      restorePluginConfig: createDefaultConfig,
+      createConfig: createDefaultConfig,
+      migrateConfig: (raw) => raw,
+      t,
+      pluginName: 'test-plugin',
+      notifier,
+      afterSave: async () => ({ skipSuccessNotification: true }),
+    });
+    await store.set(actionsAfter.updatePluginConfig);
+
+    expect(storePluginConfig).toHaveBeenCalledTimes(2);
+    expect(notifier.success).not.toHaveBeenCalled();
+  });
+
+  it('beforeExport でエクスポート直前に設定を変換でき、インポート後は input.value をクリアする', async () => {
+    const notifier: PluginConfigNotifier = {
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const actions = createSinglePluginConfigStoreBase<{ ignoreFields: string[] }>({
+      restorePluginConfig: () => ({ ignoreFields: ['a', ''] }),
+      createConfig: () => ({ ignoreFields: [''] }),
+      migrateConfig: (raw) => raw as { ignoreFields: string[] },
+      t,
+      pluginName: 'single-plugin',
+      notifier,
+      beforeExport: (cfg) => ({
+        ignoreFields: cfg.ignoreFields.filter(Boolean),
+      }),
+    });
+    const store = createStore();
+
+    store.set(actions.exportPluginConfigAtom);
+    expect(saveAsJson).toHaveBeenCalledWith({ ignoreFields: ['a'] }, 'single-plugin-config.json');
+
+    const target = {
+      files: [new File([JSON.stringify({ ignoreFields: ['x'] })], 'config.json')],
+      value: 'C:\\fakepath\\config.json',
+    };
+    vi.mocked(onFileLoad).mockResolvedValueOnce({
+      target: { result: JSON.stringify({ ignoreFields: ['x'] }) },
+    } as unknown as ProgressEvent<FileReader>);
+
+    await store.set(actions.importPluginConfigAtom, {
+      target,
+    } as unknown as ChangeEvent<HTMLInputElement>);
+
+    expect(store.get(actions.pluginConfigAtom)).toEqual({ ignoreFields: ['x'] });
+    expect(target.value).toBe('');
   });
 });

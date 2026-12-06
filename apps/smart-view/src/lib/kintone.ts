@@ -52,28 +52,7 @@ export const getQuickSearchString = (record: kintoneAPI.RecordData): string => {
   return values.join(separator);
 };
 
-/**
- * フィールドの設定情報から、設定した並び順でソートしたオプションを返却します
- * @param options フィールドの設定情報
- * @returns ソート済みのオプション
- */
-export const getSortedOptions = (
-  options:
-    | kintoneAPI.property.MultiSelect['options']
-    | kintoneAPI.property.RadioButton['options']
-    | kintoneAPI.property.CheckBox['options']
-    | kintoneAPI.property.Dropdown['options']
-) => {
-  return (Object.values(options) as { index: string; label: string }[]).sort((a, b) => {
-    const aIndex = Number(a.index);
-    const bIndex = Number(b.index);
-
-    if (Number.isNaN(aIndex) || Number.isNaN(bIndex)) {
-      return 0;
-    }
-    return aIndex - bIndex;
-  });
-};
+export { getSortedOptions } from '@repo/utils';
 
 /**
  * レコードのレコード番号(`$id`)を文字列として取得します。

@@ -1,59 +1,20 @@
-import SaveIcon from '@mui/icons-material/Save';
-import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-import { Button, CircularProgress } from '@mui/material';
-import {
-  PluginConfigExportButton,
-  PluginConfigImportButton,
-  PluginFooter,
-} from '@repo/kintone-react';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { type FC, useCallback } from 'react';
+import { ConfigFooter } from '@repo/plugin/react/toast';
 import {
   exportPluginConfigAtom,
+  handlePluginConfigResetAtom,
   importPluginConfigAtom,
-  updatePluginConfigAtom,
-} from '@/config/states/plugin-config';
-import { loadingAtom } from '../../../states/plugin';
-import ResetButton from './reset-button';
+  updatePluginConfig,
+} from '@/config/states/plugin';
+import { t } from '@/lib/i18n';
 
-const Container: FC = () => {
-  const onBackButtonClick = useCallback(() => history.back(), []);
-  const onSaveButtonClick = useSetAtom(updatePluginConfigAtom);
-  const loading = useAtomValue(loadingAtom);
-  const exportConfig = useSetAtom(exportPluginConfigAtom);
-  const importConfig = useSetAtom(importPluginConfigAtom);
-
+export default function Footer() {
   return (
-    <PluginFooter className='[&_button]:m-2!'>
-      <div>
-        <Button
-          variant='contained'
-          color='primary'
-          disabled={loading}
-          onClick={onSaveButtonClick}
-          startIcon={loading ? <CircularProgress color='inherit' size={20} /> : <SaveIcon />}
-        >
-          設定を保存
-        </Button>
-        <Button
-          variant='contained'
-          color='inherit'
-          disabled={loading}
-          onClick={onBackButtonClick}
-          startIcon={
-            loading ? <CircularProgress color='inherit' size={20} /> : <SettingsBackupRestoreIcon />
-          }
-        >
-          プラグイン一覧へ戻る
-        </Button>
-      </div>
-      <div>
-        <PluginConfigExportButton onExportButtonClick={exportConfig} loading={loading} />
-        <PluginConfigImportButton onImportButtonClick={importConfig} loading={loading} />
-        <ResetButton />
-      </div>
-    </PluginFooter>
+    <ConfigFooter
+      t={t}
+      resetAtom={handlePluginConfigResetAtom}
+      exportAtom={exportPluginConfigAtom}
+      importAtom={importPluginConfigAtom}
+      updateAtom={updatePluginConfig}
+    />
   );
-};
-
-export default Container;
+}

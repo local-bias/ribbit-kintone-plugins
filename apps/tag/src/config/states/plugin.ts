@@ -1,78 +1,58 @@
-import { handleLoadingEndAtom, handleLoadingStartAtom, usePluginAtoms } from '@repo/jotai';
-import { atom } from 'jotai';
+import { createCustomViewSyncHook, createPluginConfigStore } from '@repo/plugin/react';
 import { enqueueSnackbar } from 'notistack';
+import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { createConfig, restorePluginConfig } from '@/lib/plugin';
-import type { PluginConfig } from '@/schema/plugin-config';
-
-export const pluginConfigAtom = atom<PluginConfig>(restorePluginConfig());
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import { PLUGIN_NAME, WORD_CLOUD_ROOT_ID } from '@/lib/static';
+import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 
 export const {
+  pluginConfigAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
   pluginConditionsAtom,
   hasMultipleConditionsAtom,
   conditionsLengthAtom,
   selectedConditionIdAtom,
   selectedConditionAtom,
   getConditionPropertyAtom,
-} = usePluginAtoms(pluginConfigAtom, {
+  isConditionIdUnselectedAtom,
+} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
-});
-
-export const tabIndexAtom = atom<number>(0);
-
-export const handlePluginConfigResetAtom = atom(null, (_, set) => {
-  set(pluginConfigAtom, createConfig());
-  enqueueSnackbar(t('config.toast.reset'), { variant: 'success' });
-});
-
-export const importPluginConfigAtom = atom(
-  null,
-  async (_, set, event: React.ChangeEvent<HTMLInputElement>) => {
-    try {
-      set(handleLoadingStartAtom);
-      const { files } = event.target;
-      if (!files?.length) {
-        return;
-      }
-      const file = files[0];
-      if (!file) {
-        return;
-      }
-      const fileEvent = await new Promise<ProgressEvent<FileReader>>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = resolve;
-        reader.readAsText(file);
-      });
-      const text = (fileEvent.target?.result ?? '') as string;
-      set(pluginConfigAtom, JSON.parse(text));
-      enqueueSnackbar(t('config.toast.import'), { variant: 'success' });
-    } catch (error) {
-      enqueueSnackbar(t('config.error.import'), { variant: 'error' });
-      throw error;
-    } finally {
-      set(handleLoadingEndAtom);
-    }
-  }
-);
-
-export const exportPluginConfigAtom = atom(null, (get, set) => {
-  try {
-    set(handleLoadingStartAtom);
-    const pluginConfig = get(pluginConfigAtom);
-    const blob = new Blob([JSON.stringify(pluginConfig, null, 2)], {
-      type: 'application/json',
+  afterSave: async (ctx) => {
+    let permissionDenied = false;
+    const syncViews = createCustomViewSyncHook<PluginConfig>({
+      getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.wordCloudViewId),
+      viewRootId: WORD_CLOUD_ROOT_ID,
+      guestSpaceId: GUEST_SPACE_ID,
+      debug: process.env.NODE_ENV === 'development',
+      onPermissionDenied: (error) => {
+        console.error(error);
+        permissionDenied = true;
+      },
+      onError: (error) => {
+        console.error(error);
+      },
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'plugin-config.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    enqueueSnackbar(t('config.toast.export'), { variant: 'success' });
-  } catch (error) {
-    enqueueSnackbar(t('config.error.export'), { variant: 'error' });
-    throw error;
-  } finally {
-    set(handleLoadingEndAtom);
-  }
+    await syncViews(ctx);
+    if (permissionDenied) {
+      enqueueSnackbar(
+        '設定を更新しましたが、システム管理権限がないため、一覧の更新がスキップされました。',
+        {
+          variant: 'warning',
+          action: ctx.actionComponent,
+        }
+      );
+      return { skipSuccessNotification: true };
+    }
+    return undefined;
+  },
 });

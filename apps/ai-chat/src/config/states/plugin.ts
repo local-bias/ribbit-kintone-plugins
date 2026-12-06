@@ -1,7 +1,5 @@
-import { getViews, setPluginProxyConfig, updateViews } from '@konomi-app/kintone-utilities';
-import { createPluginConfigStore } from '@repo/plugin/react';
-import { produce } from 'immer';
-import { atom } from 'jotai';
+import { setPluginProxyConfig } from '@konomi-app/kintone-utilities';
+import { createCustomViewSyncHook, createPluginConfigStore } from '@repo/plugin/react';
 import { atomWithDefault } from 'jotai/utils';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -15,10 +13,6 @@ import {
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 import { currentAppIdAtom } from './kintone';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const pluginConfigErrorAtom = atom<Error | null>(configError ?? null);
-
 export const openrouterApiKeyAtom = atomWithDefault<string>(() => {
   const proxyConfig = kintone.plugin.app.getProxyConfig(OPENROUTER_ENDPOINT_ROOT, 'POST');
   return proxyConfig?.headers.Authorization.replace('Bearer ', '') ?? '';
@@ -31,6 +25,7 @@ export const openaiApiKeyAtom = atomWithDefault<string>(() => {
 
 export const {
   pluginConfigAtom,
+  configErrorAtom: pluginConfigErrorAtom,
   handlePluginConfigResetAtom,
   handlePluginConditionDeleteAtom,
   updatePluginConfig,
@@ -46,37 +41,18 @@ export const {
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
 } = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => initialConfig,
+  restorePluginConfig,
   createConfig,
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
-  beforeSave: async ({ get, pluginConfig }) => {
-    const app = get(currentAppIdAtom);
-    const { views } = await getViews({
-      app,
-      preview: true,
-      guestSpaceId: GUEST_SPACE_ID,
-      debug: isDev,
-    });
-
-    const newViews = produce(views, (draft) => {
-      const viewId = pluginConfig.common.viewId;
-      for (const view of Object.values(draft)) {
-        if (view.id === viewId && view.type === 'CUSTOM') {
-          view.html = `<div id='${VIEW_ROOT_ID}'></div>`;
-          view.pager = false;
-        }
-      }
-    });
-
-    await updateViews({
-      app,
-      views: newViews,
-      guestSpaceId: GUEST_SPACE_ID,
-      debug: process.env.NODE_ENV === 'development',
-    });
-  },
+  beforeSave: createCustomViewSyncHook<PluginConfig>({
+    getViewIds: (pluginConfig) => [pluginConfig.common.viewId],
+    viewRootId: VIEW_ROOT_ID,
+    guestSpaceId: GUEST_SPACE_ID,
+    debug: isDev,
+    resolveAppId: ({ get }) => get(currentAppIdAtom),
+  }),
   afterSave: async ({ get }) => {
     const proxyConfig = [
       { endpoint: OPENAI_ENDPOINT_ROOT, apiKey: get(openaiApiKeyAtom) },

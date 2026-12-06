@@ -1,99 +1,44 @@
+import { createPluginConfigStore } from '@repo/plugin/react';
 import { atom } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
-import { createCondition, restorePluginConfig } from '@/lib/plugin';
-import type {
-  GenerationMode,
-  HeadingTargetType,
-  PluginCondition,
-  PluginConfig,
+import { t } from '@/lib/i18n';
+import { createCondition, createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import { PLUGIN_NAME } from '@/lib/static';
+import {
+  AnyPluginConfigSchema,
+  type HeadingTargetType,
+  type PluginCondition,
+  type PluginConfig,
 } from '@/schema/plugin-config';
 
-export const storageAtom = atom<PluginConfig>(restorePluginConfig());
+export const {
+  pluginConfigAtom: storageAtom,
+  handlePluginConfigResetAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom: conditionsAtom,
+  conditionsLengthAtom,
+  commonConfigAtom: commonAtom,
+  getCommonPropertyAtom,
+} = createPluginConfigStore<PluginConfig, unknown>({
+  restorePluginConfig,
+  createConfig,
+  migrateConfig: (raw) => migrateConfig(AnyPluginConfigSchema.parse(raw)),
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: true,
+});
 
-export const loadingAtom = atom<boolean>(false);
-
-export const commonAtom = atom(
-  (get) => get(storageAtom).common,
-  (get, set, newValue: PluginConfig['common']) => {
-    const current = get(storageAtom);
-    set(storageAtom, { ...current, common: newValue });
-  }
-);
-
-export const typeAtom = atom(
-  (get) => get(commonAtom).type,
-  (get, set, newValue: PluginConfig['common']['type']) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, type: newValue });
-  }
-);
-
-export const tocTitleAtom = atom(
-  (get) => get(commonAtom).tocTitle,
-  (get, set, newValue: string) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, tocTitle: newValue });
-  }
-);
-
-export const maxWidthAtom = atom(
-  (get) => get(commonAtom).maxWidth,
-  (get, set, newValue: number | null) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, maxWidth: newValue });
-  }
-);
-
-export const modeAtom = atom(
-  (get) => get(commonAtom).mode,
-  (get, set, newValue: GenerationMode) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, mode: newValue });
-  }
-);
-
-export const autoTargetsAtom = atom(
-  (get) => get(commonAtom).autoTargets,
-  (get, set, newValue: PluginConfig['common']['autoTargets']) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, autoTargets: newValue });
-  }
-);
-
-export const autoDefaultColorAtom = atom(
-  (get) => get(commonAtom).autoDefaultColor,
-  (get, set, newValue: string) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, autoDefaultColor: newValue });
-  }
-);
-
-export const autoOpenGroupAtom = atom(
-  (get) => get(commonAtom).autoOpenGroup,
-  (get, set, newValue: boolean) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, autoOpenGroup: newValue });
-  }
-);
-
-export const hideHiddenTargetsAtom = atom(
-  (get) => get(commonAtom).hideHiddenTargets,
-  (get, set, newValue: boolean) => {
-    const current = get(commonAtom);
-    set(commonAtom, { ...current, hideHiddenTargets: newValue });
-  }
-);
-
-export const conditionsAtom = atom(
-  (get) => get(storageAtom).conditions,
-  (get, set, newValue: PluginCondition[]) => {
-    const current = get(storageAtom);
-    set(storageAtom, { ...current, conditions: newValue });
-  }
-);
-
-export const conditionsLengthAtom = atom((get) => get(conditionsAtom).length);
+export const typeAtom = getCommonPropertyAtom('type');
+export const tocTitleAtom = getCommonPropertyAtom('tocTitle');
+export const maxWidthAtom = getCommonPropertyAtom('maxWidth');
+export const modeAtom = getCommonPropertyAtom('mode');
+export const autoTargetsAtom = getCommonPropertyAtom('autoTargets');
+export const autoDefaultColorAtom = getCommonPropertyAtom('autoDefaultColor');
+export const autoOpenGroupAtom = getCommonPropertyAtom('autoOpenGroup');
+export const hideHiddenTargetsAtom = getCommonPropertyAtom('hideHiddenTargets');
 
 const areStringArraysEqual = (a: string[], b: string[]): boolean =>
   a.length === b.length && a.every((v, i) => v === b[i]);

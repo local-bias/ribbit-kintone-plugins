@@ -1,20 +1,16 @@
-import { getAppId, getViews, updateViews } from '@konomi-app/kintone-utilities';
-import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
-import { toast } from '@repo/ui/web-components';
-import { produce } from 'immer';
-import { atom } from 'jotai';
+import {
+  createToastCustomViewSyncHook,
+  createToastPluginConfigStore,
+} from '@repo/plugin/react/toast';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig, VIEW_ROOT_ID } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 
-const { config: initialConfig, error: configError } = restorePluginConfig();
-
-export const configErrorAtom = atom<Error | null>(configError ?? null);
-
 export const {
   pluginConfigAtom,
+  configErrorAtom,
   handlePluginConfigResetAtom,
   handlePluginConditionDeleteAtom,
   updatePluginConfig,
@@ -28,44 +24,18 @@ export const {
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
 } = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
-  restorePluginConfig: () => initialConfig,
+  restorePluginConfig,
   createConfig,
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
   saveWithReturnAction: true,
-  beforeSave: async ({ pluginConfig }) => {
-    const app = getAppId();
-    if (!app) {
-      return;
-    }
-    try {
-      const { views } = await getViews({
-        app,
-        preview: true,
-        guestSpaceId: GUEST_SPACE_ID,
-      });
-
-      const newViews = produce(views, (draft) => {
-        for (const condition of pluginConfig.conditions) {
-          for (const view of Object.values(draft)) {
-            if (view.id === condition.viewId && view.type === 'CUSTOM') {
-              view.html = `<div id='${VIEW_ROOT_ID}'></div>`;
-              view.pager = false;
-            }
-          }
-        }
-      });
-
-      await updateViews({ app, views: newViews, guestSpaceId: GUEST_SPACE_ID });
-    } catch (error: unknown) {
-      const errorObj = error as { code?: string };
-      if (errorObj?.code === 'CB_NO02') {
-        toast.warning(t('config.viewUpdateSkipped'));
-      } else {
-        console.error('[reconciliation] ビューの更新に失敗しました:', error);
-      }
-    }
-  },
+  beforeSave: createToastCustomViewSyncHook<PluginConfig>({
+    getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
+    viewRootId: VIEW_ROOT_ID,
+    guestSpaceId: GUEST_SPACE_ID,
+    permissionDeniedMessage: t('config.viewUpdateSkipped'),
+    logPrefix: '[reconciliation]',
+  }),
 });

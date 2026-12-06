@@ -1,6 +1,4 @@
-import { Alert, AlertTitle, Button, Stack } from '@mui/material';
-import { toast } from '@repo/ui/web-components';
-import { useAtom } from 'jotai';
+import { ToastConfigErrorAlert } from '@repo/plugin/react/toast';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig } from '@/lib/plugin';
@@ -10,64 +8,11 @@ import { configErrorAtom, pluginConfigAtom } from '../states/plugin';
  * プラグイン設定の読み込み時に発生したエラーを表示するコンポーネント
  * リセットボタンで設定をデフォルトに戻すことができる
  */
-export const ConfigErrorAlert: FC = () => {
-  const [error, setError] = useAtom(configErrorAtom);
-  const [, setPluginConfig] = useAtom(pluginConfigAtom);
-
-  if (!error) {
-    return null;
-  }
-
-  const handleReset = () => {
-    try {
-      const defaultConfig = createConfig();
-      setPluginConfig(defaultConfig);
-      setError(null);
-      toast.success(t('config.error.migration.resetSuccess'));
-    } catch (resetError) {
-      console.error('設定のリセットに失敗しました', resetError);
-      toast.error(t('config.error.migration.resetFailed'));
-    }
-  };
-
-  return (
-    <Alert severity='error' sx={{ mb: 2 }}>
-      <AlertTitle>{t('config.error.migration.title')}</AlertTitle>
-      <Stack spacing={2}>
-        <div>
-          <p>{t('config.error.migration.description')}</p>
-          <details style={{ marginTop: '8px' }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>
-              {t('config.error.migration.errorDetails')}
-            </summary>
-            <pre
-              style={{
-                marginTop: '8px',
-                padding: '8px',
-                backgroundColor: '#f5f5f5',
-                borderRadius: '4px',
-                overflow: 'auto',
-                maxHeight: '200px',
-                fontSize: '12px',
-              }}
-            >
-              {error.message}
-              {error.stack && `\n\n${error.stack}`}
-            </pre>
-          </details>
-        </div>
-        <div>
-          <p style={{ marginBottom: '8px' }}>{t('config.error.migration.recoverySteps')}</p>
-          <ol style={{ marginLeft: '20px', marginBottom: '16px' }}>
-            <li>{t('config.error.migration.step1')}</li>
-            <li>{t('config.error.migration.step2')}</li>
-            <li>{t('config.error.migration.step3')}</li>
-          </ol>
-          <Button variant='contained' color='error' onClick={handleReset}>
-            {t('config.error.migration.resetButton')}
-          </Button>
-        </div>
-      </Stack>
-    </Alert>
-  );
-};
+export const ConfigErrorAlert: FC = () => (
+  <ToastConfigErrorAlert
+    configErrorAtom={configErrorAtom}
+    pluginConfigAtom={pluginConfigAtom}
+    createConfig={createConfig}
+    t={t}
+  />
+);

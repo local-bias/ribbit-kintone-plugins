@@ -1,7 +1,9 @@
+import { commonUi } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
   ja: {
+    ...commonUi.ja,
     'common.close': '閉じる',
     'common.autocomplete.options.appName': 'アプリ: {0}',
     'common.autocomplete.options.fieldCode': 'コード: {0}',
@@ -488,6 +490,7 @@ export const ui = {
     'desktop.bulkUpdate.next': '内容を確認',
   },
   en: {
+    ...commonUi.en,
     'common.close': 'Close',
     'common.autocomplete.options.appName': 'App: {0}',
     'common.autocomplete.options.fieldCode': 'Code: {0}',
@@ -947,6 +950,7 @@ export const ui = {
     'config.app.form.isViewFieldsControlEnabled.title': 'Control over display fields on screen',
   },
   es: {
+    ...commonUi.es,
     'common.close': 'Cerrar',
     'common.autocomplete.options.appName': 'Aplicación: {0}',
     'common.autocomplete.options.fieldCode': 'Código: {0}',
@@ -1424,6 +1428,7 @@ export const ui = {
   },
   /** 中国語（簡体字） */
   zh: {
+    ...commonUi.zh,
     'common.close': '关闭',
     'common.autocomplete.options.appName': '应用: {0}',
     'common.autocomplete.options.fieldCode': '代码: {0}',
@@ -1839,6 +1844,7 @@ export const ui = {
   },
   /** 中国語（繁体字） */
   'zh-TW': {
+    ...commonUi['zh-TW'],
     'common.close': '關閉',
     'common.autocomplete.options.appName': '應用: {0}',
     'common.autocomplete.options.fieldCode': '代碼: {0}',
@@ -2253,6 +2259,7 @@ export const ui = {
     'desktop.app.toast.recordDeleteFailed': '刪除記錄失敗',
   },
   'pt-BR': {
+    ...commonUi['pt-BR'],
     'common.close': 'Fechar',
     'common.autocomplete.options.appName': 'App: {0}',
     'common.autocomplete.options.fieldCode': 'Código: {0}',
@@ -2723,6 +2730,7 @@ export const ui = {
       'Falha ao redefinir configurações. Recarregue a página e tente novamente.',
   },
   th: {
+    ...commonUi.th,
     'common.close': 'ปิด',
     'common.autocomplete.options.appName': 'แอป: {0}',
     'common.autocomplete.options.fieldCode': 'รหัส: {0}',

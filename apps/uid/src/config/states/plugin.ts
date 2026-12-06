@@ -1,86 +1,30 @@
-import { produce } from 'immer';
-import { atom, type PrimitiveAtom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
-import { focusAtom } from 'jotai-optics';
-import type { SetStateAction } from 'react';
-import {
-  type PluginCommonConfig,
-  type PluginCondition,
-  type PluginConfig,
+import { createPluginConfigStore } from '@repo/plugin/react';
+import { PLUGIN_NAME } from '@/lib/constants';
+import { t } from '@/lib/i18n';
+import { createConfig, migrateConfig, type PluginConfig, restorePluginConfig } from '@/lib/plugin';
+
+export const {
+  pluginConfigAtom,
+  handlePluginConfigResetAtom,
+  handlePluginConditionDeleteAtom,
+  updatePluginConfig,
+  importPluginConfigAtom,
+  exportPluginConfigAtom,
+  pluginConditionsAtom,
+  hasMultipleConditionsAtom,
+  conditionsLengthAtom,
+  selectedConditionIdAtom,
+  selectedConditionAtom,
+  getConditionPropertyAtom,
+  isConditionIdUnselectedAtom: commonSettingsShownAtom,
+} = createPluginConfigStore<PluginConfig, Parameters<typeof migrateConfig>[0]>({
   restorePluginConfig,
-} from '@/lib/plugin';
-
-export const pluginConfigAtom = atom<PluginConfig>(restorePluginConfig());
-export const loadingAtom = atom(false);
-// export const pluginConditionsAtom = focusAtom(pluginConfigAtom, (s) => s.prop('conditions'));
-export const pluginConditionsAtom = atom(
-  (get) => get(pluginConfigAtom).conditions,
-  (_, set, newValue: SetStateAction<PluginCondition[]>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.conditions = typeof newValue === 'function' ? newValue(draft.conditions) : newValue;
-      })
-    );
-  }
-);
-export const conditionsLengthAtom = atom((get) => get(pluginConditionsAtom).length);
-// export const pluginCommonConfigAtom = focusAtom(pluginConfigAtom, (s) => s.prop('common'));
-export const pluginCommonConfigAtom = atom(
-  (get) => get(pluginConfigAtom).common,
-  (_, set, newValue: SetStateAction<PluginCommonConfig>) => {
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.common = typeof newValue === 'function' ? newValue(draft.common) : newValue;
-      })
-    );
-  }
-);
-export const selectedConditionIdAtom = atomWithDefault<string | null>(
-  (get) => get(pluginConditionsAtom)[0]?.id ?? null
-);
-export const commonSettingsShownAtom = atom((get) => get(selectedConditionIdAtom) === null);
-export const selectedConditionAtom = atom(
-  (get) => {
-    const conditions = get(pluginConditionsAtom);
-    const selectedConditionId = get(selectedConditionIdAtom);
-    return conditions.find((condition) => condition.id === selectedConditionId) ?? conditions[0]!;
-  },
-  (get, set, newValue: SetStateAction<PluginCondition>) => {
-    const selectedConditionId = get(selectedConditionIdAtom);
-    const conditions = get(pluginConditionsAtom);
-    const index = conditions.findIndex((condition) => condition.id === selectedConditionId);
-    if (index === -1) {
-      return;
-    }
-    set(pluginConfigAtom, (current) =>
-      produce(current, (draft) => {
-        draft.conditions[index] =
-          typeof newValue === 'function' ? newValue(draft.conditions[index]!) : newValue;
-      })
-    );
-  }
-);
-
-export const getCommonPropertyAtom = <T extends keyof PluginCommonConfig>(property: T) =>
-  focusAtom(pluginCommonConfigAtom, (s) => s.prop(property)) as PrimitiveAtom<
-    PluginCommonConfig[T]
-  >;
-
-// export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-//   focusAtom(selectedConditionAtom, (s) => s.prop(property)) as PrimitiveAtom<PluginCondition[T]>;
-export const getConditionPropertyAtom = <T extends keyof PluginCondition>(property: T) =>
-  atom(
-    (get) => {
-      return get(selectedConditionAtom)[property];
-    },
-    (_, set, newValue: SetStateAction<PluginCondition[T]>) => {
-      set(selectedConditionAtom, (condition) =>
-        produce(condition, (draft) => {
-          draft[property] = typeof newValue === 'function' ? newValue(draft[property]) : newValue;
-        })
-      );
-    }
-  );
+  createConfig,
+  migrateConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: false,
+});
 
 export const modeAtom = getConditionPropertyAtom('mode');
 export const isIDRegenerateButtonShownAtom = getConditionPropertyAtom('isIDRegenerateButtonShown');

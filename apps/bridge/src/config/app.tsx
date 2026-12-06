@@ -1,3 +1,4 @@
+import { store } from '@repo/jotai';
 import {
   Notification,
   PluginBanner,
@@ -35,7 +36,7 @@ export default function PluginConfigApp() {
   return (
     <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
       <ThemeProvider>
-        <Provider>
+        <Provider store={store}>
           <PluginErrorBoundary>
             <PluginConfigProvider config={config}>
               <Notification />
