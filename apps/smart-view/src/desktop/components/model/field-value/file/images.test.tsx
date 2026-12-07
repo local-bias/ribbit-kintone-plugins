@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { createStore, Provider } from 'jotai';
 import { act } from 'react';

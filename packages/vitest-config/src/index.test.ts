@@ -17,14 +17,45 @@ describe('createAppVitestConfig', () => {
     expect(config.test?.exclude).toBeUndefined();
   });
 
-  it('happy-dom 指定時は environmentOptions.happyDOM.url を設定する', () => {
-    const config = createAppVitestConfig(sampleMetaUrl, { environment: 'happy-dom' });
-    expect(config.test?.environment).toBe('happy-dom');
-    expect(config.test?.environmentOptions).toEqual({
+  it('happy-dom 指定時および既定でも environmentOptions.happyDOM.url を設定する', () => {
+    const defaultConfig = createAppVitestConfig(sampleMetaUrl);
+    expect(defaultConfig.test?.environmentOptions).toEqual({
       happyDOM: {
         url: 'https://example.cybozu.com/k/1/',
       },
     });
+
+    const happyDomConfig = createAppVitestConfig(sampleMetaUrl, { environment: 'happy-dom' });
+    expect(happyDomConfig.test?.environment).toBe('happy-dom');
+    expect(happyDomConfig.test?.environmentOptions).toEqual({
+      happyDOM: {
+        url: 'https://example.cybozu.com/k/1/',
+      },
+    });
+  });
+
+  it('CI 環境では maxWorkers を 2 に制限し、明示指定や falsy 文字列（false/0）を正しく扱う', () => {
+    const prevCi = process.env.CI;
+    try {
+      process.env.CI = 'true';
+      expect(createAppVitestConfig(sampleMetaUrl).test?.maxWorkers).toBe(2);
+      expect(createAppVitestConfig(sampleMetaUrl, { maxWorkers: 4 }).test?.maxWorkers).toBe(4);
+
+      process.env.CI = 'false';
+      expect(createAppVitestConfig(sampleMetaUrl).test?.maxWorkers).toBeUndefined();
+
+      process.env.CI = '0';
+      expect(createAppVitestConfig(sampleMetaUrl).test?.maxWorkers).toBeUndefined();
+
+      delete process.env.CI;
+      expect(createAppVitestConfig(sampleMetaUrl).test?.maxWorkers).toBeUndefined();
+    } finally {
+      if (prevCi === undefined) {
+        delete process.env.CI;
+      } else {
+        process.env.CI = prevCi;
+      }
+    }
   });
 
   it('aliases・setupFiles・include・exclude（既定除外を保持してマージ）を正しく反映する', () => {

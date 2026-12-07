@@ -21,8 +21,10 @@
     "build:assets": {
       "cache": false
     },
-    "check-types": {
-      "dependsOn": ["^check-types"],
+    // Transit Node: ソース直公開の packages/* に対する変更を依存先タスクのキャッシュキーへ
+    // 伝播させつつ、check-types / test が上流タスクの完了を直列待ちしないようにする。
+    "transit": {
+      "dependsOn": ["^transit"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!README.md",
@@ -32,9 +34,21 @@
         "!src/contents/*.png"
       ]
     },
-    // 同上。packages/* に build スクリプトが無いため実質 no-op。
+    "check-types": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!AGENTS.md",
+        "!release-notes.json",
+        "!release.config.json",
+        "!src/contents/*.png"
+      ]
+    },
+    // 同上。packages/* に build スクリプトが無いため ^build は実質 no-op。
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "^transit"],
+      "passThroughEnv": ["CI"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!README.md",

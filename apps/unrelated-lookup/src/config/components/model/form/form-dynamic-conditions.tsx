@@ -1,5 +1,5 @@
-import { ArrowRight } from '@mui/icons-material';
 import AddIcon from '@mui/icons-material/Add';
+import ArrowRight from '@mui/icons-material/ArrowRight';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
 import { JotaiFieldSelect, useArray } from '@repo/jotai';

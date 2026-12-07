@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { createStore, Provider } from 'jotai';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';

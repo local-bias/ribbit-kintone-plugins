@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import {
   INDEX_TOOLTIP_INTEGRATION,

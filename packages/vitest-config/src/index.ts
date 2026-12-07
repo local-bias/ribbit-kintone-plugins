@@ -16,6 +16,8 @@ export interface AppVitestConfigOptions {
   include?: string[];
   /** 既定の除外パターン（`node_modules` 等）に追加する除外パターン */
   exclude?: string[];
+  /** ワーカー数上限。未指定時は CI 環境のみ 2 に制限し Turbo 並列時の CPU 競合を抑える */
+  maxWorkers?: number;
 }
 
 /**
@@ -24,8 +26,11 @@ export interface AppVitestConfigOptions {
  * - `@` エイリアスを `./src` に自動設定する
  * - `aliases` に渡した相対パスは呼び出し元の `import.meta.url` 基準で解決する
  * - 既定で共通 kintone グローバルスタブ（`kintone-setup.ts`）を読み込む
+ * - ファイル先頭ディレクティブ `// @vitest-environment happy-dom` でも同一 URL になるよう
+ *   `environmentOptions.happyDOM.url` を常に設定する
  */
 export function createAppVitestConfig(metaUrl: string, options: AppVitestConfigOptions = {}) {
+  const isCi = Boolean(process.env.CI && process.env.CI !== 'false' && process.env.CI !== '0');
   const {
     environment = 'node',
     aliases = {},
@@ -33,6 +38,7 @@ export function createAppVitestConfig(metaUrl: string, options: AppVitestConfigO
     setupFiles = [],
     include,
     exclude,
+    maxWorkers = isCi ? 2 : undefined,
   } = options;
 
   const resolvedAliases: Record<string, string> = {
@@ -53,15 +59,12 @@ export function createAppVitestConfig(metaUrl: string, options: AppVitestConfigO
     },
     test: {
       environment,
-      ...(environment === 'happy-dom'
-        ? {
-            environmentOptions: {
-              happyDOM: {
-                url: 'https://example.cybozu.com/k/1/',
-              },
-            },
-          }
-        : {}),
+      environmentOptions: {
+        happyDOM: {
+          url: 'https://example.cybozu.com/k/1/',
+        },
+      },
+      ...(maxWorkers !== undefined ? { maxWorkers } : {}),
       ...(resolvedSetupFiles.length > 0 ? { setupFiles: resolvedSetupFiles } : {}),
       ...(include ? { include } : {}),
       ...(exclude && exclude.length > 0

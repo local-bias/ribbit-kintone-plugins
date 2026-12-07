@@ -1,4 +1,4 @@
-import { WarningAmber as WarningAmberIcon } from '@mui/icons-material';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { Tooltip } from '@mui/material';
 import { useAtomValue } from 'jotai';
 import { cacheStaleAtom } from '@/desktop/states/cache';

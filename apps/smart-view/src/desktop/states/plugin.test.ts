@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getNewCondition, getNewExtractedInput } from '@/lib/plugin';
 import { URL_SEARCH_PARAMS_EXTRACTED_PREFIX, URL_SYNC_DEBOUNCE_MS } from '@/lib/statics';

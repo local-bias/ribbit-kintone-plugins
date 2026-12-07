@@ -28,7 +28,7 @@ catalog:
   jotai-optics: ^0.4.0
   react: ^19.3.1
   react-dom: ^19.3.1
-  typescript: ^6.0.3
+  typescript: ^7.0.2
   '@konomi-app/biome-config': ^1.4.0
   tailwindcss: ^4.3.5
   "@tailwindcss/cli": 4.3.5

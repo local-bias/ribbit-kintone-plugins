@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Add as AddIcon } from '@mui/icons-material';
+import AddIcon from '@mui/icons-material/Add';
 import { Tooltip } from '@mui/material';
 import { lazyStyleSheet, ShadowPortal } from '@repo/shadow-dom';
 import { useAtomValue, useSetAtom } from 'jotai';

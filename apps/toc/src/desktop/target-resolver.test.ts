@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildFormLayoutCatalog, buildManualTocHeadingSpecs } from '@/lib/layout';

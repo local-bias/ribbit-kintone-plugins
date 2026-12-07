@@ -1,5 +1,5 @@
 import { css } from '@emotion/css';
-import { CloudOff } from '@mui/icons-material';
+import CloudOff from '@mui/icons-material/CloudOff';
 import { Skeleton } from '@mui/material';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense, useDeferredValue } from 'react';
