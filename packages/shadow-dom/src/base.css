@@ -5,7 +5,7 @@
  * emotion が挿入するスタイルはレイヤーの外に置かれるため、ここで定義したものより常に優先される。
  * 各プラグインの見た目はコンポーネント側で指定し、ここには外側の影響を断つための最小限だけを書く。
  */
-@layer reset, tokens, base;
+@layer properties, theme, reset, tokens, base;
 
 @layer reset {
   /*

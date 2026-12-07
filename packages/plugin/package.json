@@ -12,7 +12,8 @@
     },
     "./react": "./src/react/index.ts",
     "./react/debug": "./src/react/debug.tsx",
-    "./react/toast": "./src/react/toast.tsx"
+    "./react/toast": "./src/react/toast.tsx",
+    "./store": "./src/react/store-base.ts"
   },
   "dependencies": {
     "@uiw/react-json-view": "catalog:"
@@ -59,6 +60,18 @@
     "@repo/kintone-react": "workspace:*"
   },
   "peerDependenciesMeta": {
+    "@mui/icons-material": {
+      "optional": true
+    },
+    "@mui/material": {
+      "optional": true
+    },
+    "@repo/kintone-react": {
+      "optional": true
+    },
+    "@repo/ui": {
+      "optional": true
+    },
     "notistack": {
       "optional": true
     }

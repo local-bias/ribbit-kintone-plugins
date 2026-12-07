@@ -1,10 +1,16 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import { Button, Chip, IconButton, InputAdornment, TextField, Tooltip } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Badge,
+  Button,
+  Card,
+  FormDescription,
+  FormSection,
+  IconButton,
+  Inline,
+  Stack,
+  TextField,
+} from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import {
   addSecretEntryAtom,
@@ -33,94 +39,75 @@ const SecretEntryRow: FC<{
     kind === 'headers' && entry.key.trim().length > 0 && !isValidHttpHeaderName(entry.key);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 12px',
-        borderRadius: 8,
-        border: '1px solid #e5e7eb',
-        backgroundColor: '#f9fafb',
-      }}
-    >
-      <TextField
-        size='small'
-        label={keyLabel}
-        placeholder={keyPlaceholder}
-        value={entry.key}
-        error={hasInvalidHeaderName}
-        onChange={(event) =>
-          updateEntry({ kind, entryId: entry.id, field: 'key', value: event.target.value })
-        }
-        sx={{ width: 220, backgroundColor: '#ffffff' }}
-        slotProps={{
-          htmlInput: {
-            autoComplete: 'off',
-            spellCheck: false,
-          },
-        }}
-      />
+    <Card elevation={1} padding='sm' subtle>
+      <div className='flex flex-wrap items-start gap-3'>
+        <TextField
+          size='sm'
+          width='md'
+          label={keyLabel}
+          placeholder={keyPlaceholder}
+          value={entry.key}
+          error={hasInvalidHeaderName ? t('config.form.secretHeaders.invalidKey') : undefined}
+          onChange={(event) =>
+            updateEntry({ kind, entryId: entry.id, field: 'key', value: event.target.value })
+          }
+          autoComplete='off'
+          spellCheck={false}
+        />
 
-      <TextField
-        size='small'
-        type={visible ? 'text' : 'password'}
-        label={t('config.form.secret.valueLabel')}
-        placeholder={
-          isSaved
-            ? t('config.form.secret.valuePlaceholderSaved')
-            : t('config.form.secret.valuePlaceholderNew')
-        }
-        value={entry.value}
-        onChange={(event) =>
-          updateEntry({ kind, entryId: entry.id, field: 'value', value: event.target.value })
-        }
-        sx={{ flex: '1 1 260px', minWidth: 240, backgroundColor: '#ffffff' }}
-        slotProps={{
-          htmlInput: {
-            autoComplete: 'new-password',
-            spellCheck: false,
-          },
-          input: {
-            endAdornment: (
-              <InputAdornment position='end'>
-                <IconButton
-                  size='small'
-                  aria-label={t('config.form.secret.toggleVisibility')}
-                  onClick={() => setVisible((prev) => !prev)}
-                  edge='end'
-                >
-                  {visible ? (
-                    <VisibilityOffIcon fontSize='small' />
-                  ) : (
-                    <VisibilityIcon fontSize='small' />
-                  )}
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
+        <div className='min-w-[240px] flex-1'>
+          <TextField
+            size='sm'
+            width='full'
+            type={visible ? 'text' : 'password'}
+            label={t('config.form.secret.valueLabel')}
+            placeholder={
+              isSaved
+                ? t('config.form.secret.valuePlaceholderSaved')
+                : t('config.form.secret.valuePlaceholderNew')
+            }
+            shrinkLabel={isSaved}
+            value={entry.value}
+            onChange={(event) =>
+              updateEntry({ kind, entryId: entry.id, field: 'value', value: event.target.value })
+            }
+            autoComplete='new-password'
+            spellCheck={false}
+            endAdornment={
+              <IconButton
+                size='sm'
+                aria-label={t('config.form.secret.toggleVisibility')}
+                title={t('config.form.secret.toggleVisibility')}
+                onClick={() => setVisible((prev) => !prev)}
+              >
+                {visible ? (
+                  <EyeOff className='h-4 w-4' strokeWidth={1.6} />
+                ) : (
+                  <Eye className='h-4 w-4' strokeWidth={1.6} />
+                )}
+              </IconButton>
+            }
+          />
+        </div>
 
-      <Chip
-        size='small'
-        label={isSaved ? t('config.form.secret.savedBadge') : t('config.form.secret.unsavedBadge')}
-        color={isSaved ? 'success' : 'warning'}
-        variant='outlined'
-      />
-
-      <Tooltip title={t('config.form.secret.deleteRow')}>
-        <IconButton
-          size='small'
-          color='error'
-          aria-label={t('config.form.secret.deleteRow')}
-          onClick={() => removeEntry({ kind, entryId: entry.id })}
-        >
-          <DeleteOutlineIcon fontSize='small' />
-        </IconButton>
-      </Tooltip>
-    </div>
+        <div className='flex h-[44px] items-center'>
+          <Inline gap='xs'>
+            <Badge tone={isSaved ? 'success' : 'warning'}>
+              {isSaved ? t('config.form.secret.savedBadge') : t('config.form.secret.unsavedBadge')}
+            </Badge>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              aria-label={t('config.form.secret.deleteRow')}
+              title={t('config.form.secret.deleteRow')}
+              onClick={() => removeEntry({ kind, entryId: entry.id })}
+            >
+              <Trash2 className='h-4 w-4' strokeWidth={1.6} />
+            </IconButton>
+          </Inline>
+        </div>
+      </div>
+    </Card>
   );
 };
 
@@ -150,13 +137,10 @@ export default function SecretEntriesSection(props: { kind: SecretEntryKind }) {
     : t('config.form.secretData.keyPlaceholder');
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{title}</PluginFormTitle>
-      <PluginFormDescription last>{description}</PluginFormDescription>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 760 }}>
+    <FormSection title={title} description={description}>
+      <Stack gap='sm'>
         {entries.length === 0 ? (
-          <div style={{ fontSize: 13, color: '#6b7280', padding: '4px 0' }}>{emptyText}</div>
+          <FormDescription>{emptyText}</FormDescription>
         ) : (
           entries.map((entry) => (
             <SecretEntryRow
@@ -169,17 +153,17 @@ export default function SecretEntriesSection(props: { kind: SecretEntryKind }) {
           ))
         )}
 
-        <div>
+        <div className='pt-1'>
           <Button
-            variant='outlined'
-            size='small'
-            startIcon={<AddIcon />}
+            variant='primary-outline'
+            size='sm'
+            startIcon={<Plus className='h-4 w-4' strokeWidth={1.75} />}
             onClick={() => addEntry(kind)}
           >
             {addLabel}
           </Button>
         </div>
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 }

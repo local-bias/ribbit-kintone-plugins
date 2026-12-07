@@ -42,6 +42,8 @@ const ui = mergeDeep(commonUi, {
     'config.form.secretHeaders.empty': '秘匿ヘッダーは未登録です。',
     'config.form.secretHeaders.keyLabel': 'ヘッダー名',
     'config.form.secretHeaders.keyPlaceholder': '例: Authorization, X-API-Key',
+    'config.form.secretHeaders.invalidKey':
+      '有効な HTTP ヘッダー名（半角英数字と記号）を入力してください。',
 
     'config.form.section.secretData': '秘匿パラメータ（setProxyConfig data）',
     'config.form.description.secretData':
@@ -68,6 +70,25 @@ const ui = mergeDeep(commonUi, {
 
     'config.error.saveProxyFailed':
       'プラグイン設定または kintone プロキシ設定の保存に失敗しました。URL・権限・登録上限を確認してください。',
+    'config.footer.moreActions': 'その他の操作',
+    'config.footer.exportConfig': '設定をエクスポート',
+    'config.footer.importConfig': '設定をインポート',
+    'config.footer.resetConfig': '設定をリセット',
+    'config.footer.resetDialogTitle': '設定をリセットしますか？',
+    'config.footer.resetDialogMessage':
+      '現在のプラグイン設定を初期状態に戻します。この操作は「設定を保存」を押すまで確定されません。',
+    'config.footer.resetCancel': 'キャンセル',
+    'config.footer.resetConfirm': '初期状態に戻す',
+    'config.sidebar.append': '新しい設定',
+    'config.sidebar.contextCopy': 'この設定をコピー',
+    'config.sidebar.contextPaste': 'コピーした設定を貼り付け',
+    'config.sidebar.contextDelete': 'この設定を削除',
+    'config.sidebar.dragHandle': 'ドラッグして並べ替え',
+    'config.dialog.close': '閉じる',
+    'config.condition.deleteButton': 'この設定を削除',
+    'config.condition.deleteDialogTitle': 'この設定を削除しますか？',
+    'config.condition.deleteDialogMessage':
+      '選択中のプロファイル設定を削除します。この操作は「設定を保存」を押すまで確定されません。',
   },
   en: {
     'config.security.banner':
@@ -108,6 +129,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.secretHeaders.empty': 'No secret headers configured.',
     'config.form.secretHeaders.keyLabel': 'Header name',
     'config.form.secretHeaders.keyPlaceholder': 'e.g. Authorization, X-API-Key',
+    'config.form.secretHeaders.invalidKey': 'Enter a valid HTTP header name.',
 
     'config.form.section.secretData': 'Secret Parameters (setProxyConfig data)',
     'config.form.description.secretData':
@@ -134,6 +156,25 @@ const ui = mergeDeep(commonUi, {
 
     'config.error.saveProxyFailed':
       'Failed to save plugin or kintone proxy configuration. Please verify URL, permissions, and limits.',
+    'config.footer.moreActions': 'More actions',
+    'config.footer.exportConfig': 'Export settings',
+    'config.footer.importConfig': 'Import settings',
+    'config.footer.resetConfig': 'Reset settings',
+    'config.footer.resetDialogTitle': 'Reset settings?',
+    'config.footer.resetDialogMessage':
+      'Restore all plugin settings to their defaults. Changes will not be persisted until you click Save.',
+    'config.footer.resetCancel': 'Cancel',
+    'config.footer.resetConfirm': 'Reset to defaults',
+    'config.sidebar.append': 'Add profile',
+    'config.sidebar.contextCopy': 'Copy this profile',
+    'config.sidebar.contextPaste': 'Paste copied profile',
+    'config.sidebar.contextDelete': 'Delete this profile',
+    'config.sidebar.dragHandle': 'Drag to reorder',
+    'config.dialog.close': 'Close',
+    'config.condition.deleteButton': 'Delete this profile',
+    'config.condition.deleteDialogTitle': 'Delete this profile?',
+    'config.condition.deleteDialogMessage':
+      'Remove the currently selected profile. Changes will not be persisted until you click Save.',
   },
 } as const);
 

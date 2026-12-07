@@ -1,7 +1,5 @@
-import { Checkbox, FormControlLabel, FormGroup, FormHelperText, TextField } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { Checkbox, FormSection, Inline, Stack, TextField } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import type { ChangeEventHandler } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { normalizeUrlPrefix } from '@/lib/url-matcher';
@@ -26,10 +24,6 @@ export default function EndpointSection() {
   const [urlPrefix, setUrlPrefix] = useAtom(urlPrefixAtom);
   const [methods, setMethods] = useAtom(methodsAtom);
 
-  const onUrlChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    setUrlPrefix(event.target.value);
-  };
-
   const toggleMethod = (method: ProxyHttpMethod, checked: boolean) => {
     setMethods((prev) => {
       if (checked) {
@@ -42,55 +36,46 @@ export default function EndpointSection() {
   const urlError = getUrlValidationMessage(urlPrefix);
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.form.section.endpoint')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.form.description.endpoint')}</PluginFormDescription>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <FormSection
+      title={t('config.form.section.endpoint')}
+      description={t('config.form.description.endpoint')}
+    >
+      <div className='max-w-[680px]'>
         <TextField
           label={t('config.condition.urlPrefix.label')}
           placeholder={t('config.condition.urlPrefix.placeholder')}
           value={urlPrefix}
-          onChange={onUrlChange}
-          error={Boolean(urlError)}
-          helperText={urlError ?? t('config.condition.urlPrefix.helper')}
-          fullWidth
-          sx={{ maxWidth: 656 }}
-          slotProps={{
-            htmlInput: {
-              autoComplete: 'off',
-              spellCheck: false,
-            },
-          }}
+          onChange={(event) => setUrlPrefix(event.target.value)}
+          error={urlError ?? undefined}
+          helperText={!urlError ? t('config.condition.urlPrefix.helper') : undefined}
+          width='full'
+          autoComplete='off'
+          spellCheck={false}
         />
-
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4 }}>
-            {t('config.condition.methods.label')}
-          </div>
-          <FormGroup row>
-            {PROXY_HTTP_METHODS.map((method) => (
-              <FormControlLabel
-                key={method}
-                control={
-                  <Checkbox
-                    checked={methods.includes(method)}
-                    onChange={(event) => toggleMethod(method, event.target.checked)}
-                  />
-                }
-                label={
-                  <span style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: 13 }}>
-                    {method}
-                  </span>
-                }
-              />
-            ))}
-          </FormGroup>
-          <FormHelperText error={methods.length === 0} sx={{ mt: 0 }}>
-            {t('config.condition.methods.helper')}
-          </FormHelperText>
-        </div>
       </div>
-    </PluginFormSection>
+
+      <Stack gap='xs'>
+        <div className='text-[13.5px] font-semibold text-fg'>
+          {t('config.condition.methods.label')}
+        </div>
+        <Inline gap='md'>
+          {PROXY_HTTP_METHODS.map((method) => (
+            <Checkbox
+              key={method}
+              checked={methods.includes(method)}
+              onCheckedChange={(checked) => toggleMethod(method, checked)}
+              label={<span className='font-mono text-[13px] font-semibold'>{method}</span>}
+            />
+          ))}
+        </Inline>
+        <p
+          className={`m-0 text-[12px] leading-[1.6] ${
+            methods.length === 0 ? 'font-medium text-destructive-fg-soft' : 'text-fg-muted'
+          }`}
+        >
+          {t('config.condition.methods.helper')}
+        </p>
+      </Stack>
+    </FormSection>
   );
 }

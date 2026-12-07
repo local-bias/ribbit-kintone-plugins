@@ -1,8 +1,6 @@
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import { Button } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { toast } from '@repo/ui/web-components';
+import { Button, FormSection, rbToast, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
+import { Copy } from 'lucide-react';
 import { selectedConditionAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { buildUsageSnippet } from '@/lib/snippet';
@@ -14,41 +12,33 @@ export default function UsageSnippetSection() {
   const onCopy = async () => {
     try {
       await navigator.clipboard.writeText(snippet);
-      toast.success(t('config.form.snippet.copied'));
+      rbToast.success(t('config.form.snippet.copied'));
     } catch {
-      toast.error(t('config.form.snippet.copyFailed'));
+      rbToast.error(t('config.form.snippet.copyFailed'));
     }
   };
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.form.section.snippet')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.form.description.snippet')}</PluginFormDescription>
-
-      <div style={{ maxWidth: 760 }}>
-        <pre
-          style={{
-            margin: 0,
-            padding: 16,
-            borderRadius: 8,
-            backgroundColor: '#111827',
-            color: '#f9fafb',
-            fontSize: 12.5,
-            lineHeight: 1.6,
-            overflowX: 'auto',
-            fontFamily:
-              'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-          }}
-        >
+    <FormSection
+      title={t('config.form.section.snippet')}
+      description={t('config.form.description.snippet')}
+    >
+      <Stack gap='sm'>
+        <pre className='m-0 overflow-x-auto rounded-surface border border-hairline bg-fg p-5 font-mono text-[12.5px] leading-[1.65] text-bg'>
           <code>{snippet}</code>
         </pre>
 
-        <div style={{ marginTop: 10 }}>
-          <Button variant='outlined' size='small' startIcon={<ContentCopyIcon />} onClick={onCopy}>
+        <div>
+          <Button
+            variant='primary-outline'
+            size='sm'
+            startIcon={<Copy className='h-3.5 w-3.5' strokeWidth={1.75} />}
+            onClick={() => void onCopy()}
+          >
             {t('config.form.snippet.copy')}
           </Button>
         </div>
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 }

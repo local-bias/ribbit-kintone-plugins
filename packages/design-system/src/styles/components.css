@@ -1,0 +1,333 @@
+@layer base {
+  .rb-root,
+  .rb-portal {
+    color: var(--rb-fg-body);
+    font-size: var(--rb-font-size-md);
+    line-height: var(--rb-line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .rb-root {
+    background-color: var(--rb-bg);
+  }
+
+  :host([data-surface="desktop"]) .rb-root {
+    background-color: transparent;
+  }
+}
+
+@layer components {
+  /* =========================================================================
+   * MUI Outlined スタイルのフローティングラベル入力（影なし・外側アウトラインなし）
+   * ========================================================================= */
+  .rb-outlined {
+    position: relative;
+    width: 100%;
+    border-radius: var(--rb-radius-control);
+    background-color: var(--rb-surface);
+  }
+
+  .rb-outlined-input,
+  .rb-outlined-select,
+  .rb-outlined-textarea {
+    display: block;
+    width: 100%;
+    border-radius: var(--rb-radius-control);
+    border: 1px solid var(--rb-border);
+    background-color: transparent;
+    color: var(--rb-fg);
+    font-size: var(--rb-font-size-md);
+    outline: none;
+    transition:
+      border-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-outlined-input,
+  .rb-outlined-select {
+    height: var(--rb-input-h);
+    padding: 0 var(--rb-input-px);
+  }
+
+  .rb-outlined-select {
+    appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  .rb-outlined[data-size="sm"] .rb-outlined-input,
+  .rb-outlined[data-size="sm"] .rb-outlined-select {
+    height: 44px;
+  }
+
+  .rb-outlined[data-has-end-adornment="true"] .rb-outlined-input {
+    padding-right: 44px;
+  }
+
+  .rb-outlined-textarea {
+    min-height: 112px;
+    padding: 16px var(--rb-input-px);
+    line-height: 1.65;
+    resize: vertical;
+  }
+
+  .rb-outlined-input::placeholder,
+  .rb-outlined-textarea::placeholder {
+    color: transparent;
+    transition: color var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-outlined-input:focus::placeholder,
+  .rb-outlined-textarea:focus::placeholder,
+  .rb-outlined[data-shrink="true"] .rb-outlined-input::placeholder,
+  .rb-outlined[data-shrink="true"] .rb-outlined-textarea::placeholder {
+    color: var(--rb-fg-subtle);
+  }
+
+  .rb-outlined:hover .rb-outlined-input:not(:focus):not(:disabled),
+  .rb-outlined:hover .rb-outlined-select:not(:focus):not(:disabled),
+  .rb-outlined:hover .rb-outlined-textarea:not(:focus):not(:disabled) {
+    border-color: var(--rb-border-strong);
+  }
+
+  .rb-outlined-input:focus,
+  .rb-outlined-select:focus,
+  .rb-outlined-textarea:focus {
+    border-color: var(--rb-primary);
+    box-shadow: inset 0 0 0 1px var(--rb-primary);
+  }
+
+  .rb-outlined-input:disabled,
+  .rb-outlined-select:disabled,
+  .rb-outlined-textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rb-outlined[data-invalid="true"] .rb-outlined-input,
+  .rb-outlined[data-invalid="true"] .rb-outlined-select,
+  .rb-outlined[data-invalid="true"] .rb-outlined-textarea {
+    border-color: var(--rb-destructive);
+  }
+
+  .rb-outlined[data-invalid="true"] .rb-outlined-input:focus,
+  .rb-outlined[data-invalid="true"] .rb-outlined-select:focus,
+  .rb-outlined[data-invalid="true"] .rb-outlined-textarea:focus {
+    border-color: var(--rb-destructive);
+    box-shadow: inset 0 0 0 1px var(--rb-destructive);
+  }
+
+  .rb-outlined-label {
+    position: absolute;
+    left: calc(var(--rb-input-px) - 4px);
+    top: calc(var(--rb-input-h) / 2);
+    transform: translateY(-50%);
+    padding: 0 5px;
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-muted);
+    font-size: var(--rb-font-size-md);
+    font-weight: 450;
+    line-height: 1.2;
+    pointer-events: none;
+    max-width: calc(100% - var(--rb-input-px) * 2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      top var(--rb-duration) var(--rb-ease),
+      font-size var(--rb-duration) var(--rb-ease),
+      color var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-outlined--multiline .rb-outlined-label {
+    top: 26px;
+  }
+
+  .rb-outlined[data-size="sm"] .rb-outlined-label {
+    top: 22px;
+  }
+
+  .rb-outlined:focus-within .rb-outlined-label,
+  .rb-outlined[data-shrink="true"] .rb-outlined-label,
+  .rb-outlined-input:not(:placeholder-shown) + .rb-outlined-label,
+  .rb-outlined-textarea:not(:placeholder-shown) + .rb-outlined-label {
+    top: 0;
+    font-size: 12px;
+    font-weight: 550;
+    letter-spacing: 0.01em;
+  }
+
+  .rb-outlined:focus-within .rb-outlined-label {
+    color: var(--rb-primary);
+  }
+
+  .rb-outlined[data-invalid="true"] .rb-outlined-label {
+    color: var(--rb-destructive-fg-soft);
+  }
+
+  .rb-outlined[data-has-end-adornment="true"]:not(:focus-within):not([data-shrink="true"])
+    .rb-outlined-label {
+    max-width: calc(100% - var(--rb-input-px) - 48px);
+  }
+
+  /* =========================================================================
+   * Rich Combobox（単一／複数選択・検索・2段表示・チップ対応）
+   * ========================================================================= */
+  .rb-combobox-control {
+    display: flex;
+    align-items: center;
+    min-height: var(--rb-input-h);
+    width: 100%;
+    padding: 6px 8px 6px var(--rb-input-px);
+    border-radius: var(--rb-radius-control);
+    border: 1px solid var(--rb-border);
+    background-color: transparent;
+    color: var(--rb-fg);
+    cursor: text;
+    transition:
+      border-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-combobox-control--multi {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .rb-combobox-input {
+    min-width: 60px;
+    flex: 1 1 60px;
+    border: 0;
+    background-color: transparent;
+    padding: 4px 0;
+    color: var(--rb-fg);
+    font-size: var(--rb-font-size-md);
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .rb-combobox-input::placeholder {
+    color: var(--rb-fg-subtle);
+  }
+
+  .rb-combobox-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .rb-outlined[data-size="sm"] .rb-combobox-control {
+    min-height: 44px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .rb-outlined:hover .rb-combobox-control {
+    border-color: var(--rb-border-strong);
+  }
+
+  .rb-outlined[data-disabled="true"] .rb-combobox-control {
+    border-color: var(--rb-border);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rb-outlined:focus-within .rb-combobox-control {
+    border-color: var(--rb-primary);
+    box-shadow: inset 0 0 0 1px var(--rb-primary);
+  }
+
+  .rb-outlined[data-invalid="true"] .rb-combobox-control {
+    border-color: var(--rb-destructive);
+  }
+
+  .rb-outlined[data-invalid="true"]:focus-within .rb-combobox-control {
+    border-color: var(--rb-destructive);
+    box-shadow: inset 0 0 0 1px var(--rb-destructive);
+  }
+
+  .rb-combobox-popup {
+    position: fixed;
+    z-index: 9999;
+    margin: 0;
+    padding: 4px 0;
+    border: 1px solid var(--rb-hairline);
+    border-radius: var(--rb-radius-surface);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-body);
+    box-shadow: var(--rb-elevation-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    inset: auto;
+  }
+
+  /* =========================================================================
+   * Top Layer Dialog & Popover
+   * ========================================================================= */
+  dialog.rb-dialog {
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--rb-radius-surface);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-body);
+    box-shadow: var(--rb-elevation-4);
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog.rb-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog.rb-dialog::backdrop {
+    background-color: var(--rb-backdrop);
+    backdrop-filter: blur(2px);
+  }
+
+  .rb-popover-menu {
+    position: fixed;
+    z-index: 9999;
+    margin: 0;
+    padding: 6px 0;
+    border: 1px solid var(--rb-hairline);
+    border-radius: var(--rb-radius-surface);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-body);
+    box-shadow: var(--rb-elevation-4);
+    min-width: 220px;
+    inset: auto;
+  }
+
+  /* =========================================================================
+   * Toast 出現モーション（reduced-motion 尊重）
+   * ========================================================================= */
+  @keyframes rb-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .rb-toast-animate {
+    animation: rb-toast-in 160ms var(--rb-ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rb-toast-animate {
+      animation: none;
+    }
+    .rb-outlined-input,
+    .rb-outlined-select,
+    .rb-outlined-textarea,
+    .rb-outlined-label,
+    .rb-combobox-control {
+      transition: none;
+    }
+  }
+}

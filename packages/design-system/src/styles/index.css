@@ -1,0 +1,9 @@
+@layer properties, theme, reset, tokens, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./theme.css";
+@import "./components.css";
+
+/* ワークスペース内パッケージのユーティリティクラスを確実にスキャン対象へ含める */
+@source "../components";

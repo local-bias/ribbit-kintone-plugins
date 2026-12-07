@@ -1,5 +1,5 @@
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
-import { useSetAtom } from 'jotai';
+import { Badge, ConfigConditionSidebar, rbToast } from '@repo/design-system';
+import { useAtom, useSetAtom } from 'jotai';
 import { type FC, useCallback } from 'react';
 import {
   deleteConditionDraftAtom,
@@ -8,74 +8,36 @@ import {
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => {
+const Label: FC<{ condition: PluginCondition; index: number; active: boolean }> = ({
+  condition,
+  index,
+  active,
+}) => {
   const title =
     condition.profileKey.trim() || `${t('common.config.sidebar.tab.label')}${index + 1}`;
   const subtitle = condition.memo.trim() || condition.urlPrefix.trim() || t('config.sidebar.unset');
 
   return (
-    <div style={{ minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+    <div className='min-w-0'>
+      <div className='flex flex-wrap items-center gap-1.5'>
         <span
-          style={{
-            fontSize: 13,
-            fontWeight: 600,
-            color: condition.enabled ? '#1f2937' : '#9ca3af',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: 160,
-          }}
+          className={`max-w-[160px] truncate text-[13.5px] font-semibold ${
+            !condition.enabled ? 'text-fg-subtle' : active ? 'text-primary' : 'text-fg'
+          }`}
         >
           {title}
         </span>
-        {!condition.enabled && (
-          <span
-            style={{
-              fontSize: 10,
-              lineHeight: '16px',
-              padding: '0 5px',
-              borderRadius: 4,
-              backgroundColor: '#e5e7eb',
-              color: '#4b5563',
-            }}
-          >
-            {t('config.sidebar.disabledBadge')}
-          </span>
-        )}
+        {!condition.enabled && <Badge tone='neutral'>{t('config.sidebar.disabledBadge')}</Badge>}
       </div>
-      <div
-        style={{
-          fontSize: 11,
-          lineHeight: '16px',
-          color: '#6b7280',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          marginTop: 2,
-        }}
-      >
-        {subtitle}
-      </div>
+      <div className='mt-0.5 truncate text-[11px] leading-[16px] text-fg-subtle'>{subtitle}</div>
       {condition.methods.length > 0 && (
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+        <div className='mt-1.5 flex flex-wrap gap-1'>
           {condition.methods.map((method) => (
-            <span
-              key={method}
-              style={{
-                fontSize: 10,
-                lineHeight: '14px',
-                padding: '1px 5px',
-                borderRadius: 3,
-                backgroundColor: '#eff6ff',
-                color: '#1d4ed8',
-                fontFamily: 'monospace',
-              }}
-            >
+            <Badge key={method} tone='primary' mono>
               {method}
-            </span>
+            </Badge>
           ))}
         </div>
       )}
@@ -84,23 +46,88 @@ const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, i
 };
 
 const Sidebar: FC = () => {
+  const [conditions, setConditions] = useAtom(sidebarConditionsAtom);
+  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const deleteConditionDraft = useSetAtom(deleteConditionDraftAtom);
 
-  const label = useCallback(
-    (labelParams: { condition: PluginCondition; index: number }) => <Label {...labelParams} />,
+  const renderLabel = useCallback(
+    (params: { condition: PluginCondition; index: number; active: boolean }) => (
+      <Label {...params} />
+    ),
     []
   );
 
+  const handleAppend = () => {
+    const next = getNewCondition();
+    setConditions((prev) => [...prev, next]);
+    setSelectedConditionId(next.id);
+  };
+
+  const handleDelete = (deletedId: string) => {
+    if (conditions.length <= 1) {
+      return;
+    }
+    const nextList = conditions.filter((c) => c.id !== deletedId);
+    setConditions(nextList);
+    if (selectedConditionId === deletedId) {
+      setSelectedConditionId(nextList[0]?.id ?? null);
+    }
+    deleteConditionDraft(deletedId);
+    rbToast.success(t('common.config.toast.onConditionDelete'));
+  };
+
+  const handleCopy = async (condition: PluginCondition) => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(condition));
+      rbToast.success(t('common.config.sidebar.context.onCopy'));
+    } catch {
+      rbToast.error(t('config.form.snippet.copyFailed'));
+    }
+  };
+
+  const handlePaste = async (targetCondition: PluginCondition) => {
+    try {
+      const copied = await navigator.clipboard.readText();
+      if (!copied) {
+        return;
+      }
+      const parsedJson = JSON.parse(copied);
+      const result = LatestPluginConditionSchema.safeParse(parsedJson);
+      if (!result.success || !isPluginConditionMet(result.data)) {
+        rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
+        return;
+      }
+      const validated = result.data;
+      setConditions((prev) =>
+        prev.map((c) =>
+          c.id === targetCondition.id ? { ...validated, id: targetCondition.id } : c
+        )
+      );
+      rbToast.success(t('common.config.sidebar.context.onPaste'));
+    } catch {
+      rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
+    }
+  };
+
   return (
-    <ToastConfigSidebar
-      t={t}
-      pluginConditionsAtom={sidebarConditionsAtom}
-      selectedConditionIdAtom={selectedConditionIdAtom}
-      getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
-      onConditionDelete={deleteConditionDraft}
+    <ConfigConditionSidebar
+      conditions={conditions}
+      selectedId={selectedConditionId}
+      onSelect={(condition) => setSelectedConditionId(condition?.id ?? null)}
+      onAppend={handleAppend}
+      onReorder={(nextConditions) => setConditions(nextConditions)}
+      onDelete={handleDelete}
+      onCopy={handleCopy}
+      onPaste={handlePaste}
+      renderLabel={renderLabel}
+      showCommonTab={false}
+      labels={{
+        appendButton: t('config.sidebar.append'),
+        contextCopy: t('config.sidebar.contextCopy'),
+        contextPaste: t('config.sidebar.contextPaste'),
+        contextDelete: t('config.sidebar.contextDelete'),
+        dragHandle: t('config.sidebar.dragHandle'),
+      }}
     />
   );
 };

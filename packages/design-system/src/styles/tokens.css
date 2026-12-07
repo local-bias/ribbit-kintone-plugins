@@ -1,0 +1,186 @@
+/*
+ * Ribbit 共通デザイントークン（--rb-*）。
+ *
+ * - Shadow Root 内の `:host` で完結させるため、外側ドキュメントの `:root` や
+ *   `html { font-size }`（rem）の影響を一切受けない。
+ * - `data-surface="config" | "desktop"` と `data-theme="light" | "dark"` で
+ *   サーフェス密度とテーマを切り替える。
+ */
+@layer tokens {
+  :host {
+    /* --- Semantic Radius --- */
+    --rb-radius-surface: 0px;
+    --rb-radius-control: 4px;
+    --rb-radius-pill: 9999px;
+
+    /* --- Brand & Primary（Deep Ocean: kintone 親和の深い青 / 白文字 7.2:1 AAA） --- */
+    --rb-primary: oklch(0.46 0.122 246);
+    --rb-primary-hover: oklch(0.41 0.122 246);
+    --rb-primary-active: oklch(0.36 0.115 246);
+    --rb-primary-fg: oklch(1 0 0);
+    --rb-primary-border: oklch(0.46 0.122 246 / 0.42);
+    --rb-primary-wash: oklch(0.92 0.028 244 / 0.42);
+    --rb-primary-wash-hover: oklch(0.9 0.032 244 / 0.54);
+    --rb-primary-wash-active: oklch(0.89 0.036 244 / 0.72);
+
+    /* --- Airy White Canvas & Cool Slate Neutrals --- */
+    --rb-bg: oklch(1 0 0);
+    --rb-bg-subtle: oklch(0.986 0.003 255);
+    --rb-surface: oklch(1 0 0);
+    --rb-surface-subtle: oklch(0.978 0.004 255);
+    --rb-surface-hover: oklch(0.964 0.008 255);
+
+    /* --- Typography Colors（現行サイドバー #4b5563 / #9ca3af 階調を継承） --- */
+    --rb-fg: oklch(0.24 0.022 260);
+    --rb-fg-body: oklch(0.41 0.022 258);
+    --rb-fg-muted: oklch(0.54 0.018 258);
+    --rb-fg-subtle: oklch(0.66 0.015 258);
+
+    /* --- Hairline & Borders --- */
+    --rb-hairline: oklch(0.18 0.02 258 / 0.08);
+    --rb-border: oklch(0.18 0.02 258 / 0.19);
+    --rb-border-strong: oklch(0.18 0.02 258 / 0.38);
+    --rb-ring: oklch(0.46 0.122 246 / 0.2);
+
+    /* --- Status（Deep Ocean と彩度・明度を調和させた Tinted Wash + Crisp Edge） --- */
+    --rb-destructive: oklch(0.49 0.145 24);
+    --rb-destructive-hover: oklch(0.44 0.145 24);
+    --rb-destructive-fg: oklch(1 0 0);
+    --rb-destructive-wash: oklch(0.94 0.025 24 / 0.48);
+    --rb-destructive-border: oklch(0.49 0.145 24 / 0.35);
+    --rb-destructive-fg-soft: oklch(0.43 0.135 24);
+
+    --rb-success: oklch(0.47 0.105 162);
+    --rb-success-wash: oklch(0.94 0.025 162 / 0.45);
+    --rb-success-border: oklch(0.47 0.105 162 / 0.32);
+    --rb-success-fg: oklch(0.37 0.095 162);
+
+    --rb-warning: oklch(0.6 0.115 74);
+    --rb-warning-wash: oklch(0.95 0.03 82 / 0.52);
+    --rb-warning-border: oklch(0.6 0.115 74 / 0.38);
+    --rb-warning-fg: oklch(0.43 0.105 66);
+
+    /* --- Highlight（拡張機能・強調スロット向け、OSS クリーン命名） --- */
+    --rb-highlight: oklch(0.46 0.125 276);
+    --rb-highlight-wash: oklch(0.92 0.028 276 / 0.42);
+    --rb-highlight-border: oklch(0.46 0.125 276 / 0.35);
+    --rb-highlight-fg: oklch(0.4 0.12 276);
+
+    /* --- Clean Elevation（面はフラット、立体感は純粋に外側の影のみ） --- */
+    --rb-elevation-1:
+      0 1px 2px oklch(0.16 0.03 260 / 0.045), 0 1px 3px oklch(0.16 0.03 260 / 0.025);
+    --rb-elevation-2:
+      0 1px 2px oklch(0.16 0.035 260 / 0.065), 0 4px 10px -2px oklch(0.16 0.035 260 / 0.065);
+    --rb-elevation-3:
+      0 2px 4px oklch(0.16 0.04 260 / 0.08), 0 8px 20px -4px oklch(0.16 0.04 260 / 0.1);
+    --rb-elevation-4:
+      0 0 0 1px oklch(0.16 0.03 260 / 0.06), 0 10px 24px -6px oklch(0.16 0.04 260 / 0.14),
+      0 22px 48px -12px oklch(0.16 0.04 260 / 0.16);
+    --rb-elevation-primary:
+      0 1px 3px oklch(0.24 0.07 246 / 0.22), 0 4px 10px -2px oklch(0.26 0.08 246 / 0.18);
+    --rb-elevation-primary-hover:
+      0 2px 6px oklch(0.24 0.08 246 / 0.26), 0 8px 18px -4px oklch(0.26 0.09 246 / 0.22);
+    --rb-elevation-destructive:
+      0 1px 3px oklch(0.28 0.1 24 / 0.22), 0 4px 10px -2px oklch(0.3 0.11 24 / 0.18);
+    --rb-elevation-footer: 0 -4px 16px -6px oklch(0.16 0.03 260 / 0.06);
+    --rb-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.22), 0 2px 4px oklch(0 0 0 / 0.12);
+    --rb-backdrop: oklch(0.16 0.025 260 / 0.44);
+
+    /* --- Typography & Density（すべて px 基準、rem 不使用） --- */
+    --rb-font-size-2xs: 11px;
+    --rb-font-size-xs: 12px;
+    --rb-font-size-sm: 13.5px;
+    --rb-font-size-md: 14.5px;
+    --rb-font-size-lg: 17px;
+    --rb-line-height: 1.65;
+
+    --rb-control-h-sm: 36px;
+    --rb-control-h-md: 44px;
+    --rb-control-h-lg: 48px;
+    --rb-input-h: 52px;
+    --rb-input-px: 16px;
+
+    --rb-space-field: 24px;
+    --rb-space-section: 28px;
+    --rb-space-card: 28px;
+
+    /* --- Motion --- */
+    --rb-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --rb-duration: 150ms;
+  }
+
+  /* Desktop Surface: kintone 業務画面に自然に馴染むサイズ感 */
+  :host([data-surface="desktop"]) {
+    --rb-bg: oklch(0.972 0.003 255);
+    --rb-font-size-md: 14px;
+    --rb-control-h-sm: 34px;
+    --rb-control-h-md: 40px;
+    --rb-control-h-lg: 46px;
+    --rb-input-h: 44px;
+    --rb-input-px: 14px;
+    --rb-space-field: 18px;
+    --rb-space-section: 20px;
+    --rb-space-card: 22px;
+  }
+
+  /* Dark Theme */
+  :host([data-theme="dark"]) {
+    --rb-primary: oklch(0.68 0.11 244);
+    --rb-primary-hover: oklch(0.73 0.11 244);
+    --rb-primary-active: oklch(0.62 0.11 244);
+    --rb-primary-fg: oklch(0.15 0.025 250);
+    --rb-primary-border: oklch(0.68 0.11 244 / 0.5);
+    --rb-primary-wash: oklch(0.52 0.1 244 / 0.22);
+    --rb-primary-wash-hover: oklch(0.52 0.1 244 / 0.3);
+    --rb-primary-wash-active: oklch(0.52 0.1 244 / 0.4);
+
+    --rb-bg: oklch(0.175 0.016 262);
+    --rb-bg-subtle: oklch(0.155 0.015 262);
+    --rb-surface: oklch(0.205 0.018 262);
+    --rb-surface-subtle: oklch(0.235 0.02 262);
+    --rb-surface-hover: oklch(0.265 0.022 262);
+
+    --rb-fg: oklch(0.95 0.008 255);
+    --rb-fg-body: oklch(0.84 0.012 255);
+    --rb-fg-muted: oklch(0.68 0.014 255);
+    --rb-fg-subtle: oklch(0.56 0.014 255);
+
+    --rb-hairline: oklch(1 0 0 / 0.08);
+    --rb-border: oklch(1 0 0 / 0.2);
+    --rb-border-strong: oklch(1 0 0 / 0.38);
+    --rb-ring: oklch(0.64 0.115 244 / 0.28);
+
+    --rb-destructive: oklch(0.58 0.145 24);
+    --rb-destructive-hover: oklch(0.63 0.145 24);
+    --rb-destructive-wash: oklch(0.5 0.125 24 / 0.2);
+    --rb-destructive-border: oklch(0.58 0.145 24 / 0.42);
+    --rb-destructive-fg-soft: oklch(0.82 0.08 24);
+
+    --rb-success: oklch(0.61 0.105 162);
+    --rb-success-wash: oklch(0.5 0.095 162 / 0.2);
+    --rb-success-border: oklch(0.61 0.105 162 / 0.38);
+    --rb-success-fg: oklch(0.8 0.09 162);
+
+    --rb-warning: oklch(0.7 0.115 76);
+    --rb-warning-wash: oklch(0.6 0.105 76 / 0.2);
+    --rb-warning-border: oklch(0.7 0.115 76 / 0.4);
+    --rb-warning-fg: oklch(0.84 0.08 80);
+
+    --rb-highlight: oklch(0.65 0.12 276);
+    --rb-highlight-wash: oklch(0.52 0.11 276 / 0.22);
+    --rb-highlight-border: oklch(0.65 0.12 276 / 0.4);
+    --rb-highlight-fg: oklch(0.84 0.085 276);
+
+    --rb-elevation-1: 0 1px 3px oklch(0 0 0 / 0.3);
+    --rb-elevation-2: 0 2px 8px oklch(0 0 0 / 0.38);
+    --rb-elevation-3: 0 4px 16px oklch(0 0 0 / 0.46);
+    --rb-elevation-4: 0 0 0 1px oklch(1 0 0 / 0.1), 0 18px 44px oklch(0 0 0 / 0.62);
+    --rb-elevation-primary: 0 2px 6px oklch(0 0 0 / 0.38), 0 4px 12px -2px oklch(0 0 0 / 0.28);
+    --rb-elevation-primary-hover:
+      0 4px 10px oklch(0 0 0 / 0.44), 0 8px 20px -4px oklch(0 0 0 / 0.34);
+    --rb-elevation-destructive: 0 2px 6px oklch(0 0 0 / 0.38);
+    --rb-elevation-footer: 0 -4px 16px -6px oklch(0 0 0 / 0.35);
+    --rb-elevation-thumb: 0 1px 3px oklch(0 0 0 / 0.45), 0 2px 4px oklch(0 0 0 / 0.28);
+    --rb-backdrop: oklch(0.08 0.02 260 / 0.65);
+  }
+}

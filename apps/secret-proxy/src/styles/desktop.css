@@ -1,7 +1,3 @@
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme) prefix(rad);
-@import "tailwindcss/utilities.css" layer(utilities);
-@import "tw-animate-css";
-
-@import "@repo/tailwindcss/desktop.css";
-@source not "../../.plugin";
+/*!
+ * デスクトップ側は UI を描画せず API のみ公開するため、外側へはスタイルを出力しない。
+ */

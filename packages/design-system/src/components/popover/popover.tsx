@@ -1,0 +1,213 @@
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { cn } from '../../lib/cn';
+import { Button, type ButtonSize, type ButtonVariant } from '../button';
+
+interface PopoverMenuContextValue {
+  close: () => void;
+}
+
+const PopoverMenuContext = createContext<PopoverMenuContextValue | null>(null);
+
+const supportsNativePopover = (): boolean =>
+  typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
+
+export interface PopoverMenuProps {
+  /** トリガーボタンの表示ラベル */
+  triggerLabel: ReactNode;
+  triggerVariant?: ButtonVariant;
+  triggerSize?: ButtonSize;
+  triggerEndIcon?: ReactNode;
+  triggerAriaLabel?: string;
+  disabled?: boolean;
+  align?: 'start' | 'end';
+  children: ReactNode;
+}
+
+/**
+ * HTML 標準 Popover API（`popover="auto"`）ベースの Top Layer メニュー。
+ *
+ * - トリガーへ `popoverTarget` を紐付けることで、light-dismiss と競合せず再クリックで確実に閉じる。
+ * - メニュー展開後（`toggle` イベント発火時）に実測サイズを取得して位置を計算する。
+ * - Popover API 非対応環境（happy-dom 等）では `hidden` ベースのフォールバック開閉を提供する。
+ */
+export function PopoverMenu({
+  triggerLabel,
+  triggerVariant = 'ghost',
+  triggerSize = 'md',
+  triggerEndIcon,
+  triggerAriaLabel,
+  disabled = false,
+  align = 'end',
+  children,
+}: PopoverMenuProps) {
+  const menuId = useId();
+  const nativePopover = supportsNativePopover();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerWrapRef = useRef<HTMLSpanElement | null>(null);
+
+  const positionMenu = useCallback(
+    (menu: HTMLDivElement) => {
+      const triggerWrap = triggerWrapRef.current;
+      if (!triggerWrap) {
+        return;
+      }
+      const triggerRect = triggerWrap.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const menuWidth = menuRect.width > 0 ? menuRect.width : 220;
+      const menuHeight = menuRect.height > 0 ? menuRect.height : 160;
+      const rawLeft = align === 'end' ? triggerRect.right - menuWidth : triggerRect.left;
+      const clampedLeft = Math.min(
+        Math.max(12, rawLeft),
+        Math.max(12, window.innerWidth - menuWidth - 12)
+      );
+      const fitsBelow = triggerRect.bottom + 6 + menuHeight <= window.innerHeight - 12;
+      const top =
+        !fitsBelow && triggerRect.top > menuHeight + 12
+          ? Math.max(12, triggerRect.top - menuHeight - 6)
+          : Math.min(triggerRect.bottom + 6, Math.max(12, window.innerHeight - menuHeight - 12));
+
+      menu.style.left = `${clampedLeft}px`;
+      menu.style.top = `${top}px`;
+    },
+    [align]
+  );
+
+  const attachMenuRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      menuRef.current = el;
+      if (!el || !nativePopover) {
+        return;
+      }
+      const onToggle = (event: Event) => {
+        const nextOpen = (event as ToggleEvent).newState === 'open';
+        setOpen(nextOpen);
+        if (nextOpen) {
+          positionMenu(el);
+        }
+      };
+      el.addEventListener('toggle', onToggle);
+      return () => {
+        el.removeEventListener('toggle', onToggle);
+      };
+    },
+    [nativePopover, positionMenu]
+  );
+
+  const close = useCallback(() => {
+    const menu = menuRef.current;
+    if (nativePopover && menu && typeof menu.hidePopover === 'function') {
+      try {
+        menu.hidePopover();
+      } catch {
+        // すでに閉じている場合は無視
+      }
+    }
+    setOpen(false);
+  }, [nativePopover]);
+
+  const handleFallbackToggle = () => {
+    if (disabled || nativePopover) {
+      return;
+    }
+    setOpen((prev) => {
+      const next = !prev;
+      if (next && menuRef.current) {
+        menuRef.current.hidden = false;
+        positionMenu(menuRef.current);
+      }
+      return next;
+    });
+  };
+
+  return (
+    <PopoverMenuContext.Provider value={{ close }}>
+      <span ref={triggerWrapRef} className='inline-flex'>
+        <Button
+          variant={triggerVariant}
+          size={triggerSize}
+          disabled={disabled}
+          endIcon={triggerEndIcon}
+          popoverTarget={nativePopover ? menuId : undefined}
+          aria-haspopup='menu'
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={triggerAriaLabel}
+          onClick={nativePopover ? undefined : handleFallbackToggle}
+        >
+          {triggerLabel}
+        </Button>
+      </span>
+      <div
+        id={menuId}
+        ref={attachMenuRef}
+        popover={nativePopover ? 'auto' : undefined}
+        hidden={nativePopover ? undefined : !open}
+        role='menu'
+        className='rb-popover-menu'
+      >
+        {children}
+      </div>
+    </PopoverMenuContext.Provider>
+  );
+}
+
+export interface PopoverMenuItemProps {
+  icon?: ReactNode;
+  tone?: 'default' | 'destructive';
+  disabled?: boolean;
+  onSelect: () => void;
+  children: ReactNode;
+}
+
+export function PopoverMenuItem({
+  icon,
+  tone = 'default',
+  disabled = false,
+  onSelect,
+  children,
+}: PopoverMenuItemProps) {
+  const ctx = useContext(PopoverMenuContext);
+
+  const handleClick = () => {
+    if (disabled) return;
+    ctx?.close();
+    onSelect();
+  };
+
+  return (
+    <button
+      type='button'
+      role='menuitem'
+      disabled={disabled}
+      onClick={handleClick}
+      className={cn(
+        'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-[11px] text-left text-[13.5px]',
+        'transition-[background-color,color,border-color] duration-150 ease-[var(--rb-ease)]',
+        'focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+        tone === 'destructive'
+          ? 'text-destructive-fg-soft hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:bg-destructive-wash'
+          : 'text-fg-body hover:enabled:border-r-primary hover:enabled:bg-primary-wash hover:enabled:text-primary active:enabled:bg-primary-wash-active focus-visible:bg-primary-wash focus-visible:text-primary'
+      )}
+    >
+      {icon && (
+        <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
+          {icon}
+        </span>
+      )}
+      <span className='min-w-0 flex-1'>{children}</span>
+    </button>
+  );
+}
+
+export function PopoverMenuSeparator() {
+  return <hr className='my-1.5 h-px border-0 bg-hairline' />;
+}

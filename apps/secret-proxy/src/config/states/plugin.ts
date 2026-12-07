@@ -1,10 +1,10 @@
 import { storePluginConfig } from '@konomi-app/kintone-utilities';
+import { createDesignSystemNotifier, rbToast } from '@repo/design-system';
 import { handleLoadingEndAtom, handleLoadingStartAtom } from '@repo/jotai';
-import { createToastConfigNotifier, createToastPluginConfigStore } from '@repo/plugin/react/toast';
-import { toast } from '@repo/ui/web-components';
+import { createPluginConfigStoreBase } from '@repo/plugin/store';
 import { atom, type SetStateAction } from 'jotai';
 import { nanoid } from 'nanoid';
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent } from 'react';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
@@ -49,16 +49,20 @@ export const secretDraftsAtom = atom<Record<string, ConditionSecretDraft>>(
   buildInitialSecretDrafts(restored.config.conditions)
 );
 
-const saveNotifier = createToastConfigNotifier({ t, saveWithReturnAction: true });
+const saveNotifier = createDesignSystemNotifier({
+  saveDescription: t('common.config.toast.save.description'),
+  returnLabel: t('common.config.button.return'),
+  saveWithReturnAction: true,
+});
 
-const storeBundle = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+const storeBundle = createPluginConfigStoreBase<PluginConfig, AnyPluginConfig>({
   restorePluginConfig: () => restored,
   createConfig,
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
-  saveWithReturnAction: true,
+  notifier: saveNotifier,
 });
 
 export const {
@@ -79,7 +83,7 @@ export const {
  * `setProxyConfig` と `storePluginConfig` のいずれが失敗した場合でも、適用済みの `setProxyConfig` をロールバックし、
  * 通常設定・ドラフト・保存済みターゲットの状態は両方成功した後にのみ確定する。
  */
-export const updatePluginConfig = atom(null, async (get, set, actionComponent?: ReactNode) => {
+export const updatePluginConfig = atom(null, async (get, set) => {
   set(handleLoadingStartAtom);
   set(saveErrorAtom, null);
 
@@ -97,7 +101,7 @@ export const updatePluginConfig = atom(null, async (get, set, actionComponent?: 
     } catch (error) {
       const message = error instanceof Error ? error.message : t('config.error.saveProxyFailed');
       set(saveErrorAtom, message);
-      toast.error(message);
+      rbToast.error(message);
       throw error;
     }
 
@@ -140,7 +144,7 @@ export const updatePluginConfig = atom(null, async (get, set, actionComponent?: 
       }
       const message = t('config.error.saveProxyFailed');
       set(saveErrorAtom, message);
-      toast.error(message);
+      rbToast.error(message);
       throw new Error(message);
     }
 
@@ -168,7 +172,6 @@ export const updatePluginConfig = atom(null, async (get, set, actionComponent?: 
     set(secretDraftsAtom, nextDrafts);
 
     saveNotifier.success(t('common.config.toast.save'), {
-      action: actionComponent,
       isSave: true,
     });
   } finally {

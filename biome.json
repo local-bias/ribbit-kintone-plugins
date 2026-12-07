@@ -9,6 +9,56 @@
           "allowComments": true
         }
       }
+    },
+    {
+      "includes": ["packages/design-system/src/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@mui/*", "@emotion/*", "@radix-ui/*", "jotai", "jotai/*"],
+                    "message": "@repo/design-system は MUI/Emotion/Radix/Jotai に依存せず、Shadow Root 前提の自己完結した実装に保ってください。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/data-archive/src/**/*.{ts,tsx}", "apps/secret-proxy/src/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@mui/*",
+                      "@emotion/*",
+                      "@radix-ui/*",
+                      "@repo/kintone-react",
+                      "@repo/kintone-react/*",
+                      "@repo/plugin/react",
+                      "@repo/plugin/react/toast",
+                      "@repo/ui",
+                      "@repo/ui/*"
+                    ],
+                    "message": "@repo/design-system を採用したアプリでは旧 UI・外部 UI ライブラリを直接 import せず、@repo/design-system 経由で統一してください。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

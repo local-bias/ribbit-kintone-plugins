@@ -1,0 +1,78 @@
+@import "./tokens.css";
+
+/*
+ * デフォルトのカラーパレット（bg-sky-600 / text-slate-900 等）を構造的に無効化し、
+ * `--rb-*` セマンティックトークン由来のユーティリティのみを生成可能にする。
+ */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: oklch(1 0 0);
+
+  /* Brand & Primary */
+  --color-primary: var(--rb-primary);
+  --color-primary-hover: var(--rb-primary-hover);
+  --color-primary-active: var(--rb-primary-active);
+  --color-primary-fg: var(--rb-primary-fg);
+  --color-primary-border: var(--rb-primary-border);
+  --color-primary-wash: var(--rb-primary-wash);
+  --color-primary-wash-hover: var(--rb-primary-wash-hover);
+  --color-primary-wash-active: var(--rb-primary-wash-active);
+
+  /* Canvas & Surfaces */
+  --color-bg: var(--rb-bg);
+  --color-bg-subtle: var(--rb-bg-subtle);
+  --color-surface: var(--rb-surface);
+  --color-surface-subtle: var(--rb-surface-subtle);
+  --color-surface-hover: var(--rb-surface-hover);
+
+  /* Text */
+  --color-fg: var(--rb-fg);
+  --color-fg-body: var(--rb-fg-body);
+  --color-fg-muted: var(--rb-fg-muted);
+  --color-fg-subtle: var(--rb-fg-subtle);
+
+  /* Borders & Ring */
+  --color-hairline: var(--rb-hairline);
+  --color-border: var(--rb-border);
+  --color-border-strong: var(--rb-border-strong);
+  --color-ring: var(--rb-ring);
+
+  /* Status */
+  --color-destructive: var(--rb-destructive);
+  --color-destructive-hover: var(--rb-destructive-hover);
+  --color-destructive-fg: var(--rb-destructive-fg);
+  --color-destructive-wash: var(--rb-destructive-wash);
+  --color-destructive-border: var(--rb-destructive-border);
+  --color-destructive-fg-soft: var(--rb-destructive-fg-soft);
+
+  --color-success: var(--rb-success);
+  --color-success-wash: var(--rb-success-wash);
+  --color-success-border: var(--rb-success-border);
+  --color-success-fg: var(--rb-success-fg);
+
+  --color-warning: var(--rb-warning);
+  --color-warning-wash: var(--rb-warning-wash);
+  --color-warning-border: var(--rb-warning-border);
+  --color-warning-fg: var(--rb-warning-fg);
+
+  --color-highlight: var(--rb-highlight);
+  --color-highlight-wash: var(--rb-highlight-wash);
+  --color-highlight-border: var(--rb-highlight-border);
+  --color-highlight-fg: var(--rb-highlight-fg);
+
+  /* Semantic Radius */
+  --radius-surface: var(--rb-radius-surface);
+  --radius-control: var(--rb-radius-control);
+  --radius-pill: var(--rb-radius-pill);
+
+  /* Clean Elevation Shadows */
+  --shadow-elev-1: var(--rb-elevation-1);
+  --shadow-elev-2: var(--rb-elevation-2);
+  --shadow-elev-3: var(--rb-elevation-3);
+  --shadow-elev-4: var(--rb-elevation-4);
+  --shadow-elev-primary: var(--rb-elevation-primary);
+  --shadow-elev-primary-hover: var(--rb-elevation-primary-hover);
+  --shadow-elev-destructive: var(--rb-elevation-destructive);
+}
