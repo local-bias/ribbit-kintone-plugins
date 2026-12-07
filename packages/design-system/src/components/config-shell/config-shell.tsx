@@ -277,18 +277,18 @@ export function ConfigFooter({
 
   return (
     <>
-      <footer className='sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-surface px-6 py-4 shadow-[var(--rb-elevation-footer)] sm:px-8'>
-        <div className='flex flex-wrap items-center gap-3'>
+      <footer className='sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-surface px-6 py-3 shadow-[var(--rb-elevation-footer)] sm:px-8'>
+        <div className='flex flex-wrap items-center gap-2.5'>
           <Button
             variant='primary'
-            size='lg'
+            size='sm'
             loading={saving}
             startIcon={<Save className='h-4 w-4' strokeWidth={1.75} />}
             onClick={() => runSafely(onSave)}
           >
             {labels.save}
           </Button>
-          <Button variant='outline' size='lg' disabled={saving} onClick={onBack}>
+          <Button variant='outline' size='sm' disabled={saving} onClick={onBack}>
             {labels.back}
           </Button>
         </div>
@@ -323,6 +323,7 @@ export function ConfigFooter({
             <PopoverMenu
               triggerLabel={labels.moreActions}
               triggerVariant='ghost'
+              triggerSize='sm'
               disabled={saving}
               triggerEndIcon={<ChevronDown className='h-4 w-4' strokeWidth={1.75} />}
             >

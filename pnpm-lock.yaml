@@ -10296,8 +10296,8 @@ packages:
     resolution: {integrity: sha512-aRAOI9Ia43ygL4o1EOmC/sc/0OFxrm7qcQngiIyWaqVnSnz932ybJ07zyCcgMNGSDP8Yxaf88Xj1zHEXmvQ4SA==}
     engines: {node: '>=14'}
 
-  linebreak@2.1.0:
-    resolution: {integrity: sha512-OezxNZ76Pl1pycy1ozh0go/TgxP7jBpwArMbt9o2Hr4vYcDMsugQrkM8iMbby7M6Gc0KqshCu+8J+i/up/QFvA==}
+  linebreak@2.2.0:
+    resolution: {integrity: sha512-9Unc1KSp/iHJ1coR/CXVTuu99AoEjsnYq3W1Yn1Vevlq+m3DETyvD2aBbZquzzAl5hzBhlUY1GG5z9bi6UiQBQ==}
     engines: {node: '>=20.17.0'}
 
   lines-and-columns@1.2.4:
@@ -16373,7 +16373,7 @@ snapshots:
 
   lilconfig@3.1.5: {}
 
-  linebreak@2.1.0:
+  linebreak@2.2.0:
     dependencies:
       unicode-trie: 3.0.0
 
@@ -16858,14 +16858,14 @@ snapshots:
       '@noble/hashes': 2.4.0
       fflate: 0.8.3
       fontkit: 3.0.0
-      linebreak: 2.1.0
+      linebreak: 2.2.0
       png-js: 3.0.0
 
   pdfmake@0.3.16:
     dependencies:
       '@noble/hashes': 2.4.0
       '@pdfmake/svg-to-pdfkit': 0.2.0
-      linebreak: 2.1.0
+      linebreak: 2.2.0
       pdfkit: 0.21.0
       xmldoc: 2.0.3
 
