@@ -7,6 +7,10 @@ const ui = mergeDeep(commonUi, {
     'config.notice.title': 'このプラグインについて',
     'config.notice.body':
       '未設定のままでもすべての一覧画面で動作します。出力されるアーカイブは無圧縮の ZIP 形式（SQLite + 添付ファイル）であり、元の kintone のアクセス権は自動継承されません。また、電子帳簿保存法等の法定保存要件は保証対象外です。',
+    'config.notice.viewerDescription':
+      '出力したアーカイブは専用ビューアー「{0}」を使い、ブラウザ内（外部送信なし）で閲覧・検索できます。',
+    'config.notice.viewerLink': '{0} を開く',
+    'config.notice.opensInNewTab': '（新しいタブで開きます）',
     'config.form.section.button': '起動ボタンの表示設定',
     'config.form.description.buttonLabel':
       '一覧画面のヘッダーに表示するボタン名です。空欄の場合は「データアーカイブ」と表示されます。',
@@ -74,6 +78,10 @@ const ui = mergeDeep(commonUi, {
     'config.notice.title': 'About this plugin',
     'config.notice.body':
       'Works out of the box without configuration. Archives are exported as plain ZIP files (SQLite + attachments) locally in your browser. Original kintone permissions are not inherited, and statutory record-retention compliance is not guaranteed.',
+    'config.notice.viewerDescription':
+      'Exported archives can be viewed and searched locally in your browser (without external upload) using {0}.',
+    'config.notice.viewerLink': 'Open {0}',
+    'config.notice.opensInNewTab': ' (opens in a new tab)',
     'config.form.section.button': 'Launcher Button Settings',
     'config.form.description.buttonLabel':
       'Label displayed on the list view header button. Leave blank to use the default label.',

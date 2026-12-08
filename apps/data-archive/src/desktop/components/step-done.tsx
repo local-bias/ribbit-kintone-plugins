@@ -1,6 +1,7 @@
 import { Alert, Badge, Card, Inline, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
-import { FileArchive, ShieldCheck } from 'lucide-react';
+import { ExternalLink, FileArchive, ShieldCheck } from 'lucide-react';
+import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '@/lib/viewer';
 import { exportResultAtom } from '../states/wizard';
 
 const formatBytes = (bytes: number): string => {
@@ -42,6 +43,31 @@ export default function StepDone() {
           <span className='font-mono'>{fileName}</span>
         </p>
       </Alert>
+
+      {/* herita ビューアーへの導線 */}
+      <Card elevation={1} padding='sm'>
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <div className='min-w-0 flex-1'>
+            <p className='m-0 text-[13px] font-semibold text-fg'>
+              {HERITA_VIEWER_NAME} でこのアーカイブを閲覧する
+            </p>
+            <p className='mt-1 mb-0 text-[12px] text-fg-muted'>
+              書き出した ZIP ファイルを {HERITA_VIEWER_NAME}{' '}
+              にドロップすると、検索・関連レコード参照・添付プレビューができます。データは外部サーバーへ送信されず、ブラウザ内だけで処理されます。
+            </p>
+          </div>
+          <a
+            href={HERITA_VIEWER_URL}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='inline-flex h-(--rb-control-h-sm) shrink-0 items-center gap-1.5 rounded-control bg-primary px-3.5 text-xs font-semibold text-primary-fg no-underline shadow-elev-primary transition-colors hover:bg-primary-hover hover:shadow-elev-primary-hover active:bg-primary-active active:shadow-elev-1 focus-visible:outline-none focus-visible:shadow-focus'
+          >
+            <span>{HERITA_VIEWER_NAME} を開く</span>
+            <span className='sr-only'>（新しいタブで開きます）</span>
+            <ExternalLink className='h-3.5 w-3.5' strokeWidth={1.75} aria-hidden='true' />
+          </a>
+        </div>
+      </Card>
 
       {/* 統計タイル */}
       <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>

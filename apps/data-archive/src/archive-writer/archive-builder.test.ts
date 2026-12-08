@@ -6,6 +6,7 @@ import {
   ArchiveManifestSchema,
   ArchiveRelationsFileSchema,
 } from '../archive-format';
+import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '../lib/viewer';
 import { ARCHIVE_GENERATOR_NAME, createArchiveEntriesGenerator } from './archive-builder';
 import { sha256Hex } from './checksum';
 import type { RawKintoneRecord } from './field-extractor';
@@ -534,5 +535,13 @@ describe('archive-builder E2E', () => {
     expect(manifest.apps[1]?.status).toBe('complete_for_scope');
     expect(manifest.status).toBe('complete_for_scope');
     expect(manifest.warnings).toEqual([]);
+
+    const readmeBytes = files['README.md'];
+    expect(readmeBytes).toBeDefined();
+    if (!readmeBytes) throw new Error('README.md missing');
+    const readmeText = new TextDecoder().decode(readmeBytes);
+    expect(readmeText).toContain('## 閲覧方法');
+    expect(readmeText).toContain(HERITA_VIEWER_NAME);
+    expect(readmeText).toContain(`<${HERITA_VIEWER_URL}>`);
   });
 });

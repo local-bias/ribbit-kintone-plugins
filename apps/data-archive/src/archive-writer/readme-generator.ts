@@ -1,4 +1,5 @@
 import type { ArchiveManifest } from '../archive-format';
+import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '../lib/viewer';
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -61,6 +62,12 @@ export const generateArchiveReadme = (manifest: ArchiveManifest): string => {
   }
 
   lines.push(
+    '',
+    '## 閲覧方法',
+    '',
+    `- 専用ビューアー **${HERITA_VIEWER_NAME}**（<${HERITA_VIEWER_URL}>）に本 ZIP ファイルを読み込むことで、レコードの検索・関連レコード参照・添付ファイルのプレビューができます。`,
+    `- ${HERITA_VIEWER_NAME} はブラウザ内だけで処理するため、アーカイブ内の業務データが外部サーバーへ送信されることはありません（オフライン用の単一 HTML 版も利用できます）。`,
+    '- ビューアーを使わない場合でも、ZIP を展開して `apps/*/records.sqlite` を一般的な SQLite クライアントで直接参照できます。',
     '',
     '## 重要な注意事項',
     '',
