@@ -85,6 +85,20 @@
     --rb-elevation-footer: 0 -4px 16px -6px oklch(0.16 0.03 260 / 0.06);
     --rb-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.22), 0 2px 4px oklch(0 0 0 / 0.12);
     --rb-backdrop: oklch(0.16 0.025 260 / 0.44);
+    --rb-backdrop-blur: 2px;
+
+    /* --- Focus Ring & Halo（色トークンを参照するため、テーマ切替に自動追従） --- */
+    --rb-focus-ring: 0 0 0 3px var(--rb-ring);
+    --rb-focus-ring-wide: 0 0 0 4px var(--rb-ring);
+    --rb-focus-ring-inset: inset 0 0 0 2px var(--rb-primary);
+    --rb-hover-halo: 0 0 0 4px var(--rb-primary-wash);
+
+    /*
+     * --- Spacing Unit ---
+     * Tailwind の余白スケール（`p-4` = 4 × unit）の基準。コンポーネントは `h-4.5` のように
+     * この単位の倍数で寸法を指定し、px を直書きしない。
+     */
+    --rb-space-unit: 4px;
 
     /* --- Typography & Density（すべて px 基準、rem 不使用） --- */
     --rb-font-size-2xs: 11px;
@@ -98,11 +112,27 @@
     --rb-control-h-md: 44px;
     --rb-control-h-lg: 48px;
     --rb-input-h: 52px;
+    --rb-input-h-sm: 44px;
     --rb-input-px: 16px;
 
     --rb-space-field: 24px;
     --rb-space-section: 28px;
     --rb-space-card: 28px;
+
+    /* --- Layout（画面骨格・オーバーレイの寸法） --- */
+    --rb-viewport-gutter: 16px;
+    --rb-dialog-w-sm: min(460px, calc(100vw - var(--rb-viewport-gutter) * 2));
+    --rb-dialog-w-md: min(640px, calc(100vw - var(--rb-viewport-gutter) * 2));
+    --rb-dialog-w-lg: min(820px, calc(100vw - var(--rb-viewport-gutter) * 2));
+    --rb-toast-max-w: min(420px, calc(100vw - var(--rb-viewport-gutter) * 2));
+    /* kintone の固定ヘッダーの高さ（sticky 要素の上端） */
+    --rb-kintone-header-h: 48px;
+    --rb-config-min-h: 600px;
+    --rb-config-sidebar-w: 296px;
+    --rb-config-sidebar-max-h: calc(100vh - 200px);
+    --rb-config-banner-w: 240px;
+    /* kintone ヘッダー + 固定フッター + 余白（約200px）を差し引き、800px を上限に追従 */
+    --rb-config-banner-h: clamp(0px, calc(100dvh - 200px), 800px);
 
     /* --- Motion --- */
     --rb-ease: cubic-bezier(0.4, 0, 0.2, 1);

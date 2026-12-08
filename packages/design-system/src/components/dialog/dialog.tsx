@@ -16,9 +16,9 @@ import { acquireScrollLock } from './scroll-lock';
 export type DialogSize = 'sm' | 'md' | 'lg';
 
 const DIALOG_WIDTH: Record<DialogSize, string> = {
-  sm: 'w-[min(460px,calc(100vw-32px))]',
-  md: 'w-[min(640px,calc(100vw-32px))]',
-  lg: 'w-[min(820px,calc(100vw-32px))]',
+  sm: 'w-(--rb-dialog-w-sm)',
+  md: 'w-(--rb-dialog-w-md)',
+  lg: 'w-(--rb-dialog-w-lg)',
 };
 
 const ISOLATED_KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const;
@@ -250,7 +250,7 @@ export function DialogTitle({ children }: { children: ReactNode }) {
   return (
     <h2
       id={ctx?.titleId}
-      className='m-0 text-[17px] font-semibold tracking-[-0.01em] text-fg leading-[1.4]'
+      className='m-0 text-lg font-semibold tracking-[-0.01em] text-fg leading-[1.4]'
     >
       {children}
     </h2>
@@ -278,7 +278,7 @@ export function DialogDescription({ children }: { children: ReactNode }) {
     <p
       ref={descRef}
       id={ctx?.descriptionId}
-      className='mt-1 mb-0 text-[12.5px] leading-[1.6] text-fg-muted'
+      className='mt-1 mb-0 text-xs leading-[1.6] text-fg-muted'
     >
       {children}
     </p>

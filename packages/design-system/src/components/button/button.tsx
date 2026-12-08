@@ -8,7 +8,7 @@ const buttonVariants = cva(
     'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold',
     'rounded-control tracking-[0.01em] leading-none select-none cursor-pointer',
     'transition-[background-color,border-color,box-shadow,color] duration-150 ease-[var(--rb-ease)]',
-    'focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--rb-ring)]',
+    'focus-visible:outline-none focus-visible:shadow-focus',
     'disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none',
   ],
   {
@@ -46,9 +46,9 @@ const buttonVariants = cva(
         ],
       },
       size: {
-        sm: 'h-[var(--rb-control-h-sm)] px-[14px] text-[12px]',
-        md: 'h-[var(--rb-control-h-md)] px-[22px] text-[13.5px]',
-        lg: 'h-[var(--rb-control-h-lg)] px-[28px] text-[14.5px]',
+        sm: 'h-(--rb-control-h-sm) px-3.5 text-xs',
+        md: 'h-(--rb-control-h-md) px-5.5 text-sm',
+        lg: 'h-(--rb-control-h-lg) px-7 text-md',
       },
       fullWidth: {
         true: 'w-full',
@@ -131,7 +131,7 @@ const iconButtonVariants = cva(
     'inline-flex items-center justify-center rounded-control border border-transparent',
     'transition-[background-color,color,box-shadow] duration-150 ease-[var(--rb-ease)]',
     'cursor-pointer select-none',
-    'focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--rb-ring)]',
+    'focus-visible:outline-none focus-visible:shadow-focus',
     'disabled:opacity-45 disabled:cursor-not-allowed',
   ],
   {
@@ -142,8 +142,8 @@ const iconButtonVariants = cva(
           'text-fg-muted hover:enabled:bg-destructive-wash hover:enabled:text-destructive-fg-soft',
       },
       size: {
-        sm: 'h-[32px] w-[32px]',
-        md: 'h-[40px] w-[40px]',
+        sm: 'size-8',
+        md: 'size-10',
       },
     },
     defaultVariants: {

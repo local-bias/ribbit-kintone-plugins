@@ -97,7 +97,7 @@ function ErrorFallback({
       <Card elevation={2} padding='md'>
         <Stack gap='md'>
           <Alert tone='destructive' title={labels.occurred}>
-            <p className='m-0 break-all text-[13px]'>{message}</p>
+            <p className='m-0 break-all text-sm'>{message}</p>
           </Alert>
 
           <Inline gap='sm'>
@@ -131,11 +131,11 @@ function ErrorFallback({
             </Button>
           </Inline>
 
-          <details className='border-t border-hairline pt-3 text-[12px] text-fg-muted'>
+          <details className='border-t border-hairline pt-3 text-xs text-fg-muted'>
             <summary className='cursor-pointer font-medium text-fg-body'>
               {labels.detailsSummary}
             </summary>
-            <dl className='mt-2 grid grid-cols-[120px_1fr] gap-y-1 text-[12px]'>
+            <dl className='mt-2 grid grid-cols-[--spacing(30)_1fr] gap-y-1 text-xs'>
               <dt className='text-fg-subtle'>{labels.pluginName}</dt>
               <dd className='m-0 font-mono text-fg'>{pluginName}</dd>
               <dt className='text-fg-subtle'>{labels.version}</dt>
@@ -144,7 +144,7 @@ function ErrorFallback({
               <dd className='m-0 font-mono text-fg'>{config.id}</dd>
             </dl>
             {stack && (
-              <pre className='mt-2 max-h-40 overflow-auto border border-hairline bg-bg-subtle p-3 font-mono text-[11px] leading-[1.5] text-fg-body'>
+              <pre className='mt-2 max-h-40 overflow-auto border border-hairline bg-bg-subtle p-3 font-mono text-2xs leading-[1.5] text-fg-body'>
                 {stack}
               </pre>
             )}

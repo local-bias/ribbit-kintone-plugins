@@ -135,7 +135,7 @@ export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewpo
     <div
       aria-live='polite'
       aria-atomic='false'
-      className='pointer-events-none fixed right-6 bottom-6 z-[9999] flex max-w-[min(420px,calc(100vw-32px))] flex-col gap-2.5'
+      className='pointer-events-none fixed right-6 bottom-6 z-[9999] flex max-w-(--rb-toast-max-w) flex-col gap-2.5'
     >
       {items.map((item) => (
         <div
@@ -146,15 +146,13 @@ export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewpo
             TONE_BORDER[item.tone]
           )}
         >
-          <span className='mt-[2px] inline-flex shrink-0 items-center' aria-hidden='true'>
+          <span className='mt-0.5 inline-flex shrink-0 items-center' aria-hidden='true'>
             {TONE_ICON[item.tone]}
           </span>
           <div className='min-w-0 flex-1'>
-            <p className='m-0 text-[13.5px] font-semibold leading-[1.45] text-fg'>{item.message}</p>
+            <p className='m-0 text-sm font-semibold leading-[1.45] text-fg'>{item.message}</p>
             {item.description && (
-              <p className='mt-1 mb-0 text-[12px] leading-[1.55] text-fg-muted'>
-                {item.description}
-              </p>
+              <p className='mt-1 mb-0 text-xs leading-[1.55] text-fg-muted'>{item.description}</p>
             )}
             {item.action && (
               <div className='mt-2.5'>

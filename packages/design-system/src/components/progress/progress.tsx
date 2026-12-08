@@ -25,7 +25,7 @@ export function ProgressBar({
   return (
     <div className='flex w-full flex-col gap-1.5'>
       {(label || detail) && (
-        <div className='flex items-center justify-between gap-2 text-[12px] text-fg-muted tabular-nums'>
+        <div className='flex items-center justify-between gap-2 text-xs text-fg-muted tabular-nums'>
           <span>{label}</span>
           <span>{detail}</span>
         </div>
@@ -38,7 +38,7 @@ export function ProgressBar({
         aria-label={label}
         className={cn(
           'w-full overflow-hidden rounded-surface bg-hairline',
-          size === 'sm' ? 'h-[4px]' : 'h-[6px]'
+          size === 'sm' ? 'h-1' : 'h-1.5'
         )}
       >
         <div
@@ -80,7 +80,7 @@ export function StepIndicator({ steps, currentKey }: StepIndicatorProps) {
             key={step.key}
             aria-current={isCurrent ? 'step' : undefined}
             className={cn(
-              'flex items-center justify-center gap-1.5 border-b-2 px-3 py-2.5 text-[12.5px] font-medium transition-colors duration-150',
+              'flex items-center justify-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors duration-150',
               isCurrent
                 ? 'border-b-primary bg-primary-wash font-semibold text-primary'
                 : isDone

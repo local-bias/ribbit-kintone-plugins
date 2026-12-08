@@ -74,7 +74,7 @@ const CARD_PADDING = {
   none: 'p-0',
   sm: 'p-4',
   md: 'p-6',
-  lg: 'p-[var(--rb-space-card)]',
+  lg: 'p-(--rb-space-card)',
 } as const;
 
 export interface CardProps {
@@ -115,23 +115,23 @@ export interface FormSectionProps {
  */
 export function FormSection({ title, description, badge, children }: FormSectionProps) {
   return (
-    <section className='rounded-surface border border-hairline bg-surface p-[var(--rb-space-card)] shadow-elev-2'>
+    <section className='rounded-surface border border-hairline bg-surface p-(--rb-space-card) shadow-elev-2'>
       <div className='mb-6'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
-          <h2 className='m-0 text-[17px] font-semibold tracking-[-0.01em] text-fg leading-[1.4]'>
+          <h2 className='m-0 text-lg font-semibold tracking-[-0.01em] text-fg leading-[1.4]'>
             {title}
           </h2>
           {badge}
         </div>
         {description && (
-          <p className='mt-1.5 mb-0 text-[13.5px] leading-[1.65] text-fg-muted'>{description}</p>
+          <p className='mt-1.5 mb-0 text-sm leading-[1.65] text-fg-muted'>{description}</p>
         )}
       </div>
-      <div className='flex flex-col gap-[var(--rb-space-field)]'>{children}</div>
+      <div className='flex flex-col gap-(--rb-space-field)'>{children}</div>
     </section>
   );
 }
 
 export function FormDescription({ children }: { children: ReactNode }) {
-  return <p className='m-0 text-[13px] leading-[1.65] text-fg-muted'>{children}</p>;
+  return <p className='m-0 text-sm leading-[1.65] text-fg-muted'>{children}</p>;
 }

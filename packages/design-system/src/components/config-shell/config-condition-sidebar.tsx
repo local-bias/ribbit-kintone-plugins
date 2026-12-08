@@ -124,7 +124,7 @@ function SortableSidebarRow<T extends SidebarConditionBase>({
         aria-label={dragHandleLabel}
         className={cn(
           'grid touch-none place-items-center border-0 bg-transparent p-4 text-fg-subtle outline-none hover:text-fg-muted',
-          'focus-visible:shadow-[inset_0_0_0_2px_var(--rb-primary)]',
+          'focus-visible:shadow-focus-inset',
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
       >
@@ -135,8 +135,8 @@ function SortableSidebarRow<T extends SidebarConditionBase>({
         aria-current={active ? 'page' : undefined}
         onClick={onSelect}
         className={cn(
-          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-2.5 pr-4 pl-0 text-left text-[14px] leading-[20px]',
-          'focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--rb-primary)]',
+          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-2.5 pr-4 pl-0 text-left text-md leading-5',
+          'focus-visible:outline-none focus-visible:shadow-focus-inset',
           active ? 'font-medium text-primary' : 'text-fg-body'
         )}
       >
@@ -353,7 +353,7 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
 
   const canDelete = conditions.length > 1;
   const menuItemClass =
-    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-[11px] text-left text-[13.5px] text-fg-body transition-[background-color,color,border-color] duration-150 hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:outline-none focus-visible:border-r-primary focus-visible:bg-primary-wash focus-visible:text-primary';
+    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-fg-body transition-[background-color,color,border-color] duration-150 hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:outline-none focus-visible:border-r-primary focus-visible:bg-primary-wash focus-visible:text-primary';
 
   return (
     <>
@@ -406,7 +406,7 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
             onClick={() => runAction(onCopy)}
             className={menuItemClass}
           >
-            <Copy className='h-[18px] w-[18px] shrink-0' strokeWidth={1.5} />
+            <Copy className='size-4.5 shrink-0' strokeWidth={1.5} />
             <span>{labels.contextCopy}</span>
           </button>
         )}
@@ -417,7 +417,7 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
             onClick={() => runAction(onPaste)}
             className={menuItemClass}
           >
-            <ClipboardPaste className='h-[18px] w-[18px] shrink-0' strokeWidth={1.5} />
+            <ClipboardPaste className='size-4.5 shrink-0' strokeWidth={1.5} />
             <span>{labels.contextPaste}</span>
           </button>
         )}
@@ -427,9 +427,9 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
           role='menuitem'
           disabled={!canDelete}
           onClick={() => canDelete && runAction((target) => onDelete(target.id))}
-          className='flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-[11px] text-left text-[13.5px] text-destructive-fg-soft transition-[background-color,color,border-color] duration-150 hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:outline-none focus-visible:border-r-destructive focus-visible:bg-destructive-wash disabled:cursor-not-allowed disabled:opacity-45'
+          className='flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-destructive-fg-soft transition-[background-color,color,border-color] duration-150 hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:outline-none focus-visible:border-r-destructive focus-visible:bg-destructive-wash disabled:cursor-not-allowed disabled:opacity-45'
         >
-          <Trash2 className='h-[18px] w-[18px] shrink-0' strokeWidth={1.5} />
+          <Trash2 className='size-4.5 shrink-0' strokeWidth={1.5} />
           <span>{labels.contextDelete}</span>
         </button>
       </div>

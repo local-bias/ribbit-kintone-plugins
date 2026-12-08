@@ -1,10 +1,22 @@
 @import "./tokens.css";
 
 /*
- * デフォルトのカラーパレット（bg-sky-600 / text-slate-900 等）を構造的に無効化し、
+ * Tailwind の既定スケール（カラーパレット・文字サイズ・角丸）を構造的に無効化し、
  * `--rb-*` セマンティックトークン由来のユーティリティのみを生成可能にする。
+ * 例: `bg-sky-600` / `text-xl` / `rounded-md` は生成されない（`text-sm` は --rb-font-size-sm を指す）。
  */
 @theme inline {
+  /* Spacing: `p-4` / `h-4.5` などは --rb-space-unit の倍数になる */
+  --spacing: var(--rb-space-unit);
+
+  /* Typography: 既定の text-xs〜9xl を消し、--rb-font-size-* のみを公開する（行の高さは継承） */
+  --text-*: initial;
+  --text-2xs: var(--rb-font-size-2xs);
+  --text-xs: var(--rb-font-size-xs);
+  --text-sm: var(--rb-font-size-sm);
+  --text-md: var(--rb-font-size-md);
+  --text-lg: var(--rb-font-size-lg);
+
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -62,7 +74,9 @@
   --color-highlight-border: var(--rb-highlight-border);
   --color-highlight-fg: var(--rb-highlight-fg);
 
-  /* Semantic Radius */
+  /* Semantic Radius（`rounded` 単体は control 相当） */
+  --radius-*: initial;
+  --radius: var(--rb-radius-control);
   --radius-surface: var(--rb-radius-surface);
   --radius-control: var(--rb-radius-control);
   --radius-pill: var(--rb-radius-pill);
@@ -75,4 +89,12 @@
   --shadow-elev-primary: var(--rb-elevation-primary);
   --shadow-elev-primary-hover: var(--rb-elevation-primary-hover);
   --shadow-elev-destructive: var(--rb-elevation-destructive);
+  --shadow-elev-footer: var(--rb-elevation-footer);
+  --shadow-elev-thumb: var(--rb-elevation-thumb);
+
+  /* Focus Ring & Halo */
+  --shadow-focus: var(--rb-focus-ring);
+  --shadow-focus-wide: var(--rb-focus-ring-wide);
+  --shadow-focus-inset: var(--rb-focus-ring-inset);
+  --shadow-halo: var(--rb-hover-halo);
 }

@@ -52,22 +52,22 @@
 
   .rb-outlined-select {
     appearance: none;
-    padding-right: 40px;
+    padding-right: --spacing(10);
     cursor: pointer;
   }
 
   .rb-outlined[data-size="sm"] .rb-outlined-input,
   .rb-outlined[data-size="sm"] .rb-outlined-select {
-    height: 44px;
+    height: var(--rb-input-h-sm);
   }
 
   .rb-outlined[data-has-end-adornment="true"] .rb-outlined-input {
-    padding-right: 44px;
+    padding-right: --spacing(11);
   }
 
   .rb-outlined-textarea {
-    min-height: 112px;
-    padding: 16px var(--rb-input-px);
+    min-height: --spacing(28);
+    padding: --spacing(4) var(--rb-input-px);
     line-height: 1.65;
     resize: vertical;
   }
@@ -120,10 +120,10 @@
 
   .rb-outlined-label {
     position: absolute;
-    left: calc(var(--rb-input-px) - 4px);
+    left: calc(var(--rb-input-px) - --spacing(1));
     top: calc(var(--rb-input-h) / 2);
     transform: translateY(-50%);
-    padding: 0 5px;
+    padding: 0 --spacing(1.25);
     background-color: var(--rb-surface);
     color: var(--rb-fg-muted);
     font-size: var(--rb-font-size-md);
@@ -141,11 +141,11 @@
   }
 
   .rb-outlined--multiline .rb-outlined-label {
-    top: 26px;
+    top: --spacing(6.5);
   }
 
   .rb-outlined[data-size="sm"] .rb-outlined-label {
-    top: 22px;
+    top: calc(var(--rb-input-h-sm) / 2);
   }
 
   .rb-outlined:focus-within .rb-outlined-label,
@@ -153,7 +153,7 @@
   .rb-outlined-input:not(:placeholder-shown) + .rb-outlined-label,
   .rb-outlined-textarea:not(:placeholder-shown) + .rb-outlined-label {
     top: 0;
-    font-size: 12px;
+    font-size: var(--rb-font-size-xs);
     font-weight: 550;
     letter-spacing: 0.01em;
   }
@@ -168,7 +168,7 @@
 
   .rb-outlined[data-has-end-adornment="true"]:not(:focus-within):not([data-shrink="true"])
     .rb-outlined-label {
-    max-width: calc(100% - var(--rb-input-px) - 48px);
+    max-width: calc(100% - var(--rb-input-px) - --spacing(12));
   }
 
   /* =========================================================================
@@ -179,7 +179,7 @@
     align-items: center;
     min-height: var(--rb-input-h);
     width: 100%;
-    padding: 6px 8px 6px var(--rb-input-px);
+    padding: --spacing(1.5) --spacing(2) --spacing(1.5) var(--rb-input-px);
     border-radius: var(--rb-radius-control);
     border: 1px solid var(--rb-border);
     background-color: transparent;
@@ -191,16 +191,16 @@
   }
 
   .rb-combobox-control--multi {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: --spacing(2);
+    padding-bottom: --spacing(2);
   }
 
   .rb-combobox-input {
-    min-width: 60px;
-    flex: 1 1 60px;
+    min-width: --spacing(15);
+    flex: 1 1 --spacing(15);
     border: 0;
     background-color: transparent;
-    padding: 4px 0;
+    padding: --spacing(1) 0;
     color: var(--rb-fg);
     font-size: var(--rb-font-size-md);
     line-height: 1.4;
@@ -216,9 +216,9 @@
   }
 
   .rb-outlined[data-size="sm"] .rb-combobox-control {
-    min-height: 44px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    min-height: var(--rb-input-h-sm);
+    padding-top: --spacing(1);
+    padding-bottom: --spacing(1);
   }
 
   .rb-outlined:hover .rb-combobox-control {
@@ -249,7 +249,7 @@
     position: fixed;
     z-index: 9999;
     margin: 0;
-    padding: 4px 0;
+    padding: --spacing(1) 0;
     border: 1px solid var(--rb-hairline);
     border-radius: var(--rb-radius-surface);
     background-color: var(--rb-surface);
@@ -271,7 +271,7 @@
     background-color: var(--rb-surface);
     color: var(--rb-fg-body);
     box-shadow: var(--rb-elevation-4);
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - var(--rb-viewport-gutter) * 2);
     overflow: hidden;
     overscroll-behavior: contain;
   }
@@ -283,20 +283,20 @@
 
   dialog.rb-dialog::backdrop {
     background-color: var(--rb-backdrop);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(var(--rb-backdrop-blur));
   }
 
   .rb-popover-menu {
     position: fixed;
     z-index: 9999;
     margin: 0;
-    padding: 6px 0;
+    padding: --spacing(1.5) 0;
     border: 1px solid var(--rb-hairline);
     border-radius: var(--rb-radius-surface);
     background-color: var(--rb-surface);
     color: var(--rb-fg-body);
     box-shadow: var(--rb-elevation-4);
-    min-width: 220px;
+    min-width: --spacing(55);
     inset: auto;
   }
 
@@ -306,7 +306,7 @@
   @keyframes rb-toast-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(--spacing(2));
     }
     to {
       opacity: 1;

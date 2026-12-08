@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn';
 const alertVariants = cva(
   [
     'flex items-start gap-3 rounded-surface border border-hairline border-l-2 px-5 py-4',
-    'text-[13.5px] leading-[1.65] shadow-elev-1',
+    'text-sm leading-[1.65] shadow-elev-1',
   ],
   {
     variants: {
@@ -50,7 +50,7 @@ export function Alert({ tone = 'info', title, icon, action, children }: AlertPro
 
   return (
     <div role={role} className={cn(alertVariants({ tone }))}>
-      <span className='mt-[3px] inline-flex shrink-0 items-center' aria-hidden='true'>
+      <span className='mt-0.75 inline-flex shrink-0 items-center' aria-hidden='true'>
         {icon ?? DEFAULT_ICONS[tone]}
       </span>
       <div className='min-w-0 flex-1'>

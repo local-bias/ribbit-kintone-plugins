@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import { cn } from '../../lib/cn';
-import type { FieldWidth } from '../text-field';
+import { FIELD_WIDTH_CLASS } from '../text-field/text-field';
 import {
   buildComboboxSections,
   type ComboboxBaseProps,
@@ -24,14 +24,6 @@ import {
   findNextEnabledIndex,
   type MultiComboboxProps,
 } from './combobox-core';
-
-const WIDTH_CLASS: Record<FieldWidth, string> = {
-  xs: 'w-[120px]',
-  sm: 'w-[180px]',
-  md: 'w-[260px]',
-  lg: 'w-[360px] max-w-full',
-  full: 'w-full',
-};
 
 const POPUP_MAX_HEIGHT = 320;
 const VIEWPORT_MARGIN = 12;
@@ -425,7 +417,7 @@ function ComboboxShell({
   const nativePopover = supportsNativePopover();
 
   return (
-    <div ref={rootRef} className={cn('flex flex-col gap-[6px]', WIDTH_CLASS[width])}>
+    <div ref={rootRef} className={cn('flex flex-col gap-1.5', FIELD_WIDTH_CLASS[width])}>
       <div
         ref={controlRef}
         className='rb-outlined'
@@ -445,7 +437,7 @@ function ComboboxShell({
               selectedChips.map((chip) => (
                 <span
                   key={chip.value}
-                  className='inline-flex max-w-full items-center gap-1 rounded-control border border-primary-border bg-primary-wash py-[2px] pr-1 pl-2 text-[12px] font-medium leading-[1.4] text-primary'
+                  className='inline-flex max-w-full items-center gap-1 rounded-control border border-primary-border bg-primary-wash py-0.5 pr-1 pl-2 text-xs font-medium leading-[1.4] text-primary'
                 >
                   {chip.icon && (
                     <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
@@ -568,14 +560,12 @@ function ComboboxShell({
           className='rb-combobox-popup'
         >
           {loading && flatOptions.length === 0 ? (
-            <div className='flex items-center justify-center gap-2 px-4 py-6 text-[13px] text-fg-muted'>
+            <div className='flex items-center justify-center gap-2 px-4 py-6 text-sm text-fg-muted'>
               <Loader2 className='h-4 w-4 animate-spin' strokeWidth={1.75} aria-hidden='true' />
               <span>{labels.loading}</span>
             </div>
           ) : flatOptions.length === 0 ? (
-            <div className='px-4 py-5 text-center text-[13px] text-fg-muted'>
-              {labels.noOptions}
-            </div>
+            <div className='px-4 py-5 text-center text-sm text-fg-muted'>{labels.noOptions}</div>
           ) : (
             <div
               id={listboxId}
@@ -632,7 +622,7 @@ function ComboboxShell({
                           {option.meta && (
                             <span
                               className={cn(
-                                'block truncate font-mono text-[11px] leading-[1.35]',
+                                'block truncate font-mono text-2xs leading-[1.35]',
                                 isSelected || isHighlighted ? 'text-primary/80' : 'text-fg-subtle'
                               )}
                             >
@@ -641,7 +631,7 @@ function ComboboxShell({
                           )}
                           <span
                             className={cn(
-                              'block truncate text-[13.5px] leading-[1.4]',
+                              'block truncate text-sm leading-[1.4]',
                               isSelected ? 'font-medium text-primary' : 'text-fg'
                             )}
                           >
@@ -675,7 +665,7 @@ function ComboboxShell({
                     <div
                       id={groupLabelId}
                       role='presentation'
-                      className='sticky top-0 z-10 border-y border-hairline bg-surface-subtle px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.02em] text-fg-muted'
+                      className='sticky top-0 z-10 border-y border-hairline bg-surface-subtle px-3.5 py-1.5 text-2xs font-semibold tracking-[0.02em] text-fg-muted'
                     >
                       {section.group}
                     </div>
@@ -687,7 +677,7 @@ function ComboboxShell({
           )}
 
           {truncated && (
-            <div className='border-t border-hairline bg-surface-subtle px-3.5 py-2 text-[11px] text-fg-muted'>
+            <div className='border-t border-hairline bg-surface-subtle px-3.5 py-2 text-2xs text-fg-muted'>
               {labels.moreItemsNotice(visibleSlice.length, filteredAll.length)}
             </div>
           )}
@@ -695,11 +685,11 @@ function ComboboxShell({
       )}
 
       {error ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] font-medium text-destructive-fg-soft'>
+        <p id={messageId} className='m-0 pl-1 text-xs font-medium text-destructive-fg-soft'>
           {error}
         </p>
       ) : helperText ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] leading-[1.6] text-fg-muted'>
+        <p id={messageId} className='m-0 pl-1 text-xs leading-[1.6] text-fg-muted'>
           {helperText}
         </p>
       ) : null}

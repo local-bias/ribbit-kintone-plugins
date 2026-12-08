@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'secret-proxy',
   port: 16808,
-  version: '1.1.0',
+  version: '1.1.1',
   includeNotoSansFont: true,
   name: {
     en: 'Secret Proxy Plugin',

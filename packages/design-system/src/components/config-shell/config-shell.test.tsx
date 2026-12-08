@@ -227,8 +227,9 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
     const stickyContainer = aside?.firstElementChild as HTMLElement | null;
     expect(stickyContainer).not.toBeNull();
     expect(stickyContainer?.className).toContain('sticky');
-    expect(stickyContainer?.className).toContain('top-[48px]');
-    expect(stickyContainer?.className).toContain('h-[clamp(0px,calc(100dvh-200px),800px)]');
+    // 具体値（kintone ヘッダー高・ビューポート追従の上限付き高さ）は tokens.css の --rb-* で定義する
+    expect(stickyContainer?.className).toContain('top-(--rb-kintone-header-h)');
+    expect(stickyContainer?.className).toContain('h-(--rb-config-banner-h)');
 
     const scrollWrapper = stickyContainer?.firstElementChild as HTMLElement | null;
     expect(scrollWrapper).not.toBeNull();

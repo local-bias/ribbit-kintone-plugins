@@ -33,7 +33,7 @@ export function Checkbox({
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
       )}
     >
-      <span className='relative mt-[2px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center'>
+      <span className='relative mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center'>
         <input
           id={id}
           type='checkbox'
@@ -45,9 +45,9 @@ export function Checkbox({
         <span
           aria-hidden='true'
           className={cn(
-            'inline-flex h-[18px] w-[18px] items-center justify-center rounded-control border',
+            'inline-flex size-4.5 items-center justify-center rounded-control border',
             'transition-[background-color,border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-            'peer-focus-visible:shadow-[0_0_0_3px_var(--rb-ring)]',
+            'peer-focus-visible:shadow-focus',
             checked
               ? 'border-primary bg-primary text-primary-fg'
               : 'border-border-strong bg-surface hover:border-primary'
@@ -58,9 +58,9 @@ export function Checkbox({
       </span>
       {(label || description) && (
         <span className='flex min-w-0 flex-col gap-0.5'>
-          {label && <span className='text-[14px] leading-[22px] text-fg'>{label}</span>}
+          {label && <span className='text-md leading-5.5 text-fg'>{label}</span>}
           {description && (
-            <span className='text-[12px] leading-[1.6] text-fg-muted'>{description}</span>
+            <span className='text-xs leading-[1.6] text-fg-muted'>{description}</span>
           )}
         </span>
       )}
@@ -155,7 +155,7 @@ export function Radio({
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
       )}
     >
-      <span className='relative mt-[2px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center'>
+      <span className='relative mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center'>
         <input
           id={id}
           type='radio'
@@ -169,25 +169,21 @@ export function Radio({
         <span
           aria-hidden='true'
           className={cn(
-            'relative block h-[18px] w-[18px] rounded-pill border',
+            'relative block size-4.5 rounded-pill border',
             'transition-[border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-            'peer-focus-visible:shadow-[0_0_0_3px_var(--rb-ring)]',
+            'peer-focus-visible:shadow-focus',
             checked
               ? 'border-primary bg-surface'
               : 'border-border-strong bg-surface hover:border-primary'
           )}
         >
-          {/* 外径 18px / border 1px (= 内径 16px) に対し内円 10px で上下左右 3px 均一の同心円にする */}
-          {checked && (
-            <span className='absolute inset-0 m-auto h-[10px] w-[10px] rounded-pill bg-primary' />
-          )}
+          {/* 外径 4.5 (18px) / border 1px (= 内径 16px) に対し内円 2.5 (10px) で上下左右 3px 均一の同心円にする */}
+          {checked && <span className='absolute inset-0 m-auto size-2.5 rounded-pill bg-primary' />}
         </span>
       </span>
       <span className='flex min-w-0 flex-col gap-0.5'>
-        <span className='text-[14px] leading-[22px] text-fg'>{label}</span>
-        {description && (
-          <span className='text-[12px] leading-[1.6] text-fg-muted'>{description}</span>
-        )}
+        <span className='text-md leading-5.5 text-fg'>{label}</span>
+        {description && <span className='text-xs leading-[1.6] text-fg-muted'>{description}</span>}
       </span>
     </label>
   );

@@ -190,7 +190,7 @@ export function PopoverMenuItem({
       disabled={disabled}
       onClick={handleClick}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-[11px] text-left text-[13.5px]',
+        'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm',
         'transition-[background-color,color,border-color] duration-150 ease-[var(--rb-ease)]',
         'focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
         tone === 'destructive'

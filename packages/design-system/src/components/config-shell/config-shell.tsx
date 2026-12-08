@@ -23,15 +23,19 @@ export interface ConfigShellProps {
  */
 export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }: ConfigShellProps) {
   return (
-    <div className='min-h-[600px] bg-bg-subtle text-fg-body'>
+    <div className='min-h-(--rb-config-min-h) bg-bg-subtle text-fg-body'>
       <div
         className={cn(
-          'grid min-h-[600px]',
+          'grid min-h-(--rb-config-min-h)',
           sidebar &&
             banner &&
-            'grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] 2xl:grid-cols-[296px_minmax(0,1fr)_240px]',
-          sidebar && !banner && 'grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)]',
-          !sidebar && banner && 'grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_240px]',
+            'grid-cols-1 lg:grid-cols-[var(--rb-config-sidebar-w)_minmax(0,1fr)] 2xl:grid-cols-[var(--rb-config-sidebar-w)_minmax(0,1fr)_var(--rb-config-banner-w)]',
+          sidebar &&
+            !banner &&
+            'grid-cols-1 lg:grid-cols-[var(--rb-config-sidebar-w)_minmax(0,1fr)]',
+          !sidebar &&
+            banner &&
+            'grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_var(--rb-config-banner-w)]',
           !sidebar && !banner && 'grid-cols-1'
         )}
       >
@@ -39,8 +43,8 @@ export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }:
         <main className='min-w-0 p-6 sm:p-8'>{children}</main>
         {banner && (
           <aside className='hidden border-l border-hairline bg-surface 2xl:block'>
-            {/* kintone ヘッダー + 固定フッター + 余白（約200px）を差し引き、ConfigShell 最小高（600px）を上限に追従 */}
-            <div className='sticky top-[48px] h-[clamp(0px,calc(100dvh-200px),800px)] p-4'>
+            {/* 高さは --rb-config-banner-h（ビューポートに追従し、上限あり）。sticky の上端は kintone ヘッダー直下 */}
+            <div className='sticky top-(--rb-kintone-header-h) h-(--rb-config-banner-h) p-4'>
               <div className='h-full overflow-y-auto'>{banner}</div>
             </div>
           </aside>
@@ -52,7 +56,7 @@ export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }:
           title='promotion'
           loading='lazy'
           src={promotionUrl}
-          className='block h-[64px] w-full border-0'
+          className='block h-16 w-full border-0'
         />
       )}
       <ToastViewport />
@@ -75,7 +79,7 @@ export function ConfigSidebar({
   children,
 }: ConfigSidebarProps) {
   return (
-    <aside className='sticky top-12 flex max-h-[calc(100vh-200px)] flex-col bg-surface'>
+    <aside className='sticky top-(--rb-kintone-header-h) flex max-h-(--rb-config-sidebar-max-h) flex-col bg-surface'>
       {onAppend && (
         <div className='border-b border-hairline p-4'>
           <Button
@@ -124,8 +128,8 @@ export function ConfigSidebarCommonItem({
         aria-current={active ? 'page' : undefined}
         onClick={onClick}
         className={cn(
-          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-4 pr-4 pl-[52px] text-left text-[14px] leading-[20px]',
-          'focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--rb-primary)]',
+          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-4 pr-4 pl-13 text-left text-md leading-5',
+          'focus-visible:outline-none focus-visible:shadow-focus-inset',
           active ? 'font-medium text-primary' : 'text-fg-body'
         )}
       >
@@ -184,8 +188,8 @@ export function ConfigSidebarItem({
         aria-current={active ? 'page' : undefined}
         onClick={onClick}
         className={cn(
-          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-2.5 pr-4 pl-0 text-left text-[14px] leading-[20px]',
-          'focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--rb-primary)]',
+          'flex w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent py-2.5 pr-4 pl-0 text-left text-md leading-5',
+          'focus-visible:outline-none focus-visible:shadow-focus-inset',
           active ? 'font-medium text-primary' : 'text-fg-body'
         )}
       >
@@ -193,7 +197,7 @@ export function ConfigSidebarItem({
           {meta && (
             <span
               className={cn(
-                'block text-[11px] font-normal leading-[16px]',
+                'block text-2xs font-normal leading-4',
                 active ? 'text-primary/80' : 'text-fg-subtle'
               )}
             >
@@ -277,7 +281,7 @@ export function ConfigFooter({
 
   return (
     <>
-      <footer className='sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-surface px-6 py-3 shadow-[var(--rb-elevation-footer)] sm:px-8'>
+      <footer className='sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-surface px-6 py-3 shadow-elev-footer sm:px-8'>
         <div className='flex flex-wrap items-center gap-2.5'>
           <Button
             variant='primary'
@@ -330,7 +334,7 @@ export function ConfigFooter({
               {onExport && (
                 <PopoverMenuItem
                   disabled={saving}
-                  icon={<Download className='h-[18px] w-[18px]' strokeWidth={1.5} />}
+                  icon={<Download className='size-4.5' strokeWidth={1.5} />}
                   onSelect={() => runSafely(onExport)}
                 >
                   {labels.exportConfig}
@@ -339,7 +343,7 @@ export function ConfigFooter({
               {onImport && (
                 <PopoverMenuItem
                   disabled={saving}
-                  icon={<Upload className='h-[18px] w-[18px]' strokeWidth={1.5} />}
+                  icon={<Upload className='size-4.5' strokeWidth={1.5} />}
                   onSelect={() => fileInputRef.current?.click()}
                 >
                   {labels.importConfig}
@@ -350,7 +354,7 @@ export function ConfigFooter({
                 <PopoverMenuItem
                   tone='destructive'
                   disabled={saving}
-                  icon={<RotateCcw className='h-[18px] w-[18px]' strokeWidth={1.5} />}
+                  icon={<RotateCcw className='size-4.5' strokeWidth={1.5} />}
                   onSelect={() => setResetOpen(true)}
                 >
                   {labels.resetConfig}
@@ -367,9 +371,7 @@ export function ConfigFooter({
             <Dialog.Title>{labels.resetDialogTitle}</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
-            <p className='m-0 text-[13.5px] leading-[1.7] text-fg-body'>
-              {labels.resetDialogMessage}
-            </p>
+            <p className='m-0 text-sm leading-[1.7] text-fg-body'>{labels.resetDialogMessage}</p>
           </Dialog.Body>
           <Dialog.Footer>
             <Button variant='outline' onClick={() => setResetOpen(false)}>

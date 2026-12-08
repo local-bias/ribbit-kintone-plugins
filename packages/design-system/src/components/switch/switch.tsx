@@ -37,10 +37,10 @@ export function Switch({
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        'relative inline-flex h-[26px] w-[46px] shrink-0 cursor-pointer items-center rounded-pill border p-0',
+        'relative inline-flex h-6.5 w-11.5 shrink-0 cursor-pointer items-center rounded-pill border p-0',
         'transition-[background-color,border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-        'hover:enabled:shadow-[0_0_0_4px_var(--rb-primary-wash)]',
-        'focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_var(--rb-ring)]',
+        'hover:enabled:shadow-halo',
+        'focus-visible:outline-none focus-visible:shadow-focus-wide',
         'disabled:cursor-not-allowed disabled:opacity-45',
         checked ? 'border-primary bg-primary' : 'border-border bg-surface-hover'
       )}
@@ -48,10 +48,10 @@ export function Switch({
       <span
         aria-hidden='true'
         className={cn(
-          'pointer-events-none block h-[20px] w-[20px] rounded-pill bg-white',
-          'shadow-[var(--rb-elevation-thumb)]',
+          'pointer-events-none block size-5 rounded-pill bg-white',
+          'shadow-elev-thumb',
           'transition-transform duration-150 ease-[var(--rb-ease)]',
-          checked ? 'translate-x-[22px]' : 'translate-x-[2px]'
+          checked ? 'translate-x-5.5' : 'translate-x-0.5'
         )}
       />
     </button>
@@ -71,10 +71,8 @@ export function Switch({
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
         )}
       >
-        <span className='text-[14px] font-medium text-fg leading-[26px]'>{label}</span>
-        {description && (
-          <span className='text-[12px] leading-[1.6] text-fg-muted'>{description}</span>
-        )}
+        <span className='text-md font-medium text-fg leading-6.5'>{label}</span>
+        {description && <span className='text-xs leading-[1.6] text-fg-muted'>{description}</span>}
       </label>
     </div>
   );
@@ -101,7 +99,7 @@ export function SwitchRow({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-6 rounded-surface border border-hairline bg-surface px-5 py-[18px] shadow-elev-1',
+        'flex items-center justify-between gap-6 rounded-surface border border-hairline bg-surface px-5 py-4.5 shadow-elev-1',
         'transition-[border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
         !disabled && 'hover:border-border hover:shadow-elev-2'
       )}
@@ -113,10 +111,8 @@ export function SwitchRow({
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
         )}
       >
-        <span className='text-[14px] font-semibold text-fg'>{label}</span>
-        {description && (
-          <span className='text-[12px] leading-[1.6] text-fg-muted'>{description}</span>
-        )}
+        <span className='text-md font-semibold text-fg'>{label}</span>
+        {description && <span className='text-xs leading-[1.6] text-fg-muted'>{description}</span>}
       </label>
       <Switch
         id={id}

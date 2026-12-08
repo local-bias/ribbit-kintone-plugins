@@ -1,15 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 import { cn } from '../../lib/cn';
-import type { FieldWidth } from '../text-field';
-
-const WIDTH_CLASS: Record<FieldWidth, string> = {
-  xs: 'w-[120px]',
-  sm: 'w-[180px]',
-  md: 'w-[260px]',
-  lg: 'w-[360px] max-w-full',
-  full: 'w-full',
-};
+import { FIELD_WIDTH_CLASS, type FieldWidth } from '../text-field/text-field';
 
 export interface SelectOption {
   value: string;
@@ -47,7 +39,7 @@ export function SelectField({
   const hasError = Boolean(error);
 
   return (
-    <div className={cn('flex flex-col gap-[6px]', WIDTH_CLASS[width])}>
+    <div className={cn('flex flex-col gap-1.5', FIELD_WIDTH_CLASS[width])}>
       <div className='rb-outlined' data-invalid={hasError ? 'true' : undefined} data-shrink='true'>
         <select
           id={id}
@@ -68,18 +60,18 @@ export function SelectField({
           {label}
         </label>
         <span
-          className='pointer-events-none absolute top-1/2 right-[14px] inline-flex -translate-y-1/2 text-fg-muted'
+          className='pointer-events-none absolute top-1/2 right-3.5 inline-flex -translate-y-1/2 text-fg-muted'
           aria-hidden='true'
         >
           <ChevronDown className='h-4 w-4' strokeWidth={1.75} />
         </span>
       </div>
       {error ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] font-medium text-destructive-fg-soft'>
+        <p id={messageId} className='m-0 pl-1 text-xs font-medium text-destructive-fg-soft'>
           {error}
         </p>
       ) : helperText ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] leading-[1.6] text-fg-muted'>
+        <p id={messageId} className='m-0 pl-1 text-xs leading-[1.6] text-fg-muted'>
           {helperText}
         </p>
       ) : null}

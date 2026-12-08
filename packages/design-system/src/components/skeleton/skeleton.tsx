@@ -2,17 +2,17 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 const SKELETON_WIDTH = {
-  sm: 'w-[180px]',
-  md: 'w-[260px]',
-  lg: 'w-[360px] max-w-full',
+  sm: 'w-45',
+  md: 'w-65',
+  lg: 'w-90 max-w-full',
   full: 'w-full',
 } as const;
 
 const SKELETON_HEIGHT = {
-  sm: 'h-[20px]',
-  md: 'h-[36px]',
-  input: 'h-[var(--rb-input-h)]',
-  lg: 'h-[80px]',
+  sm: 'h-5',
+  md: 'h-9',
+  input: 'h-(--rb-input-h)',
+  lg: 'h-20',
 } as const;
 
 export interface SkeletonProps {
@@ -21,7 +21,7 @@ export interface SkeletonProps {
 }
 
 /**
- * 読み込み中のプレースホルダ（入力欄の高さ 52px 等とも一致させられる）。
+ * 読み込み中のプレースホルダ（`height="input"` で入力欄の高さ --rb-input-h と一致させられる）。
  */
 export function Skeleton({ width = 'full', height = 'input' }: SkeletonProps) {
   return (
@@ -54,7 +54,7 @@ export function Loader({ label }: LoaderProps) {
         strokeWidth={1.75}
         aria-hidden='true'
       />
-      {label && <p className='m-0 text-[13.5px] font-medium text-fg-muted'>{label}</p>}
+      {label && <p className='m-0 text-sm font-medium text-fg-muted'>{label}</p>}
     </div>
   );
 }

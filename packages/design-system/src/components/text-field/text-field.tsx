@@ -9,11 +9,12 @@ import { cn } from '../../lib/cn';
 export type FieldWidth = 'xs' | 'sm' | 'md' | 'lg' | 'full';
 export type FieldSize = 'sm' | 'md';
 
-const WIDTH_CLASS: Record<FieldWidth, string> = {
-  xs: 'w-[120px]',
-  sm: 'w-[180px]',
-  md: 'w-[260px]',
-  lg: 'w-[360px] max-w-full',
+/** 入力系コンポーネント（TextField / SelectField / Combobox）共通の幅 */
+export const FIELD_WIDTH_CLASS: Record<FieldWidth, string> = {
+  xs: 'w-30',
+  sm: 'w-45',
+  md: 'w-65',
+  lg: 'w-90 max-w-full',
   full: 'w-full',
 };
 
@@ -68,7 +69,7 @@ export function TextField({
   const shouldShrink = shrinkLabel || hasControlledValue || ALWAYS_SHRINK_TYPES.has(type);
 
   return (
-    <div className={cn('flex flex-col gap-[6px]', WIDTH_CLASS[width])}>
+    <div className={cn('flex flex-col gap-1.5', FIELD_WIDTH_CLASS[width])}>
       <div
         className='rb-outlined'
         data-size={size === 'sm' ? 'sm' : undefined}
@@ -98,11 +99,11 @@ export function TextField({
         )}
       </div>
       {error ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] font-medium text-destructive-fg-soft'>
+        <p id={messageId} className='m-0 pl-1 text-xs font-medium text-destructive-fg-soft'>
           {error}
         </p>
       ) : helperText ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] leading-[1.6] text-fg-muted'>
+        <p id={messageId} className='m-0 pl-1 text-xs leading-[1.6] text-fg-muted'>
           {helperText}
         </p>
       ) : null}
@@ -141,7 +142,7 @@ export function TextareaField({
   const hasControlledValue = typeof value === 'string' && value.length > 0;
 
   return (
-    <div className={cn('flex flex-col gap-[6px]', WIDTH_CLASS[width])}>
+    <div className={cn('flex flex-col gap-1.5', FIELD_WIDTH_CLASS[width])}>
       <div
         className='rb-outlined rb-outlined--multiline'
         data-invalid={hasError ? 'true' : undefined}
@@ -162,11 +163,11 @@ export function TextareaField({
         </label>
       </div>
       {error ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] font-medium text-destructive-fg-soft'>
+        <p id={messageId} className='m-0 pl-1 text-xs font-medium text-destructive-fg-soft'>
           {error}
         </p>
       ) : helperText ? (
-        <p id={messageId} className='m-0 pl-1 text-[12px] leading-[1.6] text-fg-muted'>
+        <p id={messageId} className='m-0 pl-1 text-xs leading-[1.6] text-fg-muted'>
           {helperText}
         </p>
       ) : null}
