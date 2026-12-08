@@ -41,3 +41,49 @@ export const formatRelationId = (index: number): string => `r${String(index + 1)
  */
 export const formatAttachmentId = (index: number): string =>
   `att${String(index + 1).padStart(6, '0')}`;
+
+export type ParsedFormatVersion = {
+  major: number;
+  minor: number;
+  patch: number;
+};
+
+const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/;
+
+export const parseFormatVersion = (version: string): ParsedFormatVersion | null => {
+  const match = SEMVER_RE.exec(version.trim());
+  if (!match) return null;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = Number(match[3]);
+  if (
+    !Number.isSafeInteger(major) ||
+    !Number.isSafeInteger(minor) ||
+    !Number.isSafeInteger(patch)
+  ) {
+    return null;
+  }
+  return { major, minor, patch };
+};
+
+export class UnsupportedFormatVersionError extends Error {
+  readonly version: string;
+  readonly supportedMajor: number;
+
+  constructor(version: string, supportedMajor: number = ARCHIVE_FORMAT_MAJOR) {
+    super(
+      `Unsupported archive format version "${version}". This reader supports major version ${supportedMajor}.x.x.`
+    );
+    this.name = 'UnsupportedFormatVersionError';
+    this.version = version;
+    this.supportedMajor = supportedMajor;
+  }
+}
+
+export const assertCompatibleFormatVersion = (version: string): ParsedFormatVersion => {
+  const parsed = parseFormatVersion(version);
+  if (!parsed || parsed.major !== ARCHIVE_FORMAT_MAJOR) {
+    throw new UnsupportedFormatVersionError(version, ARCHIVE_FORMAT_MAJOR);
+  }
+  return parsed;
+};

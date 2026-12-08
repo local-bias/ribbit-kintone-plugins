@@ -6,7 +6,7 @@ import {
   ArchiveManifestSchema,
   ArchiveRelationsFileSchema,
 } from '../archive-format';
-import { createArchiveEntriesGenerator } from './archive-builder';
+import { ARCHIVE_GENERATOR_NAME, createArchiveEntriesGenerator } from './archive-builder';
 import { sha256Hex } from './checksum';
 import type { RawKintoneRecord } from './field-extractor';
 import { assertSafeArchivePath, buildAttachmentArchivePath } from './path-safety';
@@ -324,5 +324,215 @@ describe('archive-builder E2E', () => {
     } finally {
       db.close();
     }
+  });
+
+  it('64bit整数上限超の大桁数値とNULL数値を正しく格納し、期待件数不一致時は partial と警告を記録する', async () => {
+    const bigDecimal = '12345678901234567890.12345';
+    const negBigDecimal = '-12345678901234567890.12345';
+    expect(ARCHIVE_GENERATOR_NAME).toBe('herita-kintone-exporter');
+
+    const { entries } = createArchiveEntriesGenerator({
+      archiveId: 'arc-test-big-num',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '1.0.0' },
+      source: {
+        system: 'kintone',
+        sourceSystemId: 's001',
+        origin: 'https://example.cybozu.com',
+        guestSpaceId: null,
+        executedBy: { code: 'admin', name: '管理者' },
+      },
+      rootArchiveAppId: 'a001',
+      apps: [
+        {
+          archiveAppId: 'a001',
+          sourceAppId: '201',
+          guestSpaceId: null,
+          appName: '大桁数値テスト',
+          isRoot: true,
+          isAppAdmin: true,
+          queryCondition: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: 2, // 実取得は 1 件 → countMismatch で partial
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveAppId: 'a001',
+            sourceSystem: 'kintone',
+            sourceAppId: '201',
+            guestSpaceId: null,
+            name: '大桁数値テスト',
+            revision: '1',
+            fields: [
+              { code: 'big_amount', label: '大桁金額', type: 'NUMBER' },
+              { code: 'neg_amount', label: '負の大桁金額', type: 'NUMBER' },
+              { code: 'memo', label: 'メモ', type: 'SINGLE_LINE_TEXT' },
+            ],
+          },
+          sourceSchema: { properties: {} },
+          fetchRecords: async (): Promise<RawKintoneRecord[]> => [
+            {
+              $id: { type: '__ID__', value: '1' },
+              big_amount: { type: 'NUMBER', value: bigDecimal },
+              neg_amount: { type: 'NUMBER', value: negBigDecimal },
+              memo: { type: 'SINGLE_LINE_TEXT', value: '非数値テキスト' },
+            },
+          ],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [],
+      excludedApps: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(entries));
+    const files = unzipSync(zipBytes);
+    const manifestBytes = files['manifest.json'];
+    expect(manifestBytes).toBeDefined();
+    if (!manifestBytes) throw new Error('manifest.json missing');
+    const manifest = ArchiveManifestSchema.parse(
+      JSON.parse(new TextDecoder().decode(manifestBytes))
+    );
+
+    expect(manifest.generator.name).toBe('herita-kintone-exporter');
+    expect(manifest.apps[0]?.status).toBe('partial');
+    expect(manifest.status).toBe('partial');
+    expect(manifest.apps[0]?.warnings.some((w) => w.includes('期待件数（2件）と異なります'))).toBe(
+      true
+    );
+    expect(manifest.warnings.some((w) => w.includes('期待件数（2件）と異なります'))).toBe(true);
+
+    const sqlite3 = await loadSqlite3();
+    const db = new sqlite3.oo1.DB(':memory:', 'c');
+    try {
+      const sqliteBytes = files['apps/a001/records.sqlite'];
+      expect(sqliteBytes).toBeDefined();
+      if (!sqliteBytes || !db.pointer) throw new Error('sqlite bytes or db pointer missing');
+      const ptr = sqlite3.wasm.allocFromTypedArray(sqliteBytes);
+      const rc = sqlite3.capi.sqlite3_deserialize(
+        db.pointer,
+        'main',
+        ptr,
+        sqliteBytes.byteLength,
+        sqliteBytes.byteLength,
+        sqlite3.capi.SQLITE_DESERIALIZE_FREEONCLOSE | sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE
+      );
+      expect(rc).toBe(0);
+
+      const numVal = db.selectValue(
+        "SELECT num_value FROM field_values WHERE record_id = '1' AND field_code = 'big_amount'"
+      ) as number;
+      expect(numVal).toBe(Number(bigDecimal));
+
+      const negNumVal = db.selectValue(
+        "SELECT num_value FROM field_values WHERE record_id = '1' AND field_code = 'neg_amount'"
+      ) as number;
+      expect(negNumVal).toBe(Number(negBigDecimal));
+
+      const textNumVal = db.selectValue(
+        "SELECT num_value FROM field_values WHERE record_id = '1' AND field_code = 'memo'"
+      );
+      expect(textNumVal).toBeNull();
+
+      const rawJson = db.selectValue(
+        "SELECT raw_json FROM records WHERE record_id = '1'"
+      ) as string;
+      expect(JSON.parse(rawJson).big_amount.value).toBe(bigDecimal);
+      expect(JSON.parse(rawJson).neg_amount.value).toBe(negBigDecimal);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('管理者権限あり・添付失敗なし・期待件数一致または未指定のとき complete_for_scope になる', async () => {
+    const { entries } = createArchiveEntriesGenerator({
+      archiveId: 'arc-test-complete',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '1.0.0' },
+      source: {
+        system: 'kintone',
+        sourceSystemId: 's001',
+        origin: 'https://example.cybozu.com',
+        guestSpaceId: null,
+        executedBy: { code: 'admin', name: '管理者' },
+      },
+      rootArchiveAppId: 'a001',
+      apps: [
+        {
+          archiveAppId: 'a001',
+          sourceAppId: '301',
+          guestSpaceId: null,
+          appName: '件数一致アプリ',
+          isRoot: true,
+          isAppAdmin: true,
+          queryCondition: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: 1,
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveAppId: 'a001',
+            sourceSystem: 'kintone',
+            sourceAppId: '301',
+            guestSpaceId: null,
+            name: '件数一致アプリ',
+            revision: '1',
+            fields: [{ code: 'title', label: 'タイトル', type: 'SINGLE_LINE_TEXT' }],
+          },
+          sourceSchema: { properties: {} },
+          fetchRecords: async (): Promise<RawKintoneRecord[]> => [
+            {
+              $id: { type: '__ID__', value: '1' },
+              title: { type: 'SINGLE_LINE_TEXT', value: '正常レコード' },
+            },
+          ],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+        {
+          archiveAppId: 'a002',
+          sourceAppId: '302',
+          guestSpaceId: null,
+          appName: '期待件数未指定アプリ',
+          isRoot: false,
+          isAppAdmin: true,
+          queryCondition: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: null,
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveAppId: 'a002',
+            sourceSystem: 'kintone',
+            sourceAppId: '302',
+            guestSpaceId: null,
+            name: '期待件数未指定アプリ',
+            revision: '1',
+            fields: [{ code: 'title', label: 'タイトル', type: 'SINGLE_LINE_TEXT' }],
+          },
+          sourceSchema: { properties: {} },
+          fetchRecords: async (): Promise<RawKintoneRecord[]> => [
+            {
+              $id: { type: '__ID__', value: '1' },
+              title: { type: 'SINGLE_LINE_TEXT', value: '関連レコード' },
+            },
+          ],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [],
+      excludedApps: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(entries));
+    const files = unzipSync(zipBytes);
+    const manifestBytes = files['manifest.json'];
+    expect(manifestBytes).toBeDefined();
+    if (!manifestBytes) throw new Error('manifest.json missing');
+    const manifest = ArchiveManifestSchema.parse(
+      JSON.parse(new TextDecoder().decode(manifestBytes))
+    );
+
+    expect(manifest.apps[0]?.status).toBe('complete_for_scope');
+    expect(manifest.apps[1]?.status).toBe('complete_for_scope');
+    expect(manifest.status).toBe('complete_for_scope');
+    expect(manifest.warnings).toEqual([]);
   });
 });

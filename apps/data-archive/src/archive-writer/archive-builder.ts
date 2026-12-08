@@ -28,6 +28,7 @@ import { buildRecordsSqlite } from './sqlite-builder';
 import type { ZipStreamEntry } from './zip-writer';
 
 export const DEFAULT_ATTACHMENT_CONCURRENCY = 3;
+export const ARCHIVE_GENERATOR_NAME = 'herita-kintone-exporter';
 
 export type ArchiveAppInput = {
   archiveAppId: string;
@@ -282,7 +283,9 @@ export const createArchiveEntriesGenerator = (
         });
       });
 
-      if (app.expectedRecordCount !== null && records.length !== app.expectedRecordCount) {
+      const countMismatch =
+        app.expectedRecordCount !== null && records.length !== app.expectedRecordCount;
+      if (countMismatch) {
         const diffWarning = `アプリ「${app.appName}」(ID:${app.sourceAppId}) の取得件数（${records.length}件）が事前確認時の期待件数（${app.expectedRecordCount}件）と異なります。取得中にレコードが追加・削除された可能性があります。`;
         appWarnings.push(diffWarning);
         globalWarnings.push(diffWarning);
@@ -474,7 +477,9 @@ export const createArchiveEntriesGenerator = (
       }
 
       const appStatus: ArchiveScopeStatus =
-        !app.isAppAdmin || attachmentFailedCount > 0 ? 'partial' : 'complete_for_scope';
+        !app.isAppAdmin || attachmentFailedCount > 0 || countMismatch
+          ? 'partial'
+          : 'complete_for_scope';
 
       appManifests.push({
         archiveAppId: app.archiveAppId,

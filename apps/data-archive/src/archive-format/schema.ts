@@ -1,5 +1,26 @@
 import { z } from 'zod';
-import { ARCHIVE_FORMAT_VERSION } from './constants';
+import { ARCHIVE_FORMAT_MAJOR, parseFormatVersion } from './constants';
+
+const COMPATIBLE_FORMAT_VERSION_RE = new RegExp(`^${ARCHIVE_FORMAT_MAJOR}\\.\\d+\\.\\d+$`);
+
+export const CompatibleFormatVersionSchema = z
+  .string()
+  .regex(
+    COMPATIBLE_FORMAT_VERSION_RE,
+    `formatVersion must match major version ${ARCHIVE_FORMAT_MAJOR}.x.x (e.g. "1.0.0")`
+  )
+  .refine(
+    (value) => {
+      const parsed = parseFormatVersion(value);
+      return parsed !== null && parsed.major === ARCHIVE_FORMAT_MAJOR;
+    },
+    {
+      message: `formatVersion must be a valid semver string with major version ${ARCHIVE_FORMAT_MAJOR}`,
+    }
+  );
+
+export const SourceMetaSchema = z.record(z.string(), z.unknown());
+export type SourceMeta = z.infer<typeof SourceMetaSchema>;
 
 export const ArchiveScopeStatusSchema = z.enum(['complete_for_scope', 'partial', 'failed']);
 export type ArchiveScopeStatus = z.infer<typeof ArchiveScopeStatusSchema>;
@@ -14,6 +35,17 @@ export const RelationIncludeStatusSchema = z.enum([
   'unsupported',
 ]);
 export type RelationIncludeStatus = z.infer<typeof RelationIncludeStatusSchema>;
+
+export const RelationResolutionStatusSchema = z.enum([
+  'resolved',
+  'not_included',
+  'inaccessible',
+  'unsupported',
+  'not_found',
+  'ambiguous',
+  'partial',
+]);
+export type RelationResolutionStatus = z.infer<typeof RelationResolutionStatusSchema>;
 
 export const AttachmentRecordStatusSchema = z.enum(['saved', 'failed', 'skipped']);
 export type AttachmentRecordStatus = z.infer<typeof AttachmentRecordStatusSchema>;
@@ -58,6 +90,7 @@ export const NormalizedSubtableFieldSchema = z.object({
   options: z.array(NormalizedFieldOptionSchema).optional(),
   lookup: NormalizedLookupMetaSchema.optional(),
 });
+export type NormalizedSubtableField = z.infer<typeof NormalizedSubtableFieldSchema>;
 
 export const NormalizedFieldSchema = NormalizedSubtableFieldSchema.extend({
   subtableFields: z.array(NormalizedSubtableFieldSchema).optional(),
@@ -66,15 +99,16 @@ export const NormalizedFieldSchema = NormalizedSubtableFieldSchema.extend({
 export type NormalizedField = z.infer<typeof NormalizedFieldSchema>;
 
 export const NormalizedAppSchemaFileSchema = z.object({
-  formatVersion: z.literal(ARCHIVE_FORMAT_VERSION),
+  formatVersion: CompatibleFormatVersionSchema,
   archiveAppId: z.string(),
-  sourceSystem: z.literal('kintone'),
+  sourceSystem: z.string().min(1),
   sourceAppId: z.string(),
-  guestSpaceId: z.string().nullable(),
+  guestSpaceId: z.string().nullable().optional().default(null),
   name: z.string(),
   description: z.string().optional(),
   revision: z.string().nullable(),
   fields: z.array(NormalizedFieldSchema),
+  sourceMeta: SourceMetaSchema.optional(),
 });
 export type NormalizedAppSchemaFile = z.infer<typeof NormalizedAppSchemaFileSchema>;
 
@@ -103,7 +137,7 @@ export const ArchiveRelationSchema = z.object({
 export type ArchiveRelation = z.infer<typeof ArchiveRelationSchema>;
 
 export const ArchiveRelationsFileSchema = z.object({
-  formatVersion: z.literal(ARCHIVE_FORMAT_VERSION),
+  formatVersion: CompatibleFormatVersionSchema,
   relations: z.array(ArchiveRelationSchema),
 });
 export type ArchiveRelationsFile = z.infer<typeof ArchiveRelationsFileSchema>;
@@ -123,10 +157,10 @@ export type ArchiveErrorEntry = z.infer<typeof ArchiveErrorEntrySchema>;
 export const ArchiveAppManifestEntrySchema = z.object({
   archiveAppId: z.string(),
   sourceAppId: z.string(),
-  guestSpaceId: z.string().nullable(),
+  guestSpaceId: z.string().nullable().optional().default(null),
   appName: z.string(),
   isRoot: z.boolean(),
-  isAppAdmin: z.boolean(),
+  isAppAdmin: z.boolean().optional(),
   queryCondition: z.string().nullable(),
   includeAttachments: z.boolean(),
   startedAt: z.string(),
@@ -146,12 +180,13 @@ export const ArchiveAppManifestEntrySchema = z.object({
   }),
   status: ArchiveScopeStatusSchema,
   warnings: z.array(z.string()),
+  sourceMeta: SourceMetaSchema.optional(),
 });
 export type ArchiveAppManifestEntry = z.infer<typeof ArchiveAppManifestEntrySchema>;
 
 export const ExcludedAppManifestEntrySchema = z.object({
   sourceAppId: z.string(),
-  guestSpaceId: z.string().nullable(),
+  guestSpaceId: z.string().nullable().optional().default(null),
   appName: z.string().nullable(),
   reason: z.enum(['not_selected', 'inaccessible', 'depth_limit', 'node_limit']),
   referencedBy: z.array(
@@ -165,7 +200,7 @@ export const ExcludedAppManifestEntrySchema = z.object({
 export type ExcludedAppManifestEntry = z.infer<typeof ExcludedAppManifestEntrySchema>;
 
 export const ArchiveManifestSchema = z.object({
-  formatVersion: z.literal(ARCHIVE_FORMAT_VERSION),
+  formatVersion: CompatibleFormatVersionSchema,
   archiveId: z.string(),
   generator: z.object({
     name: z.string(),
@@ -176,14 +211,15 @@ export const ArchiveManifestSchema = z.object({
   finishedAt: z.string(),
   timezone: z.string(),
   source: z.object({
-    system: z.literal('kintone'),
+    system: z.string().min(1),
     sourceSystemId: z.string(),
     origin: z.string(),
-    guestSpaceId: z.string().nullable(),
+    guestSpaceId: z.string().nullable().optional().default(null),
     executedBy: z.object({
       code: z.string(),
       name: z.string(),
     }),
+    sourceMeta: SourceMetaSchema.optional(),
   }),
   rootArchiveAppId: z.string(),
   apps: z.array(ArchiveAppManifestEntrySchema),
@@ -202,7 +238,7 @@ export const ArchiveChecksumEntrySchema = z.object({
 export type ArchiveChecksumEntry = z.infer<typeof ArchiveChecksumEntrySchema>;
 
 export const ArchiveChecksumsFileSchema = z.object({
-  formatVersion: z.literal(ARCHIVE_FORMAT_VERSION),
+  formatVersion: CompatibleFormatVersionSchema,
   algorithm: z.literal('SHA-256'),
   entries: z.record(z.string(), ArchiveChecksumEntrySchema),
 });

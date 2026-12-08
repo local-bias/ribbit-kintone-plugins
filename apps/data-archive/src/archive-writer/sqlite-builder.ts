@@ -40,7 +40,7 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
       `INSERT INTO field_values (
         record_id, field_code, subtable_code, row_id,
         value_type, text_value, num_value, date_value, raw_value_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, CAST(? AS REAL), ?, ?)`
     );
     const insertFts = db.prepare('INSERT INTO records_fts (record_id, search_text) VALUES (?, ?)');
     const insertAttachment = db.prepare(
@@ -96,7 +96,7 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
               fv.rowId,
               fv.valueType,
               fv.textValue,
-              fv.numValue,
+              fv.numValue !== null ? String(fv.numValue) : null,
               fv.dateValue,
               fv.rawValueJson,
             ])

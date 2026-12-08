@@ -33,8 +33,14 @@ export const generateArchiveReadme = (manifest: ArchiveManifest): string => {
     const attachmentSummary = app.includeAttachments
       ? `${app.attachmentSavedCount}/${app.attachmentCount} (${formatBytes(app.attachmentTotalBytes)})`
       : '対象外';
+    const adminLabel =
+      app.isAppAdmin === true
+        ? 'あり'
+        : app.isAppAdmin === false
+          ? 'なし（欠落可能性あり）'
+          : '不明';
     lines.push(
-      `| \`${app.archiveAppId}\` | ${app.sourceAppId} | ${safeAppName} | ${app.exportedRecordCount} | ${attachmentSummary} | ${app.isAppAdmin ? 'あり' : 'なし（欠落可能性あり）'} | \`${app.status}\` |`
+      `| \`${app.archiveAppId}\` | ${app.sourceAppId} | ${safeAppName} | ${app.exportedRecordCount} | ${attachmentSummary} | ${adminLabel} | \`${app.status}\` |`
     );
   }
 

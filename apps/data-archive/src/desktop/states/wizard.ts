@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import pkg from '@/../package.json';
 import { ARCHIVE_FORMAT_VERSION, type ArchiveManifest } from '@/archive-format';
 import {
+  ARCHIVE_GENERATOR_NAME,
   type ArchiveBuildProgress,
   type ArchiveSaveMode,
   type ArchiveSaveTarget,
@@ -348,7 +349,7 @@ export const startExportAtom = atom(null, async (get, set) => {
 
     const { entries, getResult } = createArchiveEntriesGenerator({
       archiveId: `arc_${nanoid(12)}`,
-      generator: { name: pkg.name, version: pkg.version },
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: pkg.version },
       source: {
         system: 'kintone',
         sourceSystemId: graph.sourceSystemId,
