@@ -1,17 +1,23 @@
-import { css } from '@emotion/css';
 import {
   getMetaSubtable_UNSTABLE,
   getMetaTable_UNSTABLE,
   isMobile,
 } from '@konomi-app/kintone-utilities';
-import { createRoot } from 'react-dom/client';
+import { lazyStyleSheet, renderShadowDesktop } from '@repo/design-system/shadow';
 import { manager } from '@/lib/event-manager';
-import { isProd } from '@/lib/global';
+import { isProd, PLUGIN_ID } from '@/lib/global';
 import { resolveTooltipDesign, restorePluginConfig } from '@/lib/plugin';
 import { PLUGIN_NAME } from '@/lib/static';
 import { ICON_SIZE_SPECS } from '@/lib/tooltip-presets';
+import desktopShadowCss from '@/styles/desktop-shadow.css?inline';
 import TooltipContainer from './components';
-import { registerWatchedFocusField, resetWatchedFocusFields } from './focus-tracker';
+import {
+  registerWatchedFocusField,
+  resetWatchedFocusFields,
+  TOOLTIP_FIELD_ATTR,
+} from './focus-tracker';
+
+const getDesktopStyleSheet = lazyStyleSheet(desktopShadowCss);
 
 /** ツールチップを設置済みのラベル要素に付与し、重複設置を防ぐための目印クラス */
 const TOOLTIP_INSTALLED_CLASS = 'ribbit-tooltip-installed';
@@ -61,13 +67,13 @@ const findMetaFieldByCode = (fieldCode: string): ResolvedMetaField | null => {
  *
  * サブテーブル内のフィールドは列ヘッダーのラベルを対象とします
  */
-const findLabelElement = (metaField: ResolvedMetaField): Element | null => {
+const findLabelElement = (metaField: ResolvedMetaField): HTMLElement | null => {
   if (metaField.isInSubtable) {
     const subtableLabelSelector = `.label-${metaField.id}.subtable-label-gaia`;
-    return (
+    const el =
       document.querySelector(`${subtableLabelSelector} .subtable-label-inner-gaia`) ||
-      document.querySelector(subtableLabelSelector)
-    );
+      document.querySelector(subtableLabelSelector);
+    return el instanceof HTMLElement ? el : null;
   }
 
   const commonSelector = `.label-${metaField.id}:not(.subtable-label-gaia)`;
@@ -78,13 +84,14 @@ const findLabelElement = (metaField: ResolvedMetaField): Element | null => {
   /** モバイル版のレコード一覧画面のラベルの最小セレクター */
   const mobileIndexLabelSelector = `${commonSelector} .gaia-mobile-v2-app-index-recordlist-table-headercell-label`;
 
-  return (
+  const el =
     document.querySelector(indexLabelSelector) ||
     document.querySelector(detailLabelSelector) ||
     document.querySelector(mobileIndexLabelSelector) ||
     document.querySelector(`${commonSelector} > div`) ||
-    document.querySelector(`${commonSelector}`)
-  );
+    document.querySelector(`${commonSelector}`);
+
+  return el instanceof HTMLElement ? el : null;
 };
 
 manager.add(
@@ -152,30 +159,49 @@ manager.add(
         ICON_SIZE_SPECS[design.iconSize]?.labelPaddingRightPx ??
         ICON_SIZE_SPECS.md.labelPaddingRightPx;
 
-      target.classList.add(css`
-        padding-right: ${paddingRightPx}px !important;
-        position: relative !important;
-      `);
+      const prevPaddingRight = target.style.getPropertyValue('padding-right');
+      const prevPaddingRightPriority = target.style.getPropertyPriority('padding-right');
+      const prevPosition = target.style.getPropertyValue('position');
+      const prevPositionPriority = target.style.getPropertyPriority('position');
 
-      const root = document.createElement('span');
-      target.append(root);
+      target.style.setProperty('padding-right', `${paddingRightPx}px`, 'important');
+      target.style.setProperty('position', 'relative', 'important');
 
       try {
         if (supportsFocusTrigger && design.trigger === 'focus') {
           registerWatchedFocusField(metaField.id);
           target.setAttribute(TOOLTIP_FOCUS_FIELD_ID_ATTR, metaField.id);
         }
-        createRoot(root).render(
+
+        const mount = renderShadowDesktop(
           <TooltipContainer
             condition={condition}
             design={design}
             fieldId={metaField.id}
             supportsFocusTrigger={supportsFocusTrigger}
-          />
+          />,
+          {
+            container: target,
+            key: `${PLUGIN_ID}-tooltip-${metaField.id}`,
+            styleSheets: [getDesktopStyleSheet()],
+            inlineHost: true,
+          }
         );
+
+        // focusout 時に Shadow Host へリターゲットされても領域判定できるようホストにも属性を付与する
+        mount.host.setAttribute(TOOLTIP_FIELD_ATTR, metaField.id);
         target.classList.add(TOOLTIP_INSTALLED_CLASS);
       } catch (error) {
-        root.remove();
+        if (prevPaddingRight) {
+          target.style.setProperty('padding-right', prevPaddingRight, prevPaddingRightPriority);
+        } else {
+          target.style.removeProperty('padding-right');
+        }
+        if (prevPosition) {
+          target.style.setProperty('position', prevPosition, prevPositionPriority);
+        } else {
+          target.style.removeProperty('position');
+        }
         target.removeAttribute(TOOLTIP_FOCUS_FIELD_ID_ATTR);
         !isProd && console.error(`[${PLUGIN_NAME}] ツールチップの描画に失敗しました`, error);
       }

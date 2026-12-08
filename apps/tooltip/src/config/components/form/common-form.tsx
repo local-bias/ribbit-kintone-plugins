@@ -1,7 +1,5 @@
-import { Button } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { Button, FormSection, rbToast, Stack } from '@repo/design-system';
 import { useSetAtom } from 'jotai';
-import { useSnackbar } from 'notistack';
 import {
   applyCommonDesignToAllConditionsAtom,
   commonDesignAtom,
@@ -12,46 +10,38 @@ import TargetEventsForm from './form-target-events';
 import { CommonDesignPreview } from './preview';
 
 export default function CommonForm() {
-  const { enqueueSnackbar } = useSnackbar();
   const applyToAll = useSetAtom(applyCommonDesignToAllConditionsAtom);
 
   const handleApplyToAll = () => {
     applyToAll();
-    enqueueSnackbar('すべての設定で共通デザインを使用するように切り替えました', {
-      variant: 'success',
-    });
+    rbToast.success('すべての設定で共通デザインを使用するように切り替えました');
   };
 
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>共通設定（デフォルトデザイン）</PluginFormTitle>
-        <PluginFormDescription>
-          ここで設定したデザインは、「共通設定のデザインを使用する」が有効なすべてのフィールド設定に一括反映されます。
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          既存の個別設定をまとめて共通デザインに揃えたい場合は、下のボタンから一括適用できます。
-        </PluginFormDescription>
-        <Button variant='outlined' size='small' onClick={handleApplyToAll}>
-          すべての設定を「共通デザインを使用」に揃える
-        </Button>
-      </PluginFormSection>
+    <Stack gap='lg'>
+      <FormSection
+        title='共通設定（デフォルトデザイン）'
+        description='ここで設定したデザインは、「共通設定のデザインを使用する」が有効なすべてのフィールド設定に一括反映されます。既存の個別設定をまとめて共通デザインに揃えたい場合は、下のボタンから一括適用できます。'
+      >
+        <div>
+          <Button variant='outline' size='sm' onClick={handleApplyToAll}>
+            すべての設定を「共通デザインを使用」に揃える
+          </Button>
+        </div>
+      </FormSection>
 
       <DesignEditor designAtom={commonDesignAtom} />
 
-      <PluginFormSection>
-        <PluginFormTitle>新規設定のデフォルト対象画面</PluginFormTitle>
-        <PluginFormDescription last>
-          新しい設定を追加したときに初期選択される対象画面を設定します。
-        </PluginFormDescription>
+      <FormSection
+        title='新規設定のデフォルト対象画面'
+        description='新しい設定を追加したときに初期選択される対象画面を設定します。'
+      >
         <TargetEventsForm targetEventsAtom={commonTargetEventsAtom} />
-      </PluginFormSection>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>プレビュー</PluginFormTitle>
-        <PluginFormDescription last>共通デザインの見た目をプレビューします。</PluginFormDescription>
+      <FormSection title='プレビュー' description='共通デザインの見た目をプレビューします。'>
         <CommonDesignPreview />
-      </PluginFormSection>
-    </div>
+      </FormSection>
+    </Stack>
   );
 }

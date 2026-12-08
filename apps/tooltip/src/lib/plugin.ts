@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import type {
   AnyPluginConfig,
@@ -149,22 +149,26 @@ export const resolveTooltipDesign = (
   };
 };
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 export const sanitizeCondition = (
   condition: Partial<PluginCondition>,
   options?: { sanitizeHtml?: (value: string) => string }
 ): PluginCondition => {
+  const target = isPlainObject(condition) ? (condition as Partial<PluginCondition>) : {};
   const sanitizeHtml = options?.sanitizeHtml ?? sanitizeTooltipHtml;
   return {
-    ...sanitizeDesign(condition),
-    id: typeof condition.id === 'string' && condition.id.trim() ? condition.id : nanoid(),
-    fieldCode: typeof condition.fieldCode === 'string' ? condition.fieldCode : '',
-    contentMode: condition.contentMode === 'html' ? 'html' : 'richText',
-    enabled: typeof condition.enabled === 'boolean' ? condition.enabled : true,
-    useCommonDesign:
-      typeof condition.useCommonDesign === 'boolean' ? condition.useCommonDesign : false,
-    targetEvents: sanitizeTargetEvents(condition.targetEvents),
-    label: sanitizeHtml(typeof condition.label === 'string' ? condition.label : ''),
-    html: sanitizeHtml(typeof condition.html === 'string' ? condition.html : ''),
+    ...sanitizeDesign(target),
+    id: typeof target.id === 'string' && target.id.trim() ? target.id : nanoid(),
+    fieldCode: typeof target.fieldCode === 'string' ? target.fieldCode : '',
+    contentMode: target.contentMode === 'html' ? 'html' : 'richText',
+    enabled: typeof target.enabled === 'boolean' ? target.enabled : true,
+    useCommonDesign: typeof target.useCommonDesign === 'boolean' ? target.useCommonDesign : false,
+    targetEvents: sanitizeTargetEvents(target.targetEvents),
+    label: sanitizeHtml(typeof target.label === 'string' ? target.label : ''),
+    html: sanitizeHtml(typeof target.html === 'string' ? target.html : ''),
   };
 };
 
@@ -172,12 +176,16 @@ export const sanitizePluginConfig = (
   config: PluginConfig,
   options?: { sanitizeHtml?: (value: string) => string }
 ): PluginConfig => {
-  const conditions = Array.isArray(config.conditions) ? config.conditions : [];
+  const target = isPlainObject(config) ? (config as Partial<PluginConfig>) : {};
+  const conditions = Array.isArray(target.conditions)
+    ? target.conditions.filter((item): item is PluginCondition => isPlainObject(item))
+    : [];
+  const common = isPlainObject(target.common) ? (target.common as Partial<PluginCommonConfig>) : {};
   return {
     version: 6,
     common: {
-      ...sanitizeDesign(config.common),
-      targetEvents: sanitizeTargetEvents(config.common?.targetEvents),
+      ...sanitizeDesign(common),
+      targetEvents: sanitizeTargetEvents(common.targetEvents),
     },
     conditions: conditions.map((condition) => sanitizeCondition(condition, options)),
   };
@@ -195,21 +203,50 @@ export const createConfig = (): PluginConfig => {
   };
 };
 
+function normalizeConfigVersion(version: unknown): number | undefined {
+  if (version === undefined || version === null) {
+    return undefined;
+  }
+  if (typeof version === 'number' && Number.isInteger(version)) {
+    return version;
+  }
+  if (typeof version === 'string' && /^\d+$/.test(version.trim())) {
+    return Number(version.trim());
+  }
+  return undefined;
+}
+
+const passthroughHtml = (value: string): string => value;
+
 /**
  * 古いバージョンの設定情報を新しいバージョンに変換します
  * @param anyConfig 保存されている設定情報
  * @returns 新しいバージョンの設定情報
  */
 export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
-  const { version } = anyConfig;
+  const input: unknown = anyConfig;
+  if (!isPlainObject(input)) {
+    return createConfig();
+  }
+
+  const rawConditions: Record<string, unknown>[] = Array.isArray(input.conditions)
+    ? input.conditions.filter((item): item is Record<string, unknown> => isPlainObject(item))
+    : [];
+
+  const version = normalizeConfigVersion(input.version);
   switch (version) {
     case undefined:
     case 1:
       return migrateConfig({
         version: 2,
-        conditions: anyConfig.conditions.map((condition) => ({
-          fieldCode: condition.field,
-          label: condition.label,
+        conditions: rawConditions.map((condition) => ({
+          fieldCode:
+            typeof condition.field === 'string'
+              ? condition.field
+              : typeof condition.fieldCode === 'string'
+                ? condition.fieldCode
+                : '',
+          label: typeof condition.label === 'string' ? condition.label : '',
           type: 'icon',
           iconType: 'info',
           iconColor: DEFAULT_ICON_COLOR,
@@ -219,17 +256,40 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
     case 2:
       return migrateConfig({
         version: 3,
-        conditions: anyConfig.conditions.map((condition) => ({
-          ...condition,
+        conditions: rawConditions.map((condition) => ({
+          fieldCode: typeof condition.fieldCode === 'string' ? condition.fieldCode : '',
+          label: typeof condition.label === 'string' ? condition.label : '',
+          type: condition.type === 'emoji' ? 'emoji' : 'icon',
+          emoji: typeof condition.emoji === 'string' ? condition.emoji : '😀',
+          iconType:
+            condition.iconType === 'warning' ||
+            condition.iconType === 'error' ||
+            condition.iconType === 'success'
+              ? condition.iconType
+              : 'info',
+          iconColor:
+            typeof condition.iconColor === 'string' ? condition.iconColor : DEFAULT_ICON_COLOR,
           id: nanoid(),
         })),
       });
     case 3:
       return migrateConfig({
         version: 4,
-        conditions: anyConfig.conditions.map((condition) => ({
-          ...condition,
-          label: condition.label.split(/\n/).join('<br>'),
+        conditions: rawConditions.map((condition) => ({
+          id: typeof condition.id === 'string' && condition.id.trim() ? condition.id : nanoid(),
+          fieldCode: typeof condition.fieldCode === 'string' ? condition.fieldCode : '',
+          type: condition.type === 'emoji' ? 'emoji' : 'icon',
+          emoji: typeof condition.emoji === 'string' ? condition.emoji : '😀',
+          iconType:
+            condition.iconType === 'warning' ||
+            condition.iconType === 'error' ||
+            condition.iconType === 'success'
+              ? condition.iconType
+              : 'info',
+          iconColor:
+            typeof condition.iconColor === 'string' ? condition.iconColor : DEFAULT_ICON_COLOR,
+          label:
+            typeof condition.label === 'string' ? condition.label.split(/\n/).join('<br>') : '',
           targetEvents: ['create', 'edit', 'index', 'detail'],
           backgroundColor: DEFAULT_BACKGROUND_COLOR,
           foregroundColor: DEFAULT_FOREGROUND_COLOR,
@@ -238,8 +298,14 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
     case 4:
       return migrateConfig({
         version: 5,
-        conditions: anyConfig.conditions.map((condition) => ({
-          ...condition,
+        conditions: rawConditions.map((condition) => ({
+          ...(condition as PluginConfig['conditions'][number]),
+          iconType:
+            condition.iconType === 'warning' ||
+            condition.iconType === 'error' ||
+            condition.iconType === 'success'
+              ? condition.iconType
+              : 'info',
           contentMode: 'richText',
           html: '',
         })),
@@ -248,8 +314,8 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
       return migrateConfig({
         version: 6,
         common: getDefaultCommonConfig(),
-        conditions: anyConfig.conditions.map((condition) => ({
-          ...condition,
+        conditions: rawConditions.map((condition) => ({
+          ...(condition as PluginConfig['conditions'][number]),
           enabled: true,
           useCommonDesign: false,
           iconSize: 'md',
@@ -259,14 +325,34 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
         })),
       });
     default:
-      return anyConfig;
+      return sanitizePluginConfig(
+        {
+          version: 6,
+          common: isPlainObject(input.common)
+            ? (input.common as PluginCommonConfig)
+            : getDefaultCommonConfig(),
+          conditions: rawConditions as unknown as PluginCondition[],
+        },
+        { sanitizeHtml: passthroughHtml }
+      );
   }
 };
 
 /**
+ * プラグインの設定情報を復元します（エラー情報付き・復元失敗時は初期設定へフォールバック）
+ */
+export const restorePluginConfigResult = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig: (config) => {
+    if (!isPlainObject(config) || !Array.isArray(config.conditions)) {
+      throw new Error('保存済みプラグイン設定の構造が不正です');
+    }
+    return sanitizePluginConfig(migrateConfig(config));
+  },
+});
+
+/**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = primitiveRestore(PLUGIN_ID) ?? createConfig();
-  return sanitizePluginConfig(migrateConfig(config));
-};
+export const restorePluginConfig = (): PluginConfig => restorePluginConfigResult().config;

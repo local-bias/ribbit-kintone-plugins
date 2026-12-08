@@ -1,23 +1,143 @@
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
-@import "tw-animate-css";
-
-@import "@repo/tailwindcss/config.css";
-@import "@repo/ui/styles.css";
+@import "@repo/design-system/styles.css";
+@import "./tooltip-shared.css";
+@source "../config/**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+@source "../lib/**/*.{ts,tsx}";
 @source not "../../.plugin";
 
-@layer base {
-  .MuiAutocomplete-popper[role="presentation"] {
-    ::-webkit-scrollbar {
-      @apply w-1 h-1 md:w-2 md:h-2;
+@layer components {
+  .rb-hint-editor-area .tiptap {
+    position: relative;
+    min-height: --spacing(60);
+    padding: --spacing(4);
+    outline: none;
+    line-height: 1.7;
+    color: var(--rb-fg);
+    white-space: break-spaces;
+    word-wrap: break-word;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0;
+  }
+
+  .rb-hint-editor-area .tiptap img.ProseMirror-separator {
+    display: inline;
+    width: 0;
+    height: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .rb-hint-editor-area .tiptap .ProseMirror-hideselection *::selection {
+    background: transparent;
+  }
+
+  .rb-hint-editor-area .tiptap .ProseMirror-hideselection {
+    caret-color: transparent;
+  }
+
+  .rb-hint-editor-area .tiptap .ProseMirror-gapcursor {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .rb-hint-editor-area .tiptap .ProseMirror-gapcursor::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: calc(var(--rb-space-unit) * -0.5);
+    width: --spacing(5);
+    border-top: 1px solid var(--rb-fg);
+    animation: rb-prosemirror-cursor-blink 1.1s steps(2, start) infinite;
+  }
+
+  .rb-hint-editor-area .tiptap.ProseMirror-focused .ProseMirror-gapcursor {
+    display: block;
+  }
+
+  @keyframes rb-prosemirror-cursor-blink {
+    to {
+      visibility: hidden;
     }
-    ::-webkit-scrollbar-thumb {
-      @apply rounded-full bg-foreground/30;
-    }
-    ::-webkit-scrollbar-track {
-      @apply bg-transparent;
-    }
+  }
+
+  .rb-hint-editor-area .tiptap p,
+  .rb-hint-editor-area .tiptap ul,
+  .rb-hint-editor-area .tiptap ol,
+  .rb-hint-editor-area .tiptap blockquote,
+  .rb-hint-editor-area .tiptap h2,
+  .rb-hint-editor-area .tiptap h3 {
+    margin: 0;
+  }
+
+  .rb-hint-editor-area .tiptap ul,
+  .rb-hint-editor-area .tiptap ol {
+    padding-left: --spacing(5);
+  }
+
+  .rb-hint-editor-area .tiptap ul {
+    list-style: disc outside;
+  }
+
+  .rb-hint-editor-area .tiptap ol {
+    list-style: decimal outside;
+  }
+
+  .rb-hint-editor-area .tiptap blockquote {
+    padding-left: --spacing(3);
+    border-left: 3px solid var(--rb-primary-border);
+    color: var(--rb-fg-muted);
+  }
+
+  .rb-hint-editor-area .tiptap h2,
+  .rb-hint-editor-area .tiptap h3 {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .rb-hint-editor-area .tiptap h2 {
+    font-size: var(--rb-font-size-lg);
+  }
+
+  .rb-hint-editor-area .tiptap h3 {
+    font-size: var(--rb-font-size-md);
+  }
+
+  .rb-hint-editor-area .tiptap a {
+    color: var(--rb-primary);
+    text-decoration: underline;
+  }
+
+  .rb-hint-editor-area .tiptap img:not(.ProseMirror-separator) {
+    display: block;
+    max-width: min(100%, --spacing(80));
+    height: auto;
+    border-radius: var(--rb-radius-control);
+  }
+
+  .rb-hint-editor-area .tiptap hr {
+    margin: --spacing(4) 0;
+    border: 0;
+    border-top: 1px solid var(--rb-border);
+  }
+
+  .rb-hint-editor-area .tiptap p + p,
+  .rb-hint-editor-area .tiptap p + ul,
+  .rb-hint-editor-area .tiptap p + ol,
+  .rb-hint-editor-area .tiptap p + blockquote,
+  .rb-hint-editor-area .tiptap ul + p,
+  .rb-hint-editor-area .tiptap ol + p,
+  .rb-hint-editor-area .tiptap blockquote + p,
+  .rb-hint-editor-area .tiptap h2 + p,
+  .rb-hint-editor-area .tiptap h3 + p {
+    margin-top: --spacing(2.5);
+  }
+
+  .rb-hint-editor-area .tiptap p.is-editor-empty:first-of-type::before {
+    content: attr(data-placeholder);
+    color: var(--rb-fg-subtle);
+    float: left;
+    height: 0;
+    pointer-events: none;
   }
 }

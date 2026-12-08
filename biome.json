@@ -31,7 +31,11 @@
       }
     },
     {
-      "includes": ["apps/data-archive/src/**/*.{ts,tsx}", "apps/secret-proxy/src/**/*.{ts,tsx}"],
+      "includes": [
+        "apps/data-archive/src/**/*.{ts,tsx}",
+        "apps/secret-proxy/src/**/*.{ts,tsx}",
+        "apps/tooltip/src/**/*.{ts,tsx}"
+      ],
       "linter": {
         "rules": {
           "style": {

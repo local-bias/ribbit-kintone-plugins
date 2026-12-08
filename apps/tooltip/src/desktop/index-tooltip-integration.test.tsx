@@ -33,6 +33,11 @@ const setConditions = (conditions: PluginCondition[]) => {
   restorePluginConfigMock.mockReturnValue({ ...createConfig(), conditions });
 };
 
+const getMountedShadowRoot = (container: Element | null): ShadowRoot | null => {
+  const shadowHost = container?.firstElementChild as HTMLElement | null;
+  return shadowHost?.shadowRoot ?? null;
+};
+
 describe('registerIndexTooltipIntegration', () => {
   let handle: ReturnType<typeof registerIndexTooltipIntegration>;
   let host: HTMLElement;
@@ -84,7 +89,7 @@ describe('registerIndexTooltipIntegration', () => {
     expect(api?.version).toBe(INDEX_TOOLTIP_INTEGRATION.version);
   });
 
-  test('ホストの light DOM にスロット割り当ての要素を追加し、タブ移動の対象外で描画する', () => {
+  test('ホストの light DOM にスロット割り当て要素を作り、内部 Shadow Root にタブ移動対象外で描画する', () => {
     setConditions([createCondition({ fieldCode: 'name' })]);
 
     const unmount = mount('name');
@@ -92,7 +97,11 @@ describe('registerIndexTooltipIntegration', () => {
     expect(unmount).toBeTypeOf('function');
     const container = host.querySelector<HTMLElement>(':scope > span');
     expect(container?.slot).toBe('tooltip-slot');
-    const button = container?.querySelector('button');
+    expect(['none', '0 0 auto']).toContain(container?.style.flex);
+
+    const mountedShadow = getMountedShadowRoot(container);
+    expect(mountedShadow).not.toBeNull();
+    const button = mountedShadow?.querySelector('button');
     expect(button).not.toBeNull();
     expect(button?.getAttribute('tabindex')).toBe('-1');
     expect(button?.getAttribute('title')).toBe('');
@@ -105,7 +114,8 @@ describe('registerIndexTooltipIntegration', () => {
 
       mount('name');
 
-      const button = host.querySelector('button');
+      const container = host.querySelector<HTMLElement>(':scope > span');
+      const button = getMountedShadowRoot(container)?.querySelector('button');
       expect(button).not.toBeNull();
       expect(button?.getAttribute('tabindex')).toBe('-1');
     }
@@ -141,9 +151,11 @@ describe('registerIndexTooltipIntegration', () => {
 
     mount('name');
 
-    expect(host.textContent).toContain('🅰');
-    expect(host.textContent).not.toContain('🅱');
-    expect(host.textContent).not.toContain('❌');
+    const container = host.querySelector<HTMLElement>(':scope > span');
+    const text = getMountedShadowRoot(container)?.textContent ?? '';
+    expect(text).toContain('🅰');
+    expect(text).not.toContain('🅱');
+    expect(text).not.toContain('❌');
   });
 
   test('Shadow Root 外のスロットや名前のないスロットには描画しない', () => {
@@ -174,15 +186,21 @@ describe('registerIndexTooltipIntegration', () => {
     expect(host.childElementCount).toBe(2);
   });
 
-  test('破棄関数で追加した要素を取り除き、React ルートも破棄する', async () => {
+  test('破棄関数で即座にスロットから外し、microtask で React ルートと要素を破棄する', async () => {
     setConditions([createCondition({ fieldCode: 'name' })]);
     mount('name');
     // このテストで破棄するので、afterEach の後片付けからは外す
     const unmount = unmounts.pop();
     const container = host.querySelector<HTMLElement>(':scope > span');
-    expect(container?.querySelector('button')).not.toBeNull();
+    const mountedShadow = getMountedShadowRoot(container);
+    expect(mountedShadow?.querySelector('button')).not.toBeNull();
 
     unmount?.();
+    // 同期時点ではスロット割り当て・表示だけ外し、microtask まで DOM 接続を維持する（同期 unmountDisconnected 回避）
+    expect(container?.slot).toBe('');
+    expect(container?.hidden).toBe(true);
+    expect(container?.isConnected).toBe(true);
+
     await flushUnmount();
 
     expect(container?.isConnected).toBe(false);

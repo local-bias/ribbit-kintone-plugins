@@ -1,6 +1,7 @@
 export {
   ConfigConditionSidebar,
   type ConfigConditionSidebarLabels,
+  type ConfigConditionSidebarMenuItem,
   type ConfigConditionSidebarProps,
   type SidebarConditionBase,
 } from './config-condition-sidebar';

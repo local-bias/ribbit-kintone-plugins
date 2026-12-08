@@ -87,6 +87,172 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
     view.unmount();
   });
 
+  it('Toast は dismiss 時に closing 状態でフェードアウトし、退場中は操作不可で終了後に DOM から除去される', () => {
+    vi.useFakeTimers();
+    try {
+      const onAction = vi.fn();
+      const view = renderInShadow(
+        <ConfigShell>
+          <div>本文</div>
+        </ConfigShell>
+      );
+
+      let toastId = 0;
+      act(() => {
+        toastId = rbToast.info('処理完了', {
+          duration: 0,
+          action: { label: '戻る', onClick: onAction },
+        });
+      });
+
+      const toastEl = view.shadowRoot.querySelector<HTMLElement>('[role="status"]');
+      expect(toastEl?.getAttribute('data-state')).toBe('open');
+      expect(toastEl?.className).toContain('pointer-events-auto');
+
+      const actionBtn = Array.from(view.shadowRoot.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('戻る')
+      );
+      act(() => {
+        actionBtn?.click();
+      });
+      expect(onAction).toHaveBeenCalledTimes(1);
+
+      const closingToast = view.shadowRoot.querySelector<HTMLElement>('[role="status"]');
+      expect(closingToast?.getAttribute('data-state')).toBe('closing');
+      expect(closingToast?.className).toContain('pointer-events-none');
+      expect(
+        view.shadowRoot.querySelector<HTMLElement>('.rb-toast-slot')?.getAttribute('data-state')
+      ).toBe('closing');
+      expect(actionBtn?.disabled).toBe(true);
+
+      // 退場中に再クリックや再 dismiss を試みても二重実行されない
+      act(() => {
+        actionBtn?.click();
+        rbToast.dismiss(toastId);
+      });
+      expect(onAction).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        vi.advanceTimersByTime(180);
+      });
+      expect(view.shadowRoot.querySelector('[role="status"]')).toBeNull();
+
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('複数トースト表示時に個別退場・上限超過の滑らかな追い出し・closing 混在時の上限判定が正しく動く', () => {
+    vi.useFakeTimers();
+    try {
+      const view = renderInShadow(
+        <ConfigShell>
+          <div>本文</div>
+        </ConfigShell>
+      );
+
+      const ids: number[] = [];
+      act(() => {
+        for (let i = 1; i <= 5; i++) {
+          ids.push(rbToast.info(`通知${i}`, { duration: 0 }));
+        }
+      });
+      expect(view.shadowRoot.querySelectorAll('[role="status"][data-state="open"]')).toHaveLength(
+        5
+      );
+      // 下に並ぶトーストほど高い z-index を持ち、上のトーストの下方向シャドウが下のカードへ被らない
+      const slots = Array.from(view.shadowRoot.querySelectorAll<HTMLElement>('.rb-toast-slot'));
+      expect(Number(slots[0]?.style.zIndex)).toBeGreaterThan(Number(slots[1]?.style.zIndex));
+
+      // 最新を閉じて closing 中（アクティブ4件）の状態で新規追加しても、最古のアクティブは追い出されない
+      act(() => {
+        const lastId = ids[4];
+        if (lastId !== undefined) {
+          rbToast.dismiss(lastId);
+        }
+        ids.push(rbToast.info('通知6', { duration: 0 }));
+      });
+      const openTexts = Array.from(
+        view.shadowRoot.querySelectorAll<HTMLElement>('[role="status"][data-state="open"]')
+      ).map((el) => el.textContent);
+      expect(openTexts).toHaveLength(5);
+      expect(openTexts[0]).toContain('通知1');
+      expect(openTexts[4]).toContain('通知6');
+
+      // さらに1件追加（アクティブ6件）すると最古のアクティブ（通知1）が closing へ遷移する
+      act(() => {
+        rbToast.info('通知7', { duration: 0 });
+      });
+      const closingEls = Array.from(
+        view.shadowRoot.querySelectorAll<HTMLElement>('[role="status"][data-state="closing"]')
+      );
+      expect(closingEls.some((el) => el.textContent?.includes('通知1'))).toBe(true);
+      expect(view.shadowRoot.querySelectorAll('[role="status"][data-state="open"]')).toHaveLength(
+        5
+      );
+      const openSlots = Array.from(
+        view.shadowRoot.querySelectorAll<HTMLElement>('.rb-toast-slot[data-state="open"]')
+      );
+      const closingSlots = Array.from(
+        view.shadowRoot.querySelectorAll<HTMLElement>('.rb-toast-slot[data-state="closing"]')
+      );
+      const minOpenZ = Math.min(...openSlots.map((el) => Number(el.style.zIndex)));
+      expect(closingSlots.every((el) => Number(el.style.zIndex) < minOpenZ)).toBe(true);
+      expect(Number(closingSlots[0]?.style.zIndex)).toBeGreaterThan(
+        Number(closingSlots[1]?.style.zIndex)
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(180);
+      });
+      expect(view.shadowRoot.querySelectorAll('[role="status"]')).toHaveLength(5);
+
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Toast は prefers-reduced-motion: reduce 時に closing を挟まず即座に除去される', () => {
+    const matchMediaSpy = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(prefers-reduced-motion: reduce)',
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList
+    );
+
+    try {
+      const view = renderInShadow(
+        <ConfigShell>
+          <div>本文</div>
+        </ConfigShell>
+      );
+
+      let toastId = 0;
+      act(() => {
+        toastId = rbToast.info('即時消去テスト', { duration: 0 });
+      });
+      expect(view.shadowRoot.querySelector('[role="status"]')).not.toBeNull();
+
+      act(() => {
+        rbToast.dismiss(toastId);
+      });
+      expect(view.shadowRoot.querySelector('[role="status"]')).toBeNull();
+
+      view.unmount();
+    } finally {
+      matchMediaSpy.mockRestore();
+    }
+  });
+
   it('ProgressBar と StepIndicator が ARIA 属性付きで描画される', () => {
     const view = renderInShadow(
       <div>
@@ -210,6 +376,55 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
       deleteItem?.click();
     });
     expect(onDelete).toHaveBeenCalledWith('c2');
+
+    view.unmount();
+  });
+
+  it('ConfigConditionSidebar の extraMenuItems が対象条件に応じて描画・実行される', () => {
+    const onToggle = vi.fn();
+    const items = [
+      { id: 'c1', name: '項目1', enabled: true },
+      { id: 'c2', name: '項目2', enabled: false },
+    ];
+
+    const view = renderInShadow(
+      <ConfigConditionSidebar
+        conditions={items}
+        selectedId='c1'
+        onSelect={vi.fn()}
+        onAppend={vi.fn()}
+        onReorder={vi.fn()}
+        onDelete={vi.fn()}
+        extraMenuItems={[
+          {
+            id: 'toggle-enabled',
+            label: (target) => (target.enabled ? '無効にする' : '有効にする'),
+            onSelect: onToggle,
+          },
+        ]}
+        renderLabel={({ condition }) => <span>{condition.name}</span>}
+      />
+    );
+
+    const buttons = Array.from(view.shadowRoot.querySelectorAll('button'));
+    const secondBtn = buttons.find((b) => b.textContent?.includes('項目2'));
+    act(() => {
+      secondBtn?.parentElement?.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 40 })
+      );
+    });
+
+    const toggleItem = Array.from(
+      view.shadowRoot.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')
+    ).find((b) => b.textContent?.includes('有効にする'));
+    expect(toggleItem).toBeTruthy();
+    // onCopy/onPaste 未指定時は先頭の extraMenuItem へ初期フォーカスされる
+    expect(view.shadowRoot.activeElement).toBe(toggleItem);
+
+    act(() => {
+      toggleItem?.click();
+    });
+    expect(onToggle).toHaveBeenCalledWith(items[1]);
 
     view.unmount();
   });

@@ -1,105 +1,162 @@
-import { ConfigSidebar } from '@repo/plugin/react';
+import {
+  Badge,
+  ConfigConditionSidebar,
+  type ConfigConditionSidebarMenuItem,
+  rbToast,
+} from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { RESET } from 'jotai/utils';
 import { Power } from 'lucide-react';
-import { useSnackbar } from 'notistack';
 import { type FC, useCallback, useMemo } from 'react';
 import {
   commonConfigAtom,
+  conditionWarningsMapAtom,
   sanitizedPluginConditionsAtom,
   selectedConditionIdAtom,
   toggleConditionEnabledAtom,
 } from '@/config/states/plugin';
 import { TooltipIcon } from '@/lib/components/tooltip-icon';
 import { t } from '@/lib/i18n';
-import { getNewCondition, resolveTooltipDesign } from '@/lib/plugin';
+import { getNewCondition, resolveTooltipDesign, sanitizeCondition } from '@/lib/plugin';
 import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const SidebarIcon = ({ condition }: { condition: PluginCondition }) => {
+const SidebarIcon: FC<{ condition: PluginCondition }> = ({ condition }) => {
   const common = useAtomValue(commonConfigAtom);
   const { type, emoji, iconType, iconColor } = resolveTooltipDesign(condition, common);
 
   if (type === 'emoji') {
-    return <span className='text-xl'>{emoji}</span>;
+    return <span className='text-lg leading-none'>{emoji}</span>;
   }
-  return <TooltipIcon iconType={iconType} iconColor={iconColor} />;
+  return <TooltipIcon iconType={iconType} iconColor={iconColor} iconSize='sm' />;
 };
 
-const isPluginConditionMet = (condition: PluginCondition): boolean =>
-  LatestPluginConditionSchema.safeParse(condition).success;
+const SidebarRowLabel: FC<{
+  condition: PluginCondition;
+  index: number;
+  active: boolean;
+}> = ({ condition, index, active }) => {
+  const warningsMap = useAtomValue(conditionWarningsMapAtom);
+  const warningCount = warningsMap.get(condition.id)?.length ?? 0;
+  const fieldLabel = condition.fieldCode || t('common.config.sidebar.tab.defaultLabel');
+
+  return (
+    <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
+      <SidebarIcon condition={condition} />
+      <div className='min-w-0'>
+        <div className='flex items-center gap-1.5'>
+          <span className={`text-2xs leading-4 ${active ? 'text-primary/80' : 'text-fg-subtle'}`}>
+            {`${t('common.config.sidebar.tab.label')}${index + 1}`}
+          </span>
+          {!condition.enabled && <Badge tone='neutral'>無効</Badge>}
+          {condition.enabled && warningCount > 0 && <Badge tone='warning'>要確認</Badge>}
+        </div>
+        <div
+          className={`truncate text-sm leading-5 ${
+            !condition.enabled ? 'text-fg-subtle' : active ? 'font-medium text-primary' : 'text-fg'
+          }`}
+        >
+          {fieldLabel}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Sidebar: FC = () => {
-  const { enqueueSnackbar } = useSnackbar();
+  const [conditions, setConditions] = useAtom(sanitizedPluginConditionsAtom);
   const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
   const commonConfig = useAtomValue(commonConfigAtom);
   const toggleConditionEnabled = useSetAtom(toggleConditionEnabledAtom);
 
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
-    const { condition, index } = params;
-    const fieldLabel = condition.fieldCode || '未設定';
-
-    return (
-      <div className='pl-0 bg-transparent border-0 cursor-pointer outline-none text-left text-gray-600 text-sm grid grid-cols-[auto_1fr] items-center'>
-        <SidebarIcon condition={condition} />
-        <div className='pl-4'>
-          <div className='text-[11px] text-gray-400'>{`設定${index + 1}`}</div>
-          <div>{fieldLabel}</div>
-        </div>
-      </div>
-    );
-  }, []);
-
-  const createNewCondition = useCallback(() => getNewCondition(commonConfig), [commonConfig]);
-
-  const onConditionDelete = useCallback(
-    (deletedId: string) => {
-      if (selectedConditionId === deletedId) {
-        setSelectedConditionId(RESET);
-      }
-    },
-    [selectedConditionId, setSelectedConditionId]
+  const renderLabel = useCallback(
+    (params: { condition: PluginCondition; index: number; active: boolean }) => (
+      <SidebarRowLabel {...params} />
+    ),
+    []
   );
 
-  const contextMenuItems = useMemo(
+  const handleAppend = () => {
+    const next = getNewCondition(commonConfig);
+    setConditions((prev) => [...prev, next]);
+    setSelectedConditionId(next.id);
+  };
+
+  const handleDelete = (deletedId: string) => {
+    if (conditions.length <= 1) {
+      return;
+    }
+    const nextList = conditions.filter((c) => c.id !== deletedId);
+    setConditions(nextList);
+    if (selectedConditionId === deletedId) {
+      setSelectedConditionId(nextList[0]?.id ?? null);
+    }
+    rbToast.success(t('common.config.toast.onConditionDelete'));
+  };
+
+  const handleCopy = async (condition: PluginCondition) => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(condition));
+      rbToast.success(t('common.config.sidebar.context.onCopy'));
+    } catch {
+      rbToast.error('クリップボードへのコピーに失敗しました');
+    }
+  };
+
+  const handlePaste = async (targetCondition: PluginCondition) => {
+    try {
+      const copied = await navigator.clipboard.readText();
+      if (!copied) {
+        return;
+      }
+      const parsedJson = JSON.parse(copied);
+      const result = LatestPluginConditionSchema.safeParse(parsedJson);
+      if (!result.success) {
+        rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
+        return;
+      }
+      const sanitized = sanitizeCondition({ ...result.data, id: targetCondition.id });
+      setConditions((prev) => prev.map((c) => (c.id === targetCondition.id ? sanitized : c)));
+      rbToast.success(t('common.config.sidebar.context.onPaste'));
+    } catch {
+      rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
+    }
+  };
+
+  const extraMenuItems = useMemo<readonly ConfigConditionSidebarMenuItem<PluginCondition>[]>(
     () => [
       {
-        component: (condition: PluginCondition) => (
-          <>
-            <Power
-              strokeWidth={1.5}
-              style={{
-                marginRight: '8px',
-                width: '18px',
-                height: '18px',
-                color: condition.enabled ? '#d97706' : '#16a34a',
-              }}
-            />
-            {condition.enabled ? 'この設定を無効にする' : 'この設定を有効にする'}
-          </>
+        id: 'toggle-enabled',
+        icon: (condition) => (
+          <Power
+            className={`size-4.5 ${condition.enabled ? 'text-warning-fg' : 'text-success-fg'}`}
+            strokeWidth={1.5}
+          />
         ),
-        onClick: (condition: PluginCondition) => {
+        label: (condition) => (condition.enabled ? 'この設定を無効にする' : 'この設定を有効にする'),
+        onSelect: (condition) => {
           toggleConditionEnabled(condition.id);
-          enqueueSnackbar(condition.enabled ? '設定を無効にしました' : '設定を有効にしました', {
-            variant: 'success',
-          });
+          rbToast.success(condition.enabled ? '設定を無効にしました' : '設定を有効にしました');
         },
       },
     ],
-    [enqueueSnackbar, toggleConditionEnabled]
+    [toggleConditionEnabled]
   );
 
   return (
-    <ConfigSidebar
-      t={t}
-      pluginConditionsAtom={sanitizedPluginConditionsAtom}
-      selectedConditionIdAtom={selectedConditionIdAtom}
-      getNewCondition={createNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab
-      commonTabLabel='共通設定'
-      labelComponent={label}
-      onConditionDelete={onConditionDelete}
-      contextMenuItems={contextMenuItems}
+    <ConfigConditionSidebar
+      conditions={conditions}
+      selectedId={selectedConditionId}
+      onSelect={(condition) => setSelectedConditionId(condition?.id ?? null)}
+      onAppend={handleAppend}
+      onReorder={(nextConditions) => setConditions(nextConditions)}
+      onDelete={handleDelete}
+      onCopy={handleCopy}
+      onPaste={handlePaste}
+      extraMenuItems={extraMenuItems}
+      renderLabel={renderLabel}
+      showCommonTab
+      labels={{
+        commonTab: t('common.config.sidebar.tab.common.label'),
+      }}
     />
   );
 };

@@ -301,12 +301,12 @@
   }
 
   /* =========================================================================
-   * Toast 出現モーション（reduced-motion 尊重）
+   * 共通フェードモーション（Toast 等、reduced-motion 尊重）
    * ========================================================================= */
-  @keyframes rb-toast-in {
+  @keyframes rb-fade-in {
     from {
       opacity: 0;
-      transform: translateY(--spacing(2));
+      transform: translateY(var(--rb-motion-fade-offset));
     }
     to {
       opacity: 1;
@@ -314,12 +314,59 @@
     }
   }
 
+  @keyframes rb-fade-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(var(--rb-motion-fade-offset));
+    }
+  }
+
+  .rb-toast-slot {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr;
+    padding-top: --spacing(3);
+    transition:
+      grid-template-rows var(--rb-duration-exit) var(--rb-ease-exit),
+      padding-top var(--rb-duration-exit) var(--rb-ease-exit);
+  }
+
+  .rb-toast-slot[data-state="closing"] {
+    grid-template-rows: 0fr;
+    padding-top: 0;
+  }
+
+  .rb-toast-slot-inner {
+    min-height: 0;
+    overflow: visible;
+    /* closing 時の overflow: hidden でも左右のドロップシャドウを欠けさせないための余白 */
+    margin-inline: calc(var(--rb-space-unit) * -5);
+    padding-inline: calc(var(--rb-space-unit) * 5);
+  }
+
+  .rb-toast-slot[data-state="closing"] > .rb-toast-slot-inner {
+    overflow: hidden;
+  }
+
   .rb-toast-animate {
-    animation: rb-toast-in 160ms var(--rb-ease);
+    animation: rb-fade-in var(--rb-duration-enter) var(--rb-ease-enter) both;
+  }
+
+  .rb-toast-animate[data-state="closing"] {
+    animation: rb-fade-out var(--rb-duration-exit) var(--rb-ease-exit) both;
+    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rb-toast-animate {
+    .rb-toast-slot {
+      transition: none;
+    }
+    .rb-toast-animate,
+    .rb-toast-animate[data-state="closing"] {
       animation: none;
     }
     .rb-outlined-input,

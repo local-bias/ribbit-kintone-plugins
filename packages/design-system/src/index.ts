@@ -23,6 +23,7 @@ export {
   type ConfigBannerProps,
   ConfigConditionSidebar,
   type ConfigConditionSidebarLabels,
+  type ConfigConditionSidebarMenuItem,
   type ConfigConditionSidebarProps,
   ConfigFooter,
   type ConfigFooterLabels,
@@ -104,6 +105,7 @@ export {
 export {
   createDesignSystemNotifier,
   type DesignSystemNotifierOptions,
+  MOTION_EXIT_DURATION_MS,
   rbToast,
   type ToastAction,
   type ToastItem,

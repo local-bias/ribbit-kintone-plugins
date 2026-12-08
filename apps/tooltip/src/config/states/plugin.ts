@@ -1,4 +1,5 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemNotifier } from '@repo/design-system';
+import { createPluginConfigStoreBase } from '@repo/plugin/store';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
@@ -7,7 +8,7 @@ import {
   createConfig,
   migrateConfig,
   resolveTooltipDesign,
-  restorePluginConfig,
+  restorePluginConfigResult,
   sanitizeCondition,
   sanitizePluginConfig,
 } from '@/lib/plugin';
@@ -40,8 +41,33 @@ const migrateImportedConfig = (parsed: unknown): PluginConfig => {
   return validated.data;
 };
 
+const notifier = createDesignSystemNotifier({
+  saveDescription: t('common.config.toast.save.description'),
+  returnLabel: t('common.config.button.return'),
+  saveWithReturnAction: true,
+});
+
+const storeBundle = createPluginConfigStoreBase<PluginConfig, unknown>({
+  restorePluginConfig: restorePluginConfigResult,
+  createConfig,
+  migrateConfig: migrateImportedConfig,
+  t,
+  pluginName: PLUGIN_NAME,
+  enableCommonCondition: true,
+  initialSelection: 'first',
+  notifier,
+  beforeSave: ({ set, pluginConfig }) => {
+    set(pluginConfigAtom, sanitizePluginConfig(pluginConfig));
+  },
+  afterSave: ({ set }) => {
+    set(configErrorAtom, null);
+  },
+  beforeExport: sanitizePluginConfig,
+});
+
 export const {
   pluginConfigAtom,
+  configErrorAtom,
   handlePluginConfigResetAtom,
   handlePluginConditionDeleteAtom,
   updatePluginConfig,
@@ -53,22 +79,15 @@ export const {
   selectedConditionIdAtom,
   selectedConditionAtom,
   getConditionPropertyAtom,
-  commonConfigAtom,
   isConditionIdUnselectedAtom: isCommonSettingsSelectedAtom,
-  getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, unknown>({
-  restorePluginConfig,
-  createConfig,
-  migrateConfig: migrateImportedConfig,
-  t,
-  pluginName: PLUGIN_NAME,
-  enableCommonCondition: true,
-  initialSelection: 'first',
-  beforeSave: ({ set, pluginConfig }) => {
-    set(pluginConfigAtom, sanitizePluginConfig(pluginConfig));
-  },
-  beforeExport: sanitizePluginConfig,
-});
+} = storeBundle;
+
+if (!storeBundle.commonConfigAtom || !storeBundle.getCommonPropertyAtom) {
+  throw new Error('commonConfigAtom が初期化されていません');
+}
+
+export const commonConfigAtom = storeBundle.commonConfigAtom;
+export const getCommonPropertyAtom = storeBundle.getCommonPropertyAtom;
 
 /**
  * サイドバー操作（貼り付け・追加・並び替え）時に各条件を自動サニタイズするラッパー atom

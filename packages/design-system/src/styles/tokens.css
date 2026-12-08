@@ -136,7 +136,12 @@
 
     /* --- Motion --- */
     --rb-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --rb-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --rb-ease-exit: cubic-bezier(0.4, 0, 1, 1);
     --rb-duration: 150ms;
+    --rb-duration-enter: 180ms;
+    --rb-duration-exit: 120ms;
+    --rb-motion-fade-offset: 2px;
   }
 
   /* Desktop Surface: kintone 業務画面に自然に馴染むサイズ感 */

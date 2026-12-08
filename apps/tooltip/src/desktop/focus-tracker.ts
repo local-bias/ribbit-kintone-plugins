@@ -42,7 +42,16 @@ function findMatchingFieldInput(target: EventTarget | null): string | null {
     return null;
   }
   for (const fieldId of watchedFieldIds) {
-    if (target.closest(`.value-${CSS.escape(fieldId)}`)) {
+    if (target.closest(`.${CSS.escape(`value-${fieldId}`)}`)) {
+      return fieldId;
+    }
+  }
+  return null;
+}
+
+function findMatchingTooltipAreaInElement(element: Element): string | null {
+  for (const fieldId of watchedFieldIds) {
+    if (element.closest(`[${TOOLTIP_FIELD_ATTR}="${escapeAttrValue(fieldId)}"]`)) {
       return fieldId;
     }
   }
@@ -53,12 +62,22 @@ function findMatchingTooltipArea(target: EventTarget | null): string | null {
   if (!(target instanceof Element)) {
     return null;
   }
-  for (const fieldId of watchedFieldIds) {
-    if (target.closest(`[${TOOLTIP_FIELD_ATTR}="${escapeAttrValue(fieldId)}"]`)) {
-      return fieldId;
+  return findMatchingTooltipAreaInElement(target);
+}
+
+/**
+ * Shadow Root 内の要素へフォーカスが入った場合でも、`composedPath()` から対象フィールドを検出する。
+ */
+function findMatchingTooltipAreaInEvent(event: Event): string | null {
+  for (const node of event.composedPath()) {
+    if (node instanceof Element) {
+      const matched = findMatchingTooltipAreaInElement(node);
+      if (matched) {
+        return matched;
+      }
     }
   }
-  return null;
+  return findMatchingTooltipArea(event.target);
 }
 
 function handleFocusIn(event: FocusEvent) {
@@ -68,7 +87,7 @@ function handleFocusIn(event: FocusEvent) {
     return;
   }
   // トリガーまたはポップオーバー内部へのフォーカス移動時は現在の開閉状態を維持する
-  if (findMatchingTooltipArea(event.target)) {
+  if (findMatchingTooltipAreaInEvent(event)) {
     return;
   }
   focusStore.set(openFieldIdAtom, null);

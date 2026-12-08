@@ -1,0 +1,12 @@
+@layer properties, theme, reset, tokens, base, components, utilities;
+@import "@repo/design-system/tokens.css";
+@import "./tooltip-shared.css";
+
+@layer base {
+  .rb-root,
+  .rb-portal {
+    background-color: transparent;
+    font-size: var(--rb-font-size-md);
+    line-height: var(--rb-line-height);
+  }
+}

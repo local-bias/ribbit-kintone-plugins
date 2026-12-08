@@ -1,12 +1,16 @@
+import { lazyStyleSheet, renderShadowDesktop } from '@repo/design-system/shadow';
 import {
   INDEX_TOOLTIP_INTEGRATION,
   type IndexTooltipApi,
   registerPluginIntegration,
 } from '@repo/plugin';
-import { createRoot } from 'react-dom/client';
+import { PLUGIN_ID } from '@/lib/global';
 import { resolveTooltipDesign, restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition, TooltipDesign } from '@/schema/plugin-config';
+import desktopShadowCss from '@/styles/desktop-shadow.css?inline';
 import TooltipContainer from './components';
+
+const getDesktopStyleSheet = lazyStyleSheet(desktopShadowCss);
 
 function loadIndexTooltips() {
   const { conditions, common } = restorePluginConfig();
@@ -44,21 +48,33 @@ export function registerIndexTooltipIntegration() {
           return;
         }
 
-        // スロットで見出し内に表示しつつ、ツールチップの CSS とポータルはページ側で共有する。
+        // Light DOM のスロット割り当て用ラッパー（flex: none を維持）の中に独立した Shadow Root を描画する。
         const container = document.createElement('span');
         container.slot = slot.name;
         container.style.flex = 'none';
+        container.style.display = 'inline-flex';
+        container.style.alignItems = 'center';
         shadowRoot.host.append(container);
 
-        const root = createRoot(container);
-        root.render(
-          <TooltipContainer {...tooltip} fieldId={fieldCode} supportsFocusTrigger={false} inline />
+        const mount = renderShadowDesktop(
+          <TooltipContainer {...tooltip} fieldId={fieldCode} supportsFocusTrigger={false} inline />,
+          {
+            container,
+            key: `${PLUGIN_ID}-index-tooltip-${fieldCode}`,
+            styleSheets: [getDesktopStyleSheet()],
+            inlineHost: true,
+          }
         );
 
         return () => {
-          container.remove();
-          // 呼び出し元の React が見出しを破棄し終えてから、別の React ルートを破棄する。
-          queueMicrotask(() => root.unmount());
+          // 同期的な DOM 切断による他スロット描画時の同期 unmountDisconnected() を防ぐため、
+          // まずはスロット割り当てと表示のみ外し、microtask で React ルートと要素をまとめて破棄する。
+          container.slot = '';
+          container.hidden = true;
+          queueMicrotask(() => {
+            mount.unmount();
+            container.remove();
+          });
         };
       },
     },

@@ -9,11 +9,7 @@ const TooltipEmojiContainer: FC<Props> = ({ design }) => {
     return null;
   }
   const fontSize = ICON_SIZE_SPECS[design.iconSize]?.emojiPx ?? ICON_SIZE_SPECS.md.emojiPx;
-  return (
-    <span className='rad:cursor-pointer' style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}>
-      {design.emoji}
-    </span>
-  );
+  return <span style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}>{design.emoji}</span>;
 };
 
 export default TooltipEmojiContainer;

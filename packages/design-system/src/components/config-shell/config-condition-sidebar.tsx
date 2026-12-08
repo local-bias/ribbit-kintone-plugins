@@ -51,6 +51,15 @@ const DEFAULT_SIDEBAR_LABELS: ConfigConditionSidebarLabels = {
   dragHandle: 'ドラッグして並べ替え',
 };
 
+export interface ConfigConditionSidebarMenuItem<T extends SidebarConditionBase> {
+  id: string;
+  label: (target: T) => ReactNode;
+  icon?: (target: T) => ReactNode;
+  tone?: 'default' | 'destructive';
+  disabled?: (target: T) => boolean;
+  onSelect: (target: T) => void | Promise<void>;
+}
+
 export interface ConfigConditionSidebarProps<T extends SidebarConditionBase> {
   conditions: readonly T[];
   selectedId: string | null;
@@ -60,6 +69,7 @@ export interface ConfigConditionSidebarProps<T extends SidebarConditionBase> {
   onDelete: (id: string) => void;
   onCopy?: (condition: T) => void | Promise<void>;
   onPaste?: (targetCondition: T) => void | Promise<void>;
+  extraMenuItems?: readonly ConfigConditionSidebarMenuItem<T>[];
   renderLabel: (params: { condition: T; index: number; active: boolean }) => ReactNode;
   showCommonTab?: boolean;
   labels?: Partial<ConfigConditionSidebarLabels>;
@@ -159,6 +169,7 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
   onDelete,
   onCopy,
   onPaste,
+  extraMenuItems,
   renderLabel,
   showCommonTab = false,
   labels: labelsProp,
@@ -168,8 +179,21 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const isOpenRef = useRef(false);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const [contextTargetId, setContextTargetId] = useState<string | null>(null);
   const [fallbackOpen, setFallbackOpen] = useState(false);
+
+  const positionMenu = useCallback((menu: HTMLDivElement, clientX: number, clientY: number) => {
+    menu.style.left = '0px';
+    menu.style.top = '0px';
+    const rect = menu.getBoundingClientRect();
+    const menuWidth = rect.width > 0 ? rect.width : 240;
+    const menuHeight = rect.height > 0 ? rect.height : 150;
+    const left = Math.min(Math.max(12, clientX), Math.max(12, window.innerWidth - menuWidth - 12));
+    const top = Math.min(Math.max(12, clientY), Math.max(12, window.innerHeight - menuHeight - 12));
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -265,6 +289,7 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
       const menu = menuRef.current;
       if (!menu) return;
 
+      lastPointerRef.current = { x: event.clientX, y: event.clientY };
       isOpenRef.current = true;
       if (nativePopover && typeof menu.showPopover === 'function') {
         try {
@@ -277,24 +302,35 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
         menu.hidden = false;
       }
 
-      const rect = menu.getBoundingClientRect();
-      const menuWidth = rect.width > 0 ? rect.width : 240;
-      const menuHeight = rect.height > 0 ? rect.height : 150;
-      const left = Math.min(
-        Math.max(12, event.clientX),
-        Math.max(12, window.innerWidth - menuWidth - 12)
-      );
-      const top = Math.min(
-        Math.max(12, event.clientY),
-        Math.max(12, window.innerHeight - menuHeight - 12)
-      );
-      menu.style.left = `${left}px`;
-      menu.style.top = `${top}px`;
+      positionMenu(menu, event.clientX, event.clientY);
 
       const firstItem = getEnabledMenuItems(menu)[0];
       firstItem?.focus();
     },
-    [nativePopover]
+    [nativePopover, positionMenu]
+  );
+
+  // extraMenuItems は contextTargetId 更新後のコミットで DOM に現れるため、
+  // 反映直後に高さ込みの再クランプと先頭項目の初期フォーカスを同期する
+  const attachExtraItemsRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node || !isOpenRef.current) {
+        return;
+      }
+      const menu = menuRef.current;
+      if (!menu) {
+        return;
+      }
+      const pointer = lastPointerRef.current;
+      if (pointer) {
+        positionMenu(menu, pointer.x, pointer.y);
+      }
+      const firstItem = getEnabledMenuItems(menu)[0];
+      if (firstItem && getDeepActiveElement() !== firstItem) {
+        firstItem.focus();
+      }
+    },
+    [positionMenu]
   );
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -352,8 +388,12 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
   };
 
   const canDelete = conditions.length > 1;
+  const contextTarget = resolveContextTarget();
+  const hasExtraMenuItems = Boolean(extraMenuItems && extraMenuItems.length > 0 && contextTarget);
   const menuItemClass =
-    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-fg-body transition-[background-color,color,border-color] duration-150 hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:outline-none focus-visible:border-r-primary focus-visible:bg-primary-wash focus-visible:text-primary';
+    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-fg-body transition-[background-color,color,border-color] duration-150 hover:enabled:border-r-primary hover:enabled:bg-primary-wash hover:enabled:text-primary active:enabled:bg-primary-wash-active focus-visible:outline-none focus-visible:border-r-primary focus-visible:bg-primary-wash focus-visible:text-primary disabled:cursor-not-allowed disabled:opacity-45';
+  const destructiveMenuItemClass =
+    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-destructive-fg-soft transition-[background-color,color,border-color] duration-150 hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:outline-none focus-visible:border-r-destructive focus-visible:bg-destructive-wash disabled:cursor-not-allowed disabled:opacity-45';
 
   return (
     <>
@@ -421,13 +461,41 @@ export function ConfigConditionSidebar<T extends SidebarConditionBase>({
             <span>{labels.contextPaste}</span>
           </button>
         )}
-        {(onCopy || onPaste) && <hr className='my-1.5 h-px border-0 bg-hairline' />}
+        {hasExtraMenuItems && contextTarget && (
+          <div key={contextTarget.id} ref={attachExtraItemsRef}>
+            {(onCopy || onPaste) && <hr className='my-1.5 h-px border-0 bg-hairline' />}
+            {extraMenuItems?.map((item) => {
+              const itemDisabled = item.disabled?.(contextTarget) ?? false;
+              const itemIcon = item.icon?.(contextTarget);
+              return (
+                <button
+                  key={item.id}
+                  type='button'
+                  role='menuitem'
+                  disabled={itemDisabled}
+                  onClick={() => !itemDisabled && runAction(item.onSelect)}
+                  className={item.tone === 'destructive' ? destructiveMenuItemClass : menuItemClass}
+                >
+                  {itemIcon && (
+                    <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
+                      {itemIcon}
+                    </span>
+                  )}
+                  <span>{item.label(contextTarget)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {(onCopy || onPaste || hasExtraMenuItems) && (
+          <hr className='my-1.5 h-px border-0 bg-hairline' />
+        )}
         <button
           type='button'
           role='menuitem'
           disabled={!canDelete}
           onClick={() => canDelete && runAction((target) => onDelete(target.id))}
-          className='flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm text-destructive-fg-soft transition-[background-color,color,border-color] duration-150 hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:outline-none focus-visible:border-r-destructive focus-visible:bg-destructive-wash disabled:cursor-not-allowed disabled:opacity-45'
+          className={destructiveMenuItemClass}
         >
           <Trash2 className='size-4.5 shrink-0' strokeWidth={1.5} />
           <span>{labels.contextDelete}</span>

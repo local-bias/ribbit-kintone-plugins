@@ -1,6 +1,7 @@
 export {
   createDesignSystemNotifier,
   type DesignSystemNotifierOptions,
+  MOTION_EXIT_DURATION_MS,
   rbToast,
   type ToastAction,
   type ToastItem,

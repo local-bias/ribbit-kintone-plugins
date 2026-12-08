@@ -58,6 +58,83 @@ test('migrateConfig: v1 -> v6 まで連鎖的にマイグレーションでき�
   assert.equal(migrated.conditions[0]?.trigger, 'hover');
 });
 
+test('migrateConfig: label が欠損した v1 / バージョン未指定データでもクラッシュせず安全に正規化する', async () => {
+  const { migrateConfig } = await loadPlugin();
+  const migrated = migrateConfig({
+    version: 1,
+    conditions: [{ field: 'title' } as { field: string; label: string }],
+  });
+
+  assert.equal(migrated.version, 6);
+  assert.equal(migrated.conditions.length, 1);
+  assert.equal(migrated.conditions[0]?.fieldCode, 'title');
+  assert.equal(migrated.conditions[0]?.label, '');
+
+  const migratedUnknown = migrateConfig({
+    conditions: [{ id: 'other-plugin-condition' }],
+  } as unknown as Parameters<typeof migrateConfig>[0]);
+
+  assert.equal(migratedUnknown.version, 6);
+  assert.equal(migratedUnknown.conditions.length, 1);
+  assert.equal(migratedUnknown.conditions[0]?.fieldCode, '');
+  assert.equal(migratedUnknown.conditions[0]?.label, '');
+
+  const migratedStringVersion = migrateConfig({
+    version: '1',
+    conditions: [{ field: 'str_ver_field', label: '行1\n行2' }],
+  } as unknown as Parameters<typeof migrateConfig>[0]);
+
+  assert.equal(migratedStringVersion.version, 6);
+  assert.equal(migratedStringVersion.conditions[0]?.fieldCode, 'str_ver_field');
+  assert.equal(migratedStringVersion.conditions[0]?.label, '行1<br>行2');
+});
+
+test('sanitizePluginConfig / migrateConfig: null や配列が混入した v6 条件配列も安全に除外して正規化する', async () => {
+  const { createConfig, migrateConfig, sanitizePluginConfig } = await loadPlugin();
+  const base = createConfig();
+  const validCondition = base.conditions[0];
+  assert.ok(validCondition);
+  validCondition.fieldCode = 'valid_field';
+
+  const corrupted = {
+    version: 6,
+    common: base.common,
+    conditions: [validCondition, null, undefined, ['invalid-array']],
+  } as unknown as Parameters<typeof sanitizePluginConfig>[0];
+
+  const sanitized = sanitizePluginConfig(corrupted, { sanitizeHtml: (value) => value });
+  assert.equal(sanitized.conditions.length, 1);
+  assert.equal(sanitized.conditions[0]?.fieldCode, 'valid_field');
+
+  const migrated = migrateConfig(corrupted);
+  assert.equal(migrated.conditions.length, 1);
+  assert.equal(migrated.conditions[0]?.fieldCode, 'valid_field');
+});
+
+test('restorePluginConfigResult: conditions を持たない不正な保存設定時は初期設定へフォールバックし error を返す', async () => {
+  const { restorePluginConfigResult } = await loadPlugin();
+  const globalRecord = globalThis as unknown as {
+    kintone?: { plugin?: { app?: { getConfig?: (id: string) => Record<string, string> } } };
+  };
+  const prevKintone = globalRecord.kintone;
+  globalRecord.kintone = {
+    plugin: {
+      app: {
+        getConfig: () => ({ config: JSON.stringify({ foo: 'bar' }) }),
+      },
+    },
+  };
+
+  try {
+    const result = restorePluginConfigResult();
+    assert.ok(result.error instanceof Error);
+    assert.equal(result.config.version, 6);
+    assert.equal(result.config.conditions.length, 1);
+  } finally {
+    globalRecord.kintone = prevKintone;
+  }
+});
+
 test('resolveTooltipDesign: useCommonDesign に応じて共通設定または個別設定を返す', async () => {
   const { getDefaultCommonConfig, getNewCondition, resolveTooltipDesign } = await loadPlugin();
   const common = {

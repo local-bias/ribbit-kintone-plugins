@@ -23,7 +23,15 @@ export interface ToastItem {
   readonly message: string;
   readonly description?: string;
   readonly action?: ToastAction;
+  readonly closing?: boolean;
 }
+
+/** `--rb-duration-exit`（`tokens.css`）と同期する共通フェードアウト時間（ms） */
+export const MOTION_EXIT_DURATION_MS = 120;
+/** CSS 遷移開始の 1〜2 フレーム遅延を見込んだ DOM 除去マージン（ms） */
+const EXIT_REMOVE_BUFFER_MS = 30;
+const MAX_VISIBLE_TOASTS = 5;
+const MAX_TOTAL_TOASTS = 10;
 
 type Listener = () => void;
 
@@ -31,6 +39,15 @@ let nextToastId = 1;
 let toasts: readonly ToastItem[] = [];
 const listeners = new Set<Listener>();
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
+const exitTimers = new Map<number, ReturnType<typeof setTimeout>>();
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 function emit() {
   for (const listener of listeners) {
@@ -49,17 +66,49 @@ function getSnapshot(): readonly ToastItem[] {
   return toasts;
 }
 
+function clearToastTimers(id: number): void {
+  const timer = timers.get(id);
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    timers.delete(id);
+  }
+  const exitTimer = exitTimers.get(id);
+  if (exitTimer !== undefined) {
+    clearTimeout(exitTimer);
+    exitTimers.delete(id);
+  }
+}
+
+function removeToastImmediately(id: number): void {
+  clearToastTimers(id);
+  const next = toasts.filter((item) => item.id !== id);
+  if (next.length !== toasts.length) {
+    toasts = next;
+    emit();
+  }
+}
+
 function dismissToast(id: number): void {
   const timer = timers.get(id);
   if (timer !== undefined) {
     clearTimeout(timer);
     timers.delete(id);
   }
-  const next = toasts.filter((item) => item.id !== id);
-  if (next.length !== toasts.length) {
-    toasts = next;
-    emit();
+  const target = toasts.find((item) => item.id === id);
+  if (!target || target.closing) {
+    return;
   }
+  if (prefersReducedMotion()) {
+    removeToastImmediately(id);
+    return;
+  }
+  toasts = toasts.map((item) => (item.id === id ? { ...item, closing: true } : item));
+  emit();
+
+  const exitTimer = setTimeout(() => {
+    removeToastImmediately(id);
+  }, MOTION_EXIT_DURATION_MS + EXIT_REMOVE_BUFFER_MS);
+  exitTimers.set(id, exitTimer);
 }
 
 function pushToast(tone: ToastTone, message: string, options: ToastOptions = {}): number {
@@ -71,7 +120,26 @@ function pushToast(tone: ToastTone, message: string, options: ToastOptions = {})
     description: options.description,
     action: options.action,
   };
-  toasts = [...toasts.slice(-4), item];
+
+  toasts = [...toasts, item];
+
+  // アクティブなトーストが上限を超えた分は最古から滑らかに退場させる
+  const activeToasts = toasts.filter((t) => !t.closing);
+  if (activeToasts.length > MAX_VISIBLE_TOASTS) {
+    const overflowCount = activeToasts.length - MAX_VISIBLE_TOASTS;
+    for (const overflow of activeToasts.slice(0, overflowCount)) {
+      dismissToast(overflow.id);
+    }
+  }
+
+  // 短時間の大量連打時でも DOM が際限なく増えないよう総件数の安全上限を維持する
+  if (toasts.length > MAX_TOTAL_TOASTS) {
+    for (const evicted of toasts.slice(0, toasts.length - MAX_TOTAL_TOASTS)) {
+      clearToastTimers(evicted.id);
+    }
+    toasts = toasts.slice(-MAX_TOTAL_TOASTS);
+  }
+
   emit();
 
   const duration = options.duration ?? 4000;
@@ -99,6 +167,10 @@ export const rbToast = {
       clearTimeout(timer);
     }
     timers.clear();
+    for (const exitTimer of exitTimers.values()) {
+      clearTimeout(exitTimer);
+    }
+    exitTimers.clear();
     if (toasts.length > 0) {
       toasts = [];
       emit();
@@ -135,45 +207,74 @@ export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewpo
     <div
       aria-live='polite'
       aria-atomic='false'
-      className='pointer-events-none fixed right-6 bottom-6 z-[9999] flex max-w-(--rb-toast-max-w) flex-col gap-2.5'
+      className='pointer-events-none fixed right-6 bottom-6 z-[9999] flex w-(--rb-toast-max-w) flex-col-reverse'
     >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          role={item.tone === 'error' ? 'alert' : 'status'}
-          className={cn(
-            'rb-toast-animate pointer-events-auto flex items-start gap-3 rounded-surface border border-hairline border-l-2 bg-surface px-4 py-3.5 text-fg shadow-elev-4',
-            TONE_BORDER[item.tone]
-          )}
-        >
-          <span className='mt-0.5 inline-flex shrink-0 items-center' aria-hidden='true'>
-            {TONE_ICON[item.tone]}
-          </span>
-          <div className='min-w-0 flex-1'>
-            <p className='m-0 text-sm font-semibold leading-[1.45] text-fg'>{item.message}</p>
-            {item.description && (
-              <p className='mt-1 mb-0 text-xs leading-[1.55] text-fg-muted'>{item.description}</p>
-            )}
-            {item.action && (
-              <div className='mt-2.5'>
-                <Button
-                  variant='primary-outline'
+      {items.map((item, index) => {
+        const state = item.closing ? 'closing' : 'open';
+        // flex-col-reverse で下のトーストほど前面に配置し、上のトーストの下方向シャドウが下のカードへ被るのを防ぐ
+        // open は常に closing より前面とし、closing 同士も下側を前面に保つ
+        const baseOrder = items.length - index;
+        const stackZIndex = item.closing ? baseOrder : items.length + baseOrder;
+        return (
+          <div
+            key={item.id}
+            data-state={state}
+            className='rb-toast-slot'
+            style={{ zIndex: stackZIndex }}
+          >
+            <div className='rb-toast-slot-inner'>
+              <div
+                role={item.tone === 'error' ? 'alert' : 'status'}
+                data-state={state}
+                className={cn(
+                  'rb-toast-animate flex items-start gap-3 rounded-surface border border-hairline border-l-2 bg-surface px-4 py-3.5 text-fg shadow-elev-3',
+                  item.closing ? 'pointer-events-none' : 'pointer-events-auto',
+                  TONE_BORDER[item.tone]
+                )}
+              >
+                <span className='mt-0.5 inline-flex shrink-0 items-center' aria-hidden='true'>
+                  {TONE_ICON[item.tone]}
+                </span>
+                <div className='min-w-0 flex-1'>
+                  <p className='m-0 text-sm font-semibold leading-[1.45] text-fg'>{item.message}</p>
+                  {item.description && (
+                    <p className='mt-1 mb-0 text-xs leading-[1.55] text-fg-muted'>
+                      {item.description}
+                    </p>
+                  )}
+                  {item.action && (
+                    <div className='mt-2.5'>
+                      <Button
+                        variant='primary-outline'
+                        size='sm'
+                        disabled={item.closing}
+                        onClick={() => {
+                          if (item.closing) return;
+                          item.action?.onClick();
+                          dismissToast(item.id);
+                        }}
+                      >
+                        {item.action.label}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <IconButton
+                  aria-label={closeLabel}
                   size='sm'
+                  disabled={item.closing}
                   onClick={() => {
-                    item.action?.onClick();
+                    if (item.closing) return;
                     dismissToast(item.id);
                   }}
                 >
-                  {item.action.label}
-                </Button>
+                  <X className='h-3.5 w-3.5' strokeWidth={1.75} />
+                </IconButton>
               </div>
-            )}
+            </div>
           </div>
-          <IconButton aria-label={closeLabel} size='sm' onClick={() => dismissToast(item.id)}>
-            <X className='h-3.5 w-3.5' strokeWidth={1.75} />
-          </IconButton>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -17,18 +17,17 @@ type Props = {
 export function TooltipIcon({ iconType, iconColor, iconSize = 'md' }: Props) {
   const px = ICON_SIZE_SPECS[iconSize]?.iconPx ?? ICON_SIZE_SPECS.md.iconPx;
   const style = { width: `${px}px`, height: `${px}px`, flexShrink: 0 } as const;
-  const className = 'transition-all rad:transition-all';
 
   switch (iconType) {
     case 'help':
-      return <QuestionMarkCircleIcon className={className} style={style} fill={iconColor} />;
+      return <QuestionMarkCircleIcon style={style} fill={iconColor} />;
     case 'warning':
-      return <ExclamationCircleIcon className={className} style={style} fill={iconColor} />;
+      return <ExclamationCircleIcon style={style} fill={iconColor} />;
     case 'error':
-      return <ExclamationTriangleIcon className={className} style={style} fill={iconColor} />;
+      return <ExclamationTriangleIcon style={style} fill={iconColor} />;
     case 'success':
-      return <CheckCircleIcon className={className} style={style} fill={iconColor} />;
+      return <CheckCircleIcon style={style} fill={iconColor} />;
     default:
-      return <InformationCircleIcon className={className} style={style} fill={iconColor} />;
+      return <InformationCircleIcon style={style} fill={iconColor} />;
   }
 }

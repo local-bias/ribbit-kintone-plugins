@@ -1,184 +1,46 @@
-import styled from '@emotion/styled';
-import CodeIcon from '@mui/icons-material/Code';
-import EditIcon from '@mui/icons-material/Edit';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import RemoveFormattingIcon from '@mui/icons-material/FormatClear';
-import FormatItalicIcon from '@mui/icons-material/FormatItalic';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
-import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
-import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined';
-import HighlightOffIcon from '@mui/icons-material/HighlightOff';
-import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
-import ImageIcon from '@mui/icons-material/Image';
-import LinkIcon from '@mui/icons-material/Link';
-import RedoIcon from '@mui/icons-material/Redo';
-import TitleIcon from '@mui/icons-material/Title';
-import UndoIcon from '@mui/icons-material/Undo';
 import {
   Button,
   Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
   IconButton,
-  Paper,
+  Inline,
+  Stack,
+  TextareaField,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+} from '@repo/design-system';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
 import Underline from '@tiptap/extension-underline';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useAtom } from 'jotai';
-import { useEffect, useState } from 'react';
+import { useAtom, useAtomValue } from 'jotai';
+import {
+  Bold,
+  Code,
+  Heading2,
+  Image as ImageIcon,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Pencil,
+  Quote,
+  Redo2,
+  RemoveFormatting,
+  Underline as UnderlineIcon,
+  Undo2,
+  Unlink,
+} from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
 import {
   conditionContentModeAtom,
   conditionHtmlAtom,
   conditionLabelAtom,
+  selectedConditionIdAtom,
 } from '@/config/states/plugin';
 import { normalizeTooltipHtml } from '@/lib/tooltip-html';
 import type { TooltipContentMode } from '@/schema/plugin-config';
-
-const Toolbar = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
-  background: #f8fafc;
-`;
-
-const EditorShell = styled(Paper)`
-  overflow: hidden;
-  border: 1px solid #dbe3ee;
-  border-radius: 12px;
-  box-shadow: none;
-`;
-
-const EditorArea = styled.div`
-  .tiptap {
-    min-height: 240px;
-    padding: 16px;
-    outline: none;
-    line-height: 1.7;
-    color: #111827;
-  }
-
-  .tiptap p,
-  .tiptap ul,
-  .tiptap ol,
-  .tiptap blockquote,
-  .tiptap h2,
-  .tiptap h3 {
-    margin: 0;
-  }
-
-  .tiptap p + p,
-  .tiptap p + ul,
-  .tiptap p + ol,
-  .tiptap p + blockquote,
-  .tiptap ul + p,
-  .tiptap ol + p,
-  .tiptap blockquote + p,
-  .tiptap h2 + p,
-  .tiptap h3 + p {
-    margin-top: 10px;
-  }
-
-  .tiptap ul,
-  .tiptap ol {
-    padding-left: 20px;
-  }
-
-  .tiptap blockquote {
-    padding-left: 12px;
-    border-left: 3px solid #93c5fd;
-    color: #475569;
-  }
-
-  .tiptap h2,
-  .tiptap h3 {
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .tiptap h2 {
-    font-size: 1.1rem;
-  }
-
-  .tiptap h3 {
-    font-size: 1rem;
-  }
-
-  .tiptap a {
-    color: #2563eb;
-    text-decoration: underline;
-  }
-
-  .tiptap img {
-    display: block;
-    max-width: min(100%, 320px);
-    height: auto;
-    border-radius: 10px;
-  }
-
-  .tiptap hr {
-    margin: 16px 0;
-    border: 0;
-    border-top: 1px solid #cbd5e1;
-  }
-
-  .tiptap p.is-editor-empty:first-of-type::before {
-    content: attr(data-placeholder);
-    color: #94a3b8;
-    float: left;
-    height: 0;
-    pointer-events: none;
-  }
-`;
-
-const ModeSelector = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 12px;
-`;
-
-const ModeButtonContent = styled.span`
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-`;
-
-const HtmlTextField = styled(TextField)`
-  textarea {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.875rem;
-    line-height: 1.6;
-  }
-`;
-
-const ToolbarGroup = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-`;
-
-const iconButtonSx = {
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: '10px',
-  backgroundColor: '#fff',
-};
 
 type UrlDialogMode = 'link' | 'image';
 
@@ -244,33 +106,41 @@ function ToolbarButton(props: {
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <Tooltip title={props.title}>
-      <span>
-        <IconButton
-          size='small'
-          color={props.active ? 'primary' : 'default'}
-          disabled={props.disabled}
-          onClick={props.onClick}
-          sx={iconButtonSx}
-        >
+    <span
+      className={
+        props.active
+          ? 'inline-flex rounded-control border border-primary-border bg-primary-wash text-primary'
+          : 'inline-flex rounded-control border border-hairline bg-surface'
+      }
+    >
+      <IconButton
+        size='sm'
+        aria-label={props.title}
+        title={props.title}
+        aria-pressed={props.active}
+        disabled={props.disabled}
+        onClick={props.onClick}
+      >
+        <span className={props.active ? 'inline-flex text-primary' : 'inline-flex'}>
           {props.children}
-        </IconButton>
-      </span>
-    </Tooltip>
+        </span>
+      </IconButton>
+    </span>
   );
+}
+
+function ToolbarDivider() {
+  return <span className='mx-0.5 h-5 w-px bg-hairline' aria-hidden='true' />;
 }
 
 function HtmlHintEditor(props: HtmlHintEditorProps) {
   return (
-    <HtmlTextField
-      fullWidth
-      multiline
-      minRows={12}
-      maxRows={24}
+    <TextareaField
       label='HTML'
+      rows={12}
       value={props.value}
       onChange={(event) => props.onChange(event.target.value)}
       placeholder='<p>ここにヒントを入力してください。</p>'
@@ -289,6 +159,7 @@ function RichTextHintEditor() {
 
   const editor = useEditor({
     immediatelyRender: false,
+    injectCSS: false,
     extensions: [
       StarterKit.configure({
         heading: {
@@ -379,177 +250,176 @@ function RichTextHintEditor() {
   };
 
   return (
-    <div>
-      <EditorShell>
-        <Toolbar>
-          <ToolbarGroup>
-            <ToolbarButton
-              title='太字'
-              active={editor?.isActive('bold')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleBold().run()}
-            >
-              <FormatBoldIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='斜体'
-              active={editor?.isActive('italic')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleItalic().run()}
-            >
-              <FormatItalicIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='下線'
-              active={editor?.isActive('underline')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleUnderline().run()}
-            >
-              <FormatUnderlinedIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='書式をクリア'
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}
-            >
-              <RemoveFormattingIcon fontSize='small' />
-            </ToolbarButton>
-          </ToolbarGroup>
-          <Divider orientation='vertical' flexItem />
-          <ToolbarGroup>
-            <ToolbarButton
-              title='見出し'
-              active={Boolean(editor?.isActive('heading', { level: 2 }))}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-            >
-              <TitleIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='箇条書き'
-              active={editor?.isActive('bulletList')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleBulletList().run()}
-            >
-              <FormatListBulletedIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='番号付きリスト'
-              active={editor?.isActive('orderedList')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-            >
-              <FormatListNumberedIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='引用'
-              active={editor?.isActive('blockquote')}
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-            >
-              <FormatQuoteIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='区切り線'
-              disabled={!editor}
-              onClick={() => editor?.chain().focus().setHorizontalRule().run()}
-            >
-              <HorizontalRuleIcon fontSize='small' />
-            </ToolbarButton>
-          </ToolbarGroup>
-          <Divider orientation='vertical' flexItem />
-          <ToolbarGroup>
-            <ToolbarButton
-              title='リンクを追加'
-              disabled={!editor}
-              onClick={() => openDialog('link')}
-            >
-              <LinkIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='リンクを削除'
-              disabled={!editor?.isActive('link')}
-              onClick={() => editor?.chain().focus().unsetLink().run()}
-            >
-              <HighlightOffIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='画像を追加'
-              disabled={!editor}
-              onClick={() => openDialog('image')}
-            >
-              <ImageIcon fontSize='small' />
-            </ToolbarButton>
-          </ToolbarGroup>
-          <Divider orientation='vertical' flexItem />
-          <ToolbarGroup>
-            <ToolbarButton
-              title='元に戻す'
-              disabled={!editor?.can().undo()}
-              onClick={() => editor?.chain().focus().undo().run()}
-            >
-              <UndoIcon fontSize='small' />
-            </ToolbarButton>
-            <ToolbarButton
-              title='やり直す'
-              disabled={!editor?.can().redo()}
-              onClick={() => editor?.chain().focus().redo().run()}
-            >
-              <RedoIcon fontSize='small' />
-            </ToolbarButton>
-          </ToolbarGroup>
-        </Toolbar>
-        <EditorArea>
+    <Stack gap='xs'>
+      <div className='overflow-hidden rounded-control border border-border bg-surface'>
+        <div
+          role='toolbar'
+          aria-label='ヒント編集ツールバー'
+          className='flex flex-wrap items-center gap-1.5 border-b border-hairline bg-bg-subtle p-2.5'
+        >
+          <ToolbarButton
+            title='太字'
+            active={editor?.isActive('bold')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBold().run()}
+          >
+            <Bold className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='斜体'
+            active={editor?.isActive('italic')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleItalic().run()}
+          >
+            <Italic className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='下線'
+            active={editor?.isActive('underline')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleUnderline().run()}
+          >
+            <UnderlineIcon className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='書式をクリア'
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()}
+          >
+            <RemoveFormatting className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+
+          <ToolbarDivider />
+
+          <ToolbarButton
+            title='見出し'
+            active={Boolean(editor?.isActive('heading', { level: 2 }))}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+          >
+            <Heading2 className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='箇条書き'
+            active={editor?.isActive('bulletList')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBulletList().run()}
+          >
+            <List className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='番号付きリスト'
+            active={editor?.isActive('orderedList')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+          >
+            <ListOrdered className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='引用'
+            active={editor?.isActive('blockquote')}
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+          >
+            <Quote className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='区切り線'
+            disabled={!editor}
+            onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+          >
+            <Minus className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+
+          <ToolbarDivider />
+
+          <ToolbarButton title='リンクを追加' disabled={!editor} onClick={() => openDialog('link')}>
+            <Link2 className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='リンクを削除'
+            disabled={!editor?.isActive('link')}
+            onClick={() => editor?.chain().focus().unsetLink().run()}
+          >
+            <Unlink className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton title='画像を追加' disabled={!editor} onClick={() => openDialog('image')}>
+            <ImageIcon className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+
+          <ToolbarDivider />
+
+          <ToolbarButton
+            title='元に戻す'
+            disabled={!editor?.can().undo()}
+            onClick={() => editor?.chain().focus().undo().run()}
+          >
+            <Undo2 className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+          <ToolbarButton
+            title='やり直す'
+            disabled={!editor?.can().redo()}
+            onClick={() => editor?.chain().focus().redo().run()}
+          >
+            <Redo2 className='h-4 w-4' strokeWidth={1.75} />
+          </ToolbarButton>
+        </div>
+
+        <div className='rb-hint-editor-area'>
           <EditorContent editor={editor} />
-        </EditorArea>
-      </EditorShell>
-      <Typography variant='body2' color='text.secondary' sx={{ mt: 1.5 }}>
+        </div>
+      </div>
+
+      <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
         ツールバーから文字装飾や見出し、リンク、画像を追加できます。
-      </Typography>
-      <Dialog open={dialogState.open} onClose={closeDialog} maxWidth='xs' fullWidth>
-        <DialogTitle>{dialogState.mode === 'image' ? '画像を挿入' : 'リンクを挿入'}</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            margin='dense'
-            label={dialogState.mode === 'image' ? '画像URL' : 'リンクURL'}
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-              setUrlError('');
-            }}
-            placeholder='https://example.com/...'
-            error={Boolean(urlError)}
-            helperText={urlError || getUrlValidationMessage(dialogState.mode)}
-          />
-          {dialogState.mode === 'image' ? (
+      </p>
+
+      <Dialog.Root open={dialogState.open} onClose={closeDialog} size='sm'>
+        <Dialog.Header>
+          <Dialog.Title>
+            {dialogState.mode === 'image' ? '画像を挿入' : 'リンクを挿入'}
+          </Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Body>
+          <Stack gap='md'>
             <TextField
-              fullWidth
-              margin='dense'
-              label='代替テキスト'
-              value={alt}
-              onChange={(event) => setAlt(event.target.value)}
+              autoFocus
+              label={dialogState.mode === 'image' ? '画像URL' : 'リンクURL'}
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                setUrlError('');
+              }}
+              placeholder='https://example.com/...'
+              error={urlError || undefined}
+              helperText={urlError ? undefined : getUrlValidationMessage(dialogState.mode)}
             />
-          ) : (
-            <TextField
-              fullWidth
-              margin='dense'
-              label='表示テキスト'
-              value={label}
-              onChange={(event) => setLabel(event.target.value)}
-              helperText='文字を選択してからリンクを追加した場合は、その選択範囲がリンクになります。'
-            />
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={closeDialog}>キャンセル</Button>
-          <Button onClick={submitDialog} disabled={!url.trim()} variant='contained'>
+            {dialogState.mode === 'image' ? (
+              <TextField
+                label='代替テキスト'
+                value={alt}
+                onChange={(event) => setAlt(event.target.value)}
+              />
+            ) : (
+              <TextField
+                label='表示テキスト'
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                helperText='文字を選択してからリンクを追加した場合は、その選択範囲がリンクになります。'
+              />
+            )}
+          </Stack>
+        </Dialog.Body>
+        <Dialog.Footer>
+          <Button variant='outline' onClick={closeDialog}>
+            キャンセル
+          </Button>
+          <Button variant='primary' onClick={submitDialog} disabled={!url.trim()}>
             挿入
           </Button>
-        </DialogActions>
-      </Dialog>
-    </div>
+        </Dialog.Footer>
+      </Dialog.Root>
+    </Stack>
   );
 }
 
@@ -557,12 +427,10 @@ export function HintEditor() {
   const [contentMode, setContentMode] = useAtom(conditionContentModeAtom);
   const [html, setHtml] = useAtom(conditionHtmlAtom);
   const [richText] = useAtom(conditionLabelAtom);
+  const selectedConditionId = useAtomValue(selectedConditionIdAtom);
 
-  const onContentModeChange = (
-    _: React.MouseEvent<HTMLElement>,
-    nextMode: TooltipContentMode | null
-  ) => {
-    if (!nextMode) {
+  const onContentModeChange = (nextMode: TooltipContentMode) => {
+    if (nextMode === contentMode) {
       return;
     }
     if (nextMode === 'html' && !html.trim() && richText.trim()) {
@@ -572,37 +440,35 @@ export function HintEditor() {
   };
 
   return (
-    <div>
-      <ModeSelector>
-        <Typography variant='body2' color='text.secondary'>
-          入力モード
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          size='small'
-          color='primary'
-          value={contentMode}
-          onChange={onContentModeChange}
-        >
-          <ToggleButton value='richText' aria-label='リッチエディタ'>
-            <ModeButtonContent>
-              <EditIcon fontSize='small' />
-              リッチエディタ
-            </ModeButtonContent>
-          </ToggleButton>
-          <ToggleButton value='html' aria-label='HTML'>
-            <ModeButtonContent>
-              <CodeIcon fontSize='small' />
-              HTML
-            </ModeButtonContent>
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </ModeSelector>
+    <Stack gap='sm'>
+      <Inline gap='sm' align='center'>
+        <span className='text-xs font-medium text-fg-muted'>入力モード</span>
+        <Inline gap='xs' align='center'>
+          <Button
+            size='sm'
+            variant={contentMode === 'richText' ? 'primary' : 'outline'}
+            aria-pressed={contentMode === 'richText'}
+            startIcon={<Pencil className='h-3.5 w-3.5' strokeWidth={1.75} />}
+            onClick={() => onContentModeChange('richText')}
+          >
+            リッチエディタ
+          </Button>
+          <Button
+            size='sm'
+            variant={contentMode === 'html' ? 'primary' : 'outline'}
+            aria-pressed={contentMode === 'html'}
+            startIcon={<Code className='h-3.5 w-3.5' strokeWidth={1.75} />}
+            onClick={() => onContentModeChange('html')}
+          >
+            HTML
+          </Button>
+        </Inline>
+      </Inline>
       {contentMode === 'html' ? (
         <HtmlHintEditor value={html} onChange={setHtml} />
       ) : (
-        <RichTextHintEditor />
+        <RichTextHintEditor key={selectedConditionId ?? 'default'} />
       )}
-    </div>
+    </Stack>
   );
 }
