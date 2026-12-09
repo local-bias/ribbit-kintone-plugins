@@ -1,7 +1,11 @@
 import { atom } from 'jotai';
 import { nanoid } from 'nanoid';
 import pkg from '@/../package.json';
-import { ARCHIVE_FORMAT_VERSION, type ArchiveManifest } from '@/archive-format';
+import {
+  ARCHIVE_FORMAT_VERSION,
+  ARCHIVE_RECOMMENDED_EXTENSION,
+  type ArchiveManifest,
+} from '@/archive-format';
 import {
   ARCHIVE_GENERATOR_NAME,
   type ArchiveBuildProgress,
@@ -120,7 +124,7 @@ const buildSuggestedZipName = (appName: string, appId: string): string => {
     .replace(/[\\/:*?"<>|\s]+/g, '_')
     .slice(0, 40)
     .replace(/^_+|_+$/g, '');
-  return `kintone-archive-${safeName || `app${appId}`}-${stamp}.zip`;
+  return `kintone-archive-${safeName || `app${appId}`}-${stamp}${ARCHIVE_RECOMMENDED_EXTENSION}`;
 };
 
 const getSourceSystemId = (): string => {
@@ -329,14 +333,20 @@ export const startExportAtom = atom(null, async (get, set) => {
           ? convertKintoneViewsToNormalized(archiveCollectionId, node.views, node.normalizedFields)
           : undefined;
 
+      const sourceQuery =
+        queryCondition && queryCondition.trim().length > 0
+          ? { dialect: 'kintone', expression: queryCondition.trim() }
+          : null;
+
       return {
         archiveCollectionId,
+        sourceSystemId: graph.sourceSystemId,
         sourceCollectionId: node.sourceAppId,
         namespace: node.guestSpaceId,
         name: node.appName,
         isRoot: node.isRoot,
         accessScope: node.isAppAdmin ? 'full' : 'scoped',
-        queryCondition,
+        sourceQuery,
         includeAttachments,
         schemaRevision: node.schemaRevision,
         expectedRecordCount,
@@ -344,11 +354,13 @@ export const startExportAtom = atom(null, async (get, set) => {
           formatVersion: ARCHIVE_FORMAT_VERSION,
           archiveCollectionId,
           sourceSystem: 'kintone',
+          sourceSystemId: graph.sourceSystemId,
           sourceCollectionId: node.sourceAppId,
           namespace: node.guestSpaceId,
           name: node.appName,
           ...(node.description ? { description: node.description } : {}),
           revision: node.schemaRevision,
+          ...(node.displayKeyFieldCode ? { displayKeyFieldCode: node.displayKeyFieldCode } : {}),
           fields: node.normalizedFields,
         },
         sourceSchema: node.sourceSchema ?? {},
@@ -386,6 +398,7 @@ export const startExportAtom = atom(null, async (get, set) => {
         executedBy: {
           id: loginUser?.id || loginUser?.code || 'unknown',
           ...(loginUser?.code ? { code: loginUser.code } : {}),
+          ...(loginUser?.email ? { email: loginUser.email } : {}),
           name: loginUser?.name || loginUser?.code || 'Unknown User',
         },
       },
@@ -394,6 +407,7 @@ export const startExportAtom = atom(null, async (get, set) => {
       relations: plan.relations,
       excludedCollections: plan.excludedCollections,
       globalWarnings,
+      ...(loginUser?.timezone ? { timezone: loginUser.timezone } : {}),
       attachmentConcurrency: DEFAULT_ATTACHMENT_CONCURRENCY,
       signal: controller.signal,
       onProgress: (progress) => set(exportProgressAtom, progress),

@@ -32,6 +32,11 @@ describe('relation-engine discoverer', () => {
         '101',
         '案件管理',
         {
+          レコード番号: {
+            type: 'RECORD_NUMBER',
+            code: 'レコード番号',
+            label: 'レコード番号',
+          },
           basic_group: {
             type: 'GROUP',
             code: 'basic_group',
@@ -134,11 +139,19 @@ describe('relation-engine discoverer', () => {
     expect(graph.truncatedByLimit).toBe(false);
 
     // フィールド型が herita 標準型へ変換され sourceType も保持されていること
-    // GROUP はレイアウト専用のため schema.json (normalizedFields) から除外されること
+    // GROUP はレイアウト専用のため schema.json (normalizedFields) から除外され、$id が自動補完されること
     const node101 = graph.nodes.find((n) => n.sourceAppId === '101');
+    expect(node101?.displayKeyFieldCode).toBe('レコード番号');
+    expect(node101?.normalizedFields.find((f) => f.code === '$id')?.type).toBe('record_id');
+    expect(node101?.normalizedFields.find((f) => f.code === 'レコード番号')?.type).toBe(
+      'autonumber'
+    );
     expect(node101?.normalizedFields.find((f) => f.code === 'basic_group')).toBeUndefined();
-    expect(node101?.normalizedFields.find((f) => f.code === 'calc_date')?.type).toBe('date');
-    expect(node101?.normalizedFields.find((f) => f.code === 'customer')?.type).toBe('text');
+    expect(node101?.normalizedFields.find((f) => f.code === 'calc_date')).toMatchObject({
+      type: 'date',
+      computed: true,
+    });
+    expect(node101?.normalizedFields.find((f) => f.code === 'customer')?.type).toBe('reference');
     expect(node101?.normalizedFields.find((f) => f.code === 'customer')?.sourceType).toBe(
       'SINGLE_LINE_TEXT'
     );
@@ -169,33 +182,55 @@ describe('relation-engine discoverer', () => {
     expect(plan.selectedNodes.map((n) => n.sourceAppId)).toEqual(['101']);
     expect(plan.archiveCollectionIdBySourceId.get('101')).toBe('c001');
 
-    const relTo104 = plan.relations.find((r) => r.target.sourceCollectionId === '104');
-    expect(relTo104?.status).toBe('inaccessible');
+    const relTo104 = plan.relations.find((r) => r.targets[0]?.sourceCollectionId === '104');
+    expect(relTo104?.targets[0]?.status).toBe('inaccessible');
+    expect(relTo104?.join).toEqual([
+      {
+        sourceKey: { kind: 'field', fieldCode: 'customer' },
+        targetKey: { kind: 'field', fieldCode: 'customer' },
+      },
+    ]);
     expect(relTo104?.sourceFilter?.evaluable).toBe(false);
 
-    const relTo102 = plan.relations.find((r) => r.target.sourceCollectionId === '102');
-    expect(relTo102?.status).toBe('not_included');
+    const relTo102 = plan.relations.find((r) => r.targets[0]?.sourceCollectionId === '102');
+    expect(relTo102?.targets[0]?.status).toBe('not_included');
+    expect(relTo102?.targets[0]?.key).toEqual({ kind: 'field', fieldCode: 'code' });
     expect(relTo102?.fieldMappings).toEqual([
       { sourceFieldCode: 'customer_name', targetFieldCode: 'name' },
     ]);
+
+    // action リレーションは仮想フィールドを持たないため name に格納し source.fieldCode を省略すること
+    const relTo105 = plan.relations.find((r) => r.targets[0]?.sourceCollectionId === '105');
+    expect(relTo105?.type).toBe('action');
+    expect(relTo105?.name).toBe('請求作成');
+    expect(relTo105?.source.fieldCode).toBeUndefined();
 
     const ex104 = plan.excludedCollections.find((e) => e.sourceCollectionId === '104');
     expect(ex104?.reason).toBe('inaccessible');
     const ex102 = plan.excludedCollections.find((e) => e.sourceCollectionId === '102');
     expect(ex102?.reason).toBe('not_selected');
 
-    // direct-refs 選択時に 102 -> 101 の relatedRecords の構造化 filter / sourceFilter / sort が反映されること
+    // direct-refs 選択時に 102 -> 101 の relatedRecords の構造化 filter / sourceFilter / sort / join が反映されること
     const directPlan = buildArchivePlanFromSelection(
       graph,
       computeSelectionByPreset(graph, 'direct-refs')
     );
     const relFrom102To101 = directPlan.relations.find(
       (r) =>
-        r.source.collectionId === directPlan.archiveCollectionIdBySourceId.get('102') &&
-        r.target.sourceCollectionId === '101'
+        r.source.archiveCollectionId === directPlan.archiveCollectionIdBySourceId.get('102') &&
+        r.targets[0]?.sourceCollectionId === '101'
     );
     expect(relFrom102To101?.type).toBe('relatedRecords');
-    expect(relFrom102To101?.status).toBe('included');
+    expect(relFrom102To101?.targets[0]?.status).toBe('included');
+    expect(relFrom102To101?.targets[0]?.archiveCollectionId).toBe(
+      directPlan.archiveCollectionIdBySourceId.get('101')
+    );
+    expect(relFrom102To101?.join).toEqual([
+      {
+        sourceKey: { kind: 'field', fieldCode: 'code' },
+        targetKey: { kind: 'field', fieldCode: 'customer' },
+      },
+    ]);
     expect(relFrom102To101?.filter).toEqual({
       op: 'neq',
       fieldCode: 'status',

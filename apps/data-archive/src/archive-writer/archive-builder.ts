@@ -1,4 +1,5 @@
 import {
+  ARCHIVE_FORMAT_ID,
   ARCHIVE_FORMAT_VERSION,
   ARCHIVE_ROOT_FILES,
   type ArchiveAttachmentRecordInput,
@@ -15,17 +16,29 @@ import {
   assertSafeArchiveSegment,
   buildArtifactArchivePath,
   buildAttachmentArchivePath,
+  type CanonicalFieldValue,
+  type CanonicalFileRef,
   type CanonicalRecordInput,
+  type CanonicalSubtableRow,
   type CollectionAccessScope,
   type ExcludedCollectionManifestEntry,
+  findRelationCollectionIssues,
+  findRelationWriteIssues,
+  findSchemaWriteIssues,
+  findUnsupportedFilterOps,
   formatAttachmentId,
   getArchiveCollectionFilePaths,
+  isKnownRelationType,
   type NormalizedCollectionSchemaFile,
   NormalizedCollectionSchemaFileSchema,
+  type NormalizedField,
   type NormalizedLayoutFile,
   NormalizedLayoutFileSchema,
   type NormalizedViewsFile,
   NormalizedViewsFileSchema,
+  resolveFieldType,
+  type SourceQueryMeta,
+  VIEW_KINDS,
 } from '../archive-format';
 import { encodeJson, encodeUtf8, sha256Hex } from './checksum';
 import { collectAttachmentRefsFromRecords, type DiscoveredAttachmentRef } from './field-extractor';
@@ -43,12 +56,13 @@ export type ArchiveCollectionArtifactInput = {
 
 export type ArchiveCollectionInput = {
   archiveCollectionId: string;
+  sourceSystemId?: string;
   sourceCollectionId: string;
   namespace: string | null;
   name: string;
   isRoot: boolean;
   accessScope: CollectionAccessScope;
-  queryCondition: string | null;
+  sourceQuery: SourceQueryMeta | null;
   includeAttachments: boolean;
   schemaRevision: string | null;
   expectedRecordCount: number | null;
@@ -83,6 +97,8 @@ export type BuildArchiveStreamParams = {
   relations: readonly ArchiveRelation[];
   excludedCollections: readonly ExcludedCollectionManifestEntry[];
   globalWarnings?: readonly string[];
+  timezone?: string;
+  locale?: string;
   attachmentConcurrency?: number;
   signal?: AbortSignal;
   overrideWasmBinary?: Uint8Array;
@@ -103,12 +119,173 @@ const KNOWN_LIMITATIONS: string[] = [
   '電子帳簿保存法等の法定保存要件（タイムスタンプ・真正性証明）は保証対象外です。',
 ];
 
+const KNOWN_VIEW_KINDS = new Set<string>(VIEW_KINDS);
+const MAX_REPORTED_RECORD_ID_MISMATCHES = 5;
+
+const throwIfIssues = (context: string, issues: readonly string[]): void => {
+  if (issues.length > 0) {
+    throw new Error(`Invalid archive input (${context}): ${issues.join(' ')}`);
+  }
+};
+
+const findRecordIdFieldMismatches = (
+  records: readonly CanonicalRecordInput[],
+  schema: NormalizedCollectionSchemaFile
+): string[] => {
+  const codes = schema.fields.filter((f) => f.type === 'record_id').map((f) => f.code);
+  if (codes.length === 0) return [];
+  const issues: string[] = [];
+  for (const record of records) {
+    for (const code of codes) {
+      const value = record.fields[code];
+      if (value === null || value === undefined) continue;
+      if (typeof value === 'string' || typeof value === 'number') {
+        if (String(value) === record.recordId) continue;
+      }
+      issues.push(
+        `Record "${record.recordId}" has record_id field "${code}" whose value differs from the primary key.`
+      );
+      if (issues.length >= MAX_REPORTED_RECORD_ID_MISMATCHES) return issues;
+    }
+  }
+  return issues;
+};
+
+const assertWritableViews = (
+  archiveCollectionId: string,
+  parsedViews: NormalizedViewsFile
+): void => {
+  const context = `collection ${archiveCollectionId}`;
+  const issues: string[] = [];
+  for (const view of parsedViews.views) {
+    if (!KNOWN_VIEW_KINDS.has(view.kind)) {
+      issues.push(`View "${view.id}" has unknown kind "${view.kind}".`);
+    }
+    for (const op of findUnsupportedFilterOps(view.filter)) {
+      issues.push(`View "${view.id}" uses unknown filter operator "${op}".`);
+    }
+  }
+  throwIfIssues(context, issues);
+};
+
 const resolveTimezone = (): string => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   } catch {
     return 'UTC';
   }
+};
+
+const resolveLocale = (): string | undefined => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().locale || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const attachIdsToFileList = (value: unknown, queue: string[] | undefined): CanonicalFieldValue => {
+  if (!Array.isArray(value) || !queue || queue.length === 0) {
+    return value as CanonicalFieldValue;
+  }
+  return value.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const file = item as CanonicalFileRef;
+    if (typeof file.sourceFileId !== 'string' || file.sourceFileId.length === 0) return item;
+    const attId = queue.shift();
+    if (!attId) return item;
+    return { ...file, attachmentId: attId };
+  }) as CanonicalFileRef[];
+};
+
+/**
+ * 採番済みの `attachmentId` をレコード内の `file` 型フィールド参照（`fields_json` 用）へ
+ * 元の入力を破壊せず紐付ける。これにより `fields_json` と `attachments` テーブルの 1 対 1 結合を保証する。
+ */
+const bindAttachmentIdsToRecords = (
+  records: readonly CanonicalRecordInput[],
+  schemaFields: readonly NormalizedField[],
+  attachments: readonly ArchiveAttachmentRecordInput[]
+): CanonicalRecordInput[] => {
+  if (attachments.length === 0) return [...records];
+
+  const fileFieldCodes = new Set<string>();
+  const subtableFileFields = new Map<string, Set<string>>();
+  for (const f of schemaFields) {
+    const t = resolveFieldType(f.type);
+    if (t === 'file') {
+      fileFieldCodes.add(f.code);
+    } else if (t === 'subtable' && f.subtableFields) {
+      const sub = new Set(
+        f.subtableFields.filter((sf) => resolveFieldType(sf.type) === 'file').map((sf) => sf.code)
+      );
+      if (sub.size > 0) subtableFileFields.set(f.code, sub);
+    }
+  }
+  if (fileFieldCodes.size === 0 && subtableFileFields.size === 0) return [...records];
+
+  const queues = new Map<string, string[]>();
+  const makeKey = (
+    recordId: string,
+    fieldCode: string,
+    subtableCode: string | null,
+    rowId: string | null
+  ) => `${recordId}\0${fieldCode}\0${subtableCode ?? ''}\0${rowId ?? ''}`;
+
+  for (const att of attachments) {
+    if (att.ownerKind !== 'field' || !att.fieldCode) continue;
+    const key = makeKey(att.recordId, att.fieldCode, att.subtableCode, att.rowId);
+    const list = queues.get(key) ?? [];
+    list.push(att.attachmentId);
+    queues.set(key, list);
+  }
+
+  return records.map((record) => {
+    let changed = false;
+    const nextFields: Record<string, CanonicalFieldValue> = { ...record.fields };
+    for (const [fieldCode, value] of Object.entries(record.fields)) {
+      if (fileFieldCodes.has(fieldCode)) {
+        const key = makeKey(record.recordId, fieldCode, null, null);
+        const queue = queues.get(key);
+        if (queue && queue.length > 0) {
+          nextFields[fieldCode] = attachIdsToFileList(value, queue);
+          changed = true;
+        }
+        continue;
+      }
+      const subFiles = subtableFileFields.get(fieldCode);
+      if (!subFiles || !Array.isArray(value)) continue;
+      let subChanged = false;
+      const nextRows = value.map((rawRow, rowIndex) => {
+        if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) return rawRow;
+        const subRow = rawRow as CanonicalSubtableRow;
+        if (!subRow.fields || typeof subRow.fields !== 'object') return rawRow;
+        const rowId =
+          typeof subRow.rowId === 'string' && subRow.rowId.length > 0
+            ? subRow.rowId
+            : String(rowIndex + 1);
+        let rowChanged = false;
+        const nextRowFields: Record<string, CanonicalFieldValue> = { ...subRow.fields };
+        for (const [subFieldCode, subVal] of Object.entries(subRow.fields)) {
+          if (!subFiles.has(subFieldCode)) continue;
+          const key = makeKey(record.recordId, subFieldCode, fieldCode, rowId);
+          const queue = queues.get(key);
+          if (queue && queue.length > 0) {
+            nextRowFields[subFieldCode] = attachIdsToFileList(subVal, queue);
+            rowChanged = true;
+          }
+        }
+        if (!rowChanged) return rawRow;
+        subChanged = true;
+        return { ...subRow, fields: nextRowFields };
+      });
+      if (subChanged) {
+        nextFields[fieldCode] = nextRows as CanonicalSubtableRow[];
+        changed = true;
+      }
+    }
+    return changed ? { ...record, fields: nextFields } : record;
+  });
 };
 
 type AttachmentFetchOutcome = {
@@ -208,6 +385,83 @@ export const createArchiveEntriesGenerator = (
   let finalResult: ArchiveBuildResult | null = null;
 
   async function* generate(): AsyncGenerator<ZipStreamEntry> {
+    // 書き込み側の義務を出力・API呼び出し前に一括事前検証（不正スキーマ・レイアウト・ビュー・リレーション・ID重複は即座に拒否）
+    const archiveCollectionIds = new Set<string>();
+    const seenCollectionLowerIds = new Set<string>();
+    const validatedCollections: Array<{
+      collection: ArchiveCollectionInput;
+      normalizedSchema: NormalizedCollectionSchemaFile;
+      parsedLayout?: NormalizedLayoutFile;
+      parsedViews?: NormalizedViewsFile;
+    }> = [];
+
+    for (const collection of params.collections) {
+      assertSafeArchiveSegment(collection.archiveCollectionId);
+      const lowerColId = collection.archiveCollectionId.normalize('NFC').toLowerCase();
+      if (
+        archiveCollectionIds.has(collection.archiveCollectionId) ||
+        seenCollectionLowerIds.has(lowerColId)
+      ) {
+        throw new Error(
+          `Duplicate archiveCollectionId in archive input: ${collection.archiveCollectionId}`
+        );
+      }
+      archiveCollectionIds.add(collection.archiveCollectionId);
+      seenCollectionLowerIds.add(lowerColId);
+
+      const normalizedSchema = NormalizedCollectionSchemaFileSchema.parse({
+        ...collection.normalizedSchema,
+        sourceSystemId:
+          collection.normalizedSchema.sourceSystemId ??
+          collection.sourceSystemId ??
+          params.source.sourceSystemId,
+      });
+      throwIfIssues(
+        `collection ${collection.archiveCollectionId}`,
+        findSchemaWriteIssues(normalizedSchema)
+      );
+
+      let parsedLayout: NormalizedLayoutFile | undefined;
+      if (collection.layout !== undefined) {
+        parsedLayout = NormalizedLayoutFileSchema.parse(collection.layout);
+        if (parsedLayout.sections.length !== collection.layout.sections.length) {
+          throw new Error(
+            `Invalid archive input (collection ${collection.archiveCollectionId}): layout contains unknown section kinds.`
+          );
+        }
+      }
+
+      let parsedViews: NormalizedViewsFile | undefined;
+      if (collection.views !== undefined) {
+        parsedViews = NormalizedViewsFileSchema.parse(collection.views);
+        assertWritableViews(collection.archiveCollectionId, parsedViews);
+      }
+
+      validatedCollections.push({
+        collection,
+        normalizedSchema,
+        ...(parsedLayout !== undefined ? { parsedLayout } : {}),
+        ...(parsedViews !== undefined ? { parsedViews } : {}),
+      });
+    }
+
+    throwIfIssues(
+      'relations.json',
+      params.relations
+        .filter((relation) => !isKnownRelationType(relation.type))
+        .map((relation) => `Relation "${relation.id}" has unknown type "${relation.type}".`)
+    );
+    const relationsFile = ArchiveRelationsFileSchema.parse({
+      formatVersion: ARCHIVE_FORMAT_VERSION,
+      relations: [...params.relations],
+    });
+    throwIfIssues('relations.json', [
+      ...relationsFile.relations.flatMap(findRelationWriteIssues),
+      ...relationsFile.relations.flatMap((relation) =>
+        findRelationCollectionIssues(relation, archiveCollectionIds)
+      ),
+    ]);
+
     const startedAt = new Date().toISOString();
     const seenPaths = new Set<string>();
     const seenLowerPaths = new Set<string>();
@@ -220,7 +474,7 @@ export const createArchiveEntriesGenerator = (
 
     const claimSafePath = (archivePath: string): string => {
       const safePath = assertSafeArchivePath(archivePath);
-      const lowerPath = safePath.toLowerCase();
+      const lowerPath = safePath.normalize('NFC').toLowerCase();
       if (seenPaths.has(safePath) || seenLowerPaths.has(lowerPath)) {
         throw new Error(`Duplicate archive entry path: ${safePath}`);
       }
@@ -252,15 +506,15 @@ export const createArchiveEntriesGenerator = (
 
     const concurrency = params.attachmentConcurrency ?? DEFAULT_ATTACHMENT_CONCURRENCY;
 
-    for (let colIndex = 0; colIndex < params.collections.length; colIndex++) {
+    for (let colIndex = 0; colIndex < validatedCollections.length; colIndex++) {
       if (params.signal?.aborted) {
         throw new DOMException('Export aborted', 'AbortError');
       }
 
-      const collection = params.collections[colIndex];
-      if (!collection) continue;
+      const validated = validatedCollections[colIndex];
+      if (!validated) continue;
+      const { collection, normalizedSchema, parsedLayout, parsedViews } = validated;
 
-      assertSafeArchiveSegment(collection.archiveCollectionId);
       const colStartedAt = new Date().toISOString();
       const paths = getArchiveCollectionFilePaths(collection.archiveCollectionId);
       const colWarnings: string[] = [...(collection.warnings ?? [])];
@@ -280,10 +534,6 @@ export const createArchiveEntriesGenerator = (
         colWarnings.push(msg);
         globalWarnings.push(msg);
       }
-
-      const normalizedSchema = NormalizedCollectionSchemaFileSchema.parse(
-        collection.normalizedSchema
-      );
 
       params.onProgress?.({
         phase: 'records',
@@ -308,6 +558,11 @@ export const createArchiveEntriesGenerator = (
           attachmentsTotal: 0,
         });
       });
+
+      throwIfIssues(
+        `collection ${collection.archiveCollectionId}`,
+        findRecordIdFieldMismatches(records, normalizedSchema)
+      );
 
       const countMismatch =
         collection.expectedRecordCount !== null &&
@@ -362,6 +617,8 @@ export const createArchiveEntriesGenerator = (
             attachmentRecords.push({
               attachmentId: outcome.attachmentId,
               recordId: outcome.ref.recordId,
+              ownerKind: outcome.ref.ownerKind,
+              ownerId: outcome.ref.ownerId,
               fieldCode: outcome.ref.fieldCode,
               subtableCode: outcome.ref.subtableCode,
               rowId: outcome.ref.rowId,
@@ -396,6 +653,8 @@ export const createArchiveEntriesGenerator = (
             attachmentRecords.push({
               attachmentId: outcome.attachmentId,
               recordId: outcome.ref.recordId,
+              ownerKind: outcome.ref.ownerKind,
+              ownerId: outcome.ref.ownerId,
               fieldCode: outcome.ref.fieldCode,
               subtableCode: outcome.ref.subtableCode,
               rowId: outcome.ref.rowId,
@@ -427,6 +686,8 @@ export const createArchiveEntriesGenerator = (
           attachmentRecords.push({
             attachmentId: formatAttachmentId(i),
             recordId: ref.recordId,
+            ownerKind: ref.ownerKind,
+            ownerId: ref.ownerId,
             fieldCode: ref.fieldCode,
             subtableCode: ref.subtableCode,
             rowId: ref.rowId,
@@ -442,6 +703,12 @@ export const createArchiveEntriesGenerator = (
         }
       }
 
+      const recordsWithAttachmentIds = bindAttachmentIdsToRecords(
+        records,
+        normalizedSchema.fields,
+        attachmentRecords
+      );
+
       params.onProgress?.({
         phase: 'sqlite',
         appIndex: colIndex,
@@ -453,18 +720,23 @@ export const createArchiveEntriesGenerator = (
         attachmentsTotal: collection.includeAttachments ? attachmentRefs.length : 0,
       });
 
-      const sqliteBytes = await buildRecordsSqlite({
+      const builtSqlite = await buildRecordsSqlite({
         archiveCollectionId: collection.archiveCollectionId,
         sourceCollectionId: collection.sourceCollectionId,
         collectionName: collection.name,
         createdAt: colStartedAt,
         schemaFields: normalizedSchema.fields,
-        records,
+        records: recordsWithAttachmentIds,
         attachments: attachmentRecords,
         overrideWasmBinary: params.overrideWasmBinary,
       });
 
-      yield await registerAndBuildEntry(paths.recordsSqlite, sqliteBytes);
+      yield await registerAndBuildEntry(paths.recordsSqlite, builtSqlite.bytes);
+      if (builtSqlite.invalidTemporalValueCount > 0) {
+        const msg = `アプリ「${collection.name}」(ID:${collection.sourceCollectionId}) の日時値 ${builtSqlite.invalidTemporalValueCount} 件が規定形式（RFC 3339 等）でないため、日時による絞り込み・並べ替えの対象外です（値そのものは保持しています）。`;
+        colWarnings.push(msg);
+        globalWarnings.push(msg);
+      }
 
       params.onProgress?.({
         phase: 'metadata',
@@ -484,13 +756,11 @@ export const createArchiveEntriesGenerator = (
 
       const artifactsMap: Record<string, string> = {};
 
-      if (collection.layout !== undefined) {
-        const parsedLayout = NormalizedLayoutFileSchema.parse(collection.layout);
+      if (parsedLayout !== undefined) {
         yield await registerAndBuildEntry(paths.layout, encodeJson(parsedLayout));
         artifactsMap.layout = paths.layout;
       }
-      if (collection.views !== undefined) {
-        const parsedViews = NormalizedViewsFileSchema.parse(collection.views);
+      if (parsedViews !== undefined) {
         yield await registerAndBuildEntry(paths.views, encodeJson(parsedViews));
         artifactsMap.views = paths.views;
       }
@@ -517,12 +787,13 @@ export const createArchiveEntriesGenerator = (
 
       collectionManifests.push({
         archiveCollectionId: collection.archiveCollectionId,
+        ...(collection.sourceSystemId ? { sourceSystemId: collection.sourceSystemId } : {}),
         sourceCollectionId: collection.sourceCollectionId,
         namespace: collection.namespace,
         name: collection.name,
         isRoot: collection.isRoot,
         accessScope: collection.accessScope,
-        queryCondition: collection.queryCondition,
+        sourceQuery: collection.sourceQuery,
         includeAttachments: collection.includeAttachments,
         startedAt: colStartedAt,
         finishedAt: new Date().toISOString(),
@@ -558,14 +829,17 @@ export const createArchiveEntriesGenerator = (
       ? 'complete_for_scope'
       : 'partial';
 
+    const locale = params.locale ?? resolveLocale();
     const manifest = ArchiveManifestSchema.parse({
+      format: ARCHIVE_FORMAT_ID,
       formatVersion: ARCHIVE_FORMAT_VERSION,
       archiveId: params.archiveId,
       generator: params.generator,
       createdAt: finishedAt,
       startedAt,
       finishedAt,
-      timezone: resolveTimezone(),
+      timezone: params.timezone?.trim() || resolveTimezone(),
+      ...(locale ? { locale } : {}),
       source: params.source,
       rootArchiveCollectionId: params.rootArchiveCollectionId,
       collections: collectionManifests,
@@ -574,11 +848,6 @@ export const createArchiveEntriesGenerator = (
       warnings: globalWarnings,
       knownLimitations: KNOWN_LIMITATIONS,
       errors,
-    });
-
-    const relationsFile = ArchiveRelationsFileSchema.parse({
-      formatVersion: ARCHIVE_FORMAT_VERSION,
-      relations: [...params.relations],
     });
 
     yield await registerAndBuildEntry(ARCHIVE_ROOT_FILES.manifest, encodeJson(manifest));

@@ -3,12 +3,16 @@ import {
   type ExcludedCollectionManifestEntry,
   formatArchiveCollectionId,
   formatRelationId,
+  type KnownRelationType,
   type NormalizedField,
   type RelationFieldMapping,
   type RelationFilterExpr,
   type RelationIncludeStatus,
+  type RelationJoinCondition,
+  type RelationKeyRef,
   type RelationSortClause,
-  type RelationType,
+  type RelationTarget,
+  resolveFieldType,
   type SourceFilterMeta,
 } from '../archive-format';
 import { extractAppActionRelations, extractFieldsAndRelations } from './extractor';
@@ -43,6 +47,7 @@ export type DiscoveredAppNode = {
   isAppAdmin: boolean;
   schemaRevision: string | null;
   expectedRecordCount: number | null;
+  displayKeyFieldCode?: string | null;
   normalizedFields: NormalizedField[];
   sourceSchema?: unknown;
   layout?: unknown;
@@ -50,16 +55,15 @@ export type DiscoveredAppNode = {
   appSettings?: unknown;
   actions?: unknown;
   warnings: string[];
-  /** ルックアップまたは関連レコード一覧による直接参照先（推奨候補） */
   isDirectDataReference: boolean;
-  /** アプリアクションのみから参照されているか */
   isActionOnlyReference: boolean;
 };
 
 export type DiscoveredRelationEdge = {
-  type: RelationType;
+  type: KnownRelationType;
   sourceAppId: string;
-  fieldCode: string;
+  fieldCode?: string;
+  name?: string;
   subtableCode?: string;
   targetAppId: string;
   targetFieldCode?: string;
@@ -105,6 +109,9 @@ export const makeNodeKey = (
   appId: string
 ): string => `${sourceSystemId}:${guestSpaceId ?? 'default'}:${appId}`;
 
+const toKintoneKeyRef = (fieldCode: string): RelationKeyRef =>
+  fieldCode === '$id' ? { kind: 'record_id' } : { kind: 'field', fieldCode };
+
 const createTruncatedNode = (params: {
   nodeKey: string;
   sourceAppId: string;
@@ -124,15 +131,13 @@ const createTruncatedNode = (params: {
   isAppAdmin: false,
   schemaRevision: null,
   expectedRecordCount: null,
+  displayKeyFieldCode: null,
   normalizedFields: [],
   warnings: [],
   isDirectDataReference: false,
   isActionOnlyReference: params.isActionOnlyReference,
 });
 
-/**
- * 起点アプリからルックアップ・関連レコード一覧を再帰探索し、関連グラフを構築する（2フェーズ BFS）。
- */
 export const discoverRelationGraph = async (
   params: DiscoverRelationGraphParams
 ): Promise<DiscoveredGraph> => {
@@ -202,9 +207,8 @@ export const discoverRelationGraph = async (
       );
       inspectionApiCalls += apiCalls;
 
-      const { normalizedFields, relationCandidates } = extractFieldsAndRelations(
-        result.formFieldsRaw.properties
-      );
+      const { normalizedFields, displayKeyFieldCode, relationCandidates } =
+        extractFieldsAndRelations(result.formFieldsRaw.properties);
       const actionCandidates = extractAppActionRelations(result.actionsRaw?.actions);
 
       nodesByKey.set(nodeKey, {
@@ -219,6 +223,7 @@ export const discoverRelationGraph = async (
         isAppAdmin: result.isAppAdmin,
         schemaRevision: result.schemaRevision,
         expectedRecordCount: result.expectedRecordCount,
+        displayKeyFieldCode,
         normalizedFields,
         sourceSchema: result.formFieldsRaw,
         layout: result.layoutRaw,
@@ -280,7 +285,7 @@ export const discoverRelationGraph = async (
         edges.push({
           type: 'action',
           sourceAppId: current.appId,
-          fieldCode: act.fieldCode,
+          ...(act.name ? { name: act.name } : {}),
           targetAppId: act.targetAppId,
           rawDefinition: act.rawDefinition,
         });
@@ -310,6 +315,7 @@ export const discoverRelationGraph = async (
         isAppAdmin: false,
         schemaRevision: null,
         expectedRecordCount: null,
+        displayKeyFieldCode: null,
         normalizedFields: [],
         warnings: [`アプリ #${current.appId} の情報を取得できませんでした: ${message}`],
         isDirectDataReference: false,
@@ -363,7 +369,9 @@ export const discoverRelationGraph = async (
       );
       inspectionApiCalls += apiCalls;
 
-      const { normalizedFields } = extractFieldsAndRelations(result.formFieldsRaw.properties);
+      const { normalizedFields, displayKeyFieldCode } = extractFieldsAndRelations(
+        result.formFieldsRaw.properties
+      );
 
       nodesByKey.set(nodeKey, {
         nodeKey,
@@ -377,6 +385,7 @@ export const discoverRelationGraph = async (
         isAppAdmin: result.isAppAdmin,
         schemaRevision: result.schemaRevision,
         expectedRecordCount: result.expectedRecordCount,
+        displayKeyFieldCode,
         normalizedFields,
         sourceSchema: result.formFieldsRaw,
         layout: result.layoutRaw,
@@ -404,6 +413,7 @@ export const discoverRelationGraph = async (
         isAppAdmin: false,
         schemaRevision: null,
         expectedRecordCount: null,
+        displayKeyFieldCode: null,
         normalizedFields: [],
         warnings: [`アプリ #${candidate.appId} の情報を取得できませんでした: ${message}`],
         isDirectDataReference: false,
@@ -466,7 +476,7 @@ export const computeSelectionByPreset = (
 };
 
 /**
- * 選択されたアプリID集合から、アーカイブ内部コレクションIDマップ (`c001`..), `relations.json` 配列,
+ * 選択されたアプリID集合から、アーカイブ内部コレクションIDマップ (`c001`..), `relations.json` 配列（正本 v1.0.0 形式）,
  * および未収録コレクション一覧 (`excludedCollections`) を決定論的に生成する。
  */
 export const buildArchivePlanFromSelection = (
@@ -511,24 +521,40 @@ export const buildArchivePlanFromSelection = (
       status = 'not_included';
     }
 
+    const target: RelationTarget = {
+      sourceSystem: 'kintone',
+      sourceSystemId: graph.sourceSystemId,
+      sourceCollectionId: edge.targetAppId,
+      namespace: targetNode?.guestSpaceId ?? null,
+      archiveCollectionId: targetArchiveCollectionId,
+      status,
+      ...((edge.type === 'lookup' || edge.type === 'reference') && edge.targetFieldCode
+        ? { key: toKintoneKeyRef(edge.targetFieldCode) }
+        : {}),
+    };
+
+    const join: RelationJoinCondition[] | undefined =
+      edge.type === 'relatedRecords' && edge.sourceJoinFieldCode && edge.targetFieldCode
+        ? [
+            {
+              sourceKey: toKintoneKeyRef(edge.sourceJoinFieldCode),
+              targetKey: toKintoneKeyRef(edge.targetFieldCode),
+            },
+          ]
+        : undefined;
+
     relations.push({
       id: formatRelationId(relIndex++),
       type: edge.type,
+      ...(edge.name ? { name: edge.name } : {}),
       ...(edge.type === 'lookup' ? { cardinality: 'one' as const } : {}),
       source: {
-        collectionId: sourceArchiveCollectionId,
-        fieldCode: edge.fieldCode,
+        archiveCollectionId: sourceArchiveCollectionId,
+        ...(edge.fieldCode ? { fieldCode: edge.fieldCode } : {}),
         ...(edge.subtableCode ? { subtableCode: edge.subtableCode } : {}),
       },
-      target: {
-        sourceSystemId: graph.sourceSystemId,
-        sourceCollectionId: edge.targetAppId,
-        namespace: targetNode?.guestSpaceId ?? null,
-        ...(edge.targetFieldCode ? { fieldCode: edge.targetFieldCode } : {}),
-      },
-      ...(edge.sourceJoinFieldCode ? { sourceJoinFieldCode: edge.sourceJoinFieldCode } : {}),
-      targetArchiveCollectionId,
-      status,
+      targets: [target],
+      ...(join ? { join } : {}),
       ...(edge.fieldMappings && edge.fieldMappings.length > 0
         ? { fieldMappings: edge.fieldMappings }
         : {}),
@@ -550,8 +576,9 @@ export const buildArchivePlanFromSelection = (
       )
       .map((e) => ({
         sourceCollectionId: e.sourceAppId,
+        namespace: nodeBySourceId.get(e.sourceAppId)?.guestSpaceId ?? null,
         relationType: e.type,
-        fieldCode: e.fieldCode,
+        ...(e.fieldCode ? { fieldCode: e.fieldCode } : {}),
       }));
 
     if (referencedBy.length === 0) continue;
@@ -566,6 +593,7 @@ export const buildArchivePlanFromSelection = (
     }
 
     excludedCollections.push({
+      sourceSystemId: graph.sourceSystemId,
       sourceCollectionId: node.sourceAppId,
       namespace: node.guestSpaceId,
       name: node.accessible ? node.appName : null,
@@ -614,7 +642,9 @@ export const estimateApiUsage = (params: {
     const appHasAttachmentFields =
       params.includeAttachments &&
       node.normalizedFields.some(
-        (f) => f.type === 'file' || (f.subtableFields?.some((sf) => sf.type === 'file') ?? false)
+        (f) =>
+          resolveFieldType(f.type) === 'file' ||
+          (f.subtableFields?.some((sf) => resolveFieldType(sf.type) === 'file') ?? false)
       );
     return {
       sourceAppId: node.sourceAppId,

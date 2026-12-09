@@ -1,5 +1,8 @@
+export const ARCHIVE_FORMAT_ID = 'herita-archive' as const;
 export const ARCHIVE_FORMAT_VERSION = '1.0.0' as const;
 export const ARCHIVE_FORMAT_MAJOR = 1 as const;
+export const ARCHIVE_MEDIA_TYPE = 'application/vnd.herita.archive+zip' as const;
+export const ARCHIVE_RECOMMENDED_EXTENSION = '.herita.zip' as const;
 export const SQLITE_PAGE_SIZE = 4096 as const;
 /** SQLite PRAGMA application_id: ASCII 'HRT1' (herita Archive Format v1) */
 export const SQLITE_APPLICATION_ID = 0x48525431 as const;
@@ -52,7 +55,7 @@ export type ParsedFormatVersion = {
   patch: number;
 };
 
-const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/;
+const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 export const parseFormatVersion = (version: string): ParsedFormatVersion | null => {
   const match = SEMVER_RE.exec(version.trim());
@@ -84,6 +87,9 @@ export class UnsupportedFormatVersionError extends Error {
   }
 }
 
+/**
+ * フォーマットバージョンが本実装で対応するメジャーバージョン（v1.x.x）であることを検証する。
+ */
 export const assertCompatibleFormatVersion = (version: string): ParsedFormatVersion => {
   const parsed = parseFormatVersion(version);
   if (!parsed || parsed.major !== ARCHIVE_FORMAT_MAJOR) {

@@ -1,4 +1,6 @@
+export * from './annotation-extractor';
 export * from './archive-builder';
+export * from './attachment-refs';
 export * from './checksum';
 export * from './field-extractor';
 export * from './kintone-normalizer';

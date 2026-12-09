@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'data-archive',
   port: 16809,
-  version: '2.0.0',
+  version: '2.1.0',
   includeMobile: false,
   includeNotoSansFont: true,
   name: {

@@ -1,5 +1,28 @@
 const UNSAFE_FILENAME_CHARS_RE = /[\\/:*?"<>|]/g;
-const MAX_FILENAME_BASE_LENGTH = 100;
+const WINDOWS_RESERVED_BASENAME_RE = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
+/** POSIX / macOS (APFS) / Linux (ext4) の単一パスセグメント上限（UTF-8 バイト長） */
+export const MAX_ARCHIVE_PATH_SEGMENT_BYTES = 255;
+/** プレフィックス（例: `att000001_`）を含めても 255 バイトを十分に下回るサニタイズ上限 */
+const MAX_SANITIZED_FILENAME_BYTES = 180;
+const MAX_SANITIZED_EXT_BYTES = 32;
+
+const utf8Encoder = new TextEncoder();
+
+const utf8ByteLength = (input: string): number => utf8Encoder.encode(input).byteLength;
+
+const truncateUtf8ByBytes = (input: string, maxBytes: number): string => {
+  if (maxBytes <= 0) return '';
+  if (utf8ByteLength(input) <= maxBytes) return input;
+  let out = '';
+  let used = 0;
+  for (const ch of input) {
+    const len = utf8ByteLength(ch);
+    if (used + len > maxBytes) break;
+    out += ch;
+    used += len;
+  }
+  return out;
+};
 
 const hasControlChar = (input: string): boolean => {
   for (let i = 0; i < input.length; i++) {
@@ -22,6 +45,18 @@ const stripControlChars = (input: string): string => {
   return out;
 };
 
+const OS_METADATA_BASENAMES = new Set(['.ds_store', 'thumbs.db', 'desktop.ini']);
+
+export const isOsMetadataPath = (archivePath: string): boolean => {
+  const normalized = archivePath.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!normalized) return false;
+  const segments = normalized.split('/');
+  if (segments.some((seg) => seg === '__MACOSX')) return true;
+  const base = segments[segments.length - 1] ?? '';
+  if (base.startsWith('._')) return true;
+  return OS_METADATA_BASENAMES.has(base.toLowerCase());
+};
+
 export class UnsafeArchivePathError extends Error {
   readonly archivePath: string;
 
@@ -32,9 +67,6 @@ export class UnsafeArchivePathError extends Error {
   }
 }
 
-/**
- * アーカイブ内の相対パスを検証し、ZIP Slip・制御文字・バックスラッシュ等の不正パスを拒否する。
- */
 export const assertSafeArchivePath = (archivePath: string): string => {
   if (!archivePath || archivePath.length === 0) {
     throw new UnsafeArchivePathError(archivePath, 'empty path');
@@ -50,13 +82,16 @@ export const assertSafeArchivePath = (archivePath: string): string => {
     if (segment === '' || segment === '.' || segment === '..') {
       throw new UnsafeArchivePathError(archivePath, 'invalid segment');
     }
+    if (utf8ByteLength(segment) > MAX_ARCHIVE_PATH_SEGMENT_BYTES) {
+      throw new UnsafeArchivePathError(
+        archivePath,
+        `segment exceeds ${MAX_ARCHIVE_PATH_SEGMENT_BYTES} UTF-8 bytes`
+      );
+    }
   }
   return archivePath;
 };
 
-/**
- * 単一のパスセグメント（コレクションID等）として安全であることを検証する（`/` を禁止）。
- */
 export const assertSafeArchiveSegment = (segment: string): string => {
   if (segment.includes('/')) {
     throw new UnsafeArchivePathError(segment, 'segment must not contain "/"');
@@ -64,12 +99,47 @@ export const assertSafeArchiveSegment = (segment: string): string => {
   return assertSafeArchivePath(segment);
 };
 
-/**
- * 添付ファイル・成果物の元ファイル名をアーカイブ内の安全なファイル名へサニタイズする。
- * Windows 環境での末尾ドット・空白欠落を防ぐため末尾の `.` と空白も除去する。
- */
-export const sanitizeAttachmentFileName = (originalName: string): string => {
-  const cleaned = stripControlChars(originalName)
+export const assertNoCaseInsensitivePathCollision = (paths: Iterable<string>): void => {
+  const seen = new Map<string, string>();
+  for (const rawPath of paths) {
+    const safePath = assertSafeArchivePath(rawPath);
+    const key = safePath.normalize('NFC').toLowerCase();
+    const existing = seen.get(key);
+    if (existing !== undefined) {
+      throw new UnsafeArchivePathError(
+        safePath,
+        `case-insensitive or normalization path collision with "${existing}"`
+      );
+    }
+    seen.set(key, safePath);
+  }
+};
+
+const isWindowsReservedName = (name: string): boolean => {
+  const firstDot = name.indexOf('.');
+  const head = (firstDot >= 0 ? name.slice(0, firstDot) : name).replace(/[. ]+$/, '').trim();
+  return WINDOWS_RESERVED_BASENAME_RE.test(head);
+};
+
+const guardWindowsReservedStem = (stem: string, maxBytes: number): string => {
+  const trimmed = stem.replace(/[. ]+$/, '').trim();
+  const safe = isWindowsReservedName(trimmed) ? `_${trimmed}` : trimmed;
+  let truncated = truncateUtf8ByBytes(safe, maxBytes)
+    .replace(/[. ]+$/, '')
+    .trim();
+  if (isWindowsReservedName(truncated)) {
+    truncated = truncateUtf8ByBytes(`_${truncated}`, maxBytes)
+      .replace(/[. ]+$/, '')
+      .trim();
+  }
+  return truncated;
+};
+
+export const sanitizeAttachmentFileName = (
+  originalName: string,
+  maxBytes: number = MAX_SANITIZED_FILENAME_BYTES
+): string => {
+  const cleaned = stripControlChars(originalName.normalize('NFC'))
     .replace(UNSAFE_FILENAME_CHARS_RE, '_')
     .replace(/\s+/g, ' ')
     .trim()
@@ -81,18 +151,25 @@ export const sanitizeAttachmentFileName = (originalName: string): string => {
 
   const lastDot = cleaned.lastIndexOf('.');
   if (lastDot > 0 && lastDot < cleaned.length - 1) {
-    const ext = cleaned.slice(lastDot, lastDot + 20).replace(/[. ]+$/, '');
-    const stem = cleaned.slice(0, lastDot).slice(0, MAX_FILENAME_BASE_LENGTH).trim();
-    const joined = `${stem || 'file'}${ext}`;
-    return joined.replace(/[. ]+$/, '') || 'file';
+    const rawExt = cleaned.slice(lastDot).replace(/[. ]+$/, '');
+    const ext = truncateUtf8ByBytes(
+      rawExt,
+      Math.min(MAX_SANITIZED_EXT_BYTES, Math.max(0, maxBytes - 4))
+    );
+    const extBytes = utf8ByteLength(ext);
+    const stemBudget = Math.max(1, maxBytes - extBytes);
+    const rawStem = cleaned
+      .slice(0, lastDot)
+      .replace(/[. ]+$/, '')
+      .trim();
+    const stem = guardWindowsReservedStem(rawStem || 'file', stemBudget);
+    const joined = `${stem || 'file'}${ext}`.replace(/[. ]+$/, '');
+    return joined || 'file';
   }
 
-  return cleaned.slice(0, MAX_FILENAME_BASE_LENGTH).replace(/[. ]+$/, '') || 'file';
+  return guardWindowsReservedStem(cleaned, maxBytes) || 'file';
 };
 
-/**
- * 添付ファイルのアーカイブ内相対パスを生成する（例: `collections/c001/attachments/att000001_invoice.pdf`）。
- */
 export const buildAttachmentArchivePath = (
   attachmentsDir: string,
   attachmentId: string,
@@ -102,9 +179,6 @@ export const buildAttachmentArchivePath = (
   return assertSafeArchivePath(`${attachmentsDir}/${attachmentId}_${safeName}`);
 };
 
-/**
- * システム固有成果物のアーカイブ内相対パスを生成する（例: `collections/c001/artifacts/app-settings.json`）。
- */
 export const buildArtifactArchivePath = (artifactsDir: string, fileName: string): string => {
   const safeName = sanitizeAttachmentFileName(fileName);
   return assertSafeArchivePath(`${artifactsDir}/${safeName}`);

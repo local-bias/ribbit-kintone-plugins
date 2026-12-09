@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-10",
+    "emoji": "✨",
+    "content": [
+      "出力アーカイブ形式を herita Archive Format v1.0.0 の最新正本仕様（manifest.format・sourceQuery・リレーション定義・SQLite スキーマ拡張）へ追従しました",
+      "レコード内ファイルフィールドと添付ファイルの紐付け精度を高め、書き出し前のアーカイブ整合性チェックを強化しました",
+      "kintone ユーザー設定のタイムゾーンをアーカイブのマニフェストへ反映し、アプリアクションによる関連アプリ出力を改善しました"
+    ],
+    "requiresZipReload": false
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-09",
     "emoji": "💥",

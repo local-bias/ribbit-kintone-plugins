@@ -1,13 +1,15 @@
 import type {
+  CanonicalFieldType,
+  KnownRelationType,
   NormalizedField,
   NormalizedFieldOption,
   RelationFieldMapping,
   RelationFilterExpr,
   RelationSortClause,
-  RelationType,
   SourceFilterMeta,
 } from '../archive-format';
 import {
+  KINTONE_RECORD_ID_FIELD,
   mapKintoneFieldType,
   parseKintoneFilterToRelationFilter,
   parseKintoneSortToRelationSort,
@@ -20,8 +22,13 @@ type RawFieldProperty = {
   code?: unknown;
   label?: unknown;
   format?: unknown;
+  protocol?: unknown;
   required?: unknown;
   unique?: unknown;
+  autoCalc?: unknown;
+  displayScale?: unknown;
+  unit?: unknown;
+  unitPosition?: unknown;
   options?: Record<string, { label?: unknown; index?: unknown }>;
   fields?: Record<string, RawFieldProperty>;
   lookup?: {
@@ -52,8 +59,11 @@ type RawActionDefinition = {
 };
 
 export type ExtractedRelationCandidate = {
-  type: RelationType;
-  fieldCode: string;
+  type: KnownRelationType;
+  /** `lookup` / `relatedRecords` 等のフィールド由来リレーションで指定。`action` 等は省略し `name` を用いる */
+  fieldCode?: string;
+  /** 親側に仮想フィールドを持たないリレーション（`action` 等）の表示・識別名 */
+  name?: string;
   subtableCode?: string;
   targetAppId: string;
   targetFieldCode?: string;
@@ -77,12 +87,11 @@ const normalizeOptions = (
   raw: RawFieldProperty['options']
 ): NormalizedFieldOption[] | undefined => {
   if (!raw || typeof raw !== 'object') return undefined;
-  return Object.entries(raw)
+  const options = Object.entries(raw)
     .map(([key, opt]) => {
       const label = typeof opt?.label === 'string' && opt.label.length > 0 ? opt.label : key;
-      const value = key.length > 0 ? key : label;
       return {
-        value,
+        value: label,
         label,
         ...(opt?.index !== undefined && Number.isFinite(Number(opt.index))
           ? { index: Number(opt.index) }
@@ -91,6 +100,22 @@ const normalizeOptions = (
     })
     .filter((opt) => opt.label.length > 0)
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+  return options.length > 0 ? options : undefined;
+};
+
+const extractNumericDisplay = (prop: RawFieldProperty) => {
+  const scale = Number(prop.displayScale);
+  const unit = typeof prop.unit === 'string' && prop.unit.length > 0 ? prop.unit : undefined;
+  const unitPosition: 'before' | 'after' = prop.unitPosition === 'BEFORE' ? 'before' : 'after';
+  return {
+    ...(typeof prop.displayScale === 'string' &&
+    prop.displayScale !== '' &&
+    Number.isInteger(scale) &&
+    scale >= 0
+      ? { scale }
+      : {}),
+    ...(unit ? { unit, unitPosition } : {}),
+  };
 };
 
 const extractLookupCandidate = (
@@ -161,29 +186,45 @@ const extractReferenceTableCandidate = (
   };
 };
 
+const resolveKintonePropertyType = (
+  prop: RawFieldProperty,
+  sourceType: string
+): CanonicalFieldType => {
+  if (prop.lookup && typeof prop.lookup === 'object') {
+    return 'reference';
+  }
+  return mapKintoneFieldType(sourceType, {
+    format: toStr(prop.format),
+    protocol: toStr(prop.protocol),
+  });
+};
+
 /**
- * kintone の `GET app/form/fields` の `properties` から、herita 正規化フィールド定義と
- * ルックアップ・関連レコード一覧の参照エッジ（サブテーブル内含む）を抽出する。
+ * kintone の `GET app/form/fields` の `properties` から、herita 正規化フィールド定義・
+ * `displayKeyFieldCode`（レコード番号）およびルックアップ・関連レコード一覧の参照エッジを抽出する。
  */
 export const extractFieldsAndRelations = (
   properties: Record<string, unknown>
 ): {
   normalizedFields: NormalizedField[];
+  displayKeyFieldCode: string | null;
   relationCandidates: ExtractedRelationCandidate[];
 } => {
   const normalizedFields: NormalizedField[] = [];
   const relationCandidates: ExtractedRelationCandidate[] = [];
+  let displayKeyFieldCode: string | null = null;
 
   for (const [key, value] of Object.entries(properties)) {
     if (!value || typeof value !== 'object') continue;
     const prop = value as RawFieldProperty;
     const code = toStr(prop.code) ?? key;
-    const label = typeof prop.label === 'string' ? prop.label : code;
+    const label = typeof prop.label === 'string' && prop.label.length > 0 ? prop.label : code;
     const sourceType = toStr(prop.type) ?? 'UNKNOWN';
     if (LAYOUT_ONLY_FIELD_TYPES.has(sourceType)) {
       continue;
     }
-    const canonicalType = mapKintoneFieldType(sourceType, toStr(prop.format));
+    const canonicalType = resolveKintonePropertyType(prop, sourceType);
+    const isComputed = sourceType === 'CALC' || prop.autoCalc === true;
 
     const lookupCandidate = extractLookupCandidate(code, prop.lookup);
     const refTableCandidate = extractReferenceTableCandidate(code, prop.referenceTable);
@@ -204,9 +245,11 @@ export const extractFieldsAndRelations = (
         if (!subVal || typeof subVal !== 'object') continue;
         const subProp = subVal as RawFieldProperty;
         const subCode = toStr(subProp.code) ?? subKey;
-        const subLabel = typeof subProp.label === 'string' ? subProp.label : subCode;
+        const subLabel =
+          typeof subProp.label === 'string' && subProp.label.length > 0 ? subProp.label : subCode;
         const subSourceType = toStr(subProp.type) ?? 'UNKNOWN';
-        const subCanonicalType = mapKintoneFieldType(subSourceType, toStr(subProp.format));
+        const subCanonicalType = resolveKintonePropertyType(subProp, subSourceType);
+        const subComputed = subSourceType === 'CALC' || subProp.autoCalc === true;
         const subLookup = extractLookupCandidate(subCode, subProp.lookup, code);
         const subOptions = normalizeOptions(subProp.options);
 
@@ -219,11 +262,17 @@ export const extractFieldsAndRelations = (
           label: subLabel,
           type: subCanonicalType,
           sourceType: subSourceType,
-          ...(typeof subProp.required === 'boolean' ? { required: subProp.required } : {}),
-          ...(typeof subProp.unique === 'boolean' ? { unique: subProp.unique } : {}),
+          ...(subProp.required === true ? { required: true } : {}),
+          ...(subProp.unique === true ? { unique: true } : {}),
+          ...(subComputed ? { computed: true } : {}),
           ...(subOptions ? { options: subOptions } : {}),
+          ...(subCanonicalType === 'number' ? extractNumericDisplay(subProp) : {}),
         });
       }
+    }
+
+    if (sourceType === 'RECORD_NUMBER') {
+      displayKeyFieldCode = code;
     }
 
     normalizedFields.push({
@@ -231,20 +280,23 @@ export const extractFieldsAndRelations = (
       label,
       type: canonicalType,
       sourceType,
-      ...(typeof prop.required === 'boolean' ? { required: prop.required } : {}),
-      ...(typeof prop.unique === 'boolean' ? { unique: prop.unique } : {}),
+      ...(prop.required === true ? { required: true } : {}),
+      ...(prop.unique === true ? { unique: true } : {}),
+      ...(isComputed ? { computed: true } : {}),
       ...(options ? { options } : {}),
+      ...(canonicalType === 'number' ? extractNumericDisplay(prop) : {}),
       ...(subtableFields ? { subtableFields } : {}),
     });
   }
 
-  return { normalizedFields, relationCandidates };
+  const hasRecordId = normalizedFields.some((f) => f.type === 'record_id');
+  const finalFields = hasRecordId
+    ? normalizedFields
+    : [KINTONE_RECORD_ID_FIELD, ...normalizedFields];
+
+  return { normalizedFields: finalFields, displayKeyFieldCode, relationCandidates };
 };
 
-/**
- * kintone の `GET app/actions` の `actions` から、アクション参照エッジを抽出する。
- * エッジは記録するがデータ取得対象へは自動追加しない。
- */
 export const extractAppActionRelations = (
   actions: Record<string, unknown> | undefined
 ): ExtractedRelationCandidate[] => {
@@ -257,9 +309,10 @@ export const extractAppActionRelations = (
     const targetAppId = toStr(def.destApp?.app);
     if (!targetAppId) continue;
 
+    const actionLabel = toStr(def.name) ?? toStr(actionName);
     results.push({
       type: 'action',
-      fieldCode: toStr(def.name) ?? actionName,
+      ...(actionLabel ? { name: actionLabel } : {}),
       targetAppId,
       rawDefinition: raw,
     });

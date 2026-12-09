@@ -1,6 +1,7 @@
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
+  ARCHIVE_FORMAT_ID,
   ARCHIVE_FORMAT_VERSION,
   ArchiveChecksumsFileSchema,
   ArchiveManifestSchema,
@@ -96,6 +97,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
     const pdfB = new TextEncoder().encode('%PDF-1.4 sample invoice B');
 
     const c1Fields = [
+      { code: '$id', label: 'レコードID', type: 'record_id' as const, sourceType: '__ID__' },
       { code: 'title', label: '案件名', type: 'text' as const, sourceType: 'SINGLE_LINE_TEXT' },
       { code: 'amount', label: '金額', type: 'number' as const, sourceType: 'NUMBER' },
       { code: 'tags', label: 'タグ', type: 'multi_select' as const, sourceType: 'CHECK_BOX' },
@@ -136,7 +138,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           name: '案件管理',
           isRoot: true,
           accessScope: 'full',
-          queryCondition: null,
+          sourceQuery: { dialect: 'kintone', expression: 'amount > 0' },
           includeAttachments: true,
           schemaRevision: '12',
           expectedRecordCount: 2,
@@ -238,7 +240,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           name: '顧客マスタ',
           isRoot: false,
           accessScope: 'scoped',
-          queryCondition: null,
+          sourceQuery: null,
           includeAttachments: false,
           schemaRevision: '5',
           expectedRecordCount: 1,
@@ -275,14 +277,18 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           id: 'r001',
           type: 'lookup',
           cardinality: 'one',
-          source: { collectionId: 'c001', fieldCode: 'customer_code' },
-          target: {
-            sourceSystemId: 's001',
-            sourceCollectionId: '102',
-            fieldCode: 'customer_code',
-          },
-          targetArchiveCollectionId: 'c002',
-          status: 'included',
+          source: { archiveCollectionId: 'c001', fieldCode: 'customer_code' },
+          targets: [
+            {
+              sourceSystem: 'kintone',
+              sourceSystemId: 's001',
+              sourceCollectionId: '102',
+              namespace: null,
+              archiveCollectionId: 'c002',
+              status: 'included',
+              key: { kind: 'field', fieldCode: 'customer_code' },
+            },
+          ],
         },
       ],
       excludedCollections: [
@@ -326,8 +332,13 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
     expect(views.views[0]?.fields).toEqual(['title', 'amount']);
 
     // c001 は添付1件失敗、c002 は scoped（非管理者）なので両方 partial → 全体 partial
+    expect(manifest.format).toBe(ARCHIVE_FORMAT_ID);
     expect(manifest.status).toBe('partial');
     expect(manifest.collections).toHaveLength(2);
+    expect(manifest.collections[0]!.sourceQuery).toEqual({
+      dialect: 'kintone',
+      expression: 'amount > 0',
+    });
     expect(manifest.collections[0]!.attachmentSavedCount).toBe(2);
     expect(manifest.collections[0]!.attachmentFailedCount).toBe(1);
     expect(manifest.collections[0]!.artifacts.appSettings).toBe(
@@ -378,14 +389,37 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
       expect(subtablePrice).toBe(500000);
 
       const attRows = db.exec({
-        sql: 'SELECT attachment_id, status, archive_path, source_file_id FROM attachments ORDER BY attachment_id',
+        sql: 'SELECT attachment_id, owner_kind, status, archive_path, source_file_id FROM attachments ORDER BY attachment_id',
         returnValue: 'resultRows',
       });
       expect(attRows).toEqual([
-        ['att000001', 'saved', 'collections/c001/attachments/att000001_見積書.pdf', 'fk-1'],
-        ['att000002', 'saved', 'collections/c001/attachments/att000002_見積書.pdf', 'fk-2'],
-        ['att000003', 'failed', null, 'fk-fail'],
+        [
+          'att000001',
+          'field',
+          'saved',
+          'collections/c001/attachments/att000001_見積書.pdf',
+          'fk-1',
+        ],
+        [
+          'att000002',
+          'field',
+          'saved',
+          'collections/c001/attachments/att000002_見積書.pdf',
+          'fk-2',
+        ],
+        ['att000003', 'field', 'failed', null, 'fk-fail'],
       ]);
+
+      // fields_json の file 参照に attachmentId が 1 対 1 で紐付いていること
+      const rec1Fields = JSON.parse(
+        db.selectValue("SELECT fields_json FROM records WHERE record_id = '1'") as string
+      ) as { $id: string; files: Array<{ attachmentId?: string; sourceFileId?: string }> };
+      expect(rec1Fields.$id).toBe('1');
+      expect(rec1Fields.files.map((f) => f.attachmentId)).toEqual(['att000001', 'att000002']);
+
+      // コメント・変更履歴テーブルが作成されていること
+      expect(db.selectValue('SELECT COUNT(*) FROM record_comments')).toBe(0);
+      expect(db.selectValue('SELECT COUNT(*) FROM record_history')).toBe(0);
     } finally {
       db.close();
     }
@@ -415,7 +449,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           name: '大桁数値テスト',
           isRoot: true,
           accessScope: 'full',
-          queryCondition: null,
+          sourceQuery: null,
           includeAttachments: false,
           schemaRevision: '1',
           expectedRecordCount: 2,
@@ -528,7 +562,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           name: '件数一致アプリ',
           isRoot: true,
           accessScope: 'full',
-          queryCondition: null,
+          sourceQuery: null,
           includeAttachments: false,
           schemaRevision: '1',
           expectedRecordCount: 1,
@@ -558,7 +592,7 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           name: '期待件数未指定アプリ',
           isRoot: false,
           accessScope: 'full',
-          queryCondition: null,
+          sourceQuery: null,
           includeAttachments: false,
           schemaRevision: '1',
           expectedRecordCount: null,
@@ -602,5 +636,348 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
     expect(readmeText).toContain('collections/*/records.sqlite');
     expect(readmeText).toContain(HERITA_VIEWER_NAME);
     expect(readmeText).toContain(`<${HERITA_VIEWER_URL}>`);
+  });
+
+  it('書き込み規則違反（キー欠落リレーションや未知フィールド型）を出力前に拒否する', async () => {
+    const { entries } = createArchiveEntriesGenerator({
+      archiveId: 'arc-test-invalid-rel',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.0.0' },
+      source: {
+        system: 'kintone',
+        sourceSystemId: 's001',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', code: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '101',
+          namespace: null,
+          name: '案件管理',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: 0,
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '101',
+            namespace: null,
+            name: '案件管理',
+            revision: '1',
+            fields: [{ code: 'title', label: 'タイトル', type: 'text' }],
+          },
+          fetchRecords: async () => [],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [
+        {
+          id: 'r001',
+          type: 'lookup',
+          source: { archiveCollectionId: 'c001', fieldCode: 'customer_code' },
+          targets: [
+            {
+              sourceSystemId: 's001',
+              sourceCollectionId: '102',
+              archiveCollectionId: null,
+              status: 'not_included',
+            },
+          ],
+        },
+      ],
+      excludedCollections: [],
+    });
+
+    await expect(streamToBytes(createUncompressedZipStream(entries))).rejects.toThrow(
+      /must declare a key/
+    );
+  });
+
+  it('2件目のコレクションに不正スキーマ・レイアウト・ビューがある場合、1件目の fetchRecords 実行前に事前拒否する', async () => {
+    let firstFetched = false;
+    const makeBaseParams = (overrides: {
+      secondFieldType?: string;
+      secondLayoutSectionKind?: string;
+      secondViewOp?: string;
+    }) =>
+      createArchiveEntriesGenerator({
+        archiveId: 'arc-test-preflight',
+        generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.0.0' },
+        source: {
+          system: 'kintone',
+          sourceSystemId: 's001',
+          origin: 'https://example.cybozu.com',
+          namespace: null,
+          executedBy: { id: 'admin', code: 'admin', name: '管理者' },
+        },
+        rootArchiveCollectionId: 'c001',
+        collections: [
+          {
+            archiveCollectionId: 'c001',
+            sourceCollectionId: '101',
+            namespace: null,
+            name: '正常アプリ',
+            isRoot: true,
+            accessScope: 'full',
+            sourceQuery: null,
+            includeAttachments: false,
+            schemaRevision: '1',
+            expectedRecordCount: 0,
+            normalizedSchema: {
+              formatVersion: ARCHIVE_FORMAT_VERSION,
+              archiveCollectionId: 'c001',
+              sourceSystem: 'kintone',
+              sourceCollectionId: '101',
+              namespace: null,
+              name: '正常アプリ',
+              revision: '1',
+              fields: [{ code: 'title', label: 'タイトル', type: 'text' }],
+            },
+            fetchRecords: async () => {
+              firstFetched = true;
+              return [];
+            },
+            downloadAttachment: async () => new Uint8Array(),
+          },
+          {
+            archiveCollectionId: 'c002',
+            sourceCollectionId: '102',
+            namespace: null,
+            name: '不正アプリ',
+            isRoot: false,
+            accessScope: 'full',
+            sourceQuery: null,
+            includeAttachments: false,
+            schemaRevision: '1',
+            expectedRecordCount: 0,
+            normalizedSchema: {
+              formatVersion: ARCHIVE_FORMAT_VERSION,
+              archiveCollectionId: 'c002',
+              sourceSystem: 'kintone',
+              sourceCollectionId: '102',
+              namespace: null,
+              name: '不正アプリ',
+              revision: '1',
+              fields: [
+                {
+                  code: 'bad',
+                  label: '不正',
+                  type: (overrides.secondFieldType ?? 'text') as 'text',
+                },
+              ],
+            },
+            ...(overrides.secondLayoutSectionKind
+              ? {
+                  layout: {
+                    formatVersion: ARCHIVE_FORMAT_VERSION,
+                    archiveCollectionId: 'c002',
+                    sections: [{ kind: overrides.secondLayoutSectionKind }] as never,
+                  },
+                }
+              : {}),
+            ...(overrides.secondViewOp
+              ? {
+                  views: {
+                    formatVersion: ARCHIVE_FORMAT_VERSION,
+                    archiveCollectionId: 'c002',
+                    views: [
+                      {
+                        id: 'v1',
+                        name: '不正ビュー',
+                        kind: 'list',
+                        fields: ['bad'],
+                        filter: { op: overrides.secondViewOp, fieldCode: 'bad' } as never,
+                      },
+                    ],
+                  },
+                }
+              : {}),
+            fetchRecords: async () => [],
+            downloadAttachment: async () => new Uint8Array(),
+          },
+        ],
+        relations: [],
+        excludedCollections: [],
+      });
+
+    await expect(
+      streamToBytes(
+        createUncompressedZipStream(makeBaseParams({ secondFieldType: 'unknown_type' }).entries)
+      )
+    ).rejects.toThrow(/unknown type/);
+    expect(firstFetched).toBe(false);
+
+    await expect(
+      streamToBytes(
+        createUncompressedZipStream(
+          makeBaseParams({ secondLayoutSectionKind: 'future_section' }).entries
+        )
+      )
+    ).rejects.toThrow(/unknown section kinds/);
+    expect(firstFetched).toBe(false);
+
+    await expect(
+      streamToBytes(
+        createUncompressedZipStream(makeBaseParams({ secondViewOp: 'regex_match' }).entries)
+      )
+    ).rejects.toThrow(/unknown filter operator/);
+    expect(firstFetched).toBe(false);
+  });
+
+  it('record_id 不一致を拒否し、不正日時警告・本文/コメント/履歴格納・指定 timezone を反映する', async () => {
+    // 1. record_id フィールド不一致の拒否
+    const badIdGen = createArchiveEntriesGenerator({
+      archiveId: 'arc-test-bad-id',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.0.0' },
+      source: {
+        system: 'kintone',
+        sourceSystemId: 's001',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '101',
+          namespace: null,
+          name: '主キー不一致',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: 1,
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '101',
+            namespace: null,
+            name: '主キー不一致',
+            revision: '1',
+            fields: [{ code: '$id', label: 'ID', type: 'record_id' }],
+          },
+          fetchRecords: async () => [{ recordId: '1', fields: { $id: '999' } }],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [],
+      excludedCollections: [],
+    });
+    await expect(streamToBytes(createUncompressedZipStream(badIdGen.entries))).rejects.toThrow(
+      /differs from the primary key/
+    );
+
+    // 2. 指定 timezone・不正日時警告・body / comments / history 格納
+    const okGen = createArchiveEntriesGenerator({
+      archiveId: 'arc-test-rich',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.0.0' },
+      timezone: 'America/New_York',
+      source: {
+        system: 'kintone',
+        sourceSystemId: 's001',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '101',
+          namespace: null,
+          name: '付随データ検証',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: false,
+          schemaRevision: '1',
+          expectedRecordCount: 1,
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '101',
+            namespace: null,
+            name: '付随データ検証',
+            revision: '1',
+            fields: [
+              { code: '$id', label: 'ID', type: 'record_id' },
+              { code: 'due', label: '期限', type: 'datetime' },
+            ],
+          },
+          fetchRecords: async () => [
+            {
+              recordId: '1',
+              fields: { $id: '1', due: 'not-a-valid-datetime' },
+              body: { format: 'markdown', content: '本文キーワード' },
+              comments: [
+                {
+                  commentId: 'cm1',
+                  author: { id: 'u1', name: '佐藤' },
+                  createdAt: '2026-05-01T09:00:00+09:00',
+                  body: { format: 'text', content: 'コメント本文テスト' },
+                },
+              ],
+              history: [
+                {
+                  eventId: 'ev1',
+                  occurredAt: '2026-05-01T10:00:00+09:00',
+                  kind: 'updated',
+                  summary: '履歴サマリテスト',
+                },
+              ],
+            },
+          ],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [],
+      excludedCollections: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(okGen.entries));
+    const files = unzipSync(zipBytes);
+    const manifest = ArchiveManifestSchema.parse(
+      JSON.parse(new TextDecoder().decode(files['manifest.json']!))
+    );
+    expect(manifest.timezone).toBe('America/New_York');
+    expect(manifest.warnings.some((w) => w.includes('日時値 1 件が規定形式'))).toBe(true);
+
+    const sqlite3 = await loadSqlite3();
+    const db = new sqlite3.oo1.DB(':memory:', 'c');
+    try {
+      const sqliteBytes = files['collections/c001/records.sqlite']!;
+      const ptr = sqlite3.wasm.allocFromTypedArray(sqliteBytes);
+      sqlite3.capi.sqlite3_deserialize(
+        db.pointer!,
+        'main',
+        ptr,
+        sqliteBytes.byteLength,
+        sqliteBytes.byteLength,
+        sqlite3.capi.SQLITE_DESERIALIZE_FREEONCLOSE | sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE
+      );
+      expect(db.selectValue("SELECT body FROM records WHERE record_id = '1'")).toBe(
+        '本文キーワード'
+      );
+      expect(db.selectValue('SELECT COUNT(*) FROM record_comments')).toBe(1);
+      expect(db.selectValue('SELECT COUNT(*) FROM record_history')).toBe(1);
+      expect(
+        db.exec({
+          sql: "SELECT record_id FROM records_fts WHERE records_fts MATCH 'コメント本文'",
+          returnValue: 'resultRows',
+        })
+      ).toEqual([['1']]);
+    } finally {
+      db.close();
+    }
   });
 });

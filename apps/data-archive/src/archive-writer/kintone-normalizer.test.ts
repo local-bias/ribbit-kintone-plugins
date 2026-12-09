@@ -16,15 +16,21 @@ import {
 
 describe('kintone-normalizer', () => {
   describe('mapKintoneFieldType', () => {
-    it('CALC フィールドを format に応じて適切な herita 型へ変換する', () => {
-      expect(mapKintoneFieldType('CALC', 'NUMBER')).toBe('number');
-      expect(mapKintoneFieldType('CALC', 'NUMBER_DIGIT')).toBe('number');
-      expect(mapKintoneFieldType('CALC', 'DATE')).toBe('date');
-      expect(mapKintoneFieldType('CALC', 'DATE_TIME')).toBe('datetime');
-      expect(mapKintoneFieldType('CALC', 'TIME')).toBe('time');
-      expect(mapKintoneFieldType('CALC', 'HOUR_MINUTE')).toBe('text');
-      expect(mapKintoneFieldType('CALC', 'DAY_HOUR_MINUTE')).toBe('text');
+    it('CALC / LINK / RECORD_NUMBER を format・protocol に応じて適切な herita 型へ変換する', () => {
+      expect(mapKintoneFieldType('CALC', { format: 'NUMBER' })).toBe('number');
+      expect(mapKintoneFieldType('CALC', { format: 'NUMBER_DIGIT' })).toBe('number');
+      expect(mapKintoneFieldType('CALC', { format: 'DATE' })).toBe('date');
+      expect(mapKintoneFieldType('CALC', { format: 'DATETIME' })).toBe('datetime');
+      expect(mapKintoneFieldType('CALC', { format: 'DATE_TIME' })).toBe('datetime');
+      expect(mapKintoneFieldType('CALC', { format: 'TIME' })).toBe('time');
+      expect(mapKintoneFieldType('CALC', { format: 'HOUR_MINUTE' })).toBe('text');
+      expect(mapKintoneFieldType('CALC', { format: 'DAY_HOUR_MINUTE' })).toBe('text');
       expect(mapKintoneFieldType('CALC')).toBe('number');
+      expect(mapKintoneFieldType('LINK', { protocol: 'WEB' })).toBe('link');
+      expect(mapKintoneFieldType('LINK', { protocol: 'CALL' })).toBe('phone');
+      expect(mapKintoneFieldType('LINK', { protocol: 'MAIL' })).toBe('email');
+      expect(mapKintoneFieldType('RECORD_NUMBER')).toBe('autonumber');
+      expect(mapKintoneFieldType('__ID__')).toBe('record_id');
     });
 
     it('未定義の型は json へフォールバックする', () => {
@@ -56,7 +62,7 @@ describe('kintone-normalizer', () => {
         { id: 'alice', code: 'alice', name: 'Alice' },
         { id: '退職者', name: '退職者' },
       ]);
-      expect(canonical.fields.$id).toBeUndefined();
+      expect(canonical.fields.$id).toBe('42');
       expect(canonical.fields.$revision).toBeUndefined();
     });
   });
@@ -171,7 +177,12 @@ describe('kintone-normalizer', () => {
         kind: 'list',
         fields: ['title', 'status'],
         filter: { op: 'eq', fieldCode: 'status', value: '進行中' },
-        sort: [{ fieldCode: '_id', direction: 'desc' }],
+        sourceFilter: {
+          dialect: 'kintone',
+          expression: 'status = "進行中"',
+          evaluable: true,
+        },
+        sort: [{ fieldCode: '$id', direction: 'desc' }],
       });
     });
   });
@@ -221,10 +232,10 @@ describe('kintone-normalizer', () => {
   });
 
   describe('parseKintoneSortToRelationSort', () => {
-    it('複数ソート句と $id -> _id 変換を処理する', () => {
+    it('複数ソート句で $id をそのまま保持する', () => {
       expect(parseKintoneSortToRelationSort('updated_at desc, $id asc')).toEqual([
         { fieldCode: 'updated_at', direction: 'desc' },
-        { fieldCode: '_id', direction: 'asc' },
+        { fieldCode: '$id', direction: 'asc' },
       ]);
     });
   });

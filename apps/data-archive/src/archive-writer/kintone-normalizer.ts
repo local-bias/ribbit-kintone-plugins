@@ -1,5 +1,6 @@
 import {
   ARCHIVE_FORMAT_VERSION,
+  type CanonicalComment,
   type CanonicalEntity,
   type CanonicalFieldType,
   type CanonicalFieldValue,
@@ -14,6 +15,7 @@ import {
   type RelationFilterExpr,
   type RelationFilterScalar,
   type RelationSortClause,
+  resolveFieldType,
   type SourceFilterMeta,
 } from '../archive-format';
 
@@ -47,8 +49,9 @@ const KINTONE_TYPE_MAP: Record<string, CanonicalFieldType> = {
   FILE: 'file',
   SUBTABLE: 'subtable',
   REFERENCE_TABLE: 'related_list',
-  RECORD_NUMBER: 'record_id',
+  // 主キー（$id）とアプリコード付きの表示用採番値（レコード番号）を区別する
   __ID__: 'record_id',
+  RECORD_NUMBER: 'autonumber',
   CREATED_TIME: 'created_at',
   UPDATED_TIME: 'updated_at',
   CREATOR: 'created_by',
@@ -56,17 +59,37 @@ const KINTONE_TYPE_MAP: Record<string, CanonicalFieldType> = {
 };
 
 /**
+ * kintone レコードの主キー `$id` を表す正規化フィールド定義。
+ * kintone のフォーム設定 API は `$id` を返さないため、主キーでのソート・フィルター・照合に使えるよう補う。
+ */
+export const KINTONE_RECORD_ID_FIELD: NormalizedField = {
+  code: '$id',
+  label: 'レコードID',
+  type: 'record_id',
+  sourceType: '__ID__',
+};
+
+export type KintoneFieldTypeOptions = {
+  /** `CALC` フィールドの表示形式（`DATE` / `DATETIME` / `DATE_TIME` / `TIME` 等） */
+  format?: string | null;
+  /** `LINK` フィールドのプロトコル（`WEB` / `CALL` / `MAIL`） */
+  protocol?: string | null;
+};
+
+/**
  * kintone のフィールド型名を herita 正規化フィールド型へ変換する。
- * `CALC` フィールドは `format`（`DATE` / `DATE_TIME` / `TIME` / `HOUR_MINUTE` 等）に応じて型を振り分ける。
+ * - `CALC` は `format` に応じて日付・日時・時刻・数値へ振り分ける
+ * - `LINK` は `protocol` に応じて URL・電話番号・メールアドレスへ振り分ける
  */
 export const mapKintoneFieldType = (
   kintoneType: string,
-  format?: string | null
+  options: KintoneFieldTypeOptions = {}
 ): CanonicalFieldType => {
   if (kintoneType === 'CALC') {
-    switch (format) {
+    switch (options.format) {
       case 'DATE':
         return 'date';
+      case 'DATETIME':
       case 'DATE_TIME':
         return 'datetime';
       case 'TIME':
@@ -77,6 +100,11 @@ export const mapKintoneFieldType = (
       default:
         return 'number';
     }
+  }
+  if (kintoneType === 'LINK') {
+    if (options.protocol === 'CALL') return 'phone';
+    if (options.protocol === 'MAIL') return 'email';
+    return 'link';
   }
   return KINTONE_TYPE_MAP[kintoneType] ?? 'json';
 };
@@ -190,7 +218,7 @@ const findKintoneSystemField = (
 
 /**
  * kintone REST API のレコードオブジェクトを herita 正規化レコード（`CanonicalRecordInput`）へ変換する。
- * 元レコードは無加工のまま `sourceRaw` に可逆保持される。
+ * 主キー `$id` を `fields.$id` へ格納し、元レコードは無加工のまま `sourceRaw` に可逆保持する。
  */
 export const convertKintoneRecordToCanonical = (
   rawRecord: RawKintoneRecord,
@@ -217,7 +245,8 @@ export const convertKintoneRecordToCanonical = (
   const creatorField = findKintoneSystemField(rawRecord, 'CREATOR');
   const modifierField = findKintoneSystemField(rawRecord, 'MODIFIER');
 
-  const fields: Record<string, CanonicalFieldValue> = {};
+  // 主キー `$id` は `record_id` 型フィールドとしても保持し、ソート・フィルター・照合で参照できるようにする
+  const fields: Record<string, CanonicalFieldValue> = { $id: recordId };
   for (const [code, field] of Object.entries(rawRecord)) {
     if (!field || code === '$id' || code === '$revision') continue;
     fields[code] = convertKintoneFieldValue(field);
@@ -235,10 +264,45 @@ export const convertKintoneRecordToCanonical = (
   };
 };
 
-/**
- * kintone の `GET app/form/fields` レスポンス（`sourceSchema`）から
- * `GROUP` フィールドの `code -> label` マップを抽出する。
- */
+const KINTONE_MENTION_KIND_MAP: Record<string, 'user' | 'group' | 'organization'> = {
+  USER: 'user',
+  GROUP: 'group',
+  ORGANIZATION: 'organization',
+};
+
+const toMentionEntity = (raw: unknown): CanonicalEntity | null => {
+  if (!isRecordObject(raw) || typeof raw.code !== 'string' || raw.code.length === 0) return null;
+  const kind = typeof raw.type === 'string' ? KINTONE_MENTION_KIND_MAP[raw.type] : undefined;
+  return { id: raw.code, code: raw.code, ...(kind ? { kind } : {}) };
+};
+
+export const convertKintoneCommentsToCanonical = (commentsRaw: unknown): CanonicalComment[] => {
+  const list = Array.isArray(commentsRaw)
+    ? commentsRaw
+    : isRecordObject(commentsRaw) && Array.isArray(commentsRaw.comments)
+      ? commentsRaw.comments
+      : [];
+  const comments: CanonicalComment[] = [];
+  for (const item of list) {
+    if (!isRecordObject(item)) continue;
+    const commentId =
+      typeof item.id === 'string' || typeof item.id === 'number' ? String(item.id) : '';
+    if (commentId.length === 0) continue;
+    const mentions = Array.isArray(item.mentions)
+      ? item.mentions.map(toMentionEntity).filter((m): m is CanonicalEntity => m !== null)
+      : [];
+    comments.push({
+      commentId,
+      author: toEntity(item.creator),
+      createdAt: typeof item.createdAt === 'string' ? item.createdAt : null,
+      body: { format: 'text', content: typeof item.text === 'string' ? item.text : '' },
+      ...(mentions.length > 0 ? { mentions } : {}),
+      sourceRaw: item,
+    });
+  }
+  return comments;
+};
+
 export const extractKintoneGroupLabels = (sourceSchema: unknown): Record<string, string> => {
   const labels: Record<string, string> = {};
   if (!isRecordObject(sourceSchema)) return labels;
@@ -253,9 +317,6 @@ export const extractKintoneGroupLabels = (sourceSchema: unknown): Record<string,
   return labels;
 };
 
-/**
- * kintone の `GET app/form/layout` レスポンスを herita 正規化 `layout.json` へ変換する。
- */
 export const convertKintoneLayoutToNormalized = (
   archiveCollectionId: string,
   layoutRaw: unknown,
@@ -281,7 +342,7 @@ export const convertKintoneLayoutToNormalized = (
       const code = item.code;
       if (typeof code === 'string' && fieldByCode.has(code) && !placed.has(code)) {
         const field = fieldByCode.get(code)!;
-        if (field.type === 'related_list') continue;
+        if (resolveFieldType(field.type) === 'related_list') continue;
         placed.add(code);
         codes.push(code);
       }
@@ -364,16 +425,13 @@ export const convertKintoneLayoutToNormalized = (
   };
 };
 
-/**
- * kintone の `GET app/views` レスポンスを herita 正規化 `views.json` へ変換する。
- */
 export const convertKintoneViewsToNormalized = (
   archiveCollectionId: string,
   viewsRaw: unknown,
   schemaFields: readonly NormalizedField[]
 ): NormalizedViewsFile => {
   const validCodes = new Set(
-    schemaFields.filter((f) => f.type !== 'related_list').map((f) => f.code)
+    schemaFields.filter((f) => resolveFieldType(f.type) !== 'related_list').map((f) => f.code)
   );
   const collected: Array<{ index: number; view: NormalizedView }> = [];
 
@@ -404,6 +462,7 @@ export const convertKintoneViewsToNormalized = (
           kind: 'list',
           fields,
           ...(parsedFilter?.filter ? { filter: parsedFilter.filter } : {}),
+          ...(parsedFilter?.sourceFilter ? { sourceFilter: parsedFilter.sourceFilter } : {}),
           ...(sort && sort.length > 0 ? { sort } : {}),
         },
       });
@@ -424,6 +483,7 @@ export const convertKintoneViewsToNormalized = (
 };
 
 // --- kintone クエリ文字列 → herita 構造化 AST 変換 ---
+// `$id` 等のフィールドコードは変換せずそのまま用いる（主キーは schema.json の `record_id` 型フィールドで表す）。
 
 type Token =
   | { type: 'ident'; value: string }
@@ -601,7 +661,7 @@ class KintoneFilterParser {
     if (fieldTok.type !== 'ident') {
       throw new Error('フィールドコードが必要です。');
     }
-    const fieldCode = fieldTok.value === '$id' ? '_id' : fieldTok.value;
+    const fieldCode = fieldTok.value;
     const opTok = this.#advance();
 
     if (opTok.type === 'op') {
@@ -690,9 +750,6 @@ class KintoneFilterParser {
   }
 }
 
-/**
- * kintone の `filterCond` 文字列を herita の構造化 `RelationFilterExpr` と `SourceFilterMeta` へ変換する。
- */
 export const parseKintoneFilterToRelationFilter = (
   filterCond: string | null | undefined
 ): { filter?: RelationFilterExpr; sourceFilter?: SourceFilterMeta } => {
@@ -735,9 +792,6 @@ export const parseKintoneFilterToRelationFilter = (
   }
 };
 
-/**
- * kintone のソート文字列（例: `"created_at desc, $id asc"`）を herita の `RelationSortClause[]` へ変換する。
- */
 export const parseKintoneSortToRelationSort = (
   sortStr: string | null | undefined
 ): RelationSortClause[] => {
@@ -748,8 +802,7 @@ export const parseKintoneSortToRelationSort = (
   for (const part of trimmed.split(',')) {
     const tokens = part.trim().split(/\s+/).filter(Boolean);
     if (tokens.length === 0) continue;
-    const rawCode = tokens[0]!;
-    const fieldCode = rawCode === '$id' ? '_id' : rawCode;
+    const fieldCode = tokens[0]!;
     const dirRaw = tokens[1]?.toLowerCase();
     const direction: 'asc' | 'desc' = dirRaw === 'asc' ? 'asc' : 'desc';
     clauses.push({ fieldCode, direction });

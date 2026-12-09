@@ -1,7 +1,17 @@
 import { z } from 'zod';
-import { ARCHIVE_FORMAT_MAJOR, parseFormatVersion } from './constants';
+import { FieldTypeSchema } from './canonical';
+import { ARCHIVE_FORMAT_ID, ARCHIVE_FORMAT_MAJOR, parseFormatVersion } from './constants';
+import {
+  RelationFilterExprSchema,
+  RelationSortClauseSchema,
+  SourceFilterMetaSchema,
+  SourceQueryMetaSchema,
+} from './filter';
+import { fallbackEnum, openEnum } from './open-enum';
 
-const COMPATIBLE_FORMAT_VERSION_RE = new RegExp(`^${ARCHIVE_FORMAT_MAJOR}\\.\\d+\\.\\d+$`);
+const COMPATIBLE_FORMAT_VERSION_RE = new RegExp(
+  `^${ARCHIVE_FORMAT_MAJOR}\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$`
+);
 
 export const CompatibleFormatVersionSchema = z
   .string()
@@ -24,94 +34,31 @@ export const IsoDateTimeSchema = z.iso.datetime({ offset: true });
 export const SourceMetaSchema = z.record(z.string(), z.unknown());
 export type SourceMeta = z.infer<typeof SourceMetaSchema>;
 
-export const ArchiveScopeStatusSchema = z.enum(['complete_for_scope', 'partial', 'failed']);
-export type ArchiveScopeStatus = z.infer<typeof ArchiveScopeStatusSchema>;
+export const ARCHIVE_SCOPE_STATUSES = ['complete_for_scope', 'partial', 'failed'] as const;
+export const ArchiveScopeStatusSchema = fallbackEnum(ARCHIVE_SCOPE_STATUSES, 'partial');
+export type ArchiveScopeStatus = (typeof ARCHIVE_SCOPE_STATUSES)[number];
 
-export const CollectionAccessScopeSchema = z.enum(['full', 'scoped', 'unknown']);
-export type CollectionAccessScope = z.infer<typeof CollectionAccessScopeSchema>;
+export const COLLECTION_ACCESS_SCOPES = ['full', 'scoped', 'unknown'] as const;
+export const CollectionAccessScopeSchema = fallbackEnum(COLLECTION_ACCESS_SCOPES, 'unknown');
+export type CollectionAccessScope = (typeof COLLECTION_ACCESS_SCOPES)[number];
 
-export const CanonicalFieldTypeSchema = z.enum([
-  'text',
-  'multiline_text',
-  'rich_text',
-  'link',
-  'number',
-  'boolean',
-  'date',
-  'time',
-  'datetime',
-  'single_select',
-  'multi_select',
-  'user',
-  'group',
-  'reference',
-  'file',
-  'subtable',
-  'related_list',
-  'json',
-  'record_id',
-  'created_at',
-  'updated_at',
-  'created_by',
-  'updated_by',
-]);
-export type CanonicalFieldType = z.infer<typeof CanonicalFieldTypeSchema>;
-
-export type CanonicalEntity = {
-  id: string;
-  name?: string | null;
-  code?: string | null;
-};
-
-export type CanonicalFileRef = {
-  sourceFileId?: string | null;
-  name: string;
-  mimeType?: string | null;
-  sizeBytes?: number | null;
-};
-
-export type CanonicalSubtableRow = {
-  rowId: string;
-  fields: Record<string, CanonicalFieldValue>;
-};
-
-export type CanonicalFieldValue =
-  | string
-  | number
-  | boolean
-  | null
-  | string[]
-  | CanonicalEntity
-  | CanonicalEntity[]
-  | CanonicalFileRef[]
-  | CanonicalSubtableRow[]
-  | Record<string, unknown>
-  | unknown[];
-
-export type CanonicalRecordInput = {
-  recordId: string;
-  revision?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  creator?: CanonicalEntity | null;
-  modifier?: CanonicalEntity | null;
-  fields: Record<string, CanonicalFieldValue>;
-  sourceRaw?: unknown;
-};
-
-export const RelationTypeSchema = z.enum(['reference', 'lookup', 'relatedRecords', 'action']);
+export const RELATION_TYPES = ['reference', 'lookup', 'relatedRecords', 'action'] as const;
+export const RelationTypeSchema = openEnum(RELATION_TYPES);
+export type KnownRelationType = (typeof RELATION_TYPES)[number];
 export type RelationType = z.infer<typeof RelationTypeSchema>;
 
-export const RelationCardinalitySchema = z.enum(['one', 'many']);
-export type RelationCardinality = z.infer<typeof RelationCardinalitySchema>;
+export const RELATION_CARDINALITIES = ['one', 'many'] as const;
+export const RelationCardinalitySchema = fallbackEnum(RELATION_CARDINALITIES, 'many');
+export type RelationCardinality = (typeof RELATION_CARDINALITIES)[number];
 
-export const RelationIncludeStatusSchema = z.enum([
+export const RELATION_INCLUDE_STATUSES = [
   'included',
   'not_included',
   'inaccessible',
   'unsupported',
-]);
-export type RelationIncludeStatus = z.infer<typeof RelationIncludeStatusSchema>;
+] as const;
+export const RelationIncludeStatusSchema = fallbackEnum(RELATION_INCLUDE_STATUSES, 'unsupported');
+export type RelationIncludeStatus = (typeof RELATION_INCLUDE_STATUSES)[number];
 
 export const RelationResolutionStatusSchema = z.enum([
   'resolved',
@@ -124,65 +71,13 @@ export const RelationResolutionStatusSchema = z.enum([
 ]);
 export type RelationResolutionStatus = z.infer<typeof RelationResolutionStatusSchema>;
 
-export const AttachmentRecordStatusSchema = z.enum(['saved', 'failed', 'skipped']);
-export type AttachmentRecordStatus = z.infer<typeof AttachmentRecordStatusSchema>;
+export const ATTACHMENT_RECORD_STATUSES = ['saved', 'failed', 'skipped'] as const;
+export type AttachmentRecordStatus = (typeof ATTACHMENT_RECORD_STATUSES)[number];
 
-export const RelationFilterScalarSchema = z.union([z.string(), z.number(), z.boolean()]);
-export type RelationFilterScalar = z.infer<typeof RelationFilterScalarSchema>;
+export const ATTACHMENT_OWNER_KINDS = ['field', 'record', 'comment'] as const;
+export type AttachmentOwnerKind = (typeof ATTACHMENT_OWNER_KINDS)[number];
 
-export type RelationFilterExpr =
-  | { op: 'and' | 'or'; conditions: RelationFilterExpr[] }
-  | {
-      op: 'eq' | 'neq' | 'lt' | 'lte' | 'gt' | 'gte' | 'contains' | 'not_contains';
-      fieldCode: string;
-      value: RelationFilterScalar;
-    }
-  | {
-      op: 'in' | 'not_in';
-      fieldCode: string;
-      value: RelationFilterScalar[];
-    }
-  | {
-      op: 'is_empty' | 'is_not_empty';
-      fieldCode: string;
-    };
-
-export const RelationFilterExprSchema: z.ZodType<RelationFilterExpr> = z.lazy(() =>
-  z.union([
-    z.looseObject({
-      op: z.enum(['and', 'or']),
-      conditions: z.array(RelationFilterExprSchema),
-    }),
-    z.looseObject({
-      op: z.enum(['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'contains', 'not_contains']),
-      fieldCode: z.string().min(1),
-      value: RelationFilterScalarSchema,
-    }),
-    z.looseObject({
-      op: z.enum(['in', 'not_in']),
-      fieldCode: z.string().min(1),
-      value: z.array(RelationFilterScalarSchema),
-    }),
-    z.looseObject({
-      op: z.enum(['is_empty', 'is_not_empty']),
-      fieldCode: z.string().min(1),
-    }),
-  ])
-);
-
-export const RelationSortClauseSchema = z.looseObject({
-  fieldCode: z.string().min(1),
-  direction: z.enum(['asc', 'desc']),
-});
-export type RelationSortClause = z.infer<typeof RelationSortClauseSchema>;
-
-export const SourceFilterMetaSchema = z.looseObject({
-  dialect: z.string().min(1),
-  expression: z.string(),
-  evaluable: z.boolean(),
-  unsupportedReason: z.string().optional(),
-});
-export type SourceFilterMeta = z.infer<typeof SourceFilterMetaSchema>;
+// --- schema.json ---
 
 export const NormalizedFieldOptionSchema = z.looseObject({
   value: z.string(),
@@ -194,11 +89,19 @@ export type NormalizedFieldOption = z.infer<typeof NormalizedFieldOptionSchema>;
 export const NormalizedSubtableFieldSchema = z.looseObject({
   code: z.string().min(1),
   label: z.string(),
-  type: CanonicalFieldTypeSchema,
+  type: FieldTypeSchema,
   sourceType: z.string().optional(),
   required: z.boolean().optional(),
   unique: z.boolean().optional(),
+  computed: z.boolean().optional(),
   options: z.array(NormalizedFieldOptionSchema).optional(),
+  format: fallbackEnum(['html', 'markdown'], 'html').optional(),
+  currencyCode: z.string().min(1).optional(),
+  currencyFieldCode: z.string().min(1).optional(),
+  scale: z.number().int().nonnegative().optional(),
+  unit: z.string().optional(),
+  unitPosition: fallbackEnum(['before', 'after'], 'after').optional(),
+  ratingMax: z.number().int().positive().optional(),
   sourceMeta: SourceMetaSchema.optional(),
 });
 export type NormalizedSubtableField = z.infer<typeof NormalizedSubtableFieldSchema>;
@@ -212,20 +115,28 @@ export const NormalizedCollectionSchemaFileSchema = z.looseObject({
   formatVersion: CompatibleFormatVersionSchema,
   archiveCollectionId: z.string().min(1),
   sourceSystem: z.string().min(1),
+  sourceSystemId: z.string().min(1).optional(),
   sourceCollectionId: z.string().min(1),
   namespace: z.string().nullable().optional().default(null),
   name: z.string(),
   description: z.string().optional(),
   revision: z.string().nullable(),
+  titleFieldCode: z.string().min(1).nullable().optional(),
+  displayKeyFieldCode: z.string().min(1).nullable().optional(),
   fields: z.array(NormalizedFieldSchema),
   sourceMeta: SourceMetaSchema.optional(),
 });
 export type NormalizedCollectionSchemaFile = z.infer<typeof NormalizedCollectionSchemaFileSchema>;
 
+// --- layout.json ---
+
 export const NormalizedLayoutRowSchema = z.looseObject({
   fieldCodes: z.array(z.string().min(1)),
 });
 export type NormalizedLayoutRow = z.infer<typeof NormalizedLayoutRowSchema>;
+
+export const LAYOUT_SECTION_KINDS = ['row', 'group', 'subtable', 'related_list'] as const;
+const KNOWN_LAYOUT_SECTION_KINDS = new Set<string>(LAYOUT_SECTION_KINDS);
 
 export const NormalizedLayoutSectionSchema = z.discriminatedUnion('kind', [
   z.looseObject({
@@ -250,22 +161,41 @@ export const NormalizedLayoutSectionSchema = z.discriminatedUnion('kind', [
 ]);
 export type NormalizedLayoutSection = z.infer<typeof NormalizedLayoutSectionSchema>;
 
+const UnknownLayoutSectionSchema = z.looseObject({
+  kind: z
+    .string()
+    .min(1)
+    .refine((kind) => !KNOWN_LAYOUT_SECTION_KINDS.has(kind), {
+      message: 'Known layout section kind has an invalid shape.',
+    }),
+});
+
+const isKnownLayoutSection = (section: { kind: string }): section is NormalizedLayoutSection =>
+  KNOWN_LAYOUT_SECTION_KINDS.has(section.kind);
+
 export const NormalizedLayoutFileSchema = z.looseObject({
   formatVersion: CompatibleFormatVersionSchema,
   archiveCollectionId: z.string().min(1),
-  sections: z.array(NormalizedLayoutSectionSchema),
+  sections: z
+    .array(z.union([NormalizedLayoutSectionSchema, UnknownLayoutSectionSchema]))
+    .transform((sections) => sections.filter(isKnownLayoutSection)),
   sourceMeta: SourceMetaSchema.optional(),
 });
 export type NormalizedLayoutFile = z.infer<typeof NormalizedLayoutFileSchema>;
 
+// --- views.json ---
+
+export const VIEW_KINDS = ['list', 'custom'] as const;
+
 export const NormalizedViewSchema = z.looseObject({
   id: z.string().min(1),
   name: z.string(),
-  kind: z.enum(['list', 'custom']),
+  kind: openEnum(VIEW_KINDS),
   isDefault: z.boolean().optional(),
   fields: z.array(z.string().min(1)),
   sort: z.array(RelationSortClauseSchema).optional(),
   filter: RelationFilterExprSchema.optional(),
+  sourceFilter: SourceFilterMetaSchema.optional(),
   sourceMeta: SourceMetaSchema.optional(),
 });
 export type NormalizedView = z.infer<typeof NormalizedViewSchema>;
@@ -278,30 +208,74 @@ export const NormalizedViewsFileSchema = z.looseObject({
 });
 export type NormalizedViewsFile = z.infer<typeof NormalizedViewsFileSchema>;
 
+// --- relations.json ---
+
 export const RelationFieldMappingSchema = z.looseObject({
   sourceFieldCode: z.string().min(1),
   targetFieldCode: z.string().min(1),
 });
 export type RelationFieldMapping = z.infer<typeof RelationFieldMappingSchema>;
 
+export type RelationKeyRef =
+  | { kind: 'record_id' }
+  | { kind: 'field'; fieldCode: string; subtableCode?: string };
+
+export type UnsupportedRelationKeyRef = { kind: '$unsupported'; sourceKind: string };
+export type ParsedRelationKeyRef = RelationKeyRef | UnsupportedRelationKeyRef;
+
+const KNOWN_KEY_KINDS = new Set<string>(['record_id', 'field']);
+
+export const RelationKeyRefSchema: z.ZodType<ParsedRelationKeyRef> = z.union([
+  z.looseObject({ kind: z.literal('record_id') }),
+  z.looseObject({
+    kind: z.literal('field'),
+    fieldCode: z.string().min(1),
+    subtableCode: z.string().min(1).optional(),
+  }),
+  z
+    .looseObject({
+      kind: z
+        .string()
+        .min(1)
+        .refine((kind) => !KNOWN_KEY_KINDS.has(kind), {
+          message: 'Known key kind has an invalid shape.',
+        }),
+    })
+    .transform(
+      (ref): UnsupportedRelationKeyRef => ({ kind: '$unsupported', sourceKind: ref.kind })
+    ),
+]);
+
+export const RelationTargetSchema = z.looseObject({
+  sourceSystem: z.string().min(1).optional(),
+  sourceSystemId: z.string().min(1),
+  sourceCollectionId: z.string().min(1),
+  namespace: z.string().nullable().optional(),
+  archiveCollectionId: z.string().min(1).nullable(),
+  status: RelationIncludeStatusSchema,
+  key: RelationKeyRefSchema.optional(),
+});
+export type RelationTarget = z.infer<typeof RelationTargetSchema>;
+
+export const RelationJoinConditionSchema = z.looseObject({
+  sourceKey: RelationKeyRefSchema,
+  targetKey: RelationKeyRefSchema,
+});
+export type RelationJoinCondition = z.infer<typeof RelationJoinConditionSchema>;
+
 export const ArchiveRelationSchema = z.looseObject({
   id: z.string().min(1),
   type: RelationTypeSchema,
+  name: z.string().optional(),
+  label: z.string().optional(),
   cardinality: RelationCardinalitySchema.optional(),
   source: z.looseObject({
-    collectionId: z.string().min(1),
-    fieldCode: z.string().min(1),
-    subtableCode: z.string().optional(),
+    archiveCollectionId: z.string().min(1),
+    fieldCode: z.string().min(1).optional(),
+    subtableCode: z.string().min(1).optional(),
   }),
-  target: z.looseObject({
-    sourceSystemId: z.string().min(1),
-    sourceCollectionId: z.string().min(1),
-    namespace: z.string().nullable().optional(),
-    fieldCode: z.string().optional(),
-  }),
-  sourceJoinFieldCode: z.string().optional(),
-  targetArchiveCollectionId: z.string().nullable(),
-  status: RelationIncludeStatusSchema,
+  targets: z.array(RelationTargetSchema).min(1),
+  join: z.array(RelationJoinConditionSchema).optional(),
   fieldMappings: z.array(RelationFieldMappingSchema).optional(),
   filter: RelationFilterExprSchema.optional(),
   sourceFilter: SourceFilterMetaSchema.optional(),
@@ -311,14 +285,38 @@ export const ArchiveRelationSchema = z.looseObject({
 });
 export type ArchiveRelation = z.infer<typeof ArchiveRelationSchema>;
 
+const KNOWN_RELATION_TYPE_SET = new Set<string>(RELATION_TYPES);
+
+const UnrecognizedRelationSchema = z
+  .looseObject({
+    id: z.string().min(1),
+    type: z
+      .string()
+      .min(1)
+      .refine((type) => !KNOWN_RELATION_TYPE_SET.has(type)),
+  })
+  .transform(() => null);
+
 export const ArchiveRelationsFileSchema = z.looseObject({
   formatVersion: CompatibleFormatVersionSchema,
-  relations: z.array(ArchiveRelationSchema),
+  relations: z
+    .array(z.union([ArchiveRelationSchema, UnrecognizedRelationSchema]))
+    .transform((items) => items.filter((item): item is ArchiveRelation => item !== null)),
 });
 export type ArchiveRelationsFile = z.infer<typeof ArchiveRelationsFileSchema>;
 
+// --- manifest.json ---
+
+export const ARCHIVE_ERROR_SCOPES = [
+  'discovery',
+  'collection',
+  'record',
+  'attachment',
+  'archive',
+] as const;
+
 export const ArchiveErrorEntrySchema = z.looseObject({
-  scope: z.enum(['discovery', 'collection', 'record', 'attachment', 'archive']),
+  scope: fallbackEnum(ARCHIVE_ERROR_SCOPES, 'archive'),
   sourceCollectionId: z.string().optional(),
   archiveCollectionId: z.string().optional(),
   recordId: z.string().optional(),
@@ -331,12 +329,13 @@ export type ArchiveErrorEntry = z.infer<typeof ArchiveErrorEntrySchema>;
 
 export const ArchiveCollectionManifestEntrySchema = z.looseObject({
   archiveCollectionId: z.string().min(1),
+  sourceSystemId: z.string().min(1).optional(),
   sourceCollectionId: z.string().min(1),
   namespace: z.string().nullable().optional().default(null),
   name: z.string(),
   isRoot: z.boolean().optional().default(false),
   accessScope: CollectionAccessScopeSchema.optional().default('unknown'),
-  queryCondition: z.string().nullable(),
+  sourceQuery: SourceQueryMetaSchema.nullable(),
   includeAttachments: z.boolean(),
   startedAt: IsoDateTimeSchema,
   finishedAt: IsoDateTimeSchema,
@@ -354,22 +353,32 @@ export const ArchiveCollectionManifestEntrySchema = z.looseObject({
 });
 export type ArchiveCollectionManifestEntry = z.infer<typeof ArchiveCollectionManifestEntrySchema>;
 
+export const EXCLUDED_COLLECTION_REASONS = [
+  'not_selected',
+  'inaccessible',
+  'depth_limit',
+  'node_limit',
+] as const;
+
 export const ExcludedCollectionManifestEntrySchema = z.looseObject({
+  sourceSystemId: z.string().min(1).optional(),
   sourceCollectionId: z.string().min(1),
   namespace: z.string().nullable().optional().default(null),
   name: z.string().nullable(),
-  reason: z.enum(['not_selected', 'inaccessible', 'depth_limit', 'node_limit']),
+  reason: openEnum(EXCLUDED_COLLECTION_REASONS),
   referencedBy: z.array(
     z.looseObject({
       sourceCollectionId: z.string().min(1),
+      namespace: z.string().nullable().optional(),
       relationType: RelationTypeSchema,
-      fieldCode: z.string().min(1),
+      fieldCode: z.string().min(1).optional(),
     })
   ),
 });
 export type ExcludedCollectionManifestEntry = z.infer<typeof ExcludedCollectionManifestEntrySchema>;
 
 export const ArchiveManifestSchema = z.looseObject({
+  format: z.literal(ARCHIVE_FORMAT_ID).optional().default(ARCHIVE_FORMAT_ID),
   formatVersion: CompatibleFormatVersionSchema,
   archiveId: z.string().min(1),
   generator: z.looseObject({
@@ -380,6 +389,7 @@ export const ArchiveManifestSchema = z.looseObject({
   startedAt: IsoDateTimeSchema,
   finishedAt: IsoDateTimeSchema,
   timezone: z.string().min(1),
+  locale: z.string().min(1).optional(),
   source: z.looseObject({
     system: z.string().min(1),
     sourceSystemId: z.string().min(1),
@@ -389,6 +399,7 @@ export const ArchiveManifestSchema = z.looseObject({
       id: z.string(),
       name: z.string(),
       code: z.string().optional(),
+      email: z.string().optional(),
     }),
     sourceMeta: SourceMetaSchema.optional(),
   }),
@@ -401,6 +412,8 @@ export const ArchiveManifestSchema = z.looseObject({
   errors: z.array(ArchiveErrorEntrySchema),
 });
 export type ArchiveManifest = z.infer<typeof ArchiveManifestSchema>;
+
+// --- checksums.json ---
 
 export const ArchiveChecksumEntrySchema = z.looseObject({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -415,10 +428,14 @@ export const ArchiveChecksumsFileSchema = z.looseObject({
 });
 export type ArchiveChecksumsFile = z.infer<typeof ArchiveChecksumsFileSchema>;
 
+// --- records.sqlite 入力 ---
+
 export type ArchiveAttachmentRecordInput = {
   attachmentId: string;
   recordId: string;
-  fieldCode: string;
+  ownerKind: AttachmentOwnerKind;
+  ownerId: string | null;
+  fieldCode: string | null;
   subtableCode: string | null;
   rowId: string | null;
   sourceFileId: string | null;
