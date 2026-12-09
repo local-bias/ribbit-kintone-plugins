@@ -1,25 +1,28 @@
 import {
   ARCHIVE_FORMAT_VERSION,
   type ArchiveAttachmentRecordInput,
+  type CanonicalRecordInput,
+  type NormalizedField,
   RECORDS_SQLITE_DDL,
   RECORDS_SQLITE_FINALIZE_SQL,
 } from '../archive-format';
-import { extractRecordForSqlite, type RawKintoneRecord } from './field-extractor';
+import { extractRecordForSqlite } from './field-extractor';
 import { loadSqlite3 } from './sqlite-loader';
 
 export type BuildRecordsSqliteParams = {
-  archiveAppId: string;
-  sourceAppId: string;
-  appName: string;
+  archiveCollectionId: string;
+  sourceCollectionId: string;
+  collectionName: string;
   createdAt: string;
-  records: readonly RawKintoneRecord[];
+  schemaFields: readonly NormalizedField[];
+  records: readonly CanonicalRecordInput[];
   attachments: readonly ArchiveAttachmentRecordInput[];
   overrideWasmBinary?: Uint8Array;
 };
 
 /**
- * 1 アプリ分の `records.sqlite` 単一バイナリを生成する。
- * - 原レコード JSON + 型付き field_values + attachments + FTS5(trigram) を構築
+ * 1 コレクション分の `records.sqlite` 単一バイナリを生成する。
+ * - 正規化レコード + 元生データ + 型付き field_values + attachments + FTS5(trigram) を構築
  * - 最後に journal_mode=DELETE & VACUUM を実行し、HTTP Range 読み取りに最適な単一ファイルにする
  */
 export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Promise<Uint8Array> => {
@@ -33,8 +36,9 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
     const insertRecord = db.prepare(
       `INSERT INTO records (
         record_id, revision, created_at, updated_at,
-        creator_code, creator_name, modifier_code, modifier_name, raw_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        creator_id, creator_name, modifier_id, modifier_name,
+        fields_json, source_raw_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     const insertFieldValue = db.prepare(
       `INSERT INTO field_values (
@@ -46,7 +50,7 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
     const insertAttachment = db.prepare(
       `INSERT INTO attachments (
         attachment_id, record_id, field_code, subtable_code, row_id,
-        file_key, original_name, archive_path, mime_type, size_bytes,
+        source_file_id, original_name, archive_path, mime_type, size_bytes,
         sha256, status, error_message
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
@@ -56,9 +60,9 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
 
       const metaPairs: Array<[string, string]> = [
         ['format_version', ARCHIVE_FORMAT_VERSION],
-        ['archive_app_id', params.archiveAppId],
-        ['source_app_id', params.sourceAppId],
-        ['app_name', params.appName],
+        ['archive_collection_id', params.archiveCollectionId],
+        ['source_collection_id', params.sourceCollectionId],
+        ['collection_name', params.collectionName],
         ['created_at', params.createdAt],
         ['record_count', String(params.records.length)],
         ['attachment_count', String(params.attachments.length)],
@@ -68,8 +72,8 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
         insertMeta.reset(true);
       }
 
-      for (let i = 0; i < params.records.length; i++) {
-        const extracted = extractRecordForSqlite(params.records[i]!, i);
+      for (const record of params.records) {
+        const extracted = extractRecordForSqlite(record, params.schemaFields);
         const { meta, fieldValues, searchText } = extracted;
 
         insertRecord
@@ -78,11 +82,12 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
             meta.revision,
             meta.createdAt,
             meta.updatedAt,
-            meta.creatorCode,
+            meta.creatorId,
             meta.creatorName,
-            meta.modifierCode,
+            meta.modifierId,
             meta.modifierName,
-            meta.rawJson,
+            meta.fieldsJson,
+            meta.sourceRawJson,
           ])
           .step();
         insertRecord.reset(true);
@@ -116,7 +121,7 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
             att.fieldCode,
             att.subtableCode,
             att.rowId,
-            att.fileKey,
+            att.sourceFileId,
             att.originalName,
             att.archivePath,
             att.mimeType,
@@ -151,7 +156,6 @@ export const buildRecordsSqlite = async (params: BuildRecordsSqliteParams): Prom
       throw new Error('SQLite database pointer is not available for export');
     }
     const exported = sqlite3.capi.sqlite3_js_db_export(db.pointer);
-    // WASM ヒープから独立したコピーを返す
     return new Uint8Array(exported);
   } finally {
     db.close();

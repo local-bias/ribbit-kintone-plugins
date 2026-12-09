@@ -26,13 +26,23 @@ const makeMockApp = (
 });
 
 describe('relation-engine discoverer', () => {
-  it('3アプリ連携・循環参照・共通マスタ重複・サブテーブル内ルックアップ・権限不足・アプリアクションを正しく探索する', async () => {
+  it('3アプリ連携・循環参照・共通マスタ重複・サブテーブル内ルックアップ・権限不足・アクションを正しく探索する', async () => {
     const db: Record<string, AppInspectionResult> = {
-      // 起点 101 -> ルックアップ 102, サブテーブル内ルックアップ 103, 関連レコード 104(権限不足), アクション 105
       '101': makeMockApp(
         '101',
         '案件管理',
         {
+          basic_group: {
+            type: 'GROUP',
+            code: 'basic_group',
+            label: '基本情報',
+          },
+          calc_date: {
+            type: 'CALC',
+            code: 'calc_date',
+            label: '算出日',
+            format: 'DATE',
+          },
           customer: {
             type: 'SINGLE_LINE_TEXT',
             code: 'customer',
@@ -67,6 +77,7 @@ describe('relation-engine discoverer', () => {
             referenceTable: {
               relatedApp: { app: '104' },
               condition: { field: 'customer', relatedField: 'customer' },
+              filterCond: 'due_date >= TODAY()',
             },
           },
         },
@@ -74,7 +85,6 @@ describe('relation-engine discoverer', () => {
           請求作成: { name: '請求作成', destApp: { app: '105' } },
         }
       ),
-      // 102 -> 101 への循環参照 + 共通マスタ 103 への重複参照
       '102': makeMockApp('102', '顧客マスタ', {
         parent_deal: {
           type: 'REFERENCE_TABLE',
@@ -83,6 +93,8 @@ describe('relation-engine discoverer', () => {
           referenceTable: {
             relatedApp: { app: '101' },
             condition: { field: 'code', relatedField: 'customer' },
+            filterCond: 'status != "失注"',
+            sort: 'created_at desc',
           },
         },
         default_product: {
@@ -117,22 +129,29 @@ describe('relation-engine discoverer', () => {
       },
     });
 
-    // 循環・重複があっても各ノードは最大 1 回のみ検査される
     expect(new Set(inspectedIds).size).toBe(inspectedIds.length);
     expect(graph.truncatedByDepth).toBe(false);
     expect(graph.truncatedByLimit).toBe(false);
 
-    // 権限不足の 104 は accessible: false として保持される
+    // フィールド型が herita 標準型へ変換され sourceType も保持されていること
+    // GROUP はレイアウト専用のため schema.json (normalizedFields) から除外されること
+    const node101 = graph.nodes.find((n) => n.sourceAppId === '101');
+    expect(node101?.normalizedFields.find((f) => f.code === 'basic_group')).toBeUndefined();
+    expect(node101?.normalizedFields.find((f) => f.code === 'calc_date')?.type).toBe('date');
+    expect(node101?.normalizedFields.find((f) => f.code === 'customer')?.type).toBe('text');
+    expect(node101?.normalizedFields.find((f) => f.code === 'customer')?.sourceType).toBe(
+      'SINGLE_LINE_TEXT'
+    );
+    expect(node101?.normalizedFields.find((f) => f.code === 'items')?.type).toBe('subtable');
+
     const node104 = graph.nodes.find((n) => n.sourceAppId === '104');
     expect(node104?.accessible).toBe(false);
     expect(node104?.inaccessibleReason).toContain('403');
 
-    // アプリアクションのみの 105 は isActionOnlyReference: true、直接データ参照には入らない
     const node105 = graph.nodes.find((n) => n.sourceAppId === '105');
     expect(node105?.isActionOnlyReference).toBe(true);
     expect(node105?.isDirectDataReference).toBe(false);
 
-    // プリセット検証
     expect([...computeSelectionByPreset(graph, 'root-only')]).toEqual(['101']);
     expect([...computeSelectionByPreset(graph, 'direct-refs')].sort()).toEqual([
       '101',
@@ -146,20 +165,48 @@ describe('relation-engine discoverer', () => {
       '105',
     ]);
 
-    // 起点のみ選択した場合の relations と excludedApps 検証
     const plan = buildArchivePlanFromSelection(graph, computeSelectionByPreset(graph, 'root-only'));
     expect(plan.selectedNodes.map((n) => n.sourceAppId)).toEqual(['101']);
-    expect(plan.archiveAppIdBySourceId.get('101')).toBe('a001');
+    expect(plan.archiveCollectionIdBySourceId.get('101')).toBe('c001');
 
-    const relTo104 = plan.relations.find((r) => r.target.sourceAppId === '104');
+    const relTo104 = plan.relations.find((r) => r.target.sourceCollectionId === '104');
     expect(relTo104?.status).toBe('inaccessible');
-    const relTo102 = plan.relations.find((r) => r.target.sourceAppId === '102');
-    expect(relTo102?.status).toBe('not_included');
+    expect(relTo104?.sourceFilter?.evaluable).toBe(false);
 
-    const ex104 = plan.excludedApps.find((e) => e.sourceAppId === '104');
+    const relTo102 = plan.relations.find((r) => r.target.sourceCollectionId === '102');
+    expect(relTo102?.status).toBe('not_included');
+    expect(relTo102?.fieldMappings).toEqual([
+      { sourceFieldCode: 'customer_name', targetFieldCode: 'name' },
+    ]);
+
+    const ex104 = plan.excludedCollections.find((e) => e.sourceCollectionId === '104');
     expect(ex104?.reason).toBe('inaccessible');
-    const ex102 = plan.excludedApps.find((e) => e.sourceAppId === '102');
+    const ex102 = plan.excludedCollections.find((e) => e.sourceCollectionId === '102');
     expect(ex102?.reason).toBe('not_selected');
+
+    // direct-refs 選択時に 102 -> 101 の relatedRecords の構造化 filter / sourceFilter / sort が反映されること
+    const directPlan = buildArchivePlanFromSelection(
+      graph,
+      computeSelectionByPreset(graph, 'direct-refs')
+    );
+    const relFrom102To101 = directPlan.relations.find(
+      (r) =>
+        r.source.collectionId === directPlan.archiveCollectionIdBySourceId.get('102') &&
+        r.target.sourceCollectionId === '101'
+    );
+    expect(relFrom102To101?.type).toBe('relatedRecords');
+    expect(relFrom102To101?.status).toBe('included');
+    expect(relFrom102To101?.filter).toEqual({
+      op: 'neq',
+      fieldCode: 'status',
+      value: '失注',
+    });
+    expect(relFrom102To101?.sourceFilter).toEqual({
+      dialect: 'kintone',
+      expression: 'status != "失注"',
+      evaluable: true,
+    });
+    expect(relFrom102To101?.sort).toEqual([{ fieldCode: 'created_at', direction: 'desc' }]);
   });
 
   it('探索深度上限に達したとき truncatedByDepth が true になり対象ノードが depth_limit 記録される', async () => {
@@ -200,7 +247,7 @@ describe('relation-engine discoverer', () => {
     expect(node3?.truncatedReason).toBe('depth_limit');
   });
 
-  it('起点から appAction で参照されるアプリに別経路の lookup が合流しても連鎖探索が欠落しない', async () => {
+  it('起点から action で参照されるアプリに別経路の lookup が合流しても連鎖探索が欠落しない', async () => {
     const db: Record<string, AppInspectionResult> = {
       '1': makeMockApp(
         '1',
@@ -259,7 +306,7 @@ describe('relation-engine discoverer', () => {
           isAppAdmin: true,
           schemaRevision: '1',
           expectedRecordCount: 6_000_000,
-          normalizedFields: [{ code: 'f1', label: '添付', type: 'FILE' }],
+          normalizedFields: [{ code: 'f1', label: '添付', type: 'file', sourceType: 'FILE' }],
           warnings: [],
           isDirectDataReference: false,
           isActionOnlyReference: false,
@@ -275,7 +322,9 @@ describe('relation-engine discoverer', () => {
           isAppAdmin: true,
           schemaRevision: '1',
           expectedRecordCount: 10,
-          normalizedFields: [{ code: 'name', label: '名称', type: 'SINGLE_LINE_TEXT' }],
+          normalizedFields: [
+            { code: 'name', label: '名称', type: 'text', sourceType: 'SINGLE_LINE_TEXT' },
+          ],
           warnings: [],
           isDirectDataReference: true,
           isActionOnlyReference: false,

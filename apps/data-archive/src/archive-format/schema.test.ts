@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   ArchiveManifestSchema,
   assertCompatibleFormatVersion,
+  assertSafeArchiveSegment,
   CompatibleFormatVersionSchema,
-  NormalizedAppSchemaFileSchema,
+  NormalizedCollectionSchemaFileSchema,
   parseFormatVersion,
+  UnsafeArchivePathError,
   UnsupportedFormatVersionError,
 } from './index';
 
@@ -18,20 +20,22 @@ describe('archive-format compatibility', () => {
     expect(() => assertCompatibleFormatVersion('2.0.0')).toThrow(UnsupportedFormatVersionError);
     expect(CompatibleFormatVersionSchema.safeParse('1.4.0').success).toBe(true);
     expect(CompatibleFormatVersionSchema.safeParse('2.0.0').success).toBe(false);
+    expect(assertSafeArchiveSegment('c001')).toBe('c001');
+    expect(() => assertSafeArchiveSegment('c001/sub')).toThrow(UnsafeArchivePathError);
   });
 
-  it('guestSpaceId 省略補完・isAppAdmin 省略・汎用 sourceSystem / sourceMeta を受理する', () => {
-    const schema = NormalizedAppSchemaFileSchema.parse({
+  it('namespace 省略補完・accessScope・汎用 sourceSystem / sourceMeta / 未知フィールド保持を受理する', () => {
+    const schema = NormalizedCollectionSchemaFileSchema.parse({
       formatVersion: '1.1.0',
-      archiveAppId: 'a001',
+      archiveCollectionId: 'c001',
       sourceSystem: 'csv',
-      sourceAppId: 'customers',
+      sourceCollectionId: 'customers',
       name: '顧客一覧',
       revision: null,
-      fields: [],
+      fields: [{ code: 'active', label: '有効', type: 'boolean' }],
       sourceMeta: { encoding: 'utf-8' },
     });
-    expect(schema.guestSpaceId).toBeNull();
+    expect(schema.namespace).toBeNull();
     expect(schema.sourceMeta).toEqual({ encoding: 'utf-8' });
 
     const manifest = ArchiveManifestSchema.parse({
@@ -46,16 +50,17 @@ describe('archive-format compatibility', () => {
         system: 'airtable',
         sourceSystemId: 's001',
         origin: 'https://airtable.example',
-        executedBy: { code: 'u1', name: 'User' },
+        executedBy: { id: 'u1', code: 'u1', name: 'User' },
         sourceMeta: { baseId: 'app123' },
       },
-      rootArchiveAppId: 'a001',
-      apps: [
+      rootArchiveCollectionId: 'c001',
+      collections: [
         {
-          archiveAppId: 'a001',
-          sourceAppId: 'tbl1',
-          appName: '案件',
+          archiveCollectionId: 'c001',
+          sourceCollectionId: 'tbl1',
+          name: '案件',
           isRoot: true,
+          accessScope: 'full',
           queryCondition: null,
           includeAttachments: false,
           startedAt: '2026-01-01T00:00:00.000Z',
@@ -67,25 +72,22 @@ describe('archive-format compatibility', () => {
           attachmentSavedCount: 0,
           attachmentFailedCount: 0,
           attachmentTotalBytes: 0,
-          includedArtifacts: {
-            layout: false,
-            views: false,
-            appSettings: false,
-            actions: false,
-          },
+          artifacts: {},
           status: 'complete_for_scope',
           warnings: [],
         },
       ],
-      excludedApps: [],
+      excludedCollections: [],
       warnings: [],
       knownLimitations: [],
       errors: [],
       status: 'complete_for_scope',
+      futureField: 'preserved',
     });
 
-    expect(manifest.source.guestSpaceId).toBeNull();
-    expect(manifest.apps[0]?.guestSpaceId).toBeNull();
-    expect(manifest.apps[0]?.isAppAdmin).toBeUndefined();
+    expect(manifest.source.namespace).toBeNull();
+    expect(manifest.collections[0]?.namespace).toBeNull();
+    expect(manifest.collections[0]?.accessScope).toBe('full');
+    expect((manifest as Record<string, unknown>).futureField).toBe('preserved');
   });
 });

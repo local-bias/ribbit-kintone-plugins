@@ -44,9 +44,10 @@ import {
 } from '../states/wizard';
 
 const RELATION_LABEL: Record<DiscoveredRelationEdge['type'], string> = {
+  reference: '参照',
   lookup: 'ルックアップ',
   relatedRecords: '関連レコード',
-  appAction: 'アプリアクション',
+  action: 'アプリアクション',
 };
 
 const getIncomingRelationLabels = (

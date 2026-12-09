@@ -53,7 +53,7 @@ export default function StepConfirm() {
             </thead>
             <tbody className='divide-y divide-hairline'>
               {plan.selectedNodes.map((node) => {
-                const archiveId = plan.archiveAppIdBySourceId.get(node.sourceAppId) ?? '-';
+                const archiveId = plan.archiveCollectionIdBySourceId.get(node.sourceAppId) ?? '-';
                 const appEst = estimate.perApp.find((p) => p.sourceAppId === node.sourceAppId);
                 return (
                   <tr key={node.nodeKey} className='bg-surface hover:bg-surface-subtle'>
@@ -123,14 +123,17 @@ export default function StepConfirm() {
         </Alert>
       )}
 
-      {plan.excludedApps.length > 0 && (
-        <Alert tone='info' title={`未収録の関連アプリが ${plan.excludedApps.length} 件あります`}>
+      {plan.excludedCollections.length > 0 && (
+        <Alert
+          tone='info'
+          title={`未収録の関連アプリが ${plan.excludedCollections.length} 件あります`}
+        >
           未収録の参照先（
-          {plan.excludedApps
+          {plan.excludedCollections
             .slice(0, 5)
-            .map((e) => e.appName ?? `ID:${e.sourceAppId}`)
+            .map((e) => e.name ?? `ID:${e.sourceCollectionId}`)
             .join('、')}
-          {plan.excludedApps.length > 5 ? ' ほか' : ''}
+          {plan.excludedCollections.length > 5 ? ' ほか' : ''}
           ）のルックアップ遷移や関連レコード一覧は、ビューアー上で「未収録 /
           アクセス不可」として表示されます。コピー済みルックアップ値自体は保持されます。
         </Alert>

@@ -5,8 +5,13 @@ import { ARCHIVE_FORMAT_VERSION, type ArchiveManifest } from '@/archive-format';
 import {
   ARCHIVE_GENERATOR_NAME,
   type ArchiveBuildProgress,
+  type ArchiveCollectionArtifactInput,
+  type ArchiveCollectionInput,
   type ArchiveSaveMode,
   type ArchiveSaveTarget,
+  convertKintoneLayoutToNormalized,
+  convertKintoneRecordToCanonical,
+  convertKintoneViewsToNormalized,
   createArchiveEntriesGenerator,
   DEFAULT_ATTACHMENT_CONCURRENCY,
   openArchiveSaveTarget,
@@ -293,8 +298,8 @@ export const startExportAtom = atom(null, async (get, set) => {
   }
 
   try {
-    const archiveApps = plan.selectedNodes.map((node) => {
-      const archiveAppId = plan.archiveAppIdBySourceId.get(node.sourceAppId)!;
+    const archiveCollections: ArchiveCollectionInput[] = plan.selectedNodes.map((node) => {
+      const archiveCollectionId = plan.archiveCollectionIdBySourceId.get(node.sourceAppId)!;
       const queryCondition =
         node.isRoot && rootScopeMode === 'current-query' ? ctx.queryCondition : null;
       const expectedRecordCount =
@@ -302,45 +307,68 @@ export const startExportAtom = atom(null, async (get, set) => {
           ? rootFilteredCount
           : node.expectedRecordCount;
 
+      const artifacts: Record<string, ArchiveCollectionArtifactInput> = {};
+      if (node.appSettings !== undefined) {
+        artifacts.appSettings = { fileName: 'app-settings.json', data: node.appSettings };
+      }
+      if (node.actions !== undefined) {
+        artifacts.actions = { fileName: 'actions.json', data: node.actions };
+      }
+
+      const layout =
+        node.layout !== undefined
+          ? convertKintoneLayoutToNormalized(
+              archiveCollectionId,
+              node.layout,
+              node.normalizedFields,
+              { sourceSchema: node.sourceSchema }
+            )
+          : undefined;
+      const views =
+        node.views !== undefined
+          ? convertKintoneViewsToNormalized(archiveCollectionId, node.views, node.normalizedFields)
+          : undefined;
+
       return {
-        archiveAppId,
-        sourceAppId: node.sourceAppId,
-        guestSpaceId: node.guestSpaceId,
-        appName: node.appName,
+        archiveCollectionId,
+        sourceCollectionId: node.sourceAppId,
+        namespace: node.guestSpaceId,
+        name: node.appName,
         isRoot: node.isRoot,
-        isAppAdmin: node.isAppAdmin,
+        accessScope: node.isAppAdmin ? 'full' : 'scoped',
         queryCondition,
         includeAttachments,
         schemaRevision: node.schemaRevision,
         expectedRecordCount,
         normalizedSchema: {
           formatVersion: ARCHIVE_FORMAT_VERSION,
-          archiveAppId,
-          sourceSystem: 'kintone' as const,
-          sourceAppId: node.sourceAppId,
-          guestSpaceId: node.guestSpaceId,
+          archiveCollectionId,
+          sourceSystem: 'kintone',
+          sourceCollectionId: node.sourceAppId,
+          namespace: node.guestSpaceId,
           name: node.appName,
           ...(node.description ? { description: node.description } : {}),
           revision: node.schemaRevision,
           fields: node.normalizedFields,
         },
         sourceSchema: node.sourceSchema ?? {},
-        layout: node.layout,
-        views: node.views,
-        appSettings: node.appSettings,
-        actions: node.actions,
+        ...(layout ? { layout } : {}),
+        ...(views ? { views } : {}),
+        ...(Object.keys(artifacts).length > 0 ? { artifacts } : {}),
         warnings: node.warnings,
-        fetchRecords: (onProgress: (fetched: number) => void) =>
-          fetchAllRecordsWithCursorManaged({
+        fetchRecords: async (onProgress) => {
+          const rawRecords = await fetchAllRecordsWithCursorManaged({
             appId: node.sourceAppId,
             queryCondition,
             guestSpaceId: node.guestSpaceId,
             signal: controller.signal,
             onProgress: (fetched) => onProgress(fetched),
-          }),
-        downloadAttachment: (ref: { fileKey: string }) =>
+          });
+          return rawRecords.map((raw, index) => convertKintoneRecordToCanonical(raw, index));
+        },
+        downloadAttachment: (ref) =>
           downloadKintoneAttachment({
-            fileKey: ref.fileKey,
+            fileKey: ref.sourceFileId,
             guestSpaceId: node.guestSpaceId,
             signal: controller.signal,
           }),
@@ -354,16 +382,17 @@ export const startExportAtom = atom(null, async (get, set) => {
         system: 'kintone',
         sourceSystemId: graph.sourceSystemId,
         origin: location.origin,
-        guestSpaceId: GUEST_SPACE_ID ?? null,
+        namespace: GUEST_SPACE_ID ?? null,
         executedBy: {
-          code: loginUser?.code ?? 'unknown',
-          name: loginUser?.name ?? 'Unknown User',
+          id: loginUser?.id || loginUser?.code || 'unknown',
+          ...(loginUser?.code ? { code: loginUser.code } : {}),
+          name: loginUser?.name || loginUser?.code || 'Unknown User',
         },
       },
-      rootArchiveAppId: plan.archiveAppIdBySourceId.get(graph.rootAppId)!,
-      apps: archiveApps,
+      rootArchiveCollectionId: plan.archiveCollectionIdBySourceId.get(graph.rootAppId) ?? null,
+      collections: archiveCollections,
       relations: plan.relations,
-      excludedApps: plan.excludedApps,
+      excludedCollections: plan.excludedCollections,
       globalWarnings,
       attachmentConcurrency: DEFAULT_ATTACHMENT_CONCURRENCY,
       signal: controller.signal,

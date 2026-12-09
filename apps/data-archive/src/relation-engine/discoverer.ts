@@ -1,11 +1,15 @@
 import {
   type ArchiveRelation,
-  type ExcludedAppManifestEntry,
-  formatArchiveAppId,
+  type ExcludedCollectionManifestEntry,
+  formatArchiveCollectionId,
   formatRelationId,
   type NormalizedField,
+  type RelationFieldMapping,
+  type RelationFilterExpr,
   type RelationIncludeStatus,
+  type RelationSortClause,
   type RelationType,
+  type SourceFilterMeta,
 } from '../archive-format';
 import { extractAppActionRelations, extractFieldsAndRelations } from './extractor';
 
@@ -60,8 +64,10 @@ export type DiscoveredRelationEdge = {
   targetAppId: string;
   targetFieldCode?: string;
   sourceJoinFieldCode?: string;
-  filter?: string;
-  sort?: string;
+  fieldMappings?: RelationFieldMapping[];
+  filter?: RelationFilterExpr;
+  sourceFilter?: SourceFilterMeta;
+  sort?: RelationSortClause[];
   displayFields?: string[];
   rawDefinition: unknown;
 };
@@ -126,11 +132,6 @@ const createTruncatedNode = (params: {
 
 /**
  * 起点アプリからルックアップ・関連レコード一覧を再帰探索し、関連グラフを構築する（2フェーズ BFS）。
- * - フェーズ 1: ルックアップ・関連レコード一覧を優先して `maxDepth` / `maxApps` の枠内で完全に再帰探索する。
- *   循環・重複を安全に処理し、各アプリは最大 1 回のみ検査する。
- * - フェーズ 2: フェーズ 1 で記録されたアプリアクション参照先のうち未訪問ノードを、余剰枠でのみ 1 段メタ検査する
- *   （アプリアクション先からのさらなる連鎖探索は行わず、データ参照の探索枠を圧迫しない）。
- * - 権限不足・削除済みアプリは `accessible: false` の未解決ノードとして保持する。
  */
 export const discoverRelationGraph = async (
   params: DiscoverRelationGraphParams
@@ -156,7 +157,6 @@ export const discoverRelationGraph = async (
   let truncatedByLimit = false;
   let inspectionApiCalls = 0;
 
-  // フェーズ 1: ルックアップ・関連レコード一覧の優先 BFS
   while (dataQueue.length > 0) {
     if (params.signal?.aborted) {
       throw new DOMException('Discovery aborted', 'AbortError');
@@ -239,7 +239,9 @@ export const discoverRelationGraph = async (
           targetAppId: rel.targetAppId,
           targetFieldCode: rel.targetFieldCode,
           sourceJoinFieldCode: rel.sourceJoinFieldCode,
+          fieldMappings: rel.fieldMappings,
           filter: rel.filter,
+          sourceFilter: rel.sourceFilter,
           sort: rel.sort,
           displayFields: rel.displayFields,
           rawDefinition: rel.rawDefinition,
@@ -276,7 +278,7 @@ export const discoverRelationGraph = async (
 
       for (const act of actionCandidates) {
         edges.push({
-          type: 'appAction',
+          type: 'action',
           sourceAppId: current.appId,
           fieldCode: act.fieldCode,
           targetAppId: act.targetAppId,
@@ -316,7 +318,6 @@ export const discoverRelationGraph = async (
     }
   }
 
-  // フェーズ 2: アプリアクション参照先の未訪問ノードを余剰枠でメタ検査（連鎖探索は行わない）
   for (let i = 0; i < actionOnlyCandidates.length; i++) {
     if (params.signal?.aborted) {
       throw new DOMException('Discovery aborted', 'AbortError');
@@ -445,12 +446,6 @@ export const discoverRelationGraph = async (
 
 export type SelectionPreset = 'root-only' | 'direct-refs' | 'all-discovered';
 
-/**
- * 選択プリセットに応じた収録対象アプリID集合を返す。
- * - `root-only`（既定・初期選択）: 起点アプリのみ
- * - `direct-refs`（推奨候補）: 起点＋直接参照先（ルックアップ・関連レコード一覧）
- * - `all-discovered`: アクセス可能な全検出アプリ（アプリアクションのみの参照先も含む）
- */
 export const computeSelectionByPreset = (
   graph: DiscoveredGraph,
   preset: SelectionPreset
@@ -471,25 +466,25 @@ export const computeSelectionByPreset = (
 };
 
 /**
- * 選択されたアプリID集合から、アーカイブ内部IDマップ (`a001`..), `relations.json` 配列,
- * および未収録アプリ一覧 (`excludedApps`) を決定論的に生成する。
+ * 選択されたアプリID集合から、アーカイブ内部コレクションIDマップ (`c001`..), `relations.json` 配列,
+ * および未収録コレクション一覧 (`excludedCollections`) を決定論的に生成する。
  */
 export const buildArchivePlanFromSelection = (
   graph: DiscoveredGraph,
   selectedSourceAppIds: ReadonlySet<string>
 ): {
   selectedNodes: DiscoveredAppNode[];
-  archiveAppIdBySourceId: Map<string, string>;
+  archiveCollectionIdBySourceId: Map<string, string>;
   relations: ArchiveRelation[];
-  excludedApps: ExcludedAppManifestEntry[];
+  excludedCollections: ExcludedCollectionManifestEntry[];
 } => {
   const selectedNodes = graph.nodes.filter(
     (node) => node.accessible && (node.isRoot || selectedSourceAppIds.has(node.sourceAppId))
   );
 
-  const archiveAppIdBySourceId = new Map<string, string>();
+  const archiveCollectionIdBySourceId = new Map<string, string>();
   selectedNodes.forEach((node, index) => {
-    archiveAppIdBySourceId.set(node.sourceAppId, formatArchiveAppId(index));
+    archiveCollectionIdBySourceId.set(node.sourceAppId, formatArchiveCollectionId(index));
   });
 
   const nodeBySourceId = new Map<string, DiscoveredAppNode>();
@@ -501,14 +496,14 @@ export const buildArchivePlanFromSelection = (
   let relIndex = 0;
 
   for (const edge of graph.edges) {
-    const sourceArchiveAppId = archiveAppIdBySourceId.get(edge.sourceAppId);
-    if (!sourceArchiveAppId) continue;
+    const sourceArchiveCollectionId = archiveCollectionIdBySourceId.get(edge.sourceAppId);
+    if (!sourceArchiveCollectionId) continue;
 
-    const targetArchiveAppId = archiveAppIdBySourceId.get(edge.targetAppId) ?? null;
+    const targetArchiveCollectionId = archiveCollectionIdBySourceId.get(edge.targetAppId) ?? null;
     const targetNode = nodeBySourceId.get(edge.targetAppId);
 
     let status: RelationIncludeStatus;
-    if (targetArchiveAppId) {
+    if (targetArchiveCollectionId) {
       status = 'included';
     } else if (targetNode && !targetNode.accessible && !targetNode.truncatedReason) {
       status = 'inaccessible';
@@ -519,43 +514,49 @@ export const buildArchivePlanFromSelection = (
     relations.push({
       id: formatRelationId(relIndex++),
       type: edge.type,
+      ...(edge.type === 'lookup' ? { cardinality: 'one' as const } : {}),
       source: {
-        appId: sourceArchiveAppId,
+        collectionId: sourceArchiveCollectionId,
         fieldCode: edge.fieldCode,
         ...(edge.subtableCode ? { subtableCode: edge.subtableCode } : {}),
       },
       target: {
         sourceSystemId: graph.sourceSystemId,
-        sourceAppId: edge.targetAppId,
-        guestSpaceId: targetNode?.guestSpaceId ?? null,
+        sourceCollectionId: edge.targetAppId,
+        namespace: targetNode?.guestSpaceId ?? null,
         ...(edge.targetFieldCode ? { fieldCode: edge.targetFieldCode } : {}),
       },
       ...(edge.sourceJoinFieldCode ? { sourceJoinFieldCode: edge.sourceJoinFieldCode } : {}),
-      targetArchiveAppId,
+      targetArchiveCollectionId,
       status,
+      ...(edge.fieldMappings && edge.fieldMappings.length > 0
+        ? { fieldMappings: edge.fieldMappings }
+        : {}),
       ...(edge.filter !== undefined ? { filter: edge.filter } : {}),
-      ...(edge.sort !== undefined ? { sort: edge.sort } : {}),
+      ...(edge.sourceFilter !== undefined ? { sourceFilter: edge.sourceFilter } : {}),
+      ...(edge.sort && edge.sort.length > 0 ? { sort: edge.sort } : {}),
       ...(edge.displayFields ? { displayFields: edge.displayFields } : {}),
       rawDefinition: edge.rawDefinition,
     });
   }
 
-  const excludedApps: ExcludedAppManifestEntry[] = [];
+  const excludedCollections: ExcludedCollectionManifestEntry[] = [];
   for (const node of graph.nodes) {
-    if (archiveAppIdBySourceId.has(node.sourceAppId)) continue;
+    if (archiveCollectionIdBySourceId.has(node.sourceAppId)) continue;
     const referencedBy = graph.edges
       .filter(
-        (e) => e.targetAppId === node.sourceAppId && archiveAppIdBySourceId.has(e.sourceAppId)
+        (e) =>
+          e.targetAppId === node.sourceAppId && archiveCollectionIdBySourceId.has(e.sourceAppId)
       )
       .map((e) => ({
-        sourceAppId: e.sourceAppId,
+        sourceCollectionId: e.sourceAppId,
         relationType: e.type,
         fieldCode: e.fieldCode,
       }));
 
     if (referencedBy.length === 0) continue;
 
-    let reason: ExcludedAppManifestEntry['reason'] = 'not_selected';
+    let reason: ExcludedCollectionManifestEntry['reason'] = 'not_selected';
     if (node.truncatedReason === 'depth_limit') {
       reason = 'depth_limit';
     } else if (node.truncatedReason === 'node_limit') {
@@ -564,10 +565,10 @@ export const buildArchivePlanFromSelection = (
       reason = 'inaccessible';
     }
 
-    excludedApps.push({
-      sourceAppId: node.sourceAppId,
-      guestSpaceId: node.guestSpaceId,
-      appName: node.accessible ? node.appName : null,
+    excludedCollections.push({
+      sourceCollectionId: node.sourceAppId,
+      namespace: node.guestSpaceId,
+      name: node.accessible ? node.appName : null,
       reason,
       referencedBy,
     });
@@ -575,9 +576,9 @@ export const buildArchivePlanFromSelection = (
 
   return {
     selectedNodes,
-    archiveAppIdBySourceId,
+    archiveCollectionIdBySourceId,
     relations,
-    excludedApps,
+    excludedCollections,
   };
 };
 
@@ -597,10 +598,6 @@ export type ApiUsageEstimate = {
   hasAttachmentFields: boolean;
 };
 
-/**
- * 事前確認画面用の推定 API リクエスト数を算出する。
- * kintone の日次 API 上限（スタンダード 10,000 / ワイド 100,000）は「1アプリあたり」で計測される。
- */
 export const estimateApiUsage = (params: {
   selectedNodes: readonly DiscoveredAppNode[];
   dailyLimitPerApp: number;
@@ -612,13 +609,12 @@ export const estimateApiUsage = (params: {
       node.isRoot && params.rootExpectedCountOverride !== undefined
         ? params.rootExpectedCountOverride
         : node.expectedRecordCount;
-    // カーソル作成(1) + 500件ごとの取得 + カーソル削除(1) + 探索メタ分(目安6)
     const cursorFetches = count !== null ? Math.max(1, Math.ceil(count / 500)) : 1;
     const estimatedRecordApiCalls = 6 + 2 + cursorFetches;
     const appHasAttachmentFields =
       params.includeAttachments &&
       node.normalizedFields.some(
-        (f) => f.type === 'FILE' || (f.subtableFields?.some((sf) => sf.type === 'FILE') ?? false)
+        (f) => f.type === 'file' || (f.subtableFields?.some((sf) => sf.type === 'file') ?? false)
       );
     return {
       sourceAppId: node.sourceAppId,

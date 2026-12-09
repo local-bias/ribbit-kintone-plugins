@@ -1,20 +1,25 @@
-export type RawKintoneFieldValue = {
-  type: string;
-  value: unknown;
-};
-
-export type RawKintoneRecord = Record<string, RawKintoneFieldValue>;
+import type {
+  CanonicalEntity,
+  CanonicalFieldType,
+  CanonicalFieldValue,
+  CanonicalFileRef,
+  CanonicalRecordInput,
+  CanonicalSubtableRow,
+  NormalizedField,
+  NormalizedSubtableField,
+} from '../archive-format';
 
 export type ExtractedRecordMeta = {
   recordId: string;
-  revision: number | null;
+  revision: string | null;
   createdAt: string | null;
   updatedAt: string | null;
-  creatorCode: string | null;
+  creatorId: string | null;
   creatorName: string | null;
-  modifierCode: string | null;
+  modifierId: string | null;
   modifierName: string | null;
-  rawJson: string;
+  fieldsJson: string;
+  sourceRawJson: string | null;
 };
 
 export type ExtractedFieldValueRow = {
@@ -22,7 +27,7 @@ export type ExtractedFieldValueRow = {
   fieldCode: string;
   subtableCode: string | null;
   rowId: string | null;
-  valueType: string;
+  valueType: CanonicalFieldType;
   textValue: string | null;
   numValue: number | null;
   dateValue: string | null;
@@ -35,33 +40,20 @@ export type ExtractedRecordBundle = {
   searchText: string;
 };
 
-type EntityValue = {
-  code?: unknown;
-  name?: unknown;
-};
-
-type FileValue = {
-  fileKey?: unknown;
-  name?: unknown;
-  contentType?: unknown;
-  size?: unknown;
-};
-
-type SubtableRowValue = {
-  id?: unknown;
-  value?: Record<string, RawKintoneFieldValue>;
-};
-
-const DATE_FIELD_TYPES = new Set(['DATE', 'DATETIME', 'CREATED_TIME', 'UPDATED_TIME']);
-const NUMBER_FIELD_TYPES = new Set(['NUMBER', 'CALC']);
-const ENTITY_SINGLE_TYPES = new Set(['CREATOR', 'MODIFIER']);
-const ENTITY_ARRAY_TYPES = new Set([
-  'USER_SELECT',
-  'ORGANIZATION_SELECT',
-  'GROUP_SELECT',
-  'STATUS_ASSIGNEE',
+const DATE_FIELD_TYPES = new Set<CanonicalFieldType>([
+  'date',
+  'time',
+  'datetime',
+  'created_at',
+  'updated_at',
 ]);
-const STRING_ARRAY_TYPES = new Set(['CHECK_BOX', 'MULTI_SELECT', 'CATEGORY']);
+
+const ENTITY_FIELD_TYPES = new Set<CanonicalFieldType>([
+  'user',
+  'group',
+  'created_by',
+  'updated_by',
+]);
 
 const isRecordObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -80,15 +72,56 @@ const parseFiniteNumber = (v: unknown): number | null => {
   return null;
 };
 
-/**
- * 簡易HTMLタグ除去（RICH_TEXT の全文検索用テキスト生成のみに使用。原データは raw_json に保持）。
- */
 const stripHtmlForSearch = (html: string): string =>
   html
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+const inferFallbackFieldType = (value: CanonicalFieldValue): CanonicalFieldType => {
+  if (typeof value === 'boolean') return 'boolean';
+  if (typeof value === 'number') return 'number';
+  if (typeof value === 'string') return 'text';
+  if (Array.isArray(value)) {
+    if (value.every((v) => typeof v === 'string')) return 'multi_select';
+    return 'json';
+  }
+  return 'json';
+};
+
+const pushEntityRow = (params: {
+  rows: ExtractedFieldValueRow[];
+  searchParts: string[];
+  recordId: string;
+  fieldCode: string;
+  subtableCode: string | null;
+  rowId: string | null;
+  valueType: CanonicalFieldType;
+  entity: CanonicalEntity;
+}): void => {
+  const { rows, searchParts, recordId, fieldCode, subtableCode, rowId, valueType, entity } = params;
+  const id = toNullableString(entity.id);
+  const code = toNullableString(entity.code);
+  const name = toNullableString(entity.name);
+  const primary = id ?? code ?? name;
+  if (!primary) return;
+
+  rows.push({
+    recordId,
+    fieldCode,
+    subtableCode,
+    rowId,
+    valueType,
+    textValue: primary,
+    numValue: null,
+    dateValue: null,
+    rawValueJson: JSON.stringify(entity),
+  });
+  if (name) searchParts.push(name);
+  if (code && code !== name) searchParts.push(code);
+  if (id && id !== name && id !== code) searchParts.push(id);
+};
 
 const pushFieldValue = (params: {
   rows: ExtractedFieldValueRow[];
@@ -97,91 +130,84 @@ const pushFieldValue = (params: {
   fieldCode: string;
   subtableCode: string | null;
   rowId: string | null;
-  field: RawKintoneFieldValue;
+  fieldSchema: NormalizedSubtableField | undefined;
+  value: CanonicalFieldValue;
 }): void => {
-  const { rows, searchParts, recordId, fieldCode, subtableCode, rowId, field } = params;
-  const { type, value } = field;
+  const { rows, searchParts, recordId, fieldCode, subtableCode, rowId, fieldSchema, value } =
+    params;
 
   if (value === null || value === undefined) {
     return;
   }
 
-  if (ENTITY_SINGLE_TYPES.has(type) && isRecordObject(value)) {
-    const entity = value as EntityValue;
-    const code = toNullableString(entity.code);
-    const name = toNullableString(entity.name);
-    const textValue = code ?? name;
+  const valueType: CanonicalFieldType = fieldSchema?.type ?? inferFallbackFieldType(value);
+  const optionLabelByValue = new Map<string, string>();
+  if (fieldSchema?.options) {
+    for (const opt of fieldSchema.options) {
+      optionLabelByValue.set(opt.value, opt.label);
+    }
+  }
+
+  if (valueType === 'boolean' && typeof value === 'boolean') {
     rows.push({
       recordId,
       fieldCode,
       subtableCode,
       rowId,
-      valueType: type,
-      textValue,
-      numValue: null,
+      valueType,
+      textValue: value ? 'true' : 'false',
+      numValue: value ? 1 : 0,
       dateValue: null,
-      rawValueJson: JSON.stringify(value),
+      rawValueJson: null,
     });
-    if (name) searchParts.push(name);
-    if (code && code !== name) searchParts.push(code);
     return;
   }
 
-  if (ENTITY_ARRAY_TYPES.has(type) && Array.isArray(value)) {
-    for (const item of value) {
-      if (!isRecordObject(item)) continue;
-      const entity = item as EntityValue;
-      const code = toNullableString(entity.code);
-      const name = toNullableString(entity.name);
-      rows.push({
+  if (ENTITY_FIELD_TYPES.has(valueType)) {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (!isRecordObject(item)) continue;
+        pushEntityRow({
+          rows,
+          searchParts,
+          recordId,
+          fieldCode,
+          subtableCode,
+          rowId,
+          valueType,
+          entity: item as CanonicalEntity,
+        });
+      }
+      return;
+    }
+    if (isRecordObject(value)) {
+      pushEntityRow({
+        rows,
+        searchParts,
         recordId,
         fieldCode,
         subtableCode,
         rowId,
-        valueType: type,
-        textValue: code ?? name,
-        numValue: null,
-        dateValue: null,
-        rawValueJson: JSON.stringify(item),
+        valueType,
+        entity: value as CanonicalEntity,
       });
-      if (name) searchParts.push(name);
-      if (code && code !== name) searchParts.push(code);
+      return;
     }
-    return;
   }
 
-  if (STRING_ARRAY_TYPES.has(type) && Array.isArray(value)) {
-    for (const item of value) {
-      if (typeof item !== 'string' || item.length === 0) continue;
-      rows.push({
-        recordId,
-        fieldCode,
-        subtableCode,
-        rowId,
-        valueType: type,
-        textValue: item,
-        numValue: null,
-        dateValue: null,
-        rawValueJson: null,
-      });
-      searchParts.push(item);
-    }
-    return;
-  }
-
-  if (type === 'FILE' && Array.isArray(value)) {
+  if (valueType === 'file' && Array.isArray(value)) {
     for (const item of value) {
       if (!isRecordObject(item)) continue;
-      const file = item as FileValue;
+      const file = item as CanonicalFileRef;
       const name = toNullableString(file.name);
       rows.push({
         recordId,
         fieldCode,
         subtableCode,
         rowId,
-        valueType: type,
+        valueType,
         textValue: name,
-        numValue: parseFiniteNumber(file.size),
+        numValue: parseFiniteNumber(file.sizeBytes),
         dateValue: null,
         rawValueJson: JSON.stringify(item),
       });
@@ -190,40 +216,72 @@ const pushFieldValue = (params: {
     return;
   }
 
-  if (typeof value === 'string') {
-    if (value.length === 0) {
-      return;
+  if ((valueType === 'multi_select' || valueType === 'reference') && Array.isArray(value)) {
+    for (const item of value) {
+      const str =
+        typeof item === 'string'
+          ? item
+          : typeof item === 'number' && Number.isFinite(item)
+            ? String(item)
+            : '';
+      if (str.length === 0) continue;
+      rows.push({
+        recordId,
+        fieldCode,
+        subtableCode,
+        rowId,
+        valueType,
+        textValue: str,
+        numValue: valueType === 'reference' ? parseFiniteNumber(str) : null,
+        dateValue: null,
+        rawValueJson: null,
+      });
+      searchParts.push(str);
+      const label = optionLabelByValue.get(str);
+      if (label && label !== str) {
+        searchParts.push(label);
+      }
     }
-    const numValue = NUMBER_FIELD_TYPES.has(type) ? parseFiniteNumber(value) : null;
-    const dateValue = DATE_FIELD_TYPES.has(type) ? value : null;
-    const textValue = type === 'RICH_TEXT' ? stripHtmlForSearch(value) : value;
+    return;
+  }
+
+  if (typeof value === 'string') {
+    if (value.length === 0) return;
+    const numValue = valueType === 'number' ? parseFiniteNumber(value) : null;
+    const dateValue = DATE_FIELD_TYPES.has(valueType) ? value : null;
+    const textValue = valueType === 'rich_text' ? stripHtmlForSearch(value) : value;
     rows.push({
       recordId,
       fieldCode,
       subtableCode,
       rowId,
-      valueType: type,
+      valueType,
       textValue,
       numValue,
       dateValue,
-      rawValueJson: type === 'RICH_TEXT' ? JSON.stringify(value) : null,
+      rawValueJson: valueType === 'rich_text' ? JSON.stringify(value) : null,
     });
     if (textValue.length > 0) {
       searchParts.push(textValue);
+      const label = optionLabelByValue.get(value);
+      if (label && label !== textValue) {
+        searchParts.push(label);
+      }
     }
     return;
   }
 
   if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return;
     const textValue = String(value);
     rows.push({
       recordId,
       fieldCode,
       subtableCode,
       rowId,
-      valueType: type,
+      valueType,
       textValue,
-      numValue: Number.isFinite(value) ? value : null,
+      numValue: value,
       dateValue: null,
       rawValueJson: null,
     });
@@ -231,85 +289,80 @@ const pushFieldValue = (params: {
     return;
   }
 
-  // 未知のフィールド型も落とさず rawValueJson に保持する
-  const serialized = JSON.stringify(value);
+  if (typeof value === 'boolean') {
+    rows.push({
+      recordId,
+      fieldCode,
+      subtableCode,
+      rowId,
+      valueType: 'boolean',
+      textValue: value ? 'true' : 'false',
+      numValue: value ? 1 : 0,
+      dateValue: null,
+      rawValueJson: null,
+    });
+    return;
+  }
+
   rows.push({
     recordId,
     fieldCode,
     subtableCode,
     rowId,
-    valueType: type,
+    valueType,
     textValue: null,
     numValue: null,
     dateValue: null,
-    rawValueJson: serialized,
+    rawValueJson: JSON.stringify(value),
   });
 };
 
-const findSystemField = (record: RawKintoneRecord, type: string): RawKintoneFieldValue | null => {
-  for (const field of Object.values(record)) {
-    if (field && field.type === type) {
-      return field;
-    }
-  }
-  return null;
-};
-
-const extractRecordId = (record: RawKintoneRecord, fallbackIndex: number): string => {
-  const idField = record.$id ?? findSystemField(record, '__ID__');
-  if (typeof idField?.value === 'string' && idField.value.length > 0) {
-    return idField.value;
-  }
-  if (typeof idField?.value === 'number' && Number.isFinite(idField.value)) {
-    return String(idField.value);
-  }
-  return `unknown-${fallbackIndex + 1}`;
-};
-
-/**
- * kintone レコード JSON から SQLite 格納用のメタ・型付き値行・FTS検索テキストを抽出する。
- */
 export const extractRecordForSqlite = (
-  record: RawKintoneRecord,
-  fallbackIndex: number
+  record: CanonicalRecordInput,
+  schemaFields: readonly NormalizedField[]
 ): ExtractedRecordBundle => {
-  const revField = record.$revision ?? findSystemField(record, '__REVISION__');
-  const createdField = findSystemField(record, 'CREATED_TIME');
-  const updatedField = findSystemField(record, 'UPDATED_TIME');
-  const creatorField = findSystemField(record, 'CREATOR');
-  const modifierField = findSystemField(record, 'MODIFIER');
-
-  const recordId = extractRecordId(record, fallbackIndex);
-
-  const revisionNum = parseFiniteNumber(revField?.value);
-  const creator = isRecordObject(creatorField?.value) ? (creatorField.value as EntityValue) : null;
-  const modifier = isRecordObject(modifierField?.value)
-    ? (modifierField.value as EntityValue)
-    : null;
+  const fieldSchemaMap = new Map<string, NormalizedField>();
+  for (const field of schemaFields) {
+    fieldSchemaMap.set(field.code, field);
+  }
 
   const fieldValues: ExtractedFieldValueRow[] = [];
-  const searchParts: string[] = [recordId];
+  const searchParts: string[] = [record.recordId];
 
-  for (const [fieldCode, field] of Object.entries(record)) {
-    if (!field || fieldCode === '$id' || fieldCode === '$revision') {
-      continue;
-    }
-    if (field.type === 'SUBTABLE' && Array.isArray(field.value)) {
-      for (let rowIndex = 0; rowIndex < field.value.length; rowIndex++) {
-        const subRow = field.value[rowIndex] as SubtableRowValue | undefined;
-        if (!subRow || !isRecordObject(subRow.value)) continue;
+  if (record.creator?.name) searchParts.push(record.creator.name);
+  if (record.modifier?.name && record.modifier.name !== record.creator?.name) {
+    searchParts.push(record.modifier.name);
+  }
+
+  for (const [fieldCode, value] of Object.entries(record.fields)) {
+    if (value === null || value === undefined) continue;
+    const fieldSchema = fieldSchemaMap.get(fieldCode);
+
+    if (fieldSchema?.type === 'subtable' && Array.isArray(value)) {
+      const subSchemaMap = new Map<string, NormalizedSubtableField>();
+      for (const sf of fieldSchema.subtableFields ?? []) {
+        subSchemaMap.set(sf.code, sf);
+      }
+
+      for (let rowIndex = 0; rowIndex < value.length; rowIndex++) {
+        const subRow = value[rowIndex] as CanonicalSubtableRow | undefined;
+        if (!subRow || !isRecordObject(subRow) || !isRecordObject(subRow.fields)) continue;
         const rowId =
-          typeof subRow.id === 'string' && subRow.id.length > 0 ? subRow.id : String(rowIndex + 1);
-        for (const [subFieldCode, subField] of Object.entries(subRow.value)) {
-          if (!subField) continue;
+          typeof subRow.rowId === 'string' && subRow.rowId.length > 0
+            ? subRow.rowId
+            : String(rowIndex + 1);
+
+        for (const [subFieldCode, subVal] of Object.entries(subRow.fields)) {
+          if (subVal === null || subVal === undefined) continue;
           pushFieldValue({
             rows: fieldValues,
             searchParts,
-            recordId,
+            recordId: record.recordId,
             fieldCode: subFieldCode,
             subtableCode: fieldCode,
             rowId,
-            field: subField,
+            fieldSchema: subSchemaMap.get(subFieldCode),
+            value: subVal,
           });
         }
       }
@@ -319,25 +372,27 @@ export const extractRecordForSqlite = (
     pushFieldValue({
       rows: fieldValues,
       searchParts,
-      recordId,
+      recordId: record.recordId,
       fieldCode,
       subtableCode: null,
       rowId: null,
-      field,
+      fieldSchema,
+      value,
     });
   }
 
   return {
     meta: {
-      recordId,
-      revision: revisionNum !== null ? Math.trunc(revisionNum) : null,
-      createdAt: toNullableString(createdField?.value),
-      updatedAt: toNullableString(updatedField?.value),
-      creatorCode: toNullableString(creator?.code),
-      creatorName: toNullableString(creator?.name),
-      modifierCode: toNullableString(modifier?.code),
-      modifierName: toNullableString(modifier?.name),
-      rawJson: JSON.stringify(record),
+      recordId: record.recordId,
+      revision: record.revision ?? null,
+      createdAt: record.createdAt ?? null,
+      updatedAt: record.updatedAt ?? null,
+      creatorId: record.creator?.id ?? null,
+      creatorName: record.creator?.name ?? null,
+      modifierId: record.modifier?.id ?? null,
+      modifierName: record.modifier?.name ?? null,
+      fieldsJson: JSON.stringify(record.fields),
+      sourceRawJson: record.sourceRaw !== undefined ? JSON.stringify(record.sourceRaw) : null,
     },
     fieldValues,
     searchText: searchParts.join(' '),
@@ -349,69 +404,78 @@ export type DiscoveredAttachmentRef = {
   fieldCode: string;
   subtableCode: string | null;
   rowId: string | null;
-  fileKey: string;
+  sourceFileId: string;
   originalName: string;
   mimeType: string | null;
   sizeBytes: number | null;
 };
 
-/**
- * レコード配列から添付ファイル参照をすべて抽出する（サブテーブル内 FILE フィールドも含む）。
- */
 export const collectAttachmentRefsFromRecords = (
-  records: readonly RawKintoneRecord[]
+  records: readonly CanonicalRecordInput[],
+  schemaFields: readonly NormalizedField[]
 ): DiscoveredAttachmentRef[] => {
+  const fileFieldCodes = new Set<string>();
+  const subtableFileFields = new Map<string, Set<string>>();
+
+  for (const field of schemaFields) {
+    if (field.type === 'file') {
+      fileFieldCodes.add(field.code);
+    } else if (field.type === 'subtable' && field.subtableFields) {
+      const subFiles = new Set<string>();
+      for (const sf of field.subtableFields) {
+        if (sf.type === 'file') {
+          subFiles.add(sf.code);
+        }
+      }
+      if (subFiles.size > 0) {
+        subtableFileFields.set(field.code, subFiles);
+      }
+    }
+  }
+
   const refs: DiscoveredAttachmentRef[] = [];
 
-  for (let i = 0; i < records.length; i++) {
-    const record = records[i];
-    if (!record) continue;
-    const recordId = extractRecordId(record, i);
+  const pushFiles = (
+    items: unknown[],
+    recordId: string,
+    fieldCode: string,
+    subtableCode: string | null,
+    rowId: string | null
+  ) => {
+    for (const item of items) {
+      if (!isRecordObject(item)) continue;
+      const file = item as CanonicalFileRef;
+      const sourceFileId = toNullableString(file.sourceFileId);
+      if (!sourceFileId) continue;
+      refs.push({
+        recordId,
+        fieldCode,
+        subtableCode,
+        rowId,
+        sourceFileId,
+        originalName: toNullableString(file.name) ?? 'file',
+        mimeType: toNullableString(file.mimeType),
+        sizeBytes: parseFiniteNumber(file.sizeBytes),
+      });
+    }
+  };
 
-    for (const [fieldCode, field] of Object.entries(record)) {
-      if (!field) continue;
-      if (field.type === 'FILE' && Array.isArray(field.value)) {
-        for (const item of field.value) {
-          if (!isRecordObject(item)) continue;
-          const file = item as FileValue;
-          if (typeof file.fileKey !== 'string' || file.fileKey.length === 0) continue;
-          refs.push({
-            recordId,
-            fieldCode,
-            subtableCode: null,
-            rowId: null,
-            fileKey: file.fileKey,
-            originalName:
-              typeof file.name === 'string' && file.name.length > 0 ? file.name : 'file',
-            mimeType: toNullableString(file.contentType),
-            sizeBytes: parseFiniteNumber(file.size),
-          });
-        }
-      } else if (field.type === 'SUBTABLE' && Array.isArray(field.value)) {
-        for (let rowIndex = 0; rowIndex < field.value.length; rowIndex++) {
-          const subRow = field.value[rowIndex] as SubtableRowValue | undefined;
-          if (!subRow || !isRecordObject(subRow.value)) continue;
+  for (const record of records) {
+    for (const [fieldCode, value] of Object.entries(record.fields)) {
+      if (fileFieldCodes.has(fieldCode) && Array.isArray(value)) {
+        pushFiles(value, record.recordId, fieldCode, null, null);
+      } else if (subtableFileFields.has(fieldCode) && Array.isArray(value)) {
+        const subFiles = subtableFileFields.get(fieldCode)!;
+        for (let rowIndex = 0; rowIndex < value.length; rowIndex++) {
+          const subRow = value[rowIndex] as CanonicalSubtableRow | undefined;
+          if (!subRow || !isRecordObject(subRow) || !isRecordObject(subRow.fields)) continue;
           const rowId =
-            typeof subRow.id === 'string' && subRow.id.length > 0
-              ? subRow.id
+            typeof subRow.rowId === 'string' && subRow.rowId.length > 0
+              ? subRow.rowId
               : String(rowIndex + 1);
-          for (const [subFieldCode, subField] of Object.entries(subRow.value)) {
-            if (!subField || subField.type !== 'FILE' || !Array.isArray(subField.value)) continue;
-            for (const item of subField.value) {
-              if (!isRecordObject(item)) continue;
-              const file = item as FileValue;
-              if (typeof file.fileKey !== 'string' || file.fileKey.length === 0) continue;
-              refs.push({
-                recordId,
-                fieldCode: subFieldCode,
-                subtableCode: fieldCode,
-                rowId,
-                fileKey: file.fileKey,
-                originalName:
-                  typeof file.name === 'string' && file.name.length > 0 ? file.name : 'file',
-                mimeType: toNullableString(file.contentType),
-                sizeBytes: parseFiniteNumber(file.size),
-              });
+          for (const [subFieldCode, subVal] of Object.entries(subRow.fields)) {
+            if (subFiles.has(subFieldCode) && Array.isArray(subVal)) {
+              pushFiles(subVal, record.recordId, subFieldCode, fieldCode, rowId);
             }
           }
         }

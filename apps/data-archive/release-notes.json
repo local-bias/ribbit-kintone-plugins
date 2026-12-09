@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-09",
+    "emoji": "💥",
+    "content": [
+      "【破壊的変更】出力アーカイブ構造を herita Archive Format v1.0.0（汎用 collections 構造）へ刷新しました（v1.x 系の出力形式とは互換性がありません）",
+      "kintone のフィールド型・レコード値・フォームレイアウト・一覧・検索クエリを herita 共通の正規化形式に変換して書き出すようにしました",
+      "関連アプリ探索・出力完了画面・同梱 README.md を新フォーマット（collections・権限スコープ表示など）に対応させました"
+    ],
+    "requiresZipReload": false
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-08",
     "emoji": "✨",

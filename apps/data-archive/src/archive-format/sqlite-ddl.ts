@@ -1,12 +1,15 @@
-import { SQLITE_PAGE_SIZE } from './constants';
+import { SQLITE_APPLICATION_ID, SQLITE_PAGE_SIZE, SQLITE_USER_VERSION } from './constants';
 
 /**
- * `records.sqlite` の公式 DDL（v1）。
- * - 単一ファイル完結・HTTP Range 読み取りを前提に、ページサイズ・DELETE ジャーナルモードを指定する。
- * - 原レコード JSON を `records.raw_json` に完全保持し、検索・結合・ソート用の型付き値を `field_values` へ派生させる。
+ * `records.sqlite` の公式 DDL（herita v1.0.0 正本準拠）。
+ * - 単一ファイル完結・HTTP Range 読み取りを前提に、application_id・user_version・page_size・DELETE ジャーナルモードを指定する。
+ * - herita 正規化フィールド値マップを `records.fields_json` に、元システムの無加工原データを `records.source_raw_json` に分離保持する。
+ * - 検索・結合・ソート用の型付き値を `field_values` へ派生させる。
  * - 日本語部分一致をオフラインで高速に行うため FTS5 の `trigram` トークナイザを用いる。
  */
 export const RECORDS_SQLITE_DDL = `
+PRAGMA application_id = ${SQLITE_APPLICATION_ID};
+PRAGMA user_version = ${SQLITE_USER_VERSION};
 PRAGMA page_size = ${SQLITE_PAGE_SIZE};
 PRAGMA journal_mode = DELETE;
 PRAGMA synchronous = OFF;
@@ -19,14 +22,15 @@ CREATE TABLE meta (
 
 CREATE TABLE records (
   record_id TEXT PRIMARY KEY,
-  revision INTEGER,
+  revision TEXT,
   created_at TEXT,
   updated_at TEXT,
-  creator_code TEXT,
+  creator_id TEXT,
   creator_name TEXT,
-  modifier_code TEXT,
+  modifier_id TEXT,
   modifier_name TEXT,
-  raw_json TEXT NOT NULL
+  fields_json TEXT NOT NULL,
+  source_raw_json TEXT
 );
 
 CREATE INDEX idx_records_updated_at ON records(updated_at);
@@ -56,7 +60,7 @@ CREATE TABLE attachments (
   field_code TEXT NOT NULL,
   subtable_code TEXT,
   row_id TEXT,
-  file_key TEXT,
+  source_file_id TEXT,
   original_name TEXT NOT NULL,
   archive_path TEXT,
   mime_type TEXT,

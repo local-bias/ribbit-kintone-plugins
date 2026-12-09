@@ -17,9 +17,15 @@ export default function StepDone() {
 
   const { manifest, checksumCount, totalPayloadBytes, fileName } = result;
   const isComplete = manifest.status === 'complete_for_scope';
-  const totalRecords = manifest.apps.reduce((sum, a) => sum + a.exportedRecordCount, 0);
-  const totalSavedAttachments = manifest.apps.reduce((sum, a) => sum + a.attachmentSavedCount, 0);
-  const totalFailedAttachments = manifest.apps.reduce((sum, a) => sum + a.attachmentFailedCount, 0);
+  const totalRecords = manifest.collections.reduce((sum, c) => sum + c.exportedRecordCount, 0);
+  const totalSavedAttachments = manifest.collections.reduce(
+    (sum, c) => sum + c.attachmentSavedCount,
+    0
+  );
+  const totalFailedAttachments = manifest.collections.reduce(
+    (sum, c) => sum + c.attachmentFailedCount,
+    0
+  );
 
   return (
     <Stack gap='md'>
@@ -74,7 +80,7 @@ export default function StepDone() {
         <Card elevation={1} padding='sm'>
           <p className='m-0 text-[11px] text-fg-subtle'>収録アプリ</p>
           <p className='mt-1 mb-0 text-[18px] font-semibold text-fg tabular-nums'>
-            {manifest.apps.length}
+            {manifest.collections.length}
           </p>
         </Card>
         <Card elevation={1} padding='sm'>
@@ -120,21 +126,23 @@ export default function StepDone() {
               </tr>
             </thead>
             <tbody className='divide-y divide-hairline'>
-              {manifest.apps.map((app) => (
-                <tr key={app.archiveAppId} className='bg-surface hover:bg-surface-subtle'>
-                  <td className='px-3.5 py-2.5 font-mono text-fg-muted'>{app.archiveAppId}</td>
-                  <td className='px-3.5 py-2.5 font-medium text-fg'>{app.appName}</td>
+              {manifest.collections.map((col) => (
+                <tr key={col.archiveCollectionId} className='bg-surface hover:bg-surface-subtle'>
+                  <td className='px-3.5 py-2.5 font-mono text-fg-muted'>
+                    {col.archiveCollectionId}
+                  </td>
+                  <td className='px-3.5 py-2.5 font-medium text-fg'>{col.name}</td>
                   <td className='px-3.5 py-2.5 text-right text-fg-body tabular-nums'>
-                    {app.exportedRecordCount.toLocaleString()}
+                    {col.exportedRecordCount.toLocaleString()}
                   </td>
                   <td className='px-3.5 py-2.5 text-right text-fg-body tabular-nums'>
-                    {app.includeAttachments
-                      ? `${app.attachmentSavedCount} / ${app.attachmentCount}`
+                    {col.includeAttachments
+                      ? `${col.attachmentSavedCount} / ${col.attachmentCount}`
                       : '対象外'}
                   </td>
                   <td className='px-3.5 py-2.5'>
-                    <Badge tone={app.status === 'complete_for_scope' ? 'success' : 'warning'} mono>
-                      {app.status}
+                    <Badge tone={col.status === 'complete_for_scope' ? 'success' : 'warning'} mono>
+                      {col.status}
                     </Badge>
                   </td>
                 </tr>
@@ -160,7 +168,7 @@ export default function StepDone() {
           <ul className='m-0 max-h-28 list-disc space-y-0.5 overflow-y-auto pl-4 text-[12px]'>
             {manifest.errors.map((err) => (
               <li
-                key={`${err.scope}-${err.sourceAppId ?? ''}-${err.recordId ?? ''}-${err.fileKey ?? ''}-${err.message}`}
+                key={`${err.scope}-${err.sourceCollectionId ?? ''}-${err.recordId ?? ''}-${err.sourceFileId ?? ''}-${err.message}`}
               >
                 [{err.scope}] {err.fileName ? `${err.fileName} ` : ''}
                 {err.recordId ? `(レコード#${err.recordId}) ` : ''}

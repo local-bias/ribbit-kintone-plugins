@@ -1,9 +1,25 @@
-import type { NormalizedField, RelationType } from '../archive-format';
+import type {
+  NormalizedField,
+  NormalizedFieldOption,
+  RelationFieldMapping,
+  RelationFilterExpr,
+  RelationSortClause,
+  RelationType,
+  SourceFilterMeta,
+} from '../archive-format';
+import {
+  mapKintoneFieldType,
+  parseKintoneFilterToRelationFilter,
+  parseKintoneSortToRelationSort,
+} from '../archive-writer/kintone-normalizer';
+
+const LAYOUT_ONLY_FIELD_TYPES = new Set(['GROUP', 'LABEL', 'SPACER', 'HR']);
 
 type RawFieldProperty = {
   type?: unknown;
   code?: unknown;
   label?: unknown;
+  format?: unknown;
   required?: unknown;
   unique?: unknown;
   options?: Record<string, { label?: unknown; index?: unknown }>;
@@ -42,8 +58,10 @@ export type ExtractedRelationCandidate = {
   targetAppId: string;
   targetFieldCode?: string;
   sourceJoinFieldCode?: string;
-  filter?: string;
-  sort?: string;
+  fieldMappings?: RelationFieldMapping[];
+  filter?: RelationFilterExpr;
+  sourceFilter?: SourceFilterMeta;
+  sort?: RelationSortClause[];
   displayFields?: string[];
   rawDefinition: unknown;
 };
@@ -57,72 +75,94 @@ const toStr = (v: unknown): string | undefined =>
 
 const normalizeOptions = (
   raw: RawFieldProperty['options']
-): Array<{ label: string; index?: number }> | undefined => {
+): NormalizedFieldOption[] | undefined => {
   if (!raw || typeof raw !== 'object') return undefined;
-  return Object.values(raw)
-    .map((opt) => ({
-      label: typeof opt?.label === 'string' ? opt.label : '',
-      ...(opt?.index !== undefined && Number.isFinite(Number(opt.index))
-        ? { index: Number(opt.index) }
-        : {}),
-    }))
+  return Object.entries(raw)
+    .map(([key, opt]) => {
+      const label = typeof opt?.label === 'string' && opt.label.length > 0 ? opt.label : key;
+      const value = key.length > 0 ? key : label;
+      return {
+        value,
+        label,
+        ...(opt?.index !== undefined && Number.isFinite(Number(opt.index))
+          ? { index: Number(opt.index) }
+          : {}),
+      };
+    })
     .filter((opt) => opt.label.length > 0)
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 };
 
-const normalizeLookup = (raw: RawFieldProperty['lookup']) => {
-  if (!raw || !raw.relatedApp) return undefined;
-  const relatedAppId = toStr(raw.relatedApp.app);
-  const relatedKeyField = toStr(raw.relatedKeyField);
-  if (!relatedAppId || !relatedKeyField) return undefined;
+const extractLookupCandidate = (
+  fieldCode: string,
+  raw: RawFieldProperty['lookup'],
+  subtableCode?: string
+): ExtractedRelationCandidate | undefined => {
+  if (!raw?.relatedApp) return undefined;
+  const targetAppId = toStr(raw.relatedApp.app);
+  const targetFieldCode = toStr(raw.relatedKeyField);
+  if (!targetAppId || !targetFieldCode) return undefined;
+
+  const fieldMappings: RelationFieldMapping[] = Array.isArray(raw.fieldMappings)
+    ? raw.fieldMappings
+        .map((m) => ({
+          sourceFieldCode: toStr(m?.field) ?? '',
+          targetFieldCode: toStr(m?.relatedField) ?? '',
+        }))
+        .filter((m) => m.sourceFieldCode.length > 0 && m.targetFieldCode.length > 0)
+    : [];
+
+  const parsedFilter =
+    typeof raw.filterCond === 'string' ? parseKintoneFilterToRelationFilter(raw.filterCond) : {};
+  const sort = typeof raw.sort === 'string' ? parseKintoneSortToRelationSort(raw.sort) : [];
 
   return {
-    relatedAppId,
-    ...(toStr(raw.relatedApp.code) ? { relatedAppCode: toStr(raw.relatedApp.code) } : {}),
-    relatedKeyField,
-    fieldMappings: Array.isArray(raw.fieldMappings)
-      ? raw.fieldMappings
-          .map((m) => ({
-            field: toStr(m?.field) ?? '',
-            relatedField: toStr(m?.relatedField) ?? '',
-          }))
-          .filter((m) => m.field.length > 0 && m.relatedField.length > 0)
-      : [],
-    ...(Array.isArray(raw.lookupPickerFields)
-      ? {
-          lookupPickerFields: raw.lookupPickerFields.filter(
-            (x): x is string => typeof x === 'string'
-          ),
-        }
-      : {}),
-    ...(typeof raw.filterCond === 'string' ? { filterCond: raw.filterCond } : {}),
-    ...(typeof raw.sort === 'string' ? { sort: raw.sort } : {}),
+    type: 'lookup',
+    fieldCode,
+    ...(subtableCode ? { subtableCode } : {}),
+    targetAppId,
+    targetFieldCode,
+    ...(fieldMappings.length > 0 ? { fieldMappings } : {}),
+    ...(parsedFilter.filter ? { filter: parsedFilter.filter } : {}),
+    ...(parsedFilter.sourceFilter ? { sourceFilter: parsedFilter.sourceFilter } : {}),
+    ...(sort.length > 0 ? { sort } : {}),
+    rawDefinition: raw,
   };
 };
 
-const normalizeReferenceTable = (raw: RawFieldProperty['referenceTable']) => {
-  if (!raw || !raw.relatedApp || !raw.condition) return undefined;
-  const relatedAppId = toStr(raw.relatedApp.app);
-  const conditionField = toStr(raw.condition.field);
-  const relatedConditionField = toStr(raw.condition.relatedField);
-  if (!relatedAppId || !conditionField || !relatedConditionField) return undefined;
+const extractReferenceTableCandidate = (
+  fieldCode: string,
+  raw: RawFieldProperty['referenceTable']
+): ExtractedRelationCandidate | undefined => {
+  if (!raw?.relatedApp || !raw.condition) return undefined;
+  const targetAppId = toStr(raw.relatedApp.app);
+  const sourceJoinFieldCode = toStr(raw.condition.field);
+  const targetFieldCode = toStr(raw.condition.relatedField);
+  if (!targetAppId || !sourceJoinFieldCode || !targetFieldCode) return undefined;
+
+  const parsedFilter =
+    typeof raw.filterCond === 'string' ? parseKintoneFilterToRelationFilter(raw.filterCond) : {};
+  const sort = typeof raw.sort === 'string' ? parseKintoneSortToRelationSort(raw.sort) : [];
+  const displayFields = Array.isArray(raw.displayFields)
+    ? raw.displayFields.filter((x): x is string => typeof x === 'string')
+    : undefined;
 
   return {
-    relatedAppId,
-    ...(toStr(raw.relatedApp.code) ? { relatedAppCode: toStr(raw.relatedApp.code) } : {}),
-    conditionField,
-    relatedConditionField,
-    ...(typeof raw.filterCond === 'string' ? { filterCond: raw.filterCond } : {}),
-    ...(Array.isArray(raw.displayFields)
-      ? { displayFields: raw.displayFields.filter((x): x is string => typeof x === 'string') }
-      : {}),
-    ...(typeof raw.sort === 'string' ? { sort: raw.sort } : {}),
-    ...(toStr(raw.size) ? { size: toStr(raw.size) } : {}),
+    type: 'relatedRecords',
+    fieldCode,
+    targetAppId,
+    targetFieldCode,
+    sourceJoinFieldCode,
+    ...(parsedFilter.filter ? { filter: parsedFilter.filter } : {}),
+    ...(parsedFilter.sourceFilter ? { sourceFilter: parsedFilter.sourceFilter } : {}),
+    ...(sort.length > 0 ? { sort } : {}),
+    ...(displayFields && displayFields.length > 0 ? { displayFields } : {}),
+    rawDefinition: raw,
   };
 };
 
 /**
- * kintone の `GET app/form/fields` の `properties` から、正規化フィールド定義と
+ * kintone の `GET app/form/fields` の `properties` から、herita 正規化フィールド定義と
  * ルックアップ・関連レコード一覧の参照エッジ（サブテーブル内含む）を抽出する。
  */
 export const extractFieldsAndRelations = (
@@ -139,71 +179,49 @@ export const extractFieldsAndRelations = (
     const prop = value as RawFieldProperty;
     const code = toStr(prop.code) ?? key;
     const label = typeof prop.label === 'string' ? prop.label : code;
-    const type = toStr(prop.type) ?? 'UNKNOWN';
+    const sourceType = toStr(prop.type) ?? 'UNKNOWN';
+    if (LAYOUT_ONLY_FIELD_TYPES.has(sourceType)) {
+      continue;
+    }
+    const canonicalType = mapKintoneFieldType(sourceType, toStr(prop.format));
 
-    const lookup = normalizeLookup(prop.lookup);
-    const referenceTable = normalizeReferenceTable(prop.referenceTable);
+    const lookupCandidate = extractLookupCandidate(code, prop.lookup);
+    const refTableCandidate = extractReferenceTableCandidate(code, prop.referenceTable);
     const options = normalizeOptions(prop.options);
 
-    if (lookup) {
-      relationCandidates.push({
-        type: 'lookup',
-        fieldCode: code,
-        targetAppId: lookup.relatedAppId,
-        targetFieldCode: lookup.relatedKeyField,
-        filter: lookup.filterCond,
-        sort: lookup.sort,
-        rawDefinition: prop.lookup,
-      });
+    if (lookupCandidate) {
+      relationCandidates.push(lookupCandidate);
     }
 
-    if (referenceTable) {
-      relationCandidates.push({
-        type: 'relatedRecords',
-        fieldCode: code,
-        targetAppId: referenceTable.relatedAppId,
-        targetFieldCode: referenceTable.relatedConditionField,
-        sourceJoinFieldCode: referenceTable.conditionField,
-        filter: referenceTable.filterCond,
-        sort: referenceTable.sort,
-        displayFields: referenceTable.displayFields,
-        rawDefinition: prop.referenceTable,
-      });
+    if (refTableCandidate) {
+      relationCandidates.push(refTableCandidate);
     }
 
     let subtableFields: NormalizedField['subtableFields'];
-    if (type === 'SUBTABLE' && prop.fields && typeof prop.fields === 'object') {
+    if (sourceType === 'SUBTABLE' && prop.fields && typeof prop.fields === 'object') {
       subtableFields = [];
       for (const [subKey, subVal] of Object.entries(prop.fields)) {
         if (!subVal || typeof subVal !== 'object') continue;
         const subProp = subVal as RawFieldProperty;
         const subCode = toStr(subProp.code) ?? subKey;
         const subLabel = typeof subProp.label === 'string' ? subProp.label : subCode;
-        const subType = toStr(subProp.type) ?? 'UNKNOWN';
-        const subLookup = normalizeLookup(subProp.lookup);
+        const subSourceType = toStr(subProp.type) ?? 'UNKNOWN';
+        const subCanonicalType = mapKintoneFieldType(subSourceType, toStr(subProp.format));
+        const subLookup = extractLookupCandidate(subCode, subProp.lookup, code);
         const subOptions = normalizeOptions(subProp.options);
 
         if (subLookup) {
-          relationCandidates.push({
-            type: 'lookup',
-            fieldCode: subCode,
-            subtableCode: code,
-            targetAppId: subLookup.relatedAppId,
-            targetFieldCode: subLookup.relatedKeyField,
-            filter: subLookup.filterCond,
-            sort: subLookup.sort,
-            rawDefinition: subProp.lookup,
-          });
+          relationCandidates.push(subLookup);
         }
 
         subtableFields.push({
           code: subCode,
           label: subLabel,
-          type: subType,
+          type: subCanonicalType,
+          sourceType: subSourceType,
           ...(typeof subProp.required === 'boolean' ? { required: subProp.required } : {}),
           ...(typeof subProp.unique === 'boolean' ? { unique: subProp.unique } : {}),
           ...(subOptions ? { options: subOptions } : {}),
-          ...(subLookup ? { lookup: subLookup } : {}),
         });
       }
     }
@@ -211,12 +229,11 @@ export const extractFieldsAndRelations = (
     normalizedFields.push({
       code,
       label,
-      type,
+      type: canonicalType,
+      sourceType,
       ...(typeof prop.required === 'boolean' ? { required: prop.required } : {}),
       ...(typeof prop.unique === 'boolean' ? { unique: prop.unique } : {}),
       ...(options ? { options } : {}),
-      ...(lookup ? { lookup } : {}),
-      ...(referenceTable ? { referenceTable } : {}),
       ...(subtableFields ? { subtableFields } : {}),
     });
   }
@@ -225,8 +242,8 @@ export const extractFieldsAndRelations = (
 };
 
 /**
- * kintone の `GET app/actions` の `actions` から、アプリアクション参照エッジを抽出する。
- * 計画書 5.3 に従い、エッジは記録するがデータ取得対象へは自動追加しない。
+ * kintone の `GET app/actions` の `actions` から、アクション参照エッジを抽出する。
+ * エッジは記録するがデータ取得対象へは自動追加しない。
  */
 export const extractAppActionRelations = (
   actions: Record<string, unknown> | undefined
@@ -241,7 +258,7 @@ export const extractAppActionRelations = (
     if (!targetAppId) continue;
 
     results.push({
-      type: 'appAction',
+      type: 'action',
       fieldCode: toStr(def.name) ?? actionName,
       targetAppId,
       rawDefinition: raw,

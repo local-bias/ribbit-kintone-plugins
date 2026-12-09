@@ -1,28 +1,34 @@
 import {
   ARCHIVE_FORMAT_VERSION,
   ARCHIVE_ROOT_FILES,
-  type ArchiveAppManifestEntry,
   type ArchiveAttachmentRecordInput,
   type ArchiveChecksumEntry,
   ArchiveChecksumsFileSchema,
+  type ArchiveCollectionManifestEntry,
   type ArchiveErrorEntry,
   type ArchiveManifest,
   ArchiveManifestSchema,
   type ArchiveRelation,
   ArchiveRelationsFileSchema,
   type ArchiveScopeStatus,
-  type ExcludedAppManifestEntry,
+  assertSafeArchivePath,
+  assertSafeArchiveSegment,
+  buildArtifactArchivePath,
+  buildAttachmentArchivePath,
+  type CanonicalRecordInput,
+  type CollectionAccessScope,
+  type ExcludedCollectionManifestEntry,
   formatAttachmentId,
-  getArchiveAppFilePaths,
-  type NormalizedAppSchemaFile,
+  getArchiveCollectionFilePaths,
+  type NormalizedCollectionSchemaFile,
+  NormalizedCollectionSchemaFileSchema,
+  type NormalizedLayoutFile,
+  NormalizedLayoutFileSchema,
+  type NormalizedViewsFile,
+  NormalizedViewsFileSchema,
 } from '../archive-format';
 import { encodeJson, encodeUtf8, sha256Hex } from './checksum';
-import {
-  collectAttachmentRefsFromRecords,
-  type DiscoveredAttachmentRef,
-  type RawKintoneRecord,
-} from './field-extractor';
-import { assertSafeArchivePath, buildAttachmentArchivePath } from './path-safety';
+import { collectAttachmentRefsFromRecords, type DiscoveredAttachmentRef } from './field-extractor';
 import { generateArchiveReadme } from './readme-generator';
 import { buildRecordsSqlite } from './sqlite-builder';
 import type { ZipStreamEntry } from './zip-writer';
@@ -30,25 +36,30 @@ import type { ZipStreamEntry } from './zip-writer';
 export const DEFAULT_ATTACHMENT_CONCURRENCY = 3;
 export const ARCHIVE_GENERATOR_NAME = 'herita-kintone-exporter';
 
-export type ArchiveAppInput = {
-  archiveAppId: string;
-  sourceAppId: string;
-  guestSpaceId: string | null;
-  appName: string;
+export type ArchiveCollectionArtifactInput = {
+  fileName?: string;
+  data: unknown | Uint8Array;
+};
+
+export type ArchiveCollectionInput = {
+  archiveCollectionId: string;
+  sourceCollectionId: string;
+  namespace: string | null;
+  name: string;
   isRoot: boolean;
-  isAppAdmin: boolean;
+  accessScope: CollectionAccessScope;
   queryCondition: string | null;
   includeAttachments: boolean;
   schemaRevision: string | null;
   expectedRecordCount: number | null;
-  normalizedSchema: NormalizedAppSchemaFile;
-  sourceSchema: unknown;
-  layout?: unknown;
-  views?: unknown;
-  appSettings?: unknown;
-  actions?: unknown;
+  normalizedSchema: NormalizedCollectionSchemaFile;
+  sourceSchema?: unknown;
+  layout?: NormalizedLayoutFile;
+  views?: NormalizedViewsFile;
+  artifacts?: Record<string, ArchiveCollectionArtifactInput>;
   warnings?: string[];
-  fetchRecords: (onProgress: (fetched: number) => void) => Promise<RawKintoneRecord[]>;
+  sourceMeta?: Record<string, unknown>;
+  fetchRecords: (onProgress: (fetched: number) => void) => Promise<CanonicalRecordInput[]>;
   downloadAttachment: (ref: DiscoveredAttachmentRef) => Promise<Uint8Array>;
 };
 
@@ -67,10 +78,10 @@ export type BuildArchiveStreamParams = {
   archiveId: string;
   generator: { name: string; version: string };
   source: ArchiveManifest['source'];
-  rootArchiveAppId: string;
-  apps: readonly ArchiveAppInput[];
+  rootArchiveCollectionId: string | null;
+  collections: readonly ArchiveCollectionInput[];
   relations: readonly ArchiveRelation[];
-  excludedApps: readonly ExcludedAppManifestEntry[];
+  excludedCollections: readonly ExcludedCollectionManifestEntry[];
   globalWarnings?: readonly string[];
   attachmentConcurrency?: number;
   signal?: AbortSignal;
@@ -85,10 +96,10 @@ export type ArchiveBuildResult = {
 };
 
 const KNOWN_LIMITATIONS: string[] = [
-  '元の kintone のレコード・フィールド単位のアクセス権はアーカイブに自動継承されません。',
-  '実行ユーザーの権限で見えないデータは API の結果から欠落し、件数照合では検出できません。',
-  '複数アプリにまたがる原子的スナップショットは保証されません。',
-  'カスタマイズ JS・他プラグイン・外部連携による暗黙のリレーションは自動解析対象外です。',
+  '元の業務システムのレコード・フィールド単位のアクセス権はアーカイブに自動継承されません。',
+  '実行アカウントの権限で見えないデータは API の結果から欠落し、件数照合では検出できません。',
+  '複数コレクションにまたがる原子的スナップショットは保証されません。',
+  'カスタマイズスクリプト・他プラグイン・外部連携による暗黙のリレーションは自動解析対象外です。',
   '電子帳簿保存法等の法定保存要件（タイムスタンプ・真正性証明）は保証対象外です。',
 ];
 
@@ -110,10 +121,6 @@ type AttachmentFetchOutcome = {
   errorMessage: string | null;
 };
 
-/**
- * 添付ファイルを控えめな固定並列度で取得しつつ、取得順に 1 件ずつ返すスライディングウィンドウ。
- * 同時にメモリへ保持するバイナリを常に `concurrency` 件以下に抑える。
- */
 async function* streamAttachmentsBounded(params: {
   refs: readonly DiscoveredAttachmentRef[];
   attachmentsDir: string;
@@ -190,8 +197,7 @@ async function* streamAttachmentsBounded(params: {
 }
 
 /**
- * 1 パスのストリーミング ZIP エントリ列と最終マニフェストを生成する。
- * 添付ファイルのバイナリは ZIP ストリームへ書き出した直後に参照を手放すためメモリ消費が一定に保たれる。
+ * 1 パスのストリーミング ZIP エントリ列と最終マニフェスト（herita v1.0.0 正本準拠）を生成する。
  */
 export const createArchiveEntriesGenerator = (
   params: BuildArchiveStreamParams
@@ -204,23 +210,31 @@ export const createArchiveEntriesGenerator = (
   async function* generate(): AsyncGenerator<ZipStreamEntry> {
     const startedAt = new Date().toISOString();
     const seenPaths = new Set<string>();
+    const seenLowerPaths = new Set<string>();
     const checksums: Record<string, ArchiveChecksumEntry> = {};
     let totalPayloadBytes = 0;
 
-    const appManifests: ArchiveAppManifestEntry[] = [];
+    const collectionManifests: ArchiveCollectionManifestEntry[] = [];
     const errors: ArchiveErrorEntry[] = [];
     const globalWarnings: string[] = [...(params.globalWarnings ?? [])];
+
+    const claimSafePath = (archivePath: string): string => {
+      const safePath = assertSafeArchivePath(archivePath);
+      const lowerPath = safePath.toLowerCase();
+      if (seenPaths.has(safePath) || seenLowerPaths.has(lowerPath)) {
+        throw new Error(`Duplicate archive entry path: ${safePath}`);
+      }
+      seenPaths.add(safePath);
+      seenLowerPaths.add(lowerPath);
+      return safePath;
+    };
 
     const registerAndBuildEntry = async (
       archivePath: string,
       bytes: Uint8Array,
       recordChecksum = true
     ): Promise<ZipStreamEntry> => {
-      const safePath = assertSafeArchivePath(archivePath);
-      if (seenPaths.has(safePath)) {
-        throw new Error(`Duplicate archive entry path: ${safePath}`);
-      }
-      seenPaths.add(safePath);
+      const safePath = claimSafePath(archivePath);
 
       if (recordChecksum) {
         const sha256 = await sha256Hex(bytes);
@@ -238,74 +252,87 @@ export const createArchiveEntriesGenerator = (
 
     const concurrency = params.attachmentConcurrency ?? DEFAULT_ATTACHMENT_CONCURRENCY;
 
-    for (let appIndex = 0; appIndex < params.apps.length; appIndex++) {
+    for (let colIndex = 0; colIndex < params.collections.length; colIndex++) {
       if (params.signal?.aborted) {
         throw new DOMException('Export aborted', 'AbortError');
       }
 
-      const app = params.apps[appIndex];
-      if (!app) continue;
-      const appStartedAt = new Date().toISOString();
-      const paths = getArchiveAppFilePaths(app.archiveAppId);
-      const appWarnings: string[] = [...(app.warnings ?? [])];
+      const collection = params.collections[colIndex];
+      if (!collection) continue;
 
-      for (const existingWarning of appWarnings) {
-        globalWarnings.push(`[${app.appName} (ID:${app.sourceAppId})] ${existingWarning}`);
+      assertSafeArchiveSegment(collection.archiveCollectionId);
+      const colStartedAt = new Date().toISOString();
+      const paths = getArchiveCollectionFilePaths(collection.archiveCollectionId);
+      const colWarnings: string[] = [...(collection.warnings ?? [])];
+
+      for (const existingWarning of colWarnings) {
+        globalWarnings.push(
+          `[${collection.name} (ID:${collection.sourceCollectionId})] ${existingWarning}`
+        );
       }
 
-      if (!app.isAppAdmin) {
-        const msg = `アプリ「${app.appName}」(ID:${app.sourceAppId}) は非管理者権限で取得されたため、アクセス権によるレコード/フィールド欠落の可能性があります。`;
-        appWarnings.push(msg);
+      if (collection.accessScope === 'scoped') {
+        const msg = `アプリ「${collection.name}」(ID:${collection.sourceCollectionId}) は非管理者権限で取得されたため、アクセス権によるレコード/フィールド欠落の可能性があります。`;
+        colWarnings.push(msg);
+        globalWarnings.push(msg);
+      } else if (collection.accessScope === 'unknown') {
+        const msg = `アプリ「${collection.name}」(ID:${collection.sourceCollectionId}) は権限スコープが不明なため、完全取得を断定できません。`;
+        colWarnings.push(msg);
         globalWarnings.push(msg);
       }
 
+      const normalizedSchema = NormalizedCollectionSchemaFileSchema.parse(
+        collection.normalizedSchema
+      );
+
       params.onProgress?.({
         phase: 'records',
-        appIndex,
-        totalApps: params.apps.length,
-        currentAppName: app.appName,
+        appIndex: colIndex,
+        totalApps: params.collections.length,
+        currentAppName: collection.name,
         recordsFetched: 0,
-        recordsExpected: app.expectedRecordCount,
+        recordsExpected: collection.expectedRecordCount,
         attachmentsDone: 0,
         attachmentsTotal: 0,
       });
 
-      const records = await app.fetchRecords((fetched) => {
+      const records = await collection.fetchRecords((fetched) => {
         params.onProgress?.({
           phase: 'records',
-          appIndex,
-          totalApps: params.apps.length,
-          currentAppName: app.appName,
+          appIndex: colIndex,
+          totalApps: params.collections.length,
+          currentAppName: collection.name,
           recordsFetched: fetched,
-          recordsExpected: app.expectedRecordCount,
+          recordsExpected: collection.expectedRecordCount,
           attachmentsDone: 0,
           attachmentsTotal: 0,
         });
       });
 
       const countMismatch =
-        app.expectedRecordCount !== null && records.length !== app.expectedRecordCount;
+        collection.expectedRecordCount !== null &&
+        records.length !== collection.expectedRecordCount;
       if (countMismatch) {
-        const diffWarning = `アプリ「${app.appName}」(ID:${app.sourceAppId}) の取得件数（${records.length}件）が事前確認時の期待件数（${app.expectedRecordCount}件）と異なります。取得中にレコードが追加・削除された可能性があります。`;
-        appWarnings.push(diffWarning);
+        const diffWarning = `アプリ「${collection.name}」(ID:${collection.sourceCollectionId}) の取得件数（${records.length}件）が事前確認時の期待件数（${collection.expectedRecordCount}件）と異なります。取得中にレコードが追加・削除された可能性があります。`;
+        colWarnings.push(diffWarning);
         globalWarnings.push(diffWarning);
       }
 
-      const attachmentRefs = collectAttachmentRefsFromRecords(records);
+      const attachmentRefs = collectAttachmentRefsFromRecords(records, normalizedSchema.fields);
       const attachmentRecords: ArchiveAttachmentRecordInput[] = [];
       let attachmentSavedCount = 0;
       let attachmentFailedCount = 0;
       let attachmentTotalBytes = 0;
 
-      if (app.includeAttachments && attachmentRefs.length > 0) {
+      if (collection.includeAttachments && attachmentRefs.length > 0) {
         let doneCount = 0;
         params.onProgress?.({
           phase: 'attachments',
-          appIndex,
-          totalApps: params.apps.length,
-          currentAppName: app.appName,
+          appIndex: colIndex,
+          totalApps: params.collections.length,
+          currentAppName: collection.name,
           recordsFetched: records.length,
-          recordsExpected: app.expectedRecordCount,
+          recordsExpected: collection.expectedRecordCount,
           attachmentsDone: 0,
           attachmentsTotal: attachmentRefs.length,
         });
@@ -314,7 +341,7 @@ export const createArchiveEntriesGenerator = (
           refs: attachmentRefs,
           attachmentsDir: paths.attachmentsDir,
           concurrency,
-          downloadAttachment: app.downloadAttachment,
+          downloadAttachment: collection.downloadAttachment,
           signal: params.signal,
         })) {
           if (params.signal?.aborted) {
@@ -323,11 +350,7 @@ export const createArchiveEntriesGenerator = (
 
           doneCount++;
           if (outcome.bytes && outcome.sha256) {
-            const safePath = assertSafeArchivePath(outcome.archivePath);
-            if (seenPaths.has(safePath)) {
-              throw new Error(`Duplicate archive entry path: ${safePath}`);
-            }
-            seenPaths.add(safePath);
+            const safePath = claimSafePath(outcome.archivePath);
             checksums[safePath] = {
               sha256: outcome.sha256,
               bytes: outcome.bytes.byteLength,
@@ -342,7 +365,7 @@ export const createArchiveEntriesGenerator = (
               fieldCode: outcome.ref.fieldCode,
               subtableCode: outcome.ref.subtableCode,
               rowId: outcome.ref.rowId,
-              fileKey: outcome.ref.fileKey,
+              sourceFileId: outcome.ref.sourceFileId,
               originalName: outcome.ref.originalName,
               archivePath: safePath,
               mimeType: outcome.ref.mimeType,
@@ -363,10 +386,10 @@ export const createArchiveEntriesGenerator = (
             const errMsg = outcome.errorMessage ?? 'Attachment download failed';
             errors.push({
               scope: 'attachment',
-              sourceAppId: app.sourceAppId,
-              archiveAppId: app.archiveAppId,
+              sourceCollectionId: collection.sourceCollectionId,
+              archiveCollectionId: collection.archiveCollectionId,
               recordId: outcome.ref.recordId,
-              fileKey: outcome.ref.fileKey,
+              sourceFileId: outcome.ref.sourceFileId,
               fileName: outcome.ref.originalName,
               message: errMsg,
             });
@@ -376,7 +399,7 @@ export const createArchiveEntriesGenerator = (
               fieldCode: outcome.ref.fieldCode,
               subtableCode: outcome.ref.subtableCode,
               rowId: outcome.ref.rowId,
-              fileKey: outcome.ref.fileKey,
+              sourceFileId: outcome.ref.sourceFileId,
               originalName: outcome.ref.originalName,
               archivePath: null,
               mimeType: outcome.ref.mimeType,
@@ -389,16 +412,16 @@ export const createArchiveEntriesGenerator = (
 
           params.onProgress?.({
             phase: 'attachments',
-            appIndex,
-            totalApps: params.apps.length,
-            currentAppName: app.appName,
+            appIndex: colIndex,
+            totalApps: params.collections.length,
+            currentAppName: collection.name,
             recordsFetched: records.length,
-            recordsExpected: app.expectedRecordCount,
+            recordsExpected: collection.expectedRecordCount,
             attachmentsDone: doneCount,
             attachmentsTotal: attachmentRefs.length,
           });
         }
-      } else if (!app.includeAttachments && attachmentRefs.length > 0) {
+      } else if (!collection.includeAttachments && attachmentRefs.length > 0) {
         for (let i = 0; i < attachmentRefs.length; i++) {
           const ref = attachmentRefs[i]!;
           attachmentRecords.push({
@@ -407,7 +430,7 @@ export const createArchiveEntriesGenerator = (
             fieldCode: ref.fieldCode,
             subtableCode: ref.subtableCode,
             rowId: ref.rowId,
-            fileKey: ref.fileKey,
+            sourceFileId: ref.sourceFileId,
             originalName: ref.originalName,
             archivePath: null,
             mimeType: ref.mimeType,
@@ -421,20 +444,21 @@ export const createArchiveEntriesGenerator = (
 
       params.onProgress?.({
         phase: 'sqlite',
-        appIndex,
-        totalApps: params.apps.length,
-        currentAppName: app.appName,
+        appIndex: colIndex,
+        totalApps: params.collections.length,
+        currentAppName: collection.name,
         recordsFetched: records.length,
-        recordsExpected: app.expectedRecordCount,
+        recordsExpected: collection.expectedRecordCount,
         attachmentsDone: attachmentSavedCount + attachmentFailedCount,
-        attachmentsTotal: app.includeAttachments ? attachmentRefs.length : 0,
+        attachmentsTotal: collection.includeAttachments ? attachmentRefs.length : 0,
       });
 
       const sqliteBytes = await buildRecordsSqlite({
-        archiveAppId: app.archiveAppId,
-        sourceAppId: app.sourceAppId,
-        appName: app.appName,
-        createdAt: appStartedAt,
+        archiveCollectionId: collection.archiveCollectionId,
+        sourceCollectionId: collection.sourceCollectionId,
+        collectionName: collection.name,
+        createdAt: colStartedAt,
+        schemaFields: normalizedSchema.fields,
         records,
         attachments: attachmentRecords,
         overrideWasmBinary: params.overrideWasmBinary,
@@ -444,71 +468,82 @@ export const createArchiveEntriesGenerator = (
 
       params.onProgress?.({
         phase: 'metadata',
-        appIndex,
-        totalApps: params.apps.length,
-        currentAppName: app.appName,
+        appIndex: colIndex,
+        totalApps: params.collections.length,
+        currentAppName: collection.name,
         recordsFetched: records.length,
-        recordsExpected: app.expectedRecordCount,
+        recordsExpected: collection.expectedRecordCount,
         attachmentsDone: attachmentSavedCount + attachmentFailedCount,
-        attachmentsTotal: app.includeAttachments ? attachmentRefs.length : 0,
+        attachmentsTotal: collection.includeAttachments ? attachmentRefs.length : 0,
       });
 
-      yield await registerAndBuildEntry(paths.schema, encodeJson(app.normalizedSchema));
-      yield await registerAndBuildEntry(paths.sourceSchema, encodeJson(app.sourceSchema));
-
-      const includedArtifacts = {
-        layout: app.layout !== undefined,
-        views: app.views !== undefined,
-        appSettings: app.appSettings !== undefined,
-        actions: app.actions !== undefined,
-      };
-
-      if (app.layout !== undefined) {
-        yield await registerAndBuildEntry(paths.layout, encodeJson(app.layout));
-      }
-      if (app.views !== undefined) {
-        yield await registerAndBuildEntry(paths.views, encodeJson(app.views));
-      }
-      if (app.appSettings !== undefined) {
-        yield await registerAndBuildEntry(paths.appSettings, encodeJson(app.appSettings));
-      }
-      if (app.actions !== undefined) {
-        yield await registerAndBuildEntry(paths.actions, encodeJson(app.actions));
+      yield await registerAndBuildEntry(paths.schema, encodeJson(normalizedSchema));
+      if (collection.sourceSchema !== undefined) {
+        yield await registerAndBuildEntry(paths.sourceSchema, encodeJson(collection.sourceSchema));
       }
 
-      const appStatus: ArchiveScopeStatus =
-        !app.isAppAdmin || attachmentFailedCount > 0 || countMismatch
+      const artifactsMap: Record<string, string> = {};
+
+      if (collection.layout !== undefined) {
+        const parsedLayout = NormalizedLayoutFileSchema.parse(collection.layout);
+        yield await registerAndBuildEntry(paths.layout, encodeJson(parsedLayout));
+        artifactsMap.layout = paths.layout;
+      }
+      if (collection.views !== undefined) {
+        const parsedViews = NormalizedViewsFileSchema.parse(collection.views);
+        yield await registerAndBuildEntry(paths.views, encodeJson(parsedViews));
+        artifactsMap.views = paths.views;
+      }
+      if (collection.artifacts) {
+        for (const [key, artifact] of Object.entries(collection.artifacts)) {
+          if (Object.hasOwn(artifactsMap, key)) {
+            throw new Error(
+              `Duplicate collection artifact key "${key}" for collection "${collection.archiveCollectionId}".`
+            );
+          }
+          const isBinary = artifact.data instanceof Uint8Array;
+          const fileName = artifact.fileName ?? `${key}${isBinary ? '.bin' : '.json'}`;
+          const artifactPath = buildArtifactArchivePath(paths.artifactsDir, fileName);
+          const bytes = isBinary ? artifact.data : encodeJson(artifact.data);
+          yield await registerAndBuildEntry(artifactPath, bytes as Uint8Array);
+          artifactsMap[key] = artifactPath;
+        }
+      }
+
+      const colStatus: ArchiveScopeStatus =
+        collection.accessScope !== 'full' || attachmentFailedCount > 0 || countMismatch
           ? 'partial'
           : 'complete_for_scope';
 
-      appManifests.push({
-        archiveAppId: app.archiveAppId,
-        sourceAppId: app.sourceAppId,
-        guestSpaceId: app.guestSpaceId,
-        appName: app.appName,
-        isRoot: app.isRoot,
-        isAppAdmin: app.isAppAdmin,
-        queryCondition: app.queryCondition,
-        includeAttachments: app.includeAttachments,
-        startedAt: appStartedAt,
+      collectionManifests.push({
+        archiveCollectionId: collection.archiveCollectionId,
+        sourceCollectionId: collection.sourceCollectionId,
+        namespace: collection.namespace,
+        name: collection.name,
+        isRoot: collection.isRoot,
+        accessScope: collection.accessScope,
+        queryCondition: collection.queryCondition,
+        includeAttachments: collection.includeAttachments,
+        startedAt: colStartedAt,
         finishedAt: new Date().toISOString(),
-        expectedRecordCount: app.expectedRecordCount,
+        expectedRecordCount: collection.expectedRecordCount,
         exportedRecordCount: records.length,
         attachmentCount: attachmentRefs.length,
         attachmentSavedCount,
         attachmentFailedCount,
         attachmentTotalBytes,
-        schemaRevision: app.schemaRevision,
-        includedArtifacts,
-        status: appStatus,
-        warnings: appWarnings,
+        schemaRevision: collection.schemaRevision,
+        artifacts: artifactsMap,
+        status: colStatus,
+        warnings: colWarnings,
+        ...(collection.sourceMeta ? { sourceMeta: collection.sourceMeta } : {}),
       });
     }
 
     params.onProgress?.({
       phase: 'finalizing',
-      appIndex: params.apps.length,
-      totalApps: params.apps.length,
+      appIndex: params.collections.length,
+      totalApps: params.collections.length,
       currentAppName: '',
       recordsFetched: 0,
       recordsExpected: null,
@@ -517,7 +552,7 @@ export const createArchiveEntriesGenerator = (
     });
 
     const finishedAt = new Date().toISOString();
-    const overallStatus: ArchiveScopeStatus = appManifests.every(
+    const overallStatus: ArchiveScopeStatus = collectionManifests.every(
       (entry) => entry.status === 'complete_for_scope'
     )
       ? 'complete_for_scope'
@@ -532,9 +567,9 @@ export const createArchiveEntriesGenerator = (
       finishedAt,
       timezone: resolveTimezone(),
       source: params.source,
-      rootArchiveAppId: params.rootArchiveAppId,
-      apps: appManifests,
-      excludedApps: [...params.excludedApps],
+      rootArchiveCollectionId: params.rootArchiveCollectionId,
+      collections: collectionManifests,
+      excludedCollections: [...params.excludedCollections],
       status: overallStatus,
       warnings: globalWarnings,
       knownLimitations: KNOWN_LIMITATIONS,
@@ -559,7 +594,6 @@ export const createArchiveEntriesGenerator = (
       entries: checksums,
     });
 
-    // checksums.json 自身はハッシュ対象外
     yield await registerAndBuildEntry(
       ARCHIVE_ROOT_FILES.checksums,
       encodeJson(checksumsFile),
