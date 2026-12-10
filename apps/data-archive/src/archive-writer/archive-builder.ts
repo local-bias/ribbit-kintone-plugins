@@ -1,4 +1,12 @@
 import {
+  buildRecordsSqlite,
+  collectAttachmentRefsFromRecords,
+  type DiscoveredAttachmentRef,
+  encodeJson,
+  encodeUtf8,
+  sha256Hex,
+} from '@herita/archive-core';
+import {
   ARCHIVE_FORMAT_ID,
   ARCHIVE_FORMAT_VERSION,
   ARCHIVE_ROOT_FILES,
@@ -41,10 +49,7 @@ import {
   type SourceQueryMeta,
   VIEW_KINDS,
 } from '@herita/archive-format';
-import { encodeJson, encodeUtf8, sha256Hex } from './checksum';
-import { collectAttachmentRefsFromRecords, type DiscoveredAttachmentRef } from './field-extractor';
 import { generateArchiveReadme } from './readme-generator';
-import { buildRecordsSqlite } from './sqlite-builder';
 import type { ZipStreamEntry } from './zip-writer';
 
 export const DEFAULT_ATTACHMENT_CONCURRENCY = 3;
@@ -192,7 +197,9 @@ const attachIdsToFileList = (value: unknown, queue: string[] | undefined): Canon
   return value.map((item) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
     const file = item as CanonicalFileRef;
-    if (typeof file.sourceFileId !== 'string' || file.sourceFileId.length === 0) return item;
+    const hasSource = typeof file.sourceFileId === 'string' && file.sourceFileId.length > 0;
+    const hasExternal = typeof file.externalUrl === 'string' && file.externalUrl.length > 0;
+    if (!hasSource && !hasExternal) return item;
     const attId = queue.shift();
     if (!attId) return item;
     return { ...file, attachmentId: attId };
@@ -200,8 +207,8 @@ const attachIdsToFileList = (value: unknown, queue: string[] | undefined): Canon
 };
 
 /**
- * 採番済みの `attachmentId` をレコード内の `file` 型フィールド参照（`fields_json` 用）へ
- * 元の入力を破壊せず紐付ける。これにより `fields_json` と `attachments` テーブルの 1 対 1 結合を保証する。
+ * 採番済みの `attachmentId` をレコード内の `file` 型フィールド・レコード添付・本文添付・コメント添付へ
+ * 元の入力を破壊せず紐付ける。これにより `fields_json` / 本文参照と `attachments` テーブルの 1 対 1 結合を保証する。
  */
 const bindAttachmentIdsToRecords = (
   records: readonly CanonicalRecordInput[],
@@ -223,69 +230,140 @@ const bindAttachmentIdsToRecords = (
       if (sub.size > 0) subtableFileFields.set(f.code, sub);
     }
   }
-  if (fileFieldCodes.size === 0 && subtableFileFields.size === 0) return [...records];
 
-  const queues = new Map<string, string[]>();
-  const makeKey = (
+  const fieldQueues = new Map<string, string[]>();
+  const recordQueues = new Map<string, string[]>();
+  const bodyQueues = new Map<string, string[]>();
+  const commentQueues = new Map<string, string[]>();
+
+  const makeFieldKey = (
     recordId: string,
     fieldCode: string,
     subtableCode: string | null,
     rowId: string | null
   ) => `${recordId}\0${fieldCode}\0${subtableCode ?? ''}\0${rowId ?? ''}`;
+  const makeCommentKey = (recordId: string, commentId: string) => `${recordId}\0${commentId}`;
+  const pushQueue = (map: Map<string, string[]>, key: string, id: string) => {
+    const list = map.get(key) ?? [];
+    list.push(id);
+    map.set(key, list);
+  };
 
   for (const att of attachments) {
-    if (att.ownerKind !== 'field' || !att.fieldCode) continue;
-    const key = makeKey(att.recordId, att.fieldCode, att.subtableCode, att.rowId);
-    const list = queues.get(key) ?? [];
-    list.push(att.attachmentId);
-    queues.set(key, list);
+    if (att.ownerKind === 'field' && att.fieldCode) {
+      pushQueue(
+        fieldQueues,
+        makeFieldKey(att.recordId, att.fieldCode, att.subtableCode, att.rowId),
+        att.attachmentId
+      );
+    } else if (att.ownerKind === 'record') {
+      pushQueue(recordQueues, att.recordId, att.attachmentId);
+    } else if (att.ownerKind === 'body') {
+      pushQueue(bodyQueues, att.recordId, att.attachmentId);
+    } else if (att.ownerKind === 'comment' && att.ownerId) {
+      pushQueue(commentQueues, makeCommentKey(att.recordId, att.ownerId), att.attachmentId);
+    }
   }
 
   return records.map((record) => {
     let changed = false;
-    const nextFields: Record<string, CanonicalFieldValue> = { ...record.fields };
-    for (const [fieldCode, value] of Object.entries(record.fields)) {
-      if (fileFieldCodes.has(fieldCode)) {
-        const key = makeKey(record.recordId, fieldCode, null, null);
-        const queue = queues.get(key);
-        if (queue && queue.length > 0) {
-          nextFields[fieldCode] = attachIdsToFileList(value, queue);
-          changed = true;
-        }
-        continue;
-      }
-      const subFiles = subtableFileFields.get(fieldCode);
-      if (!subFiles || !Array.isArray(value)) continue;
-      let subChanged = false;
-      const nextRows = value.map((rawRow, rowIndex) => {
-        if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) return rawRow;
-        const subRow = rawRow as CanonicalSubtableRow;
-        if (!subRow.fields || typeof subRow.fields !== 'object') return rawRow;
-        const rowId =
-          typeof subRow.rowId === 'string' && subRow.rowId.length > 0
-            ? subRow.rowId
-            : String(rowIndex + 1);
-        let rowChanged = false;
-        const nextRowFields: Record<string, CanonicalFieldValue> = { ...subRow.fields };
-        for (const [subFieldCode, subVal] of Object.entries(subRow.fields)) {
-          if (!subFiles.has(subFieldCode)) continue;
-          const key = makeKey(record.recordId, subFieldCode, fieldCode, rowId);
-          const queue = queues.get(key);
+    let nextFields = record.fields;
+    if (fileFieldCodes.size > 0 || subtableFileFields.size > 0) {
+      const copiedFields: Record<string, CanonicalFieldValue> = { ...record.fields };
+      let fieldsChanged = false;
+      for (const [fieldCode, value] of Object.entries(record.fields)) {
+        if (fileFieldCodes.has(fieldCode)) {
+          const queue = fieldQueues.get(makeFieldKey(record.recordId, fieldCode, null, null));
           if (queue && queue.length > 0) {
-            nextRowFields[subFieldCode] = attachIdsToFileList(subVal, queue);
-            rowChanged = true;
+            copiedFields[fieldCode] = attachIdsToFileList(value, queue);
+            fieldsChanged = true;
           }
+          continue;
         }
-        if (!rowChanged) return rawRow;
-        subChanged = true;
-        return { ...subRow, fields: nextRowFields };
-      });
-      if (subChanged) {
-        nextFields[fieldCode] = nextRows as CanonicalSubtableRow[];
+        const subFiles = subtableFileFields.get(fieldCode);
+        if (!subFiles || !Array.isArray(value)) continue;
+        let subChanged = false;
+        const nextRows = value.map((rawRow, rowIndex) => {
+          if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) return rawRow;
+          const subRow = rawRow as CanonicalSubtableRow;
+          if (!subRow.fields || typeof subRow.fields !== 'object') return rawRow;
+          const rowId =
+            typeof subRow.rowId === 'string' && subRow.rowId.length > 0
+              ? subRow.rowId
+              : String(rowIndex + 1);
+          let rowChanged = false;
+          const nextRowFields: Record<string, CanonicalFieldValue> = { ...subRow.fields };
+          for (const [subFieldCode, subVal] of Object.entries(subRow.fields)) {
+            if (!subFiles.has(subFieldCode)) continue;
+            const queue = fieldQueues.get(
+              makeFieldKey(record.recordId, subFieldCode, fieldCode, rowId)
+            );
+            if (queue && queue.length > 0) {
+              nextRowFields[subFieldCode] = attachIdsToFileList(subVal, queue);
+              rowChanged = true;
+            }
+          }
+          if (!rowChanged) return rawRow;
+          subChanged = true;
+          return { ...subRow, fields: nextRowFields };
+        });
+        if (subChanged) {
+          copiedFields[fieldCode] = nextRows as CanonicalSubtableRow[];
+          fieldsChanged = true;
+        }
+      }
+      if (fieldsChanged) {
+        nextFields = copiedFields;
         changed = true;
       }
     }
-    return changed ? { ...record, fields: nextFields } : record;
+
+    let nextRecordAttachments = record.attachments;
+    const recQueue = recordQueues.get(record.recordId);
+    if (record.attachments && recQueue && recQueue.length > 0) {
+      nextRecordAttachments = attachIdsToFileList(
+        record.attachments,
+        recQueue
+      ) as CanonicalFileRef[];
+      changed = true;
+    }
+
+    let nextBody = record.body;
+    const bodyQueue = bodyQueues.get(record.recordId);
+    if (record.body?.attachments && bodyQueue && bodyQueue.length > 0) {
+      nextBody = {
+        ...record.body,
+        attachments: attachIdsToFileList(record.body.attachments, bodyQueue) as CanonicalFileRef[],
+      };
+      changed = true;
+    }
+
+    let nextComments = record.comments;
+    if (record.comments && record.comments.length > 0) {
+      let commentsChanged = false;
+      const mapped = record.comments.map((comment) => {
+        const cQueue = commentQueues.get(makeCommentKey(record.recordId, comment.commentId));
+        if (!comment.attachments || !cQueue || cQueue.length === 0) return comment;
+        commentsChanged = true;
+        return {
+          ...comment,
+          attachments: attachIdsToFileList(comment.attachments, cQueue) as CanonicalFileRef[],
+        };
+      });
+      if (commentsChanged) {
+        nextComments = mapped;
+        changed = true;
+      }
+    }
+
+    if (!changed) return record;
+    return {
+      ...record,
+      fields: nextFields,
+      ...(nextRecordAttachments !== undefined ? { attachments: nextRecordAttachments } : {}),
+      ...(nextBody !== undefined ? { body: nextBody } : {}),
+      ...(nextComments !== undefined ? { comments: nextComments } : {}),
+    };
   });
 };
 
@@ -294,6 +372,7 @@ type AttachmentFetchOutcome = {
   ref: DiscoveredAttachmentRef;
   attachmentId: string;
   archivePath: string;
+  isExternal: boolean;
   bytes: Uint8Array | null;
   sha256: string | null;
   errorMessage: string | null;
@@ -315,17 +394,33 @@ async function* streamAttachmentsBounded(params: {
   const startOne = (index: number) => {
     const ref = refs[index]!;
     const attachmentId = formatAttachmentId(index);
-    const archivePath = buildAttachmentArchivePath(attachmentsDir, attachmentId, ref.originalName, {
-      shard: shardAttachments,
-    });
+    const isExternal = !ref.sourceFileId && Boolean(ref.externalUrl);
+    const archivePath = isExternal
+      ? ''
+      : buildAttachmentArchivePath(attachmentsDir, attachmentId, ref.originalName, {
+          shard: shardAttachments,
+        });
 
     const task = (async (): Promise<AttachmentFetchOutcome> => {
+      if (isExternal) {
+        return {
+          index,
+          ref,
+          attachmentId,
+          archivePath: '',
+          isExternal: true,
+          bytes: null,
+          sha256: null,
+          errorMessage: null,
+        };
+      }
       if (signal?.aborted) {
         return {
           index,
           ref,
           attachmentId,
           archivePath,
+          isExternal: false,
           bytes: null,
           sha256: null,
           errorMessage: 'Aborted by user',
@@ -339,6 +434,7 @@ async function* streamAttachmentsBounded(params: {
           ref,
           attachmentId,
           archivePath,
+          isExternal: false,
           bytes,
           sha256,
           errorMessage: null,
@@ -349,6 +445,7 @@ async function* streamAttachmentsBounded(params: {
           ref,
           attachmentId,
           archivePath,
+          isExternal: false,
           bytes: null,
           sha256: null,
           errorMessage: error instanceof Error ? error.message : String(error),
@@ -608,7 +705,26 @@ export const createArchiveEntriesGenerator = (
           }
 
           doneCount++;
-          if (outcome.bytes && outcome.sha256) {
+          if (outcome.isExternal) {
+            attachmentRecords.push({
+              attachmentId: outcome.attachmentId,
+              recordId: outcome.ref.recordId,
+              ownerKind: outcome.ref.ownerKind,
+              ownerId: outcome.ref.ownerId,
+              fieldCode: outcome.ref.fieldCode,
+              subtableCode: outcome.ref.subtableCode,
+              rowId: outcome.ref.rowId,
+              sourceFileId: outcome.ref.sourceFileId,
+              originalName: outcome.ref.originalName,
+              archivePath: null,
+              mimeType: outcome.ref.mimeType,
+              sizeBytes: outcome.ref.sizeBytes,
+              sha256: null,
+              status: 'external',
+              errorMessage: null,
+              ...(outcome.ref.externalUrl ? { externalUrl: outcome.ref.externalUrl } : {}),
+            });
+          } else if (outcome.bytes && outcome.sha256) {
             const safePath = claimSafePath(outcome.archivePath);
             checksums[safePath] = {
               sha256: outcome.sha256,
@@ -634,6 +750,7 @@ export const createArchiveEntriesGenerator = (
               sha256: outcome.sha256,
               status: 'saved',
               errorMessage: null,
+              ...(outcome.ref.externalUrl ? { externalUrl: outcome.ref.externalUrl } : {}),
             });
 
             yield {
@@ -650,7 +767,7 @@ export const createArchiveEntriesGenerator = (
               sourceCollectionId: collection.sourceCollectionId,
               archiveCollectionId: collection.archiveCollectionId,
               recordId: outcome.ref.recordId,
-              sourceFileId: outcome.ref.sourceFileId,
+              ...(outcome.ref.sourceFileId ? { sourceFileId: outcome.ref.sourceFileId } : {}),
               fileName: outcome.ref.originalName,
               message: errMsg,
             });
@@ -670,6 +787,7 @@ export const createArchiveEntriesGenerator = (
               sha256: null,
               status: 'failed',
               errorMessage: errMsg,
+              ...(outcome.ref.externalUrl ? { externalUrl: outcome.ref.externalUrl } : {}),
             });
           }
 
@@ -687,6 +805,7 @@ export const createArchiveEntriesGenerator = (
       } else if (!collection.includeAttachments && attachmentRefs.length > 0) {
         for (let i = 0; i < attachmentRefs.length; i++) {
           const ref = attachmentRefs[i]!;
+          const isExternal = !ref.sourceFileId && Boolean(ref.externalUrl);
           attachmentRecords.push({
             attachmentId: formatAttachmentId(i),
             recordId: ref.recordId,
@@ -701,8 +820,9 @@ export const createArchiveEntriesGenerator = (
             mimeType: ref.mimeType,
             sizeBytes: ref.sizeBytes,
             sha256: null,
-            status: 'skipped',
+            status: isExternal ? 'external' : 'skipped',
             errorMessage: null,
+            ...(ref.externalUrl ? { externalUrl: ref.externalUrl } : {}),
           });
         }
       }

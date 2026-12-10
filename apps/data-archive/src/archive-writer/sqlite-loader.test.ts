@@ -1,5 +1,5 @@
+import { loadSqlite3 } from '@herita/archive-core';
 import { describe, expect, it } from 'vitest';
-import { loadSqlite3 } from './sqlite-loader';
 
 describe('sqlite-loader PoC', () => {
   it('FTS5 trigram + VACUUM + sqlite3_js_db_export でオフラインSQLiteバイナリを生成できる', async () => {

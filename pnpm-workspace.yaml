@@ -13,6 +13,7 @@ catalog:
   "@biomejs/biome": 2.5.14
   '@emotion/css': ^11.13.5
   "@fontsource-variable/noto-sans-jp": ^5.3.1
+  "@herita/archive-core": ^1.2.0
   "@herita/archive-format": ^1.1.0
   "@kintone/cli": 1.22.6
   "@konomi-app/k2": ^5.1.0
@@ -56,7 +57,6 @@ catalog:
   "@radix-ui/react-popover": ^1.3.1
   "@radix-ui/react-scroll-area": ^1.4.0
   "@radix-ui/react-slot": ^1.5.0
-  "@sqlite.org/sqlite-wasm": ^3.51.0-build1
   "@types/file-saver": ^2.0.7
   "@types/luxon": ^3.7.6
   "@uiw/react-json-view": 2.0.0-alpha.46
@@ -88,3 +88,4 @@ catalogMode: strict
 
 minimumReleaseAgeExclude:
   - '@herita/archive-format@1.1.0'
+  - '@herita/archive-core@1.2.0'

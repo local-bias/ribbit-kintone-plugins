@@ -1,11 +1,10 @@
 {
   "name": "data-archive",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
     "init": "plugin genkey --output ~/.config/kintone-plugin-cert",
-    "embed:wasm": "node ./scripts/embed-sqlite-wasm.mjs",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -27,6 +26,7 @@
     "path": false
   },
   "dependencies": {
+    "@herita/archive-core": "catalog:",
     "@herita/archive-format": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
     "@repo/constants": "workspace:*",
@@ -34,7 +34,6 @@
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",
     "@repo/utils": "workspace:*",
-    "@sqlite.org/sqlite-wasm": "catalog:",
     "client-zip": "catalog:",
     "jotai": "catalog:",
     "jotai-eager": "catalog:",

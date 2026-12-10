@@ -1,4 +1,15 @@
 import {
+  convertKintoneLayoutToNormalized,
+  convertKintoneRecordToCanonical,
+  convertKintoneViewsToNormalized,
+  loadSqlite3,
+  openArchive,
+  type KintoneRawRecord as RawKintoneRecord,
+  sha256Hex,
+  verifyArchiveSource,
+  ZipArchiveSource,
+} from '@herita/archive-core';
+import {
   ARCHIVE_FORMAT_ID,
   ARCHIVE_FORMAT_VERSION,
   ArchiveChecksumsFileSchema,
@@ -14,15 +25,7 @@ import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '../lib/viewer';
 import { ARCHIVE_GENERATOR_NAME, createArchiveEntriesGenerator } from './archive-builder';
-import { sha256Hex } from './checksum';
-import {
-  convertKintoneLayoutToNormalized,
-  convertKintoneRecordToCanonical,
-  convertKintoneViewsToNormalized,
-  type RawKintoneRecord,
-} from './kintone-normalizer';
 import { assertSafeArchivePath, buildAttachmentArchivePath } from './path-safety';
-import { loadSqlite3 } from './sqlite-loader';
 import { createUncompressedZipStream } from './zip-writer';
 
 const streamToBytes = async (stream: ReadableStream<Uint8Array>): Promise<Uint8Array> => {
@@ -929,12 +932,14 @@ describe('archive-builder E2E (herita v1.1.0)', () => {
           fetchRecords: async () => [
             {
               recordId: '1',
+              creator: { id: 'sato', code: 'sato', name: '佐藤 花子' },
+              modifier: { id: 'suzuki', code: 'suzuki', name: '鈴木 太郎' },
               fields: { $id: '1', due: 'not-a-valid-datetime' },
               body: { format: 'markdown', content: '本文キーワード' },
               comments: [
                 {
                   commentId: 'cm1',
-                  author: { id: 'u1', name: '佐藤' },
+                  author: { id: 'u1', code: 'u1', name: '佐藤' },
                   createdAt: '2026-05-01T09:00:00+09:00',
                   body: { format: 'text', content: 'コメント本文テスト' },
                 },
@@ -980,6 +985,19 @@ describe('archive-builder E2E (herita v1.1.0)', () => {
       expect(db.selectValue("SELECT body FROM records WHERE record_id = '1'")).toBe(
         '本文キーワード'
       );
+      expect(
+        JSON.parse(String(db.selectValue("SELECT creator_json FROM records WHERE record_id = '1'")))
+      ).toEqual({ id: 'sato', code: 'sato', name: '佐藤 花子' });
+      expect(
+        JSON.parse(
+          String(db.selectValue("SELECT modifier_json FROM records WHERE record_id = '1'"))
+        )
+      ).toEqual({ id: 'suzuki', code: 'suzuki', name: '鈴木 太郎' });
+      expect(
+        JSON.parse(
+          String(db.selectValue("SELECT author_json FROM record_comments WHERE comment_id = 'cm1'"))
+        )
+      ).toEqual({ id: 'u1', code: 'u1', name: '佐藤' });
       expect(db.selectValue('SELECT COUNT(*) FROM record_comments')).toBe(1);
       expect(db.selectValue('SELECT COUNT(*) FROM record_history')).toBe(1);
       expect(
@@ -990,6 +1008,22 @@ describe('archive-builder E2E (herita v1.1.0)', () => {
       ).toEqual([['1']]);
     } finally {
       db.close();
+    }
+
+    // 3. @herita/archive-core のリーダー・全件検証で相互互換を確認
+    const source = await ZipArchiveSource.fromBytes(zipBytes, 'rich.herita.zip');
+    const opened = await openArchive(source);
+    try {
+      const report = await verifyArchiveSource(source);
+      expect(report.status).toBe('valid');
+      const col = opened.getCollection('c001');
+      const stored = col?.reader.getRecordById('1');
+      const comments = col?.reader.getCommentsForRecord('1') ?? [];
+      expect(stored?.creator).toEqual({ id: 'sato', code: 'sato', name: '佐藤 花子' });
+      expect(stored?.modifier).toEqual({ id: 'suzuki', code: 'suzuki', name: '鈴木 太郎' });
+      expect(comments[0]?.author).toEqual({ id: 'u1', code: 'u1', name: '佐藤' });
+    } finally {
+      opened.close();
     }
   });
 
@@ -1107,5 +1141,207 @@ describe('archive-builder E2E (herita v1.1.0)', () => {
     } finally {
       db.close();
     }
+  });
+
+  it('外部リンク添付（externalUrl）と通常添付が混在してもIDずれせず external として記録し complete_for_scope を維持する', async () => {
+    const payload = new TextEncoder().encode('local-file');
+    const downloadedKeys: Array<string | null> = [];
+
+    const gen = createArchiveEntriesGenerator({
+      archiveId: 'arc_external_att_e2e',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.1.0' },
+      timezone: 'Asia/Tokyo',
+      source: {
+        system: 'kintone',
+        sourceSystemId: 'example.cybozu.com',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', code: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '702',
+          namespace: null,
+          name: '外部リンク混在',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: true,
+          expectedRecordCount: 1,
+          schemaRevision: '1',
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '702',
+            namespace: null,
+            name: '外部リンク混在',
+            revision: '1',
+            fields: [
+              { code: '$id', label: 'レコードID', type: 'record_id' },
+              { code: 'files', label: '添付', type: 'file' },
+            ],
+          },
+          sourceSchema: { fields: {} },
+          fetchRecords: async () => [
+            {
+              recordId: '1',
+              fields: {
+                $id: '1',
+                files: [
+                  {
+                    sourceFileId: null,
+                    name: 'Google Drive 設計書',
+                    externalUrl: 'https://drive.example.com/file/1',
+                  },
+                  {
+                    sourceFileId: 'fk-local',
+                    name: 'local.txt',
+                    mimeType: 'text/plain',
+                    sizeBytes: payload.byteLength,
+                  },
+                ],
+              },
+            },
+          ],
+          downloadAttachment: async (ref) => {
+            downloadedKeys.push(ref.sourceFileId);
+            return payload;
+          },
+        },
+      ],
+      relations: [],
+      excludedCollections: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(gen.entries));
+    expect(downloadedKeys).toEqual(['fk-local']);
+
+    const source = await ZipArchiveSource.fromBytes(zipBytes, 'external.herita.zip');
+    const opened = await openArchive(source);
+    try {
+      const report = await verifyArchiveSource(source);
+      expect(report.status).toBe('valid');
+      expect(opened.manifest.status).toBe('complete_for_scope');
+      const col = opened.getCollection('c001');
+      const stored = col?.reader.getRecordById('1');
+      const storedFiles = stored?.fields.files as Array<{ attachmentId?: string; name: string }>;
+      expect(storedFiles.map((f) => f.attachmentId)).toEqual(['att000001', 'att000002']);
+      const atts = col?.reader.getAttachmentsForRecord('1') ?? [];
+      expect(atts).toHaveLength(2);
+      expect(atts[0]).toMatchObject({
+        attachmentId: 'att000001',
+        status: 'external',
+        archivePath: null,
+        externalUrl: 'https://drive.example.com/file/1',
+      });
+      expect(atts[1]).toMatchObject({
+        attachmentId: 'att000002',
+        status: 'saved',
+        archivePath: 'collections/c001/attachments/att000002_local.txt',
+      });
+    } finally {
+      opened.close();
+    }
+  });
+
+  it('kintoneカレンダービューを kind=calendar + dateFieldCode として正規化 views.json へ出力できる', async () => {
+    const fields = [
+      { code: '$id', label: 'レコードID', type: 'record_id' as const, sourceType: '__ID__' },
+      { code: 'title', label: '件名', type: 'text' as const, sourceType: 'SINGLE_LINE_TEXT' },
+      { code: 'deadline', label: '期限', type: 'date' as const, sourceType: 'DATE' },
+    ];
+    const views = convertKintoneViewsToNormalized(
+      'c001',
+      {
+        views: {
+          一覧: { id: '1', type: 'LIST', index: '0', fields: ['title', 'deadline'] },
+          スケジュール: {
+            id: '2',
+            type: 'CALENDAR',
+            index: '1',
+            date: 'deadline',
+            title: 'title',
+            sort: 'deadline asc',
+          },
+        },
+      },
+      fields
+    );
+
+    const gen = createArchiveEntriesGenerator({
+      archiveId: 'arc_calendar_view_e2e',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.1.0' },
+      timezone: 'Asia/Tokyo',
+      source: {
+        system: 'kintone',
+        sourceSystemId: 'example.cybozu.com',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', code: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '703',
+          namespace: null,
+          name: 'スケジュール管理',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: false,
+          expectedRecordCount: 1,
+          schemaRevision: '1',
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '703',
+            namespace: null,
+            name: 'スケジュール管理',
+            revision: '1',
+            fields,
+          },
+          sourceSchema: { fields: {} },
+          views,
+          fetchRecords: async () => [
+            convertKintoneRecordToCanonical({
+              $id: { type: '__ID__', value: '1' },
+              title: { type: 'SINGLE_LINE_TEXT', value: '定例会議' },
+              deadline: { type: 'DATE', value: '2026-12-20' },
+            }),
+          ],
+          downloadAttachment: async () => new Uint8Array(),
+        },
+      ],
+      relations: [],
+      excludedCollections: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(gen.entries));
+    const files = unzipSync(zipBytes);
+    const viewsBytes = files['collections/c001/views.json'];
+    expect(viewsBytes).toBeDefined();
+    const parsedViews = NormalizedViewsFileSchema.parse(
+      JSON.parse(new TextDecoder().decode(viewsBytes))
+    );
+    expect(parsedViews.views).toHaveLength(2);
+    expect(parsedViews.views[0]).toMatchObject({
+      name: '一覧',
+      kind: 'list',
+      isDefault: true,
+      fields: ['title', 'deadline'],
+    });
+    expect(parsedViews.views[1]).toMatchObject({
+      name: 'スケジュール',
+      kind: 'calendar',
+      fields: ['title', 'deadline'],
+      dateFieldCode: 'deadline',
+      sort: [{ fieldCode: 'deadline', direction: 'asc' }],
+    });
+    expect(parsedViews.views[1]?.isDefault).toBeUndefined();
   });
 });

@@ -378,12 +378,18 @@ export const startExportAtom = atom(null, async (get, set) => {
           });
           return rawRecords.map((raw, index) => convertKintoneRecordToCanonical(raw, index));
         },
-        downloadAttachment: (ref) =>
-          downloadKintoneAttachment({
+        downloadAttachment: (ref) => {
+          if (!ref.sourceFileId) {
+            return Promise.reject(
+              new Error(`添付ファイル（${ref.originalName}）の fileKey が存在しません`)
+            );
+          }
+          return downloadKintoneAttachment({
             fileKey: ref.sourceFileId,
             guestSpaceId: node.guestSpaceId,
             signal: controller.signal,
-          }),
+          });
+        },
       };
     });
 

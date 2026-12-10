@@ -1,3 +1,9 @@
+import {
+  KINTONE_RECORD_ID_FIELD,
+  mapKintoneFieldType,
+  parseKintoneFilterToRelationFilter,
+  parseKintoneSortToRelationSort,
+} from '@herita/archive-core';
 import type {
   CanonicalFieldType,
   KnownRelationType,
@@ -8,12 +14,6 @@ import type {
   RelationSortClause,
   SourceFilterMeta,
 } from '@herita/archive-format';
-import {
-  KINTONE_RECORD_ID_FIELD,
-  mapKintoneFieldType,
-  parseKintoneFilterToRelationFilter,
-  parseKintoneSortToRelationSort,
-} from '../archive-writer/kintone-normalizer';
 
 const LAYOUT_ONLY_FIELD_TYPES = new Set(['GROUP', 'LABEL', 'SPACER', 'HR']);
 

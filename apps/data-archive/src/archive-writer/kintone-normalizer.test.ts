@@ -1,10 +1,4 @@
 import {
-  type NormalizedField,
-  NormalizedLayoutFileSchema,
-  NormalizedViewsFileSchema,
-} from '@herita/archive-format';
-import { describe, expect, it } from 'vitest';
-import {
   convertKintoneLayoutToNormalized,
   convertKintoneRecordToCanonical,
   convertKintoneViewsToNormalized,
@@ -12,7 +6,13 @@ import {
   mapKintoneFieldType,
   parseKintoneFilterToRelationFilter,
   parseKintoneSortToRelationSort,
-} from './kintone-normalizer';
+} from '@herita/archive-core';
+import {
+  type NormalizedField,
+  NormalizedLayoutFileSchema,
+  NormalizedViewsFileSchema,
+} from '@herita/archive-format';
+import { describe, expect, it } from 'vitest';
 
 describe('kintone-normalizer', () => {
   describe('mapKintoneFieldType', () => {

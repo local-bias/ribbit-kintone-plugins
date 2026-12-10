@@ -1,11 +1,37 @@
-export * from './annotation-extractor';
+export {
+  type BuildRecordsSqliteParams,
+  type BuiltRecordsSqlite,
+  buildRecordsSqlite,
+  collectAttachmentRefsFromRecords,
+  convertKintoneCommentsToCanonical,
+  convertKintoneFormFieldsToNormalized,
+  convertKintoneLayoutToNormalized,
+  convertKintoneRecordToCanonical,
+  convertKintoneViewsToNormalized,
+  type DiscoveredAttachmentRef,
+  decodeBase64ToBytes,
+  decodeUtf8,
+  type ExtractedFieldValueRow,
+  type ExtractedRecordBundle,
+  type ExtractedRecordMeta,
+  encodeJson,
+  encodeUtf8,
+  extractKintoneGroupLabels,
+  extractRecordForSqlite,
+  gunzipBytes,
+  KINTONE_RECORD_ID_FIELD,
+  type KintoneFieldTypeOptions,
+  type KintoneNormalizedSchemaFields,
+  type KintoneRawFieldValue as RawKintoneFieldValue,
+  type KintoneRawRecord as RawKintoneRecord,
+  loadSqlite3,
+  mapKintoneFieldType,
+  parseKintoneFilterToRelationFilter,
+  parseKintoneSortToRelationSort,
+  sha256Hex,
+  sha256HexFallback,
+} from '@herita/archive-core';
 export * from './archive-builder';
-export * from './attachment-refs';
-export * from './checksum';
-export * from './field-extractor';
-export * from './kintone-normalizer';
 export * from './path-safety';
 export * from './readme-generator';
-export * from './sqlite-builder';
-export * from './sqlite-loader';
 export * from './zip-writer';
