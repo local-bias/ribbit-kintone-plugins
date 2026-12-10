@@ -5,7 +5,7 @@ import {
   normalizeDateTimeForIndex,
   RECORD_BODY_FORMATS,
   type RecordBodyFormat,
-} from '../archive-format';
+} from '@herita/archive-format';
 
 export type ExtractedCommentRow = {
   recordId: string;

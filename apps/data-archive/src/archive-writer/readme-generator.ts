@@ -1,4 +1,4 @@
-import type { ArchiveManifest, CollectionAccessScope } from '../archive-format';
+import type { ArchiveManifest, CollectionAccessScope } from '@herita/archive-format';
 import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '../lib/viewer';
 
 const formatBytes = (bytes: number): string => {

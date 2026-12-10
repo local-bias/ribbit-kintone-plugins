@@ -1,11 +1,11 @@
-import { atom } from 'jotai';
-import { nanoid } from 'nanoid';
-import pkg from '@/../package.json';
 import {
   ARCHIVE_FORMAT_VERSION,
   ARCHIVE_RECOMMENDED_EXTENSION,
   type ArchiveManifest,
-} from '@/archive-format';
+} from '@herita/archive-format';
+import { atom } from 'jotai';
+import { nanoid } from 'nanoid';
+import pkg from '@/../package.json';
 import {
   ARCHIVE_GENERATOR_NAME,
   type ArchiveBuildProgress,

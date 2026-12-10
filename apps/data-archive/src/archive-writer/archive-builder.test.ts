@@ -1,16 +1,17 @@
-import { unzipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
 import {
   ARCHIVE_FORMAT_ID,
   ARCHIVE_FORMAT_VERSION,
   ArchiveChecksumsFileSchema,
   ArchiveManifestSchema,
   ArchiveRelationsFileSchema,
+  ATTACHMENT_SHARD_THRESHOLD,
   NormalizedLayoutFileSchema,
   NormalizedViewsFileSchema,
   SQLITE_APPLICATION_ID,
   SQLITE_USER_VERSION,
-} from '../archive-format';
+} from '@herita/archive-format';
+import { unzipSync } from 'fflate';
+import { describe, expect, it } from 'vitest';
 import { HERITA_VIEWER_NAME, HERITA_VIEWER_URL } from '../lib/viewer';
 import { ARCHIVE_GENERATOR_NAME, createArchiveEntriesGenerator } from './archive-builder';
 import { sha256Hex } from './checksum';
@@ -88,10 +89,21 @@ describe('path-safety', () => {
     expect(p2).toBe('collections/c001/attachments/att000002_請求書_2026_01.pdf');
     expect(p3).toBe('collections/c001/attachments/att000003_report');
     expect(p1).not.toBe(p2);
+
+    expect(
+      buildAttachmentArchivePath('collections/c001/attachments', 'att000001', 'a.txt', {
+        shard: true,
+      })
+    ).toBe('collections/c001/attachments/000/att000001_a.txt');
+    expect(
+      buildAttachmentArchivePath('collections/c001/attachments', 'att001001', 'b.txt', {
+        shard: true,
+      })
+    ).toBe('collections/c001/attachments/001/att001001_b.txt');
   });
 });
 
-describe('archive-builder E2E (herita v1.0.0)', () => {
+describe('archive-builder E2E (herita v1.1.0)', () => {
   it('複数コレクション・サブテーブル・同名添付・一部失敗・正規化layout/views・artifactsを含むアーカイブを無圧縮ZIP+SQLiteで生成し検証できる', async () => {
     const pdfA = new TextEncoder().encode('%PDF-1.4 sample invoice A');
     const pdfB = new TextEncoder().encode('%PDF-1.4 sample invoice B');
@@ -976,6 +988,122 @@ describe('archive-builder E2E (herita v1.0.0)', () => {
           returnValue: 'resultRows',
         })
       ).toEqual([['1']]);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('添付ファイルが ATTACHMENT_SHARD_THRESHOLD 以上の場合にバケットサブディレクトリへ自動シャーディングする', async () => {
+    const count = ATTACHMENT_SHARD_THRESHOLD + 1;
+    const payload = new Uint8Array([0x61]);
+    const fileList = Array.from({ length: count }, (_, idx) => ({
+      sourceFileId: `fk-${idx}`,
+      name: `doc-${idx}.txt`,
+      mimeType: 'text/plain',
+      sizeBytes: payload.byteLength,
+    }));
+
+    const gen = createArchiveEntriesGenerator({
+      archiveId: 'arc_shard_e2e',
+      generator: { name: ARCHIVE_GENERATOR_NAME, version: '2.1.0' },
+      timezone: 'Asia/Tokyo',
+      source: {
+        system: 'kintone',
+        sourceSystemId: 'example.cybozu.com',
+        origin: 'https://example.cybozu.com',
+        namespace: null,
+        executedBy: { id: 'admin', code: 'admin', name: '管理者' },
+      },
+      rootArchiveCollectionId: 'c001',
+      collections: [
+        {
+          archiveCollectionId: 'c001',
+          sourceCollectionId: '701',
+          namespace: null,
+          name: '大量添付アプリ',
+          isRoot: true,
+          accessScope: 'full',
+          sourceQuery: null,
+          includeAttachments: true,
+          expectedRecordCount: 1,
+          schemaRevision: '1',
+          normalizedSchema: {
+            formatVersion: ARCHIVE_FORMAT_VERSION,
+            archiveCollectionId: 'c001',
+            sourceSystem: 'kintone',
+            sourceCollectionId: '701',
+            namespace: null,
+            name: '大量添付アプリ',
+            revision: '1',
+            fields: [
+              { code: '$id', label: 'レコードID', type: 'record_id' },
+              { code: 'files', label: '添付ファイル', type: 'file' },
+            ],
+          },
+          sourceSchema: { fields: {} },
+          fetchRecords: async () => [
+            {
+              recordId: '1',
+              fields: { $id: '1', files: fileList },
+            },
+          ],
+          downloadAttachment: async () => payload,
+        },
+      ],
+      relations: [],
+      excludedCollections: [],
+    });
+
+    const zipBytes = await streamToBytes(createUncompressedZipStream(gen.entries));
+    const files = unzipSync(zipBytes);
+    const manifest = ArchiveManifestSchema.parse(
+      JSON.parse(new TextDecoder().decode(files['manifest.json']!))
+    );
+    const checksums = ArchiveChecksumsFileSchema.parse(
+      JSON.parse(new TextDecoder().decode(files['checksums.json']!))
+    );
+    const readme = new TextDecoder().decode(files['README.md']!);
+
+    expect(manifest.formatVersion).toBe('1.1.0');
+    expect(readme).toContain('https://herita.dev');
+    expect(HERITA_VIEWER_URL).toBe('https://herita.dev');
+
+    const firstPath = 'collections/c001/attachments/000/att000001_doc-0.txt';
+    const boundaryPath = `collections/c001/attachments/000/att001000_doc-${ATTACHMENT_SHARD_THRESHOLD - 1}.txt`;
+    const lastPath = `collections/c001/attachments/001/att001001_doc-${count - 1}.txt`;
+    expect(files[firstPath]).toEqual(payload);
+    expect(files[boundaryPath]).toEqual(payload);
+    expect(files[lastPath]).toEqual(payload);
+    expect(checksums.entries[firstPath]).toBeDefined();
+    expect(checksums.entries[boundaryPath]).toBeDefined();
+    expect(checksums.entries[lastPath]).toBeDefined();
+
+    const sqlite3 = await loadSqlite3();
+    const db = new sqlite3.oo1.DB(':memory:', 'c');
+    try {
+      const sqliteBytes = files['collections/c001/records.sqlite']!;
+      const ptr = sqlite3.wasm.allocFromTypedArray(sqliteBytes);
+      sqlite3.capi.sqlite3_deserialize(
+        db.pointer!,
+        'main',
+        ptr,
+        sqliteBytes.byteLength,
+        sqliteBytes.byteLength,
+        sqlite3.capi.SQLITE_DESERIALIZE_FREEONCLOSE | sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE
+      );
+      expect(db.selectValue('SELECT COUNT(*) FROM attachments')).toBe(count);
+      expect(
+        db.selectValue("SELECT archive_path FROM attachments WHERE attachment_id = 'att000001'")
+      ).toBe(firstPath);
+      expect(
+        db.selectValue("SELECT archive_path FROM attachments WHERE attachment_id = 'att001000'")
+      ).toBe(boundaryPath);
+      expect(
+        db.selectValue("SELECT archive_path FROM attachments WHERE attachment_id = 'att001001'")
+      ).toBe(lastPath);
+      expect(
+        db.selectValue("SELECT mime_type FROM attachments WHERE attachment_id = 'att000001'")
+      ).toBe('text/plain');
     } finally {
       db.close();
     }

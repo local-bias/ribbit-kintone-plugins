@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
 import {
   type NormalizedField,
   NormalizedLayoutFileSchema,
   NormalizedViewsFileSchema,
-} from '../archive-format';
+} from '@herita/archive-format';
+import { describe, expect, it } from 'vitest';
 import {
   convertKintoneLayoutToNormalized,
   convertKintoneRecordToCanonical,

@@ -13,6 +13,7 @@ catalog:
   "@biomejs/biome": 2.5.14
   '@emotion/css': ^11.13.5
   "@fontsource-variable/noto-sans-jp": ^5.3.1
+  "@herita/archive-format": ^1.1.0
   "@kintone/cli": 1.22.6
   "@konomi-app/k2": ^5.1.0
   "@konomi-app/ketch": ^0.4.0
@@ -84,3 +85,6 @@ catalog:
   xlsx: ^0.18.5
 
 catalogMode: strict
+
+minimumReleaseAgeExclude:
+  - '@herita/archive-format@1.1.0'

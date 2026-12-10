@@ -17,7 +17,7 @@ import {
   type RelationSortClause,
   resolveFieldType,
   type SourceFilterMeta,
-} from '../archive-format';
+} from '@herita/archive-format';
 
 export type RawKintoneFieldValue = {
   type: string;

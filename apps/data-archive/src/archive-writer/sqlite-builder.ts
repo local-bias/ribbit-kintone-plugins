@@ -1,4 +1,3 @@
-import type { Database, PreparedStatement } from '@sqlite.org/sqlite-wasm';
 import {
   ARCHIVE_FORMAT_VERSION,
   type ArchiveAttachmentRecordInput,
@@ -7,7 +6,8 @@ import {
   RECORDS_SQLITE_BUILD_PRAGMAS,
   RECORDS_SQLITE_DDL,
   RECORDS_SQLITE_FINALIZE_SQL,
-} from '../archive-format';
+} from '@herita/archive-format';
+import type { Database, PreparedStatement } from '@sqlite.org/sqlite-wasm';
 import { type ExtractedRecordBundle, extractRecordForSqlite } from './field-extractor';
 import { loadSqlite3 } from './sqlite-loader';
 

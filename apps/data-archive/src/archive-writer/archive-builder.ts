@@ -12,6 +12,7 @@ import {
   type ArchiveRelation,
   ArchiveRelationsFileSchema,
   type ArchiveScopeStatus,
+  ATTACHMENT_SHARD_THRESHOLD,
   assertSafeArchivePath,
   assertSafeArchiveSegment,
   buildArtifactArchivePath,
@@ -39,7 +40,7 @@ import {
   resolveFieldType,
   type SourceQueryMeta,
   VIEW_KINDS,
-} from '../archive-format';
+} from '@herita/archive-format';
 import { encodeJson, encodeUtf8, sha256Hex } from './checksum';
 import { collectAttachmentRefsFromRecords, type DiscoveredAttachmentRef } from './field-extractor';
 import { generateArchiveReadme } from './readme-generator';
@@ -307,13 +308,16 @@ async function* streamAttachmentsBounded(params: {
 }): AsyncGenerator<AttachmentFetchOutcome> {
   const { refs, attachmentsDir, concurrency, downloadAttachment, signal } = params;
   const limit = Math.max(1, Math.min(concurrency, 4));
+  const shardAttachments = refs.length >= ATTACHMENT_SHARD_THRESHOLD;
   const queue = new Map<number, Promise<AttachmentFetchOutcome>>();
   let nextToStart = 0;
 
   const startOne = (index: number) => {
     const ref = refs[index]!;
     const attachmentId = formatAttachmentId(index);
-    const archivePath = buildAttachmentArchivePath(attachmentsDir, attachmentId, ref.originalName);
+    const archivePath = buildAttachmentArchivePath(attachmentsDir, attachmentId, ref.originalName, {
+      shard: shardAttachments,
+    });
 
     const task = (async (): Promise<AttachmentFetchOutcome> => {
       if (signal?.aborted) {
@@ -374,7 +378,7 @@ async function* streamAttachmentsBounded(params: {
 }
 
 /**
- * 1 パスのストリーミング ZIP エントリ列と最終マニフェスト（herita v1.0.0 正本準拠）を生成する。
+ * 1 パスのストリーミング ZIP エントリ列と最終マニフェスト（herita v1.1.0 正本準拠）を生成する。
  */
 export const createArchiveEntriesGenerator = (
   params: BuildArchiveStreamParams

@@ -14,7 +14,7 @@ import {
   type RelationTarget,
   resolveFieldType,
   type SourceFilterMeta,
-} from '../archive-format';
+} from '@herita/archive-format';
 import { extractAppActionRelations, extractFieldsAndRelations } from './extractor';
 
 export type AppInspectionResult = {

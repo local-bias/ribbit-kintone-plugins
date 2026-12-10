@@ -27,6 +27,7 @@
     "path": false
   },
   "dependencies": {
+    "@herita/archive-format": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
     "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",

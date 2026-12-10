@@ -7,7 +7,7 @@ import type {
   RelationFilterExpr,
   RelationSortClause,
   SourceFilterMeta,
-} from '../archive-format';
+} from '@herita/archive-format';
 import {
   KINTONE_RECORD_ID_FIELD,
   mapKintoneFieldType,

@@ -5,7 +5,7 @@ import {
   type CanonicalSubtableRow,
   type NormalizedField,
   resolveFieldType,
-} from '../archive-format';
+} from '@herita/archive-format';
 
 export type DiscoveredAttachmentRef = {
   recordId: string;

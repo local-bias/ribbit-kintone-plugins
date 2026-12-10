@@ -13,7 +13,7 @@ import {
   normalizeTemporalValueForIndex,
   type RecordBodyFormat,
   resolveFieldType,
-} from '../archive-format';
+} from '@herita/archive-format';
 import {
   bodyToSearchText,
   collectAnnotationSearchParts,
