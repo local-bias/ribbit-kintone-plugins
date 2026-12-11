@@ -2,7 +2,7 @@ import { Button, ProgressBar, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { Loader2, OctagonX } from 'lucide-react';
 import type { ArchiveBuildProgress } from '@/archive-writer';
-import { abortActiveOperation, exportProgressAtom } from '../states/wizard';
+import { abortActiveOperation, archivePlanAtom, exportProgressAtom } from '../states/wizard';
 
 const PHASE_LABEL: Record<ArchiveBuildProgress['phase'], string> = {
   records: 'レコードを取得中',
@@ -12,11 +12,48 @@ const PHASE_LABEL: Record<ArchiveBuildProgress['phase'], string> = {
   finalizing: 'マニフェスト・チェックサムを最終化中',
 };
 
-export default function StepProgress() {
-  const progress = useAtomValue(exportProgressAtom);
+export interface StepProgressDetailBar {
+  label: string;
+  detail: string;
+  value: number;
+  indeterminate: boolean;
+}
 
-  const appRatio =
-    progress && progress.totalApps > 0
+export interface StepProgressView {
+  phaseLabel: string;
+  appPrefix: string;
+  appName: string | null;
+  appTitle: string;
+  overallRatio: number;
+  detailBar: StepProgressDetailBar;
+}
+
+export function deriveStepProgressView(
+  progress: ArchiveBuildProgress | null,
+  plannedAppCount: number
+): StepProgressView {
+  if (!progress) {
+    const appPrefix =
+      plannedAppCount > 0
+        ? `対象アプリ ${plannedAppCount} 件を準備しています...`
+        : 'アーカイブ構成を準備しています...';
+    return {
+      phaseLabel: 'アーカイブ作成を準備しています...',
+      appPrefix,
+      appName: null,
+      appTitle: appPrefix,
+      overallRatio: 5,
+      detailBar: {
+        label: '保存先と処理環境を初期化中',
+        detail: '準備中',
+        value: 0,
+        indeterminate: true,
+      },
+    };
+  }
+
+  const overallRatio =
+    progress.totalApps > 0
       ? Math.min(
           100,
           Math.round(
@@ -27,62 +64,137 @@ export default function StepProgress() {
         )
       : 5;
 
-  const detailRatio = (() => {
-    if (!progress) return null;
-    if (progress.phase === 'records' && progress.recordsExpected && progress.recordsExpected > 0) {
-      return Math.min(100, Math.round((progress.recordsFetched / progress.recordsExpected) * 100));
-    }
-    if (progress.phase === 'attachments' && progress.attachmentsTotal > 0) {
-      return Math.min(
-        100,
-        Math.round((progress.attachmentsDone / progress.attachmentsTotal) * 100)
-      );
-    }
-    return null;
-  })();
+  const isFinalizing = progress.phase === 'finalizing';
+  const hasCurrentApp =
+    !isFinalizing && progress.currentAppName.length > 0 && progress.totalApps > 0;
+  const appPrefix = isFinalizing
+    ? progress.totalApps > 0
+      ? `全 ${progress.totalApps} アプリのデータ処理が完了しました`
+      : '最終ファイルを書き出しています...'
+    : progress.totalApps > 0
+      ? hasCurrentApp
+        ? `アプリ ${Math.min(progress.appIndex + 1, progress.totalApps)} / ${progress.totalApps}：`
+        : `アプリ ${Math.min(progress.appIndex + 1, progress.totalApps)} / ${progress.totalApps} を処理中`
+      : 'データを処理しています...';
+  const appName = hasCurrentApp ? progress.currentAppName : null;
+  const appTitle = appName ? `${appPrefix}${appName}` : appPrefix;
 
-  const detailLabel = progress
-    ? progress.phase === 'records'
-      ? `レコード取得: ${progress.recordsFetched.toLocaleString()}${
-          progress.recordsExpected !== null
-            ? ` / ${progress.recordsExpected.toLocaleString()} 件`
-            : ' 件'
-        }`
-      : `添付ファイル: ${progress.attachmentsDone.toLocaleString()} / ${progress.attachmentsTotal.toLocaleString()} 件`
-    : '';
+  let detailBar: StepProgressDetailBar;
+  switch (progress.phase) {
+    case 'records': {
+      const label = `レコード取得: ${progress.recordsFetched.toLocaleString()}${
+        progress.recordsExpected !== null
+          ? ` / ${progress.recordsExpected.toLocaleString()} 件`
+          : ' 件'
+      }`;
+      if (progress.recordsExpected === null) {
+        detailBar = { label, detail: '取得中', value: 0, indeterminate: true };
+      } else {
+        const ratio =
+          progress.recordsExpected > 0
+            ? Math.min(100, Math.round((progress.recordsFetched / progress.recordsExpected) * 100))
+            : 100;
+        detailBar = { label, detail: `${ratio}%`, value: ratio, indeterminate: false };
+      }
+      break;
+    }
+    case 'attachments': {
+      const label = `添付ファイル: ${progress.attachmentsDone.toLocaleString()} / ${progress.attachmentsTotal.toLocaleString()} 件`;
+      const ratio =
+        progress.attachmentsTotal > 0
+          ? Math.min(100, Math.round((progress.attachmentsDone / progress.attachmentsTotal) * 100))
+          : 100;
+      detailBar = { label, detail: `${ratio}%`, value: ratio, indeterminate: false };
+      break;
+    }
+    case 'sqlite': {
+      detailBar = {
+        label: `SQLite データベースを構築中（${progress.recordsFetched.toLocaleString()} 件）`,
+        detail: '処理中',
+        value: 0,
+        indeterminate: true,
+      };
+      break;
+    }
+    case 'metadata': {
+      detailBar = {
+        label: 'スキーマ・定義メタデータを出力中',
+        detail: '処理中',
+        value: 0,
+        indeterminate: true,
+      };
+      break;
+    }
+    case 'finalizing': {
+      detailBar = {
+        label: 'マニフェスト・チェックサムを生成中',
+        detail: '仕上げ中',
+        value: 0,
+        indeterminate: true,
+      };
+      break;
+    }
+  }
+
+  return {
+    phaseLabel: PHASE_LABEL[progress.phase],
+    appPrefix,
+    appName,
+    appTitle,
+    overallRatio,
+    detailBar,
+  };
+}
+
+export default function StepProgress() {
+  const progress = useAtomValue(exportProgressAtom);
+  const plan = useAtomValue(archivePlanAtom);
+  const view = deriveStepProgressView(progress, plan?.selectedNodes.length ?? 0);
 
   return (
     <div className='flex flex-col items-center px-2 py-8'>
-      <Loader2 className='h-10 w-10 animate-spin text-primary' strokeWidth={1.75} />
+      <Loader2
+        className='h-10 w-10 text-primary motion-safe:animate-spin'
+        strokeWidth={1.75}
+        aria-hidden='true'
+      />
 
-      <p className='mt-4 mb-0 text-[14.5px] font-semibold text-fg'>
-        {progress ? PHASE_LABEL[progress.phase] : 'アーカイブ作成を準備しています...'}
+      <p
+        aria-live='polite'
+        className='mt-4 mb-0 h-6 w-full max-w-112 truncate text-center text-md font-semibold leading-6 text-fg'
+        title={view.phaseLabel}
+      >
+        {view.phaseLabel}
       </p>
 
-      {progress?.currentAppName && (
-        <p className='mt-1 mb-0 text-[12.5px] text-fg-muted tabular-nums'>
-          アプリ {Math.min(progress.appIndex + 1, progress.totalApps)} / {progress.totalApps}：
-          <span className='font-medium text-fg'>{progress.currentAppName}</span>
-        </p>
-      )}
+      <p
+        className='mt-1 mb-0 h-5 w-full max-w-112 truncate text-center text-xs leading-5 text-fg-muted tabular-nums'
+        title={view.appTitle}
+      >
+        {view.appPrefix}
+        {view.appName && <span className='font-medium text-fg'>{view.appName}</span>}
+      </p>
 
-      <div className='mt-6 w-full max-w-md'>
+      <div className='mt-6 w-full max-w-112'>
         <Stack gap='md'>
-          <ProgressBar value={appRatio} label='全体進捗' detail={`${appRatio}%`} />
+          <ProgressBar
+            value={view.overallRatio}
+            label='全体進捗'
+            detail={`${view.overallRatio}%`}
+          />
 
-          {progress && (progress.phase === 'records' || progress.phase === 'attachments') && (
-            <ProgressBar
-              value={detailRatio ?? 0}
-              label={detailLabel}
-              detail={detailRatio !== null ? `${detailRatio}%` : undefined}
-              tone='success'
-              size='sm'
-            />
-          )}
+          <ProgressBar
+            value={view.detailBar.value}
+            indeterminate={view.detailBar.indeterminate}
+            label={view.detailBar.label}
+            detail={view.detailBar.detail}
+            tone='success'
+            size='sm'
+          />
         </Stack>
       </div>
 
-      <p className='mt-6 mb-0 text-center text-[12px] text-fg-muted'>
+      <p className='mt-6 mb-0 text-center text-xs text-fg-muted'>
         完了するまでブラウザタブを閉じないでください。処理中に中止すると未完了ファイルは破棄されます。
       </p>
 

@@ -361,7 +361,27 @@
     pointer-events: none;
   }
 
+  @keyframes rb-progress-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(300%);
+    }
+  }
+
+  .rb-progress-indeterminate {
+    width: 35%;
+    will-change: transform;
+    animation: rb-progress-indeterminate 1.4s var(--rb-ease) infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .rb-progress-indeterminate {
+      animation: none;
+      width: 100%;
+      opacity: 0.45;
+    }
     .rb-toast-slot {
       transition: none;
     }

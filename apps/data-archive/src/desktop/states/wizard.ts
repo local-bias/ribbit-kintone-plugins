@@ -282,6 +282,7 @@ export const startExportAtom = atom(null, async (get, set) => {
   set(exportStartingAtom, false);
   set(exportErrorAtom, null);
   set(exportResultAtom, null);
+  set(exportProgressAtom, null);
   set(wizardStepAtom, 'progress');
 
   const rootScopeMode = get(rootScopeModeAtom);

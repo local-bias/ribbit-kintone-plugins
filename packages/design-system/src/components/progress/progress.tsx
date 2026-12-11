@@ -2,8 +2,10 @@ import { Check } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 export interface ProgressBarProps {
-  /** 0〜100 の進捗率 */
-  value: number;
+  /** 0〜100 の進捗率（`indeterminate={true}` のときは省略可） */
+  value?: number;
+  /** 進捗率が算出できない処理中状態を表示する */
+  indeterminate?: boolean;
   label?: string;
   detail?: string;
   tone?: 'primary' | 'success';
@@ -11,31 +13,36 @@ export interface ProgressBarProps {
 }
 
 /**
- * `tabular-nums` で数値のガタつきを防いだ共通プログレスバー。
+ * `tabular-nums` と1行固定ラベルで数値・文字長によるガタつきを防いだ共通プログレスバー。
  */
 export function ProgressBar({
-  value,
+  value = 0,
+  indeterminate = false,
   label,
   detail,
   tone = 'primary',
   size = 'md',
 }: ProgressBarProps) {
-  const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  const clamped = Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 0;
 
   return (
     <div className='flex w-full flex-col gap-1.5'>
       {(label || detail) && (
-        <div className='flex items-center justify-between gap-2 text-xs text-fg-muted tabular-nums'>
-          <span>{label}</span>
-          <span>{detail}</span>
+        <div className='flex h-5 items-center justify-between gap-2 text-xs leading-5 text-fg-muted tabular-nums'>
+          <span className='min-w-0 truncate' title={label}>
+            {label}
+          </span>
+          <span className='shrink-0 whitespace-nowrap'>{detail}</span>
         </div>
       )}
       <div
         role='progressbar'
-        aria-valuenow={clamped}
+        aria-valuenow={indeterminate ? undefined : clamped}
+        aria-valuetext={indeterminate && detail ? detail : undefined}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label}
+        aria-label={label || undefined}
+        data-indeterminate={indeterminate ? 'true' : undefined}
         className={cn(
           'w-full overflow-hidden rounded-surface bg-hairline',
           size === 'sm' ? 'h-1' : 'h-1.5'
@@ -43,10 +50,13 @@ export function ProgressBar({
       >
         <div
           className={cn(
-            'h-full transition-[width] duration-200 ease-[var(--rb-ease)]',
+            'h-full',
+            indeterminate
+              ? 'rb-progress-indeterminate'
+              : 'transition-[width] duration-200 ease-[var(--rb-ease)] motion-reduce:transition-none',
             tone === 'success' ? 'bg-success' : 'bg-primary'
           )}
-          style={{ width: `${clamped}%` }}
+          style={indeterminate ? undefined : { width: `${clamped}%` }}
         />
       </div>
     </div>
