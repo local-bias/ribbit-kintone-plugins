@@ -1,0 +1,155 @@
+import type { AiCommonConfig, AiProviderType } from '@/schema/plugin-config';
+
+/**
+ * AIリクエストの送信先(= kintone proxy設定へ登録するURL)をプラグイン設定から決定する純粋関数群。
+ * APIキー本体はブラウザへ露出させず、kintone.plugin.app.setProxyConfig にのみ保存する。
+ */
+
+export const PROXY_MANAGED_API_KEY = '__KINTONE_PROXY_MANAGED__';
+export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
+export type ProviderSettings = Pick<
+  AiCommonConfig,
+  | 'providerType'
+  | 'baseUrl'
+  | 'azureResourceName'
+  | 'azureDeploymentName'
+  | 'azureApiVersion'
+  | 'model'
+>;
+
+export type ProxyEndpoint = Readonly<{
+  url: string;
+  origin: string;
+  pathname: string;
+  search: string;
+  method: 'POST';
+}>;
+
+export type EndpointError =
+  | 'model-required'
+  | 'invalid-model'
+  | 'invalid-base-url'
+  | 'azure-resource-required'
+  | 'azure-deployment-required'
+  | 'invalid-azure-api-version'
+  | 'kintone-ai-no-proxy';
+
+export type EndpointResult =
+  | { ok: true; endpoint: ProxyEndpoint }
+  | { ok: false; reason: EndpointError };
+
+const PATH_SEGMENT = /^[A-Za-z0-9._-]{1,128}$/;
+const AZURE_RESOURCE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})$/;
+const AZURE_API_VERSION = /^[A-Za-z0-9.-]{1,32}$/;
+const AZURE_DEFAULT_API_VERSION = 'v1';
+
+const toEndpoint = (raw: string): EndpointResult => {
+  const url = new URL(raw);
+  return {
+    ok: true,
+    endpoint: {
+      url: url.href,
+      origin: url.origin,
+      pathname: url.pathname,
+      search: url.search,
+      method: 'POST',
+    },
+  };
+};
+
+const normalizeBaseUrl = (raw: string): string | null => {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.username !== '' ||
+    url.password !== '' ||
+    url.search !== '' ||
+    url.hash !== '' ||
+    raw.includes('?') ||
+    raw.includes('#')
+  ) {
+    return null;
+  }
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+};
+
+export const normalizeProviderSettings = (settings: ProviderSettings): ProviderSettings => ({
+  providerType: settings.providerType,
+  baseUrl: normalizeBaseUrl(settings.baseUrl) ?? settings.baseUrl.trim(),
+  azureResourceName: settings.azureResourceName.trim(),
+  azureDeploymentName: settings.azureDeploymentName.trim(),
+  azureApiVersion: settings.azureApiVersion.trim(),
+  model: settings.model.trim(),
+});
+
+export const buildProxyEndpoint = (raw: ProviderSettings): EndpointResult => {
+  const settings = normalizeProviderSettings(raw);
+  const { model } = settings;
+
+  switch (settings.providerType) {
+    case 'kintone-ai':
+      return { ok: false, reason: 'kintone-ai-no-proxy' };
+    case 'openai':
+      return model === ''
+        ? { ok: false, reason: 'model-required' }
+        : toEndpoint('https://api.openai.com/v1/responses');
+    case 'anthropic':
+      return model === ''
+        ? { ok: false, reason: 'model-required' }
+        : toEndpoint('https://api.anthropic.com/v1/messages');
+    case 'google':
+      if (model === '') return { ok: false, reason: 'model-required' };
+      if (!PATH_SEGMENT.test(model)) return { ok: false, reason: 'invalid-model' };
+      return toEndpoint(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+      );
+    case 'azure-openai': {
+      const resource = settings.azureResourceName;
+      const deployment = settings.azureDeploymentName;
+      const apiVersion = settings.azureApiVersion || AZURE_DEFAULT_API_VERSION;
+      if (!AZURE_RESOURCE.test(resource)) return { ok: false, reason: 'azure-resource-required' };
+      if (!PATH_SEGMENT.test(deployment)) return { ok: false, reason: 'azure-deployment-required' };
+      if (!AZURE_API_VERSION.test(apiVersion)) {
+        return { ok: false, reason: 'invalid-azure-api-version' };
+      }
+      return toEndpoint(
+        `https://${resource}.openai.azure.com/openai/deployments/${deployment}/chat/completions?api-version=${apiVersion}`
+      );
+    }
+    case 'openrouter':
+      return model === ''
+        ? { ok: false, reason: 'model-required' }
+        : toEndpoint(`${OPENROUTER_BASE_URL}/chat/completions`);
+    case 'custom': {
+      const base = normalizeBaseUrl(settings.baseUrl);
+      if (base === null) return { ok: false, reason: 'invalid-base-url' };
+      return model === ''
+        ? { ok: false, reason: 'model-required' }
+        : toEndpoint(`${base}/chat/completions`);
+    }
+  }
+};
+
+export const buildAuthHeaders = (
+  providerType: Exclude<AiProviderType, 'kintone-ai'>,
+  apiKey: string
+): Record<string, string> => {
+  switch (providerType) {
+    case 'anthropic':
+      return { 'x-api-key': apiKey };
+    case 'google':
+      return { 'x-goog-api-key': apiKey };
+    case 'azure-openai':
+      return { 'api-key': apiKey };
+    case 'openai':
+    case 'openrouter':
+    case 'custom':
+      return { authorization: `Bearer ${apiKey}` };
+  }
+};

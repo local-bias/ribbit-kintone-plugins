@@ -58,6 +58,25 @@ export {
   type PluginErrorBoundaryProps,
 } from './components/error-boundary';
 export {
+  AppCombobox,
+  type AppComboboxOptionParams,
+  type AppComboboxProps,
+  FieldCombobox,
+  type FieldComboboxOptionParams,
+  type FieldComboboxProps,
+  type FieldGroupBy,
+  getKintoneFieldTypeIcon,
+  getKintoneFieldTypeLabel,
+  type KintoneAppLike,
+  type KintoneFieldLabelLang,
+  type KintoneFieldLike,
+  MultiFieldCombobox,
+  type MultiFieldComboboxProps,
+  normalizeKintoneFields,
+  toAppComboboxOptions,
+  toFieldComboboxOptions,
+} from './components/kintone-select';
+export {
   Card,
   type CardProps,
   FormDescription,

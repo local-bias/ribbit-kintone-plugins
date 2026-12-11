@@ -8,6 +8,7 @@ Shadow Root 前提の kintone プラグイン共通 UI パッケージ（100% OS
 | --- | --- | --- |
 | 操作 | `Button`, `IconButton` | Closed Variant API（位置移動なし、色と影のみ） |
 | 入力 | `TextField`, `TextareaField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル・検索/チップ付きリッチ選択（Top Layer） |
+| kintone 選択 | `AppCombobox`, `FieldCombobox`, `MultiFieldCombobox` | アプリ ID/コード・フィールドコード/型アイコンを 2 段表示するリッチ検索ドロップダウン（`kintoneAPI.App` / `FieldProperty` 構造互換） |
 | 選択 | `Switch`, `SwitchRow`, `Checkbox`, `RadioGroup`, `Radio` | 状態切替・複数/単一選択 |
 | 表示 | `Badge`, `Alert`, `ProgressBar`, `StepIndicator`, `Skeleton`, `Loader` | ステータス・進捗・待機表示 |
 | オーバーレイ | `Dialog` (`Root`/`Header`/`Title`/`Description`/`Body`/`Footer`), `PopoverMenu` | HTML 標準 Top Layer（ポータル不要） |

@@ -1,0 +1,262 @@
+import { createKetch } from '@konomi-app/ketch';
+import { generateText, type LanguageModel, type UserContent } from 'ai';
+import { PLUGIN_ID } from '@/lib/global';
+import type { AiCommonConfig } from '@/schema/plugin-config';
+import {
+  buildProxyEndpoint,
+  normalizeProviderSettings,
+  OPENROUTER_BASE_URL,
+  PROXY_MANAGED_API_KEY,
+  type ProviderSettings,
+} from './endpoint';
+import { parseAiMappingJsonText } from './mapping-applier';
+import type { AiMappingProvider, AiMappingRequest, AiMappingResponse } from './mapping-types';
+import { createRestrictedProxyFetch } from './proxy-fetch';
+
+const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdfme ベース）のレイアウト＆フィールドマッピング設計アシスタントです。
+入力として与えられる「ベースPDFのページ寸法(mm)・AcroForm欄・ページ画像（提供時）」と「kintoneアプリのフィールド定義一覧」を分析し、
+どの位置（左上原点・単位mm）にどの kintone フィールド（またはサブテーブル列・ページ番号等のシステム値）を配置すべきか提案してください。
+
+必ず次の JSON 形式**のみ**を返してください（説明文やマークダウンの前後テキストは不要）:
+{
+  "summary": "提案の概要を日本語で簡潔に記述",
+  "suggestions": [
+    {
+      "id": "一意なID (例: sug_1)",
+      "schemaName": "英数字とアンダースコアの一意名 (例: customer_name)",
+      "label": "画面表示用の日本語ラベル (例: 顧客名)",
+      "schemaType": "text または image",
+      "pageIndex": 0,
+      "position": { "x": 20, "y": 35 },
+      "width": 70,
+      "height": 8,
+      "fontSize": 10,
+      "alignment": "left | center | right",
+      "binding": {
+        "schemaName": "上のschemaNameと一致",
+        "sourceType": "field | subtable-column | system",
+        "fieldCode": "通常フィールドのコード (field時)",
+        "subtableCode": "サブテーブルコード (subtable-column時)",
+        "subtableColumnCode": "サブテーブル内列コード (subtable-column時)",
+        "systemKey": "page | totalPages | pageOfTotal | today | now | recordId | appId | templateName",
+        "format": {
+          "kind": "text | number | date | datetime | image | page-number",
+          "thousandsSeparator": true,
+          "decimalPlaces": null,
+          "roundingMode": "round",
+          "prefix": "",
+          "suffix": "",
+          "dateFormat": "yyyy/MM/dd",
+          "pageNumberTemplate": "{{page}} / {{totalPages}}",
+          "arraySeparator": "、",
+          "attachmentIndex": 0
+        }
+      },
+      "confidence": "high | medium | low",
+      "reason": "配置・対応付けの根拠を短く記述"
+    }
+  ],
+  "subtablePaginationSuggestion": null または {
+    "enabled": true,
+    "subtableCode": "明細サブテーブルコード",
+    "rowsPerFirstPage": 10,
+    "rowsPerContinuationPage": 15,
+    "rowHeightMm": 8,
+    "continuationStartYOffsetMm": 0
+  }
+}
+
+重要な制約:
+- 座標系はすべて左上原点(0, 0)、単位はミリメートル(mm)です。ページ寸法内に確実に収めてください。
+- フィールドコードは与えられた kintone フィールド一覧に実際に存在するコードのみを使用してください。
+- 金額・数量など数値系は format.kind="number"・alignment="right"、日付系は format.kind="date"、添付ファイル画像(FILE)は schemaType="image" かつ format.kind="image" にしてください。
+- サブテーブルがある場合は、1行目のセル位置に subtable-column 要素を並べ、行の高さと1ページの行数を subtablePaginationSuggestion に設定してください。
+- AcroForm欄が存在する場合は、その正確な座標(xMm, yMm, widthMm, heightMm)を最優先で活用してください。`;
+
+const buildUserPromptText = (request: AiMappingRequest): string => {
+  const pdfContext = request.analyzedPdf
+    ? {
+        mode: 'existing-pdf',
+        pageCount: request.analyzedPdf.pageCount,
+        pages: request.analyzedPdf.pages,
+        acroFormFields: request.analyzedPdf.acroFormFields,
+        pageImagesAttached: request.analyzedPdf.pageImagesPng.length,
+      }
+    : {
+        mode: 'blank-canvas',
+        pageCount: 1,
+        pages: [{ pageIndex: 0, ...request.blankPageSize }],
+        acroFormFields: [],
+        pageImagesAttached: 0,
+      };
+
+  return [
+    '## 帳票テンプレート情報',
+    JSON.stringify(pdfContext, null, 2),
+    '',
+    '## kintoneアプリのフィールド定義一覧',
+    JSON.stringify(request.fields, null, 2),
+    request.userInstruction.trim() !== ''
+      ? `\n## ユーザーからの追加指示\n${request.userInstruction.trim()}`
+      : '',
+  ].join('\n');
+};
+
+const createLanguageModel = async (
+  raw: ProviderSettings,
+  fetch: typeof globalThis.fetch
+): Promise<LanguageModel> => {
+  const apiKey = PROXY_MANAGED_API_KEY;
+  const settings = normalizeProviderSettings(raw);
+
+  switch (settings.providerType) {
+    case 'openai': {
+      const { createOpenAI } = await import(/* webpackMode: "eager" */ '@ai-sdk/openai');
+      return createOpenAI({ apiKey, fetch }).responses(settings.model);
+    }
+    case 'anthropic': {
+      const { createAnthropic } = await import(/* webpackMode: "eager" */ '@ai-sdk/anthropic');
+      return createAnthropic({ apiKey, fetch })(settings.model);
+    }
+    case 'google': {
+      const { createGoogleGenerativeAI } = await import(
+        /* webpackMode: "eager" */ '@ai-sdk/google'
+      );
+      return createGoogleGenerativeAI({ apiKey, fetch })(settings.model);
+    }
+    case 'azure-openai': {
+      const { createAzure } = await import(/* webpackMode: "eager" */ '@ai-sdk/azure');
+      return createAzure({
+        apiKey,
+        fetch,
+        resourceName: settings.azureResourceName,
+        apiVersion: settings.azureApiVersion || undefined,
+        useDeploymentBasedUrls: true,
+      }).chat(settings.azureDeploymentName);
+    }
+    case 'openrouter':
+    case 'custom': {
+      const { createOpenAICompatible } = await import(
+        /* webpackMode: "eager" */ '@ai-sdk/openai-compatible'
+      );
+      return createOpenAICompatible({
+        name: settings.providerType,
+        baseURL: settings.providerType === 'openrouter' ? OPENROUTER_BASE_URL : settings.baseUrl,
+        apiKey,
+        fetch,
+      }).chatModel(settings.model);
+    }
+    case 'kintone-ai':
+      throw new Error('kintone-ai は外部AI SDK言語モデルでは初期化できません');
+  }
+};
+
+/**
+ * Vercel AI SDK + kintone.plugin.app.proxy 経由で動作するマッピングプロバイダー。
+ */
+export class VercelAiSdkMappingProvider implements AiMappingProvider {
+  readonly id: string;
+  readonly supportsVision: boolean;
+
+  constructor(private readonly aiConfig: AiCommonConfig) {
+    this.id = `ai-sdk:${aiConfig.providerType}`;
+    this.supportsVision = aiConfig.sendPageImages;
+  }
+
+  async suggestMappings(request: AiMappingRequest): Promise<AiMappingResponse> {
+    const endpointResult = buildProxyEndpoint(this.aiConfig);
+    if (!endpointResult.ok) {
+      throw new Error(`AIプロバイダー設定が不完全です (${endpointResult.reason})`);
+    }
+    if (this.aiConfig.registeredProxyEndpoint !== endpointResult.endpoint.url) {
+      throw new Error(
+        'AI設定またはAPIキーが未保存です。共通設定画面でAPIキーを登録・保存してから実行してください。'
+      );
+    }
+
+    const ketch = createKetch({ pluginId: PLUGIN_ID });
+    const proxyFetch = createRestrictedProxyFetch({
+      endpoint: endpointResult.endpoint,
+      proxyFetch: (url, init) => ketch(url, init),
+    });
+
+    const model = await createLanguageModel(this.aiConfig, proxyFetch);
+    const content: UserContent = [{ type: 'text', text: buildUserPromptText(request) }];
+
+    if (
+      this.supportsVision &&
+      request.analyzedPdf &&
+      request.analyzedPdf.pageImagesPng.length > 0
+    ) {
+      for (const pngBytes of request.analyzedPdf.pageImagesPng) {
+        content.push({
+          type: 'image',
+          image: pngBytes,
+          mediaType: 'image/png',
+        });
+      }
+    }
+
+    const result = await generateText({
+      model,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content }],
+      maxRetries: 0,
+      abortSignal: request.signal,
+    });
+
+    return parseAiMappingJsonText(result.text);
+  }
+}
+
+/**
+ * 将来提供予定の kintone JavaScript AI API 向けの実験的プロバイダーアダプタ。
+ * 実行時にグローバル `kintone.ai` の利用可否を検出し、利用可能であれば同一スキーマでマッピング提案を行う。
+ */
+type ExperimentalKintoneAiApi = {
+  generateText?: (params: {
+    systemPrompt?: string;
+    prompt: string;
+  }) => Promise<{ text?: string } | string>;
+};
+
+const detectKintoneJsAiApi = (): ExperimentalKintoneAiApi | null => {
+  const globalKintone = (globalThis as unknown as { kintone?: { ai?: ExperimentalKintoneAiApi } })
+    .kintone;
+  if (globalKintone?.ai && typeof globalKintone.ai.generateText === 'function') {
+    return globalKintone.ai;
+  }
+  return null;
+};
+
+export class KintoneJsAiMappingProvider implements AiMappingProvider {
+  readonly id = 'kintone-ai';
+  readonly supportsVision = false;
+
+  async suggestMappings(request: AiMappingRequest): Promise<AiMappingResponse> {
+    const api = detectKintoneJsAiApi();
+    if (!api?.generateText) {
+      throw new Error(
+        'この環境では kintone JavaScript AI API がまだ利用できません。共通設定で OpenAI / Anthropic / Gemini 等のプロバイダーを選択してください。'
+      );
+    }
+
+    const prompt = buildUserPromptText(request);
+    const response = await api.generateText({
+      systemPrompt: SYSTEM_PROMPT,
+      prompt,
+    });
+    const text = typeof response === 'string' ? response : (response.text ?? '');
+    return parseAiMappingJsonText(text);
+  }
+}
+
+/**
+ * 共通設定から適切な AiMappingProvider を生成するファクトリ。
+ */
+export const createAiMappingProvider = (aiConfig: AiCommonConfig): AiMappingProvider => {
+  if (aiConfig.providerType === 'kintone-ai') {
+    return new KintoneJsAiMappingProvider();
+  }
+  return new VercelAiSdkMappingProvider(aiConfig);
+};
