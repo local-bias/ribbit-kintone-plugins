@@ -1,24 +1,13 @@
-import { Combobox, type ComboboxOption, TextField } from '@repo/design-system';
+import { FieldCombobox, TextField } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
-import { useMemo } from 'react';
-import { appFieldsLoadableAtom } from '@/config/states/kintone';
+import { type AppFieldOption, appFieldsLoadableAtom } from '@/config/states/kintone';
 import { conditionFieldCodeAtom } from '@/config/states/plugin';
+
+const EMPTY_FIELDS: readonly AppFieldOption[] = [];
 
 export default function FieldCodeForm() {
   const [fieldCode, setFieldCode] = useAtom(conditionFieldCodeAtom);
   const fieldsState = useAtomValue(appFieldsLoadableAtom);
-
-  const options = useMemo<ComboboxOption[]>(() => {
-    if (fieldsState.state !== 'hasData') {
-      return [];
-    }
-    return fieldsState.data.map((field) => ({
-      value: field.code,
-      label: field.label,
-      meta: `コード: ${field.code}`,
-      keywords: [field.code, field.label],
-    }));
-  }, [fieldsState]);
 
   if (fieldsState.state === 'hasError') {
     const errorMessage =
@@ -35,12 +24,11 @@ export default function FieldCodeForm() {
   }
 
   return (
-    <Combobox
+    <FieldCombobox
       label='対象フィールド'
-      placeholder='フィールドを選択してください'
+      fields={fieldsState.state === 'hasData' ? fieldsState.data : EMPTY_FIELDS}
       value={fieldCode}
       onChange={(nextValue) => setFieldCode(nextValue)}
-      options={options}
       loading={fieldsState.state === 'loading'}
       width='lg'
       clearable
