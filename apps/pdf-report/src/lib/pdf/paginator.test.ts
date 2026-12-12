@@ -361,4 +361,57 @@ describe('paginator', () => {
       title__row_0: '案件3',
     });
   });
+
+  it('明朝体切替等で schema の fontName が利用可能フォントに存在しない場合、primaryFontName へ安全にフォールバックする', async () => {
+    const doc = createEmptyReportTemplateDocument();
+    doc.schemas = [
+      [
+        {
+          name: 'title',
+          type: 'text',
+          position: { x: 20, y: 20 },
+          width: 80,
+          height: 10,
+          fontName: 'JP-Gothic',
+        },
+        {
+          name: 'empty_font',
+          type: 'text',
+          position: { x: 20, y: 40 },
+          width: 80,
+          height: 10,
+          fontName: '',
+        },
+        {
+          name: 'items_table',
+          type: 'table',
+          position: { x: 20, y: 60 },
+          width: 170,
+          height: 50,
+          fontName: 'JP-Gothic',
+          headStyles: { fontName: 'JP-Gothic', fontSize: 10 },
+          bodyStyles: { fontName: 'JP-Gothic', fontSize: 9 },
+        },
+      ],
+    ];
+
+    const plans = await buildRecordPagePlans({
+      document: doc,
+      record: {} as kintoneAPI.RecordData,
+      recordId: '1',
+      appId: '1',
+      templateName: '請求書',
+      basePdfBytes: null,
+      continuationPdfBytes: null,
+      primaryFontName: 'JP-Mincho',
+      availableFontNames: new Set(['JP-Mincho']),
+    });
+
+    const schemas = plans[0]?.template.schemas[0] as unknown as Array<Record<string, unknown>>;
+    expect(schemas[0]?.fontName).toBe('JP-Mincho');
+    expect(schemas[1]?.fontName).toBe('JP-Mincho');
+    expect(schemas[2]?.fontName).toBe('JP-Mincho');
+    expect((schemas[2]?.headStyles as Record<string, unknown>)?.fontName).toBe('JP-Mincho');
+    expect((schemas[2]?.bodyStyles as Record<string, unknown>)?.fontName).toBe('JP-Mincho');
+  });
 });

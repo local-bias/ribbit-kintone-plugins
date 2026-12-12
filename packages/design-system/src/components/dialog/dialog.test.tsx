@@ -1,6 +1,7 @@
 import { renderInShadow } from '@repo/shadow-dom/testing';
 import { act, StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { rbToast, ToastViewport } from '../toast';
 import { Dialog } from './dialog';
 import { acquireScrollLock } from './scroll-lock';
 
@@ -11,6 +12,7 @@ afterEach(() => {
   document.documentElement.style.removeProperty('scrollbar-gutter');
   document.body.style.removeProperty('overflow');
   document.body.style.removeProperty('padding-right');
+  rbToast.clear();
 });
 
 describe('Dialog (Shadow Root + Top Layer <dialog>)', () => {
@@ -276,5 +278,121 @@ describe('Dialog (Shadow Root + Top Layer <dialog>)', () => {
     expect(document.documentElement.style.overflow).toBe('');
 
     view.unmount();
+  });
+
+  it('モーダル表示中は ToastViewport が最前面の <dialog> 内へポータル描画され、ネスト開閉後も復帰する', () => {
+    const onOuterClose = vi.fn();
+    const onInnerClose = vi.fn();
+
+    const view = renderInShadow(
+      <>
+        <ToastViewport />
+        <Dialog.Root open onClose={onOuterClose} size='full'>
+          <Dialog.Body>エディタ本体</Dialog.Body>
+        </Dialog.Root>
+      </>
+    );
+
+    const outerDialog = view.shadowRoot.querySelector('dialog') as HTMLDialogElement | null;
+    expect(outerDialog).not.toBeNull();
+
+    act(() => {
+      rbToast.error('テストエラー', { duration: 0 });
+    });
+
+    // トースト領域が <dialog> の内側にポータルされ、モーダル外（inert）に取り残されない
+    const liveInOuter = outerDialog?.querySelector('[aria-live="polite"]');
+    expect(liveInOuter).not.toBeNull();
+    expect(liveInOuter?.textContent).toContain('テストエラー');
+
+    // トーストの閉じるボタンをクリックしても親ダイアログの backdrop close は誤発火しない
+    const toastCloseBtn = liveInOuter?.querySelector(
+      'button[aria-label="通知を閉じる"]'
+    ) as HTMLButtonElement | null;
+    expect(toastCloseBtn).not.toBeNull();
+    act(() => {
+      toastCloseBtn?.click();
+    });
+    expect(onOuterClose).not.toHaveBeenCalled();
+
+    // 2段目のネストダイアログを開くと、最前面の2段目 <dialog> 内へ移動する
+    view.rerender(
+      <>
+        <ToastViewport />
+        <Dialog.Root open onClose={onOuterClose} size='full'>
+          <Dialog.Body>エディタ本体</Dialog.Body>
+        </Dialog.Root>
+        <Dialog.Root open onClose={onInnerClose} size='sm'>
+          <Dialog.Body>確認ダイアログ</Dialog.Body>
+        </Dialog.Root>
+      </>
+    );
+
+    const dialogs = view.shadowRoot.querySelectorAll('dialog');
+    expect(dialogs).toHaveLength(2);
+    expect(dialogs[0]?.querySelector('[aria-live="polite"]')).toBeNull();
+    expect(dialogs[1]?.querySelector('[aria-live="polite"]')).not.toBeNull();
+
+    // 全ダイアログを閉じると元の Shadow Root 直下へ戻る
+    view.rerender(
+      <>
+        <ToastViewport />
+        <Dialog.Root open={false} onClose={onOuterClose} size='full'>
+          <Dialog.Body>エディタ本体</Dialog.Body>
+        </Dialog.Root>
+      </>
+    );
+
+    expect(view.shadowRoot.querySelector('dialog')).toBeNull();
+    expect(view.shadowRoot.querySelector('[aria-live="polite"]')).not.toBeNull();
+
+    view.unmount();
+  });
+
+  it('dismissible=false の強制 close 復帰後も ToastViewport が <dialog> 内に留まり Popover が再昇格される', () => {
+    const showPopoverSpy = vi.fn();
+    const hidePopoverSpy = vi.fn();
+    const origShow = HTMLElement.prototype.showPopover;
+    const origHide = HTMLElement.prototype.hidePopover;
+    HTMLElement.prototype.showPopover = showPopoverSpy;
+    HTMLElement.prototype.hidePopover = hidePopoverSpy;
+
+    try {
+      const view = renderInShadow(
+        <>
+          <ToastViewport />
+          <Dialog.Root open dismissible={false} size='full'>
+            <Dialog.Body>エディタ本体</Dialog.Body>
+          </Dialog.Root>
+        </>
+      );
+
+      const dialog = view.shadowRoot.querySelector('dialog') as HTMLDialogElement | null;
+      expect(dialog).not.toBeNull();
+      expect(dialog?.querySelector('[aria-live="polite"]')).not.toBeNull();
+      expect(showPopoverSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+
+      act(() => {
+        rbToast.error('復帰テスト', { duration: 0 });
+      });
+
+      const callsBeforeNativeClose = showPopoverSpy.mock.calls.length;
+
+      // Esc 連打等でネイティブ close が発火して再表示されても <dialog> 内ポータルを維持し再昇格する
+      act(() => {
+        dialog?.removeAttribute('open');
+        dialog?.dispatchEvent(new Event('close'));
+      });
+
+      const liveInDialog = dialog?.querySelector('[aria-live="polite"]');
+      expect(liveInDialog).not.toBeNull();
+      expect(liveInDialog?.textContent).toContain('復帰テスト');
+      expect(showPopoverSpy.mock.calls.length).toBeGreaterThan(callsBeforeNativeClose);
+
+      view.unmount();
+    } finally {
+      HTMLElement.prototype.showPopover = origShow;
+      HTMLElement.prototype.hidePopover = origHide;
+    }
   });
 });

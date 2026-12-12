@@ -1,7 +1,13 @@
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
 import { Button, IconButton } from '../button';
+import {
+  getServerTopModalDialogSnapshot,
+  getTopModalDialogSnapshot,
+  subscribeTopModalDialog,
+} from '../dialog/top-modal-store';
 
 export type ToastTone = 'info' | 'success' | 'warning' | 'error';
 
@@ -40,6 +46,45 @@ let toasts: readonly ToastItem[] = [];
 const listeners = new Set<Listener>();
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
 const exitTimers = new Map<number, ReturnType<typeof setTimeout>>();
+const activePopoverViewports = new Set<HTMLDivElement>();
+
+const supportsNativePopover = (): boolean =>
+  typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
+
+function showViewportPopover(el: HTMLDivElement): void {
+  if (!supportsNativePopover() || !el.isConnected) {
+    return;
+  }
+  try {
+    if (el.matches(':popover-open')) {
+      el.hidePopover();
+    }
+    el.showPopover();
+  } catch {
+    // 非対応環境や遷移中の DOM 状態では popover 属性を外して通常の fixed 配置へフォールバック
+    activePopoverViewports.delete(el);
+    el.removeAttribute('popover');
+  }
+}
+
+function hideViewportPopover(el: HTMLDivElement): void {
+  if (!supportsNativePopover()) {
+    return;
+  }
+  try {
+    if (el.matches(':popover-open')) {
+      el.hidePopover();
+    }
+  } catch {
+    // すでに閉じている場合は無視
+  }
+}
+
+function promoteActiveToastPopovers(): void {
+  for (const el of activePopoverViewports) {
+    showViewportPopover(el);
+  }
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -140,6 +185,7 @@ function pushToast(tone: ToastTone, message: string, options: ToastOptions = {})
     toasts = toasts.slice(-MAX_TOTAL_TOASTS);
   }
 
+  promoteActiveToastPopovers();
   emit();
 
   const duration = options.duration ?? 4000;
@@ -202,12 +248,40 @@ export interface ToastViewportProps {
  */
 export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewportProps = {}) {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { dialog: topModalDialog, revision: modalRevision } = useSyncExternalStore(
+    subscribeTopModalDialog,
+    getTopModalDialogSnapshot,
+    getServerTopModalDialogSnapshot
+  );
+  const portalTarget = topModalDialog?.isConnected ? topModalDialog : null;
+  const useModalPopover = portalTarget !== null && supportsNativePopover();
 
-  return (
+  const viewportRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !useModalPopover || !portalTarget) {
+        return;
+      }
+      // modalRevision 変化時（dismissible=false の強制 close 復帰など）にも Top Layer 最前面へ再昇格させる
+      void modalRevision;
+      activePopoverViewports.add(el);
+      showViewportPopover(el);
+      return () => {
+        activePopoverViewports.delete(el);
+        hideViewportPopover(el);
+      };
+    },
+    [useModalPopover, portalTarget, modalRevision]
+  );
+
+  const viewport = (
     <div
+      ref={viewportRef}
+      popover={useModalPopover ? 'manual' : undefined}
       aria-live='polite'
       aria-atomic='false'
-      className='pointer-events-none fixed right-6 bottom-6 z-[9999] flex w-(--rb-toast-max-w) flex-col-reverse'
+      className={cn(
+        'rb-toast-viewport pointer-events-none fixed right-6 bottom-6 z-[9999] flex w-(--rb-toast-max-w) flex-col-reverse'
+      )}
     >
       {items.map((item, index) => {
         const state = item.closing ? 'closing' : 'open';
@@ -277,6 +351,12 @@ export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewpo
       })}
     </div>
   );
+
+  if (portalTarget) {
+    return createPortal(viewport, portalTarget);
+  }
+
+  return viewport;
 }
 
 export interface DesignSystemNotifierOptions {

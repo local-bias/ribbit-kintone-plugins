@@ -46,7 +46,7 @@ import type {
   PaletteDragPayload,
 } from '@/lib/editor/types';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { resolvePdfmeFonts } from '@/lib/pdf/font-loader';
+import { DEFAULT_FONT_DISPLAY_NAMES, resolvePdfmeFonts } from '@/lib/pdf/font-loader';
 import { generateRecordPdf, triggerBrowserDownload } from '@/lib/pdf/generator';
 import { extractReferenceTableMetas } from '@/lib/reference-table';
 import { saveTemplateAsset } from '@/lib/template-repository';
@@ -124,12 +124,13 @@ export const DesignerModal: FC = () => {
     data: LoadedPdfBackdrop | null;
   }>({ loading: false, data: null });
 
+  const defaultPresetFontName = DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset];
   const [fontState, setFontState] = useState<{
     loading: boolean;
     font: Font | null;
     primaryFontName: string;
     error: string | null;
-  }>({ loading: false, font: null, primaryFontName: 'JP-Gothic', error: null });
+  }>({ loading: false, font: null, primaryFontName: defaultPresetFontName, error: null });
 
   const openSessionIdRef = useRef<string | null>(null);
   const editorRootRef = useRef<HTMLDivElement | null>(null);
@@ -311,7 +312,12 @@ export const DesignerModal: FC = () => {
   useEffect(() => {
     if (!assetRecordId) return;
     let cancelled = false;
-    setFontState((prev) => ({ ...prev, loading: true, error: null }));
+    setFontState({
+      loading: true,
+      font: null,
+      primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset],
+      error: null,
+    });
 
     resolvePdfmeFonts({
       fontConfig: common.fonts,
@@ -328,7 +334,7 @@ export const DesignerModal: FC = () => {
           setFontState({
             loading: false,
             font: null,
-            primaryFontName: 'JP-Gothic',
+            primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset],
             error: error instanceof Error ? error.message : String(error),
           });
         }
@@ -794,13 +800,14 @@ export const DesignerModal: FC = () => {
     previewRequestIdRef.current = requestId;
     setPreviewLoading(true);
     try {
-      const resolved = fontState.font
-        ? { font: fontState.font, primaryFontName: fontState.primaryFontName }
-        : await resolvePdfmeFonts({
-            fontConfig: common.fonts,
-            customFontBytes: assetCustomFontBytes,
-            customFontName: assetCustomFontName,
-          });
+      const resolved =
+        !fontState.loading && fontState.font
+          ? { font: fontState.font, primaryFontName: fontState.primaryFontName }
+          : await resolvePdfmeFonts({
+              fontConfig: common.fonts,
+              customFontBytes: assetCustomFontBytes,
+              customFontName: assetCustomFontName,
+            });
 
       if (previewRequestIdRef.current !== requestId) return;
 

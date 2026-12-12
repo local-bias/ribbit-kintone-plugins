@@ -12,6 +12,7 @@ import {
 import { cn } from '../../lib/cn';
 import { IconButton } from '../button';
 import { acquireScrollLock } from './scroll-lock';
+import { registerOpenModalDialog } from './top-modal-store';
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'full';
 
@@ -80,6 +81,7 @@ export function DialogRoot({
   const backdropMouseDownRef = useRef(false);
   const hasDescriptionRef = useRef(false);
   const releaseScrollLockRef = useRef<(() => void) | null>(null);
+  const unregisterDialogRef = useRef<(() => void) | null>(null);
 
   const setDescriptionPresent = useCallback(
     (present: boolean) => {
@@ -105,6 +107,9 @@ export function DialogRoot({
         el.setAttribute('aria-describedby', descriptionId);
       }
       openNativeDialog(el);
+      const prevUnregister = unregisterDialogRef.current;
+      unregisterDialogRef.current = registerOpenModalDialog(el);
+      prevUnregister?.();
       const prevRelease = releaseScrollLockRef.current;
       releaseScrollLockRef.current = acquireScrollLock(el.ownerDocument);
       prevRelease?.();
@@ -129,6 +134,8 @@ export function DialogRoot({
             shadowBoundary.removeEventListener(type, stopKeyPropagation);
           }
         }
+        unregisterDialogRef.current?.();
+        unregisterDialogRef.current = null;
         releaseScrollLockRef.current?.();
         releaseScrollLockRef.current = null;
         if (el.open) {
@@ -162,8 +169,13 @@ export function DialogRoot({
     }
     if (!dismissible) {
       openNativeDialog(event.currentTarget);
+      const prevUnregister = unregisterDialogRef.current;
+      unregisterDialogRef.current = registerOpenModalDialog(event.currentTarget);
+      prevUnregister?.();
       return;
     }
+    unregisterDialogRef.current?.();
+    unregisterDialogRef.current = null;
     releaseScrollLockRef.current?.();
     releaseScrollLockRef.current = null;
     onClose?.();

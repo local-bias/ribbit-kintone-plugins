@@ -35,7 +35,7 @@ catalogs:
       version: 5.3.2
     '@herita/archive-core':
       specifier: ^1.2.0
-      version: 1.2.0
+      version: 1.2.1
     '@herita/archive-format':
       specifier: ^1.1.0
       version: 1.1.0
@@ -1993,7 +1993,7 @@ importers:
     dependencies:
       '@herita/archive-core':
         specifier: 'catalog:'
-        version: 1.2.0
+        version: 1.2.1
       '@herita/archive-format':
         specifier: 'catalog:'
         version: 1.1.0
@@ -6818,8 +6818,8 @@ packages:
     peerDependencies:
       '@fullcalendar/core': ~6.1.22
 
-  '@herita/archive-core@1.2.0':
-    resolution: {integrity: sha512-18ByHyOwM8diaB/JPk1pVwD+9BFOHmkigq1kNgP8MMcSUOahzyU7x05kIpHThCjWKALd/uiXmHfirHrqPFSt9g==}
+  '@herita/archive-core@1.2.1':
+    resolution: {integrity: sha512-PIJbrVggjihVS94lE5kY4S79l/yN6VJwoEZkx8i7Yj41Li5hxIDaGtmYsPzBmZJG3Av2QyEWSazz9P+AJBo30Q==}
 
   '@herita/archive-format@1.1.0':
     resolution: {integrity: sha512-eO4yjQuxdU1D9NV+rrJ780BoPoZSS2hFGdse/TIladF8NFeyt9ydXdtJJ6KVKlq3sDvDGG7J0YwpvOlGlLJ20g==}
@@ -8866,8 +8866,8 @@ packages:
     peerDependencies:
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  acorn@8.19.0:
-    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -9055,8 +9055,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.43:
-    resolution: {integrity: sha512-eIcauK+vxL4+QPckplIkzxBlJtVec3UlcoOQJIDr43rq+SmUTdfw/qzGx7MqjBYoE5VbwyZU4QYP7qlm9wI+9w==}
+  baseline-browser-mapping@2.11.44:
+    resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -13388,7 +13388,7 @@ snapshots:
       '@fullcalendar/core': 6.1.22
       '@fullcalendar/daygrid': 6.1.22(@fullcalendar/core@6.1.22)
 
-  '@herita/archive-core@1.2.0':
+  '@herita/archive-core@1.2.1':
     dependencies:
       '@herita/archive-format': 1.1.0
       '@sqlite.org/sqlite-wasm': 3.49.1-build4
@@ -14005,7 +14005,7 @@ snapshots:
   '@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@pdfme/pdf-lib': 5.5.10
-      acorn: 8.19.0
+      acorn: 8.19.2
       antd: 5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       buffer: 6.0.3
       form-render: 2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -15424,11 +15424,11 @@ snapshots:
   abbrev@1.1.1:
     optional: true
 
-  acorn-jsx@5.3.2(acorn@8.19.0):
+  acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
 
-  acorn@8.19.0: {}
+  acorn@8.19.2: {}
 
   add-dom-event-listener@1.1.0:
     dependencies:
@@ -15704,7 +15704,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.43: {}
+  baseline-browser-mapping@2.11.44: {}
 
   boolbase@1.0.0: {}
 
@@ -15729,7 +15729,7 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.43
+      baseline-browser-mapping: 2.11.44
       caniuse-lite: 1.0.30001832
       electron-to-chromium: 1.5.506
       node-releases: 2.0.69
@@ -16836,14 +16836,14 @@ snapshots:
 
   espree@10.4.0:
     dependencies:
-      acorn: 8.19.0
-      acorn-jsx: 5.3.2(acorn@8.19.0)
+      acorn: 8.19.2
+      acorn-jsx: 5.3.2(acorn@8.19.2)
       eslint-visitor-keys: 4.2.1
 
   espree@9.6.1:
     dependencies:
-      acorn: 8.19.0
-      acorn-jsx: 5.3.2(acorn@8.19.0)
+      acorn: 8.19.2
+      acorn-jsx: 5.3.2(acorn@8.19.2)
       eslint-visitor-keys: 3.4.3
 
   esquery@1.7.0:
@@ -19466,7 +19466,7 @@ snapshots:
   terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
+      acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
 

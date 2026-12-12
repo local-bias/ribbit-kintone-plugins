@@ -179,28 +179,72 @@ const buildTableMatrixJson = (
   return JSON.stringify(tableMatrix);
 };
 
+const TEXT_CAPABLE_SCHEMA_TYPES = new Set([
+  'text',
+  'multiVariableText',
+  'table',
+  'date',
+  'dateTime',
+  'time',
+  'select',
+]);
+
+const resolveSchemaFontName = (
+  rawFontName: unknown,
+  primaryFontName: string,
+  availableFontNames?: ReadonlySet<string>
+): string => {
+  if (typeof rawFontName !== 'string' || rawFontName.trim() === '') {
+    return primaryFontName;
+  }
+  if (availableFontNames && availableFontNames.size > 0 && !availableFontNames.has(rawFontName)) {
+    return primaryFontName;
+  }
+  return rawFontName;
+};
+
 /**
- * pdfme schema 配列上のフォント名指定を解決し、フォント未設定のテキスト要素に既定フォントを補完する。
+ * pdfme schema 配列上のフォント名指定を解決し、フォント未設定または
+ * 読み込み済みフォントマップに存在しないフォント名（ゴシック→明朝切替やカスタムフォント変更時）を
+ * 既定フォントへ安全にフォールバックする。
  */
 const applyDefaultFontToSchemas = (
   schemas: readonly Record<string, unknown>[],
-  primaryFontName: string
+  primaryFontName: string,
+  availableFontNames?: ReadonlySet<string>
 ): Schema[] =>
   schemas.map((raw) => {
     const cloned = { ...raw };
-    const type = cloned.type;
-    if (
-      (type === 'text' ||
-        type === 'multiVariableText' ||
-        type === 'table' ||
-        type === 'date' ||
-        type === 'dateTime' ||
-        type === 'time' ||
-        type === 'select') &&
-      (!cloned.fontName || cloned.fontName === '')
+    const type = typeof cloned.type === 'string' ? cloned.type : '';
+    if (TEXT_CAPABLE_SCHEMA_TYPES.has(type)) {
+      cloned.fontName = resolveSchemaFontName(cloned.fontName, primaryFontName, availableFontNames);
+    } else if (
+      typeof cloned.fontName === 'string' &&
+      cloned.fontName.trim() !== '' &&
+      availableFontNames &&
+      availableFontNames.size > 0 &&
+      !availableFontNames.has(cloned.fontName)
     ) {
       cloned.fontName = primaryFontName;
     }
+
+    if (type === 'table') {
+      for (const styleKey of ['headStyles', 'bodyStyles'] as const) {
+        const styleObj = cloned[styleKey];
+        if (styleObj && typeof styleObj === 'object' && !Array.isArray(styleObj)) {
+          const styleRecord = styleObj as Record<string, unknown>;
+          cloned[styleKey] = {
+            ...styleRecord,
+            fontName: resolveSchemaFontName(
+              styleRecord.fontName,
+              primaryFontName,
+              availableFontNames
+            ),
+          };
+        }
+      }
+    }
+
     return cloned as unknown as Schema;
   });
 
@@ -224,6 +268,8 @@ export const buildRecordPagePlans = async (params: {
   basePdfBytes: Uint8Array | null;
   continuationPdfBytes: Uint8Array | null;
   primaryFontName: string;
+  /** 読み込み済みの pdfme Font マップに存在するフォント名一覧（不一致フォントの安全なフォールバック用） */
+  availableFontNames?: ReadonlySet<string>;
   now?: Date;
   resolveImage?: ImageDataUrlResolver;
   /** 関連レコード一覧など、レコード外から動的に解決した行データ */
@@ -238,6 +284,7 @@ export const buildRecordPagePlans = async (params: {
     basePdfBytes,
     continuationPdfBytes,
     primaryFontName,
+    availableFontNames,
     resolveImage,
     externalTableRows,
   } = params;
@@ -367,7 +414,7 @@ export const buildRecordPagePlans = async (params: {
 
       const template: Template = {
         basePdf: resolveBasePdfForPage(doc, basePdfBytes, continuationPdfBytes, isContinuation),
-        schemas: [applyDefaultFontToSchemas(expandedSchemas, primaryFontName)],
+        schemas: [applyDefaultFontToSchemas(expandedSchemas, primaryFontName, availableFontNames)],
       };
 
       plans.push({
@@ -486,7 +533,9 @@ export const buildRecordPagePlans = async (params: {
 
   const template: Template = {
     basePdf: resolveBasePdfForPage(doc, basePdfBytes, continuationPdfBytes, false),
-    schemas: resolvedPages.map((page) => applyDefaultFontToSchemas(page, primaryFontName)),
+    schemas: resolvedPages.map((page) =>
+      applyDefaultFontToSchemas(page, primaryFontName, availableFontNames)
+    ),
   };
 
   return [

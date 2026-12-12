@@ -177,6 +177,14 @@ export const generateRecordPdf = async (params: {
     externalTableRows,
   } = params;
 
+  const availableFontNames = new Set(Object.keys(font));
+  const effectivePrimaryFontName =
+    asset.document.fontName && availableFontNames.has(asset.document.fontName)
+      ? asset.document.fontName
+      : availableFontNames.has(primaryFontName)
+        ? primaryFontName
+        : (Object.keys(font)[0] ?? primaryFontName);
+
   const plans = await buildRecordPagePlans({
     document: asset.document,
     record,
@@ -185,7 +193,8 @@ export const generateRecordPdf = async (params: {
     templateName: asset.name,
     basePdfBytes: asset.basePdfBytes,
     continuationPdfBytes: asset.continuationPdfBytes,
-    primaryFontName: asset.document.fontName || primaryFontName,
+    primaryFontName: effectivePrimaryFontName,
+    availableFontNames,
     now,
     resolveImage,
     externalTableRows,

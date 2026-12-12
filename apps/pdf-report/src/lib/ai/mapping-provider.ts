@@ -1,5 +1,4 @@
-import { createKetch } from '@konomi-app/ketch';
-import { generateText, type LanguageModel, type UserContent } from 'ai';
+import { APICallError, generateText, type LanguageModel, RetryError, type UserContent } from 'ai';
 import { PLUGIN_ID } from '@/lib/global';
 import type { AiCommonConfig } from '@/schema/plugin-config';
 import {
@@ -11,7 +10,12 @@ import {
 } from './endpoint';
 import { parseAiMappingJsonText } from './mapping-applier';
 import type { AiMappingProvider, AiMappingRequest, AiMappingResponse } from './mapping-types';
-import { createRestrictedProxyFetch } from './proxy-fetch';
+import {
+  createKintoneProxyTransport,
+  createRestrictedProxyFetch,
+  ProxyFetchError,
+  sanitizeErrorDetail,
+} from './proxy-fetch';
 
 const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdfme ベース）のレイアウト＆フィールドマッピング設計アシスタントです。
 入力として与えられる「ベースPDFのページ寸法(mm)・AcroForm欄・ページ画像（提供時）」と「kintoneアプリのフィールド定義一覧」を分析し、
@@ -151,8 +155,49 @@ const createLanguageModel = async (
   }
 };
 
+const formatAiSdkError = (error: unknown): Error => {
+  if (RetryError.isInstance(error)) {
+    return formatAiSdkError(error.lastError);
+  }
+  if (error instanceof ProxyFetchError) {
+    return error;
+  }
+  if (APICallError.isInstance(error)) {
+    if (error.cause instanceof ProxyFetchError) {
+      return error.cause;
+    }
+    const status = error.statusCode;
+    if (status === 401 || status === 403) {
+      return new Error(
+        `AIプロバイダーの認証に失敗しました（HTTP ${status}）。APIキーやアクセス権限を確認してください。`
+      );
+    }
+    if (status === 404) {
+      return new Error(
+        '指定したAIモデルまたはエンドポイントが見つかりません（HTTP 404）。モデル名や設定を確認してください。'
+      );
+    }
+    if (status === 429) {
+      return new Error(
+        'AIプロバイダーのレート制限または利用枠上限に達しました（HTTP 429）。時間をおいて再試行してください。'
+      );
+    }
+    const detail = sanitizeErrorDetail(error.message);
+    if (status !== undefined) {
+      return new Error(
+        detail ? `AI APIエラー（HTTP ${status}）: ${detail}` : `AI APIエラー（HTTP ${status}）`
+      );
+    }
+    return new Error(detail || 'AI APIの呼び出しに失敗しました');
+  }
+  const fallbackMessage = sanitizeErrorDetail(
+    error instanceof Error ? error.message : String(error)
+  );
+  return new Error(fallbackMessage || 'AI APIの呼び出しに失敗しました');
+};
+
 /**
- * Vercel AI SDK + kintone.plugin.app.proxy 経由で動作するマッピングプロバイダー。
+ * Vercel AI SDK + kintone プロキシ経由で動作するマッピングプロバイダー。
  */
 export class VercelAiSdkMappingProvider implements AiMappingProvider {
   readonly id: string;
@@ -174,10 +219,12 @@ export class VercelAiSdkMappingProvider implements AiMappingProvider {
       );
     }
 
-    const ketch = createKetch({ pluginId: PLUGIN_ID });
     const proxyFetch = createRestrictedProxyFetch({
       endpoint: endpointResult.endpoint,
-      proxyFetch: (url, init) => ketch(url, init),
+      proxyFetch: createKintoneProxyTransport({
+        pluginId: PLUGIN_ID,
+        endpoint: endpointResult.endpoint,
+      }),
     });
 
     const model = await createLanguageModel(this.aiConfig, proxyFetch);
@@ -190,20 +237,28 @@ export class VercelAiSdkMappingProvider implements AiMappingProvider {
     ) {
       for (const pngBytes of request.analyzedPdf.pageImagesPng) {
         content.push({
-          type: 'image',
-          image: pngBytes,
+          type: 'file',
+          data: pngBytes,
           mediaType: 'image/png',
         });
       }
     }
 
-    const result = await generateText({
-      model,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content }],
-      maxRetries: 0,
-      abortSignal: request.signal,
-    });
+    let result: Awaited<ReturnType<typeof generateText>>;
+    try {
+      result = await generateText({
+        model,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content }],
+        maxRetries: 0,
+        abortSignal: request.signal,
+      });
+    } catch (error) {
+      if (request.signal?.aborted) {
+        throw error;
+      }
+      throw formatAiSdkError(error);
+    }
 
     return parseAiMappingJsonText(result.text);
   }

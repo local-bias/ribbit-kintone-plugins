@@ -15,7 +15,7 @@ import {
 import { useAtom, useAtomValue } from 'jotai';
 import { Eye, EyeOff } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
-import { AiModelCombobox } from '@/config/components/ui/kintone-combobox';
+import { AiModelField } from '@/config/components/ui/kintone-combobox';
 import { allAppsAtom, templateAppFieldsAtom } from '@/config/states/kintone';
 import { aiApiKeyInputAtom, getCommonPropertyAtom } from '@/config/states/plugin';
 import { buildProxyEndpoint } from '@/lib/ai/endpoint';
@@ -256,7 +256,7 @@ const AiSettingsSection: FC = () => {
                 />
               </Inline>
             ) : (
-              <AiModelCombobox
+              <AiModelField
                 providerType={ai.providerType}
                 value={ai.model}
                 onChange={(model) => setAi({ ...ai, model })}

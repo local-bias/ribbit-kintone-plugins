@@ -310,6 +310,16 @@
     inset: auto;
   }
 
+  .rb-toast-viewport[popover] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    inset: auto --spacing(6) --spacing(6) auto;
+  }
+
   /* =========================================================================
    * 共通フェードモーション（Toast 等、reduced-motion 尊重）
    * ========================================================================= */
