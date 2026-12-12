@@ -15,6 +15,10 @@ export type KintoneFieldSummary = {
     label: string;
     type: string;
   }>;
+  /** REFERENCE_TABLE の参照先アプリID */
+  relatedAppId?: string;
+  /** REFERENCE_TABLE の参照先フィールド取得失敗時のエラーメッセージ */
+  referenceTableError?: string;
 };
 
 const MAPPABLE_FIELD_TYPES = new Set([
@@ -44,7 +48,11 @@ const MAPPABLE_FIELD_TYPES = new Set([
 ]);
 
 export const summarizeKintoneFields = (
-  properties: Record<string, kintoneAPI.FieldProperty> | readonly kintoneAPI.FieldProperty[]
+  properties: Record<string, kintoneAPI.FieldProperty> | readonly kintoneAPI.FieldProperty[],
+  relatedAppPropertiesMap?: ReadonlyMap<
+    string,
+    { properties?: Record<string, kintoneAPI.FieldProperty>; error?: string }
+  >
 ): KintoneFieldSummary[] => {
   const result: KintoneFieldSummary[] = [];
   const items = Array.isArray(properties) ? properties : Object.values(properties);
@@ -71,6 +79,51 @@ export const summarizeKintoneFields = (
           label: 'label' in prop && typeof prop.label === 'string' ? prop.label : prop.code,
           type: 'SUBTABLE',
           subtableColumns: columns,
+        });
+      }
+      continue;
+    }
+
+    if (prop.type === 'REFERENCE_TABLE' && 'referenceTable' in prop && prop.referenceTable) {
+      const rt = prop.referenceTable;
+      const relatedAppId = String(rt.relatedApp?.app ?? '').trim();
+      const displayFields = Array.isArray(rt.displayFields) ? rt.displayFields : [];
+      const resolved = relatedAppPropertiesMap?.get(relatedAppId);
+      const columns: Array<{ code: string; label: string; type: string }> = [];
+
+      if (resolved?.properties) {
+        for (const fieldCode of displayFields) {
+          const targetProp = resolved.properties[fieldCode];
+          if (targetProp && MAPPABLE_FIELD_TYPES.has(targetProp.type)) {
+            columns.push({
+              code: targetProp.code,
+              label:
+                'label' in targetProp && typeof targetProp.label === 'string'
+                  ? targetProp.label
+                  : targetProp.code,
+              type: targetProp.type,
+            });
+          }
+        }
+      } else {
+        // 参照先フィールド定義が未取得の場合もコード一覧はフォールバック保持する
+        for (const fieldCode of displayFields) {
+          columns.push({
+            code: fieldCode,
+            label: fieldCode,
+            type: 'SINGLE_LINE_TEXT',
+          });
+        }
+      }
+
+      if (columns.length > 0 || resolved?.error) {
+        result.push({
+          code: prop.code,
+          label: 'label' in prop && typeof prop.label === 'string' ? prop.label : prop.code,
+          type: 'REFERENCE_TABLE',
+          relatedAppId,
+          subtableColumns: columns,
+          referenceTableError: resolved?.error,
         });
       }
       continue;

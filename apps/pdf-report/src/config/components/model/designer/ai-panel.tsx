@@ -1,3 +1,4 @@
+import { Alert, Badge, Button, Checkbox, Stack, TextareaField } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { AlertTriangle, CheckCircle2, Sparkles, XCircle } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
@@ -12,15 +13,15 @@ import type { ReportTemplateDocument } from '@/schema/report-template';
 type AiPanelProps = {
   document: ReportTemplateDocument;
   basePdfBytes: Uint8Array | null;
-  fields: KintoneFieldSummary[];
+  fields: readonly KintoneFieldSummary[];
   primaryFontName: string;
-  onApplyDocument: (next: ReportTemplateDocument) => void;
+  onApplyDocument: (next: ReportTemplateDocument, appliedNames: string[]) => void;
 };
 
-const confidenceColor: Record<'high' | 'medium' | 'low', { bg: string; fg: string }> = {
-  high: { bg: '#dcfce7', fg: '#166534' },
-  medium: { bg: '#fef9c3', fg: '#854d0e' },
-  low: { bg: '#fee2e2', fg: '#991b1b' },
+const confidenceTone: Record<'high' | 'medium' | 'low', 'success' | 'warning' | 'destructive'> = {
+  high: 'success',
+  medium: 'warning',
+  low: 'destructive',
 };
 
 const getMissingFieldWarning = (
@@ -35,7 +36,7 @@ const getMissingFieldWarning = (
   } else if (item.binding.sourceType === 'subtable-column') {
     const cols = subtableColumnMap.get(item.binding.subtableCode);
     if (!cols) {
-      return `存在しないサブテーブル: ${item.binding.subtableCode || '(空)'}`;
+      return `存在しないサブテーブル / 関連レコード: ${item.binding.subtableCode || '(空)'}`;
     }
     if (!cols.has(item.binding.subtableColumnCode)) {
       return `存在しない列コード: ${item.binding.subtableColumnCode || '(空)'}`;
@@ -60,7 +61,7 @@ export const AiPanel: FC<AiPanelProps> = ({
     const normal = new Set<string>();
     const subtables = new Map<string, Set<string>>();
     for (const f of fields) {
-      if (f.type === 'SUBTABLE') {
+      if (f.type === 'SUBTABLE' || f.type === 'REFERENCE_TABLE') {
         subtables.set(f.code, new Set((f.subtableColumns ?? []).map((c) => c.code)));
       } else {
         normal.add(f.code);
@@ -107,14 +108,13 @@ export const AiPanel: FC<AiPanelProps> = ({
       const response = await provider.suggestMappings({
         analyzedPdf,
         blankPageSize: { widthMm: doc.blankPage.width, heightMm: doc.blankPage.height },
-        fields,
+        fields: [...fields],
         userInstruction: instruction,
         signal: controller.signal,
       });
 
       if (controller.signal.aborted) return;
 
-      // 実在フィールドに一致する提案のみ初期選択にする
       const validIds = response.suggestions
         .filter((s) => getMissingFieldWarning(s, normalFieldCodes, subtableColumnMap) === null)
         .map((s) => s.id);
@@ -165,271 +165,140 @@ export const AiPanel: FC<AiPanelProps> = ({
 
   const handleApplySelected = () => {
     if (!aiState.response) return;
+    const selectedSet = new Set(aiState.selectedIds);
     const updated = applyMappingSuggestionsToDocument({
       document: doc,
       suggestions: aiState.response.suggestions,
-      selectedIds: new Set(aiState.selectedIds),
+      selectedIds: selectedSet,
       applySubtablePagination: aiState.applySubtablePagination,
       subtablePaginationSuggestion: aiState.response.subtablePaginationSuggestion,
       pageDimensions: aiState.pageDimensions,
       primaryFontName,
     });
-    onApplyDocument(updated);
+    const appliedNames = aiState.response.suggestions
+      .filter((item) => selectedSet.has(item.id))
+      .map((item) => item.schemaName);
+    onApplyDocument(updated, appliedNames);
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
-        ベースPDF（寸法・AcroForm欄・ページ画像）とこのアプリのkintoneフィールド定義をAIへ渡し、配置座標とマッピング案を自動生成します。内容を確認・選択してからデザイナーへ反映できます。
-      </div>
+    <Stack gap='md'>
+      <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
+        ベース PDF（寸法・AcroForm 欄・ページ画像）とこのアプリの kintone
+        フィールド定義から、配置座標とマッピング案を自動提案します。反映後はキャンバス上でそのまま微調整できます。
+      </p>
 
-      <label style={{ display: 'block' }}>
-        <span
-          style={{
-            display: 'block',
-            fontSize: 11,
-            fontWeight: 600,
-            color: '#4b5563',
-            marginBottom: 4,
-          }}
-        >
-          AIへの補足指示（任意）
-        </span>
-        <textarea
-          rows={3}
-          placeholder='例: 金額はカンマ区切り＆右揃え、発行日は和暦（令和○年○月○日）でマッピングしてください。'
-          value={instruction}
-          onChange={(e) => setInstruction(e.target.value)}
-          style={{
-            width: '100%',
-            padding: 8,
-            border: '1px solid #d1d5db',
-            borderRadius: 6,
-            fontSize: 12,
-            boxSizing: 'border-box',
-            resize: 'vertical',
-          }}
-        />
-      </label>
+      <TextareaField
+        label='AI への補足指示（任意）'
+        width='full'
+        rows={3}
+        placeholder='例: 金額はカンマ区切り＆右揃え、発行日は和暦（令和○年○月○日）でマッピングしてください。'
+        value={instruction}
+        onChange={(e) => setInstruction(e.target.value)}
+      />
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          type='button'
-          disabled={aiState.loading}
+      <div className='flex items-center gap-2'>
+        <Button
+          variant='primary'
+          size='sm'
+          fullWidth
+          loading={aiState.loading}
+          startIcon={<Sparkles className='h-3.5 w-3.5' strokeWidth={1.75} />}
           onClick={handleAnalyzeAndSuggest}
-          style={{
-            flex: 1,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            padding: '9px 14px',
-            borderRadius: 6,
-            border: 'none',
-            backgroundColor: aiState.loading ? '#9ca3af' : '#7c3aed',
-            color: '#fff',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: aiState.loading ? 'wait' : 'pointer',
-          }}
         >
-          <Sparkles size={15} />
-          {aiState.loading ? 'PDF解析＆AI推論中...' : 'AIでマッピング案を提案'}
-        </button>
+          {aiState.loading ? 'PDF解析＆AI推論中...' : 'AI でマッピング案を提案'}
+        </Button>
 
         {aiState.loading && (
-          <button
-            type='button'
+          <Button
+            variant='destructive-outline'
+            size='sm'
+            startIcon={<XCircle className='h-3.5 w-3.5' strokeWidth={1.75} />}
             onClick={handleCancel}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '9px 12px',
-              borderRadius: 6,
-              border: '1px solid #fca5a5',
-              backgroundColor: '#fff',
-              color: '#b91c1c',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
           >
-            <XCircle size={14} /> 中断
-          </button>
+            中断
+          </Button>
         )}
       </div>
 
-      {aiState.error && (
-        <div
-          style={{
-            padding: 10,
-            borderRadius: 6,
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
-            fontSize: 12,
-            lineHeight: 1.5,
-          }}
-        >
-          {aiState.error}
-        </div>
-      )}
+      {aiState.error && <Alert tone='destructive'>{aiState.error}</Alert>}
 
       {aiState.response && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {aiState.response.summary && (
-            <div
-              style={{
-                padding: 10,
-                borderRadius: 6,
-                backgroundColor: '#f5f3ff',
-                border: '1px solid #ddd6fe',
-                color: '#4c1d95',
-                fontSize: 12,
-                lineHeight: 1.5,
-              }}
-            >
-              {aiState.response.summary}
+        <Stack gap='sm'>
+          {aiState.response.summary && <Alert tone='info'>{aiState.response.summary}</Alert>}
+
+          {aiState.response.subtablePaginationSuggestion?.enabled && (
+            <div className='rounded-control border border-primary-border bg-primary-wash p-2.5'>
+              <Checkbox
+                checked={aiState.applySubtablePagination}
+                onCheckedChange={(checked) =>
+                  setAiState((prev) => ({ ...prev, applySubtablePagination: checked }))
+                }
+                label={`固定枠サブテーブル改ページを適用（${aiState.response.subtablePaginationSuggestion.subtableCode}: 1頁目${aiState.response.subtablePaginationSuggestion.rowsPerFirstPage}行 / 続紙${aiState.response.subtablePaginationSuggestion.rowsPerContinuationPage}行）`}
+              />
             </div>
           )}
 
-          {aiState.response.subtablePaginationSuggestion?.enabled && (
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 6,
-                padding: 8,
-                borderRadius: 6,
-                border: '1px solid #bfdbfe',
-                backgroundColor: '#eff6ff',
-                fontSize: 12,
-              }}
-            >
-              <input
-                type='checkbox'
-                checked={aiState.applySubtablePagination}
-                onChange={(e) =>
-                  setAiState((prev) => ({ ...prev, applySubtablePagination: e.target.checked }))
-                }
-              />
-              <span>
-                固定枠サブテーブル改ページを適用（
-                {aiState.response.subtablePaginationSuggestion.subtableCode}: 1頁目
-                {aiState.response.subtablePaginationSuggestion.rowsPerFirstPage}行 / 続紙
-                {aiState.response.subtablePaginationSuggestion.rowsPerContinuationPage}行）
-              </span>
-            </label>
-          )}
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div className='space-y-1.5'>
             {aiState.response.suggestions.map((item) => {
               const checked = aiState.selectedIds.includes(item.id);
-              const badge = confidenceColor[item.confidence];
               const warning = getMissingFieldWarning(item, normalFieldCodes, subtableColumnMap);
               return (
-                <label
+                <div
                   key={item.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    padding: 8,
-                    borderRadius: 6,
-                    border: checked ? '1px solid #7c3aed' : '1px solid #e5e7eb',
-                    backgroundColor: checked ? '#faf5ff' : '#fff',
-                    cursor: 'pointer',
-                  }}
+                  className={`rounded-control border p-2.5 transition ${
+                    checked ? 'border-primary-border bg-primary-wash' : 'border-hairline bg-surface'
+                  }`}
                 >
-                  <input
-                    type='checkbox'
-                    checked={checked}
-                    onChange={() => toggleSelection(item.id)}
-                    style={{ marginTop: 2 }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 6,
-                      }}
-                    >
-                      <span style={{ fontSize: 12, fontWeight: 700, color: '#111827' }}>
-                        {item.label || item.schemaName}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 10,
-                          fontWeight: 600,
-                          padding: '1px 6px',
-                          borderRadius: 999,
-                          backgroundColor: badge.bg,
-                          color: badge.fg,
-                        }}
-                      >
-                        {item.confidence}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 11, color: '#374151', marginTop: 2 }}>
-                      {item.binding.sourceType === 'field'
-                        ? `フィールド: ${item.binding.fieldCode}`
-                        : item.binding.sourceType === 'subtable-column'
-                          ? `明細: ${item.binding.subtableCode}.${item.binding.subtableColumnCode}`
-                          : `システム: ${item.binding.systemKey}`}
-                      {` / (${Math.round(item.position.x)}, ${Math.round(item.position.y)}mm)`}
-                    </div>
-                    {warning && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          fontSize: 11,
-                          color: '#b45309',
-                          marginTop: 3,
-                        }}
-                      >
-                        <AlertTriangle size={12} /> {warning}
+                  <div className='flex items-start gap-2'>
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={() => toggleSelection(item.id)}
+                      aria-label={item.label || item.schemaName}
+                    />
+                    <div className='min-w-0 flex-1 space-y-1'>
+                      <div className='flex items-center justify-between gap-2'>
+                        <span className='truncate text-xs font-semibold text-fg'>
+                          {item.label || item.schemaName}
+                        </span>
+                        <Badge tone={confidenceTone[item.confidence]}>{item.confidence}</Badge>
                       </div>
-                    )}
-                    {item.reason && (
-                      <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>
-                        {item.reason}
+                      <div className='text-2xs text-fg-body tabular-nums'>
+                        {item.binding.sourceType === 'field'
+                          ? `フィールド: ${item.binding.fieldCode}`
+                          : item.binding.sourceType === 'subtable-column'
+                            ? `明細: ${item.binding.subtableCode}.${item.binding.subtableColumnCode}`
+                            : `システム: ${item.binding.systemKey}`}
+                        {` / (${Math.round(item.position.x)}, ${Math.round(item.position.y)}mm)`}
                       </div>
-                    )}
+                      {warning && (
+                        <div className='flex items-center gap-1 text-2xs text-warning-fg'>
+                          <AlertTriangle className='h-3 w-3 shrink-0' strokeWidth={1.75} />
+                          <span>{warning}</span>
+                        </div>
+                      )}
+                      {item.reason && (
+                        <div className='text-2xs text-fg-muted leading-[1.45]'>{item.reason}</div>
+                      )}
+                    </div>
                   </div>
-                </label>
+                </div>
               );
             })}
           </div>
 
-          <button
-            type='button'
+          <Button
+            variant='primary'
+            size='sm'
+            fullWidth
             disabled={aiState.selectedIds.length === 0 && !aiState.applySubtablePagination}
+            startIcon={<CheckCircle2 className='h-4 w-4' strokeWidth={1.75} />}
             onClick={handleApplySelected}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              padding: '9px 14px',
-              borderRadius: 6,
-              border: 'none',
-              backgroundColor: '#059669',
-              color: '#fff',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
           >
-            <CheckCircle2 size={15} />
-            選択した {aiState.selectedIds.length} 件をデザイナーへ反映
-          </button>
-        </div>
+            選択した {aiState.selectedIds.length} 件をキャンバスへ反映
+          </Button>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 };

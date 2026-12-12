@@ -84,6 +84,9 @@ export const FieldBindingSchema = z.object({
 });
 export type FieldBinding = z.infer<typeof FieldBindingSchema>;
 
+/** サブテーブル行の通し番号（1, 2, 3...）を差し込むための仮想列コード */
+export const SUBTABLE_ROW_NUMBER_COLUMN = '__rowNumber__';
+
 export const SubtablePaginationSchema = z.object({
   /** 固定枠サブテーブルの自動改ページを有効にするか */
   enabled: z.boolean().default(false),
@@ -99,6 +102,16 @@ export const SubtablePaginationSchema = z.object({
   continuationStartYOffsetMm: z.number().min(-250).max(250).default(0),
 });
 export type SubtablePagination = z.infer<typeof SubtablePaginationSchema>;
+
+/** 改ページ対象外のサブテーブル（または改ページ無効時）を固定枠内で複数行展開する設定 */
+export const SubtableRepeaterSchema = z.object({
+  subtableCode: z.string().min(1),
+  /** 描画する最大行数 */
+  maxRows: z.number().int().min(1).max(100).default(10),
+  /** 各行の縦間隔（mm） */
+  rowHeightMm: z.number().positive().max(100).default(8),
+});
+export type SubtableRepeater = z.infer<typeof SubtableRepeaterSchema>;
 
 export const BlankPageConfigSchema = z.object({
   width: z.number().positive().default(210),
@@ -134,6 +147,8 @@ export const ReportTemplateDocumentSchema = z.object({
   bindings: z.array(FieldBindingSchema).default([]),
   /** 既存PDF下敷き時の固定枠サブテーブル改ページ設定 */
   subtablePagination: SubtablePaginationSchema.default(() => createDefaultSubtablePagination()),
+  /** 追加サブテーブル（または改ページ無効時）の固定枠複数行展開設定 */
+  subtableRepeaters: z.array(SubtableRepeaterSchema).default([]),
   /** このテンプレートで使用するフォント名（未指定なら共通設定の既定フォント） */
   fontName: z.string().default(''),
 });
@@ -172,6 +187,7 @@ export const createEmptyReportTemplateDocument = (): ReportTemplateDocument => (
   continuationSchemas: [],
   bindings: [],
   subtablePagination: createDefaultSubtablePagination(),
+  subtableRepeaters: [],
   fontName: '',
 });
 

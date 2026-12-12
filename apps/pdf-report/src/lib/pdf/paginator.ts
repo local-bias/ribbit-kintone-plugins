@@ -1,9 +1,11 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import type { BlankPdf, Schema, Template } from '@pdfme/common';
-import type {
-  FieldBinding,
-  ReportTemplateDocument,
-  SubtablePagination,
+import {
+  type FieldBinding,
+  type ReportTemplateDocument,
+  SUBTABLE_ROW_NUMBER_COLUMN,
+  type SubtablePagination,
+  type SubtableRepeater,
 } from '@/schema/report-template';
 import {
   extractAttachmentFileKey,
@@ -48,14 +50,15 @@ export const chunkSubtableRows = <T>(
 
 const extractSubtableRows = (
   record: kintoneAPI.RecordData,
-  subtableCode: string
+  subtableCode: string,
+  externalTableRows?: Readonly<Record<string, SubtableRow[]>>
 ): SubtableRow[] => {
   if (!subtableCode) return [];
   const field = record[subtableCode];
-  if (field?.type !== 'SUBTABLE' || !Array.isArray(field.value)) {
-    return [];
+  if (field?.type === 'SUBTABLE' && Array.isArray(field.value)) {
+    return field.value.map((row) => row.value as SubtableRow);
   }
-  return field.value.map((row) => row.value as SubtableRow);
+  return externalTableRows?.[subtableCode] ?? [];
 };
 
 const resolveBasePdfForPage = (
@@ -89,6 +92,93 @@ const resolveFieldOrImageValue = async (params: {
   return formatFieldValue(field, binding.format);
 };
 
+const resolveSubtableCellValue = async (params: {
+  row: SubtableRow | undefined;
+  globalRowNumber: number;
+  binding: FieldBinding;
+  resolveImage?: ImageDataUrlResolver;
+}): Promise<string> => {
+  const { row, globalRowNumber, binding, resolveImage } = params;
+  if (binding.subtableColumnCode === SUBTABLE_ROW_NUMBER_COLUMN) {
+    return `${binding.format.prefix}${globalRowNumber}${binding.format.suffix}`;
+  }
+  return resolveFieldOrImageValue({
+    field: row?.[binding.subtableColumnCode],
+    binding,
+    resolveImage,
+  });
+};
+
+/**
+ * 固定枠サブテーブル列を、指定行配列と行間隔で縦方向へ展開する共通ヘルパー。
+ */
+const expandSubtableColumnRows = async (params: {
+  rawSchema: Record<string, unknown>;
+  schemaName: string;
+  binding: FieldBinding;
+  rows: readonly SubtableRow[];
+  startGlobalRowIndex: number;
+  rowHeightMm: number;
+  yOffsetMm: number;
+  resolveImage?: ImageDataUrlResolver;
+  expandedSchemas: Record<string, unknown>[];
+  input: Record<string, string>;
+}): Promise<void> => {
+  const {
+    rawSchema,
+    schemaName,
+    binding,
+    rows,
+    startGlobalRowIndex,
+    rowHeightMm,
+    yOffsetMm,
+    resolveImage,
+    expandedSchemas,
+    input,
+  } = params;
+
+  const basePos = (rawSchema.position as { x: number; y: number }) ?? { x: 0, y: 0 };
+
+  for (let rowIdx = 0; rowIdx < rows.length; rowIdx += 1) {
+    const row = rows[rowIdx];
+    const cellName = `${schemaName}__row_${rowIdx}`;
+    expandedSchemas.push({
+      ...rawSchema,
+      name: cellName,
+      position: {
+        x: Math.max(0, basePos.x),
+        y: Math.max(0, basePos.y + yOffsetMm + rowIdx * rowHeightMm),
+      },
+    });
+    input[cellName] = await resolveSubtableCellValue({
+      row,
+      globalRowNumber: startGlobalRowIndex + rowIdx + 1,
+      binding,
+      resolveImage,
+    });
+  }
+};
+
+const buildTableMatrixJson = (
+  record: kintoneAPI.RecordData,
+  binding: FieldBinding,
+  externalTableRows?: Readonly<Record<string, SubtableRow[]>>
+): string => {
+  const rows = extractSubtableRows(record, binding.subtableCode, externalTableRows);
+  const columnCodes = binding.subtableColumnCode
+    .split(',')
+    .map((c) => c.trim())
+    .filter((c) => c !== '');
+  const tableMatrix = rows.map((row, rowIdx) =>
+    columnCodes.map((colCode) =>
+      colCode === SUBTABLE_ROW_NUMBER_COLUMN
+        ? `${binding.format.prefix}${rowIdx + 1}${binding.format.suffix}`
+        : formatFieldValue(row[colCode], binding.format)
+    )
+  );
+  return JSON.stringify(tableMatrix);
+};
+
 /**
  * pdfme schema 配列上のフォント名指定を解決し、フォント未設定のテキスト要素に既定フォントを補完する。
  */
@@ -118,10 +208,12 @@ const applyDefaultFontToSchemas = (
  * 1レコード分のテンプレート・入力データから、ページ単位の生成計画を構築する。
  *
  * - 固定枠サブテーブル改ページが有効な場合:
- *     サブテーブル行をページ分割し、各ページの1行目プロトタイプ要素を rowHeightMm 間隔で複製展開する。
+ *     メイン対象サブテーブル行をページ分割し、各ページの1行目プロトタイプ要素を rowHeightMm 間隔で複製展開する。
  *     2ページ目以降は続紙PDFおよび continuationSchemas（未定義時は1ページ目）を使用する。
+ *     メイン以外のサブテーブル列は subtableRepeaters の設定（未設定時は先頭行）で展開する。
  * - 無効な場合:
- *     doc.schemas の各ページをそのまま使用し、pdfme の table スキーマがあればサブテーブル全行を JSON 配列で渡す。
+ *     doc.schemas の各ページを使用し、subtableRepeaters に登録されたサブテーブル列を縦展開する。
+ *     pdfme の table スキーマがあればサブテーブル全行を JSON 配列で渡す。
  */
 export const buildRecordPagePlans = async (params: {
   document: ReportTemplateDocument;
@@ -134,6 +226,8 @@ export const buildRecordPagePlans = async (params: {
   primaryFontName: string;
   now?: Date;
   resolveImage?: ImageDataUrlResolver;
+  /** 関連レコード一覧など、レコード外から動的に解決した行データ */
+  externalTableRows?: Readonly<Record<string, SubtableRow[]>>;
 }): Promise<ResolvedPagePlan[]> => {
   const {
     document: doc,
@@ -145,15 +239,23 @@ export const buildRecordPagePlans = async (params: {
     continuationPdfBytes,
     primaryFontName,
     resolveImage,
+    externalTableRows,
   } = params;
   const now = params.now ?? new Date();
   const bindingMap = new Map<string, FieldBinding>(
     doc.bindings.map((binding) => [binding.schemaName, binding])
   );
+  const repeaterMap = new Map<string, SubtableRepeater>(
+    (doc.subtableRepeaters ?? []).map((r) => [r.subtableCode, r])
+  );
 
   // ─── 固定枠サブテーブル改ページ有効時 ────────────────────────
   if (doc.subtablePagination.enabled && doc.subtablePagination.subtableCode) {
-    const rows = extractSubtableRows(record, doc.subtablePagination.subtableCode);
+    const rows = extractSubtableRows(
+      record,
+      doc.subtablePagination.subtableCode,
+      externalTableRows
+    );
     const chunks = chunkSubtableRows(rows, doc.subtablePagination);
     const totalPages = chunks.length;
 
@@ -164,6 +266,7 @@ export const buildRecordPagePlans = async (params: {
         : firstPageSchemas;
 
     const plans: ResolvedPagePlan[] = [];
+    let globalRowOffset = 0;
 
     for (let pageIdx = 0; pageIdx < totalPages; pageIdx += 1) {
       const isContinuation = pageIdx > 0;
@@ -184,28 +287,54 @@ export const buildRecordPagePlans = async (params: {
         const schemaName = String(rawSchema.name ?? '');
         const binding = bindingMap.get(schemaName);
 
+        if (rawSchema.type === 'table' && binding?.subtableCode) {
+          expandedSchemas.push(rawSchema);
+          input[schemaName] = buildTableMatrixJson(record, binding, externalTableRows);
+          continue;
+        }
+
         if (
           binding &&
           binding.sourceType === 'subtable-column' &&
           binding.subtableCode === doc.subtablePagination.subtableCode
         ) {
-          // 1行目プロトタイプ要素をチャンク内の行数ぶんだけ縦方向へ展開
-          const basePos = (rawSchema.position as { x: number; y: number }) ?? { x: 0, y: 0 };
-          const yOffset = isContinuation ? doc.subtablePagination.continuationStartYOffsetMm : 0;
+          await expandSubtableColumnRows({
+            rawSchema,
+            schemaName,
+            binding,
+            rows: chunk,
+            startGlobalRowIndex: globalRowOffset,
+            rowHeightMm: doc.subtablePagination.rowHeightMm,
+            yOffsetMm: isContinuation ? doc.subtablePagination.continuationStartYOffsetMm : 0,
+            resolveImage,
+            expandedSchemas,
+            input,
+          });
+          continue;
+        }
 
-          for (let rowIdx = 0; rowIdx < chunk.length; rowIdx += 1) {
-            const row = chunk[rowIdx];
-            const cellName = `${schemaName}__row_${rowIdx}`;
-            expandedSchemas.push({
-              ...rawSchema,
-              name: cellName,
-              position: {
-                x: Math.max(0, basePos.x),
-                y: Math.max(0, basePos.y + yOffset + rowIdx * doc.subtablePagination.rowHeightMm),
-              },
+        // メイン改ページ対象とは別のサブテーブル列が配置されている場合
+        if (binding && binding.sourceType === 'subtable-column' && binding.subtableCode) {
+          const otherRows = extractSubtableRows(record, binding.subtableCode, externalTableRows);
+          const repeater = repeaterMap.get(binding.subtableCode);
+          if (repeater) {
+            await expandSubtableColumnRows({
+              rawSchema,
+              schemaName,
+              binding,
+              rows: otherRows.slice(0, repeater.maxRows),
+              startGlobalRowIndex: 0,
+              rowHeightMm: repeater.rowHeightMm,
+              yOffsetMm: 0,
+              resolveImage,
+              expandedSchemas,
+              input,
             });
-            input[cellName] = await resolveFieldOrImageValue({
-              field: row?.[binding.subtableColumnCode],
+          } else if (otherRows.length > 0) {
+            expandedSchemas.push(rawSchema);
+            input[schemaName] = await resolveSubtableCellValue({
+              row: otherRows[0],
+              globalRowNumber: 1,
               binding,
               resolveImage,
             });
@@ -247,12 +376,14 @@ export const buildRecordPagePlans = async (params: {
         template,
         input,
       });
+
+      globalRowOffset += chunk.length;
     }
 
     return plans;
   }
 
-  // ─── 通常モード（単ページ / pdfmeネイティブ複数ページ / 白紙table自動改ページ） ────
+  // ─── 通常モード（単ページ / 複数ページ / 固定枠リピーター / 白紙table自動改ページ） ────
   const rawPages = (doc.schemas.length > 0 ? doc.schemas : [[]]) as Record<string, unknown>[][];
   const totalPages = rawPages.length;
   const input: Record<string, string> = {};
@@ -275,6 +406,33 @@ export const buildRecordPagePlans = async (params: {
     for (const rawSchema of pageSchemas) {
       const origName = String(rawSchema.name ?? '');
       const binding = bindingMap.get(origName);
+
+      // 固定枠リピーター設定があるサブテーブル列は縦方向に複数行展開
+      if (
+        rawSchema.type !== 'table' &&
+        binding?.sourceType === 'subtable-column' &&
+        binding.subtableCode
+      ) {
+        const repeater = repeaterMap.get(binding.subtableCode);
+        const rows = extractSubtableRows(record, binding.subtableCode, externalTableRows);
+        if (repeater) {
+          const baseName = totalPages > 1 ? `${origName}__p${pageIdx + 1}` : origName;
+          await expandSubtableColumnRows({
+            rawSchema,
+            schemaName: baseName,
+            binding,
+            rows: rows.slice(0, repeater.maxRows),
+            startGlobalRowIndex: 0,
+            rowHeightMm: repeater.rowHeightMm,
+            yOffsetMm: 0,
+            resolveImage,
+            expandedSchemas: resolvedPageSchemas,
+            input,
+          });
+          continue;
+        }
+      }
+
       const isPageDependent =
         totalPages > 1 &&
         binding?.sourceType === 'system' &&
@@ -284,15 +442,7 @@ export const buildRecordPagePlans = async (params: {
 
       if (rawSchema.type === 'table' && binding?.subtableCode) {
         // 白紙ベースの pdfme table スキーマへサブテーブル全行を2次元配列JSONとして投入
-        const rows = extractSubtableRows(record, binding.subtableCode);
-        const columnCodes = binding.subtableColumnCode
-          .split(',')
-          .map((c) => c.trim())
-          .filter((c) => c !== '');
-        const tableMatrix = rows.map((row) =>
-          columnCodes.map((colCode) => formatFieldValue(row[colCode], binding.format))
-        );
-        input[schemaName] = JSON.stringify(tableMatrix);
+        input[schemaName] = buildTableMatrixJson(record, binding, externalTableRows);
         continue;
       }
 
@@ -318,13 +468,17 @@ export const buildRecordPagePlans = async (params: {
           resolveImage,
         });
       } else if (binding.sourceType === 'subtable-column') {
-        // 固定枠改ページ無効時は先頭行の値を差し込む
-        const firstRow = extractSubtableRows(record, binding.subtableCode)[0];
-        input[schemaName] = await resolveFieldOrImageValue({
-          field: firstRow?.[binding.subtableColumnCode],
-          binding,
-          resolveImage,
-        });
+        // リピーターも改ページも未設定のときは先頭行の値を差し込む
+        const rows = extractSubtableRows(record, binding.subtableCode, externalTableRows);
+        input[schemaName] =
+          rows.length > 0
+            ? await resolveSubtableCellValue({
+                row: rows[0],
+                globalRowNumber: 1,
+                binding,
+                resolveImage,
+              })
+            : '';
       }
     }
     resolvedPages.push(resolvedPageSchemas);

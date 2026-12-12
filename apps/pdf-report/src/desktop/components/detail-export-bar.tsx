@@ -10,6 +10,7 @@ import {
   generateRecordPdf,
   triggerBrowserDownload,
 } from '@/lib/pdf/generator';
+import { resolveReferenceTablesForRecords } from '@/lib/reference-table';
 import { loadTemplateAsset } from '@/lib/template-repository';
 import type { PluginCommonConfig, PluginCondition } from '@/schema/plugin-config';
 import { PdfPreviewModal } from './pdf-preview-modal';
@@ -70,6 +71,13 @@ export const DetailExportBar: FC<DetailExportBarProps> = ({
         customFontName: asset.customFontName,
       });
 
+      const [externalTableRows] = await resolveReferenceTablesForRecords({
+        appId,
+        document: asset.document,
+        records: [record],
+        guestSpaceId: GUEST_SPACE_ID,
+      });
+
       const resolveImage = createKintoneImageResolver(GUEST_SPACE_ID);
       const now = new Date();
       const bytes = await generateRecordPdf({
@@ -81,6 +89,7 @@ export const DetailExportBar: FC<DetailExportBarProps> = ({
         primaryFontName,
         now,
         resolveImage,
+        externalTableRows,
       });
 
       if (!mountedRef.current) return;

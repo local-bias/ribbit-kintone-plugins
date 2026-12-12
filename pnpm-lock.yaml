@@ -170,7 +170,7 @@ catalogs:
       version: 3.3.3
     lucide-react:
       specifier: ^1.78.0
-      version: 1.89.0
+      version: 1.90.0
     luxon:
       specifier: ^3.7.2
       version: 3.7.2
@@ -328,7 +328,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -473,7 +473,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       marked:
         specifier: ^17.0.1
         version: 17.0.6
@@ -576,13 +576,13 @@ importers:
         version: 4.0.141(zod@4.6.7)
       '@ai-sdk/google':
         specifier: ^4.0.101
-        version: 4.0.137(zod@4.6.7)
+        version: 4.0.138(zod@4.6.7)
       '@ai-sdk/openai':
         specifier: ^4.0.98
         version: 4.0.133(zod@4.6.7)
       '@ai-sdk/openai-compatible':
         specifier: ^3.0.74
-        version: 3.0.103(zod@4.6.7)
+        version: 3.0.104(zod@4.6.7)
       '@dnd-kit/core':
         specifier: 'catalog:'
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -775,7 +775,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -908,7 +908,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       marked:
         specifier: ^17.0.6
         version: 17.0.6
@@ -1183,7 +1183,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -1346,7 +1346,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -1494,7 +1494,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -1648,7 +1648,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 'catalog:'
         version: 3.7.2
@@ -2026,7 +2026,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -2147,7 +2147,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 'catalog:'
         version: 3.7.2
@@ -2410,7 +2410,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -2549,7 +2549,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -2688,7 +2688,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -2830,7 +2830,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -2969,7 +2969,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3105,7 +3105,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3238,7 +3238,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3329,13 +3329,13 @@ importers:
         version: 4.0.141(zod@4.6.7)
       '@ai-sdk/google':
         specifier: ^4.0.101
-        version: 4.0.137(zod@4.6.7)
+        version: 4.0.138(zod@4.6.7)
       '@ai-sdk/openai':
         specifier: ^4.0.98
         version: 4.0.133(zod@4.6.7)
       '@ai-sdk/openai-compatible':
         specifier: ^3.0.74
-        version: 3.0.103(zod@4.6.7)
+        version: 3.0.104(zod@4.6.7)
       '@konomi-app/ketch':
         specifier: 'catalog:'
         version: 0.4.0
@@ -3357,9 +3357,6 @@ importers:
       '@pdfme/schemas':
         specifier: ^5.5.10
         version: 5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))
-      '@pdfme/ui':
-        specifier: ^5.5.10
-        version: 5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@pdfme/schemas@5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))))(@types/react@19.3.3)(date-fns@4.4.0)(immer@11.2.14)(luxon@3.7.2)(supports-color@11.0.0)
       '@repo/constants':
         specifier: workspace:*
         version: link:../../packages/constants
@@ -3392,7 +3389,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3516,7 +3513,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3658,7 +3655,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3758,7 +3755,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -3873,7 +3870,7 @@ importers:
         version: 0.3.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -4021,7 +4018,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       luxon:
         specifier: 'catalog:'
         version: 3.7.2
@@ -4387,7 +4384,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -4499,7 +4496,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -4620,7 +4617,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       notistack:
         specifier: 'catalog:'
         version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4756,7 +4753,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -4892,7 +4889,7 @@ importers:
         version: 0.4.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -5037,7 +5034,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -5191,7 +5188,7 @@ importers:
         version: 0.4.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))(optics-ts@2.4.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -5339,7 +5336,7 @@ importers:
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -5448,7 +5445,7 @@ importers:
         version: 1.1.0(jotai@3.1.0(@types/react@19.3.3)(react@19.3.1))
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -5587,7 +5584,7 @@ importers:
         version: 3.10.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -5702,7 +5699,7 @@ importers:
         version: 2.1.1
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react-error-boundary:
         specifier: 'catalog:'
         version: 6.1.7(@types/react@19.3.3)(react@19.3.1)
@@ -5872,7 +5869,7 @@ importers:
         version: 4.4.0
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@emotion/react':
         specifier: 'catalog:'
@@ -6129,7 +6126,7 @@ importers:
         version: 21.0.4
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -6233,14 +6230,14 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/google@4.0.137':
-    resolution: {integrity: sha512-zLowIm5C9pn6M4q3GAe2a4Et2rALQ1JG+r15yRgMqH6fUuNR2c3kjLzNQ2A9FPNGynjOUJUkGKGELLeqGY05rw==}
+  '@ai-sdk/google@4.0.138':
+    resolution: {integrity: sha512-cAH/qlR4TngcDLR5Ac5CakmU4Cjm9k/8B+zp/P4t9nymrKZ/iNkZ6zk0QPZ5Iv2qc2tVwSDHJdt5iuyvaO6A7g==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/openai-compatible@3.0.103':
-    resolution: {integrity: sha512-/BR79/TFwhvGH3CGVvlWBCuaTpGvXZ54XzTX/Uojvod8OVqUiC00nQTFrA8uTTenDs3zbeJNwDmo9eKofZwZ6A==}
+  '@ai-sdk/openai-compatible@3.0.104':
+    resolution: {integrity: sha512-QWC3n/h5ESC//DI26bty71wAPajqTJSgj39eRLKNjteCSAizi5FL4/0O7ijIlSNroqMwuJ+RfLxdnhyyBOfNlg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -6414,9 +6411,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@cfcs/core@0.0.6':
-    resolution: {integrity: sha512-FxfJMwoLB8MEMConeXUCqtMGqxdtePQxRBOiGip9ULcYYam3WfCgoY6xdnMaSkYvRvmosp5iuG+TiPofm65+Pw==}
-
   '@colordx/core@5.8.0':
     resolution: {integrity: sha512-cG0QJAO6VkaRUlIb0zOzX9gfJgs1pjoOL9gZ/PK1kfvBs0GCkADu5oQh6gPxXgQnZ3gV575h+lQRC0NlMDTclA==}
 
@@ -6437,9 +6431,6 @@ packages:
     peerDependencies:
       eslint: ^8.56.0 || ^9.0.0-0
       typescript: '>=4.7.5 || ^5.0.0'
-
-  '@daybrush/utils@1.13.0':
-    resolution: {integrity: sha512-ALK12C6SQNNHw1enXK+UO8bdyQ+jaWNQ1Af7Z3FNxeAwjYhQT7do+TRE4RASAJ3ObaS2+TJ7TXR3oz2Gzbw0PQ==}
 
   '@dnd-kit/accessibility@3.1.1':
     resolution: {integrity: sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw==}
@@ -6471,18 +6462,6 @@ packages:
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
-
-  '@egjs/agent@2.4.4':
-    resolution: {integrity: sha512-cvAPSlUILhBBOakn2krdPnOGv5hAZq92f1YHxYcfu0p7uarix2C6Ia3AVizpS1SGRZGiEkIS5E+IVTLg1I2Iog==}
-
-  '@egjs/children-differ@1.0.1':
-    resolution: {integrity: sha512-DRvyqMf+CPCOzAopQKHtW+X8iN6Hy6SFol+/7zCUiE5y4P/OB8JP8FtU4NxtZwtafvSL4faD5KoQYPj3JHzPFQ==}
-
-  '@egjs/component@3.0.5':
-    resolution: {integrity: sha512-cLcGizTrrUNA2EYE3MBmEDt2tQv1joVP1Q3oDisZ5nw0MZDx2kcgEXM+/kZpfa/PAkFvYVhRUZwytIQWoN3V/w==}
-
-  '@egjs/list-differ@1.0.1':
-    resolution: {integrity: sha512-OTFTDQcWS+1ZREOdCWuk5hCBgYO4OsD30lXcOCyVOAjXMhgL5rBRDnt/otb6Nz8CzU0L/igdcaQBDLWc4t9gvg==}
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -7412,12 +7391,6 @@ packages:
     peerDependencies:
       '@pdfme/common': latest
 
-  '@pdfme/ui@5.5.10':
-    resolution: {integrity: sha512-0CJgV5StkUCgttDaHWjNz7dsnX9Zpk/y4++CgtgmVfQbpbGUREEv4025G5QxSP62z2t1NH8DvFSC2h9bLJf/Cg==}
-    peerDependencies:
-      '@pdfme/common': latest
-      '@pdfme/schemas': latest
-
   '@pkgr/core@0.3.6':
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
     engines: {node: ^14.18.0 || >=16.0.0}
@@ -8051,21 +8024,6 @@ packages:
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
-
-  '@scena/dragscroll@1.4.0':
-    resolution: {integrity: sha512-3O8daaZD9VXA9CP3dra6xcgt/qrm0mg0xJCwiX6druCteQ9FFsXffkF8PrqxY4Z4VJ58fFKEa0RlKqbsi/XnRA==}
-
-  '@scena/event-emitter@1.0.5':
-    resolution: {integrity: sha512-AzY4OTb0+7ynefmWFQ6hxDdk0CySAq/D4efljfhtRHCOP7MBF9zUfhKG3TJiroVjASqVgkRJFdenS8ArZo6Olg==}
-
-  '@scena/matrix@1.1.1':
-    resolution: {integrity: sha512-JVKBhN0tm2Srl+Yt+Ywqu0oLgLcdemDQlD1OxmN9jaCTwaFPZ7tY8n6dhVgMEaR9qcR7r+kAlMXnSfNyYdE+Vg==}
-
-  '@scena/react-guides@0.28.2':
-    resolution: {integrity: sha512-3TylBDU32BPk/SARQdZ2dkwW0NbQA7D21XUMMdGm/RXxuMNg39oHrxQ/XjlkFOvRFDgc7gPDsDgi1Am8wRuu1Q==}
-
-  '@scena/react-ruler@0.19.0':
-    resolution: {integrity: sha512-2OEOjLMOptDxdSuEqID2JAljQuYoeoV09MnLjiBeyzJxoUcVjzyBCPwkMbHRKj2Z3WrwztJAFBF+y6yNNM5Lcw==}
 
   '@sqlite.org/sqlite-wasm@3.49.1-build4':
     resolution: {integrity: sha512-TBbTTWhiI6v2CT7J1hij5shx+RGL4iICprVGYhO+LKv5Nbn3NeJPWCY8kMKL5vA6b33NeWkBk4dy6RFbNh3jBw==}
@@ -9415,12 +9373,6 @@ packages:
   css-select@6.0.0:
     resolution: {integrity: sha512-rZZVSLle8v0+EY8QAkDWrKhpgt6SA5OtHsgBnsj6ZaLb5dmDVOWUDtQitd9ydxxvEjhewNudS6eTVU7uOyzvXw==}
 
-  css-styled@1.0.8:
-    resolution: {integrity: sha512-tCpP7kLRI8dI95rCh3Syl7I+v7PP+2JYOzWkl0bUEoSbJM+u8ITbutjlQVf0NC2/g4ULROJPi16sfwDIO8/84g==}
-
-  css-to-mat@1.1.1:
-    resolution: {integrity: sha512-kvpxFYZb27jRd2vium35G7q5XZ2WJ9rWjDUMNT36M3Hc41qCrLXFM5iEKMGXcrPsKfXEN+8l/riB4QzwwwiEyQ==}
-
   css-tree@2.2.1:
     resolution: {integrity: sha512-OA0mILzGc1kCOCSJerOeqDxDQ4HOh+G8NbOJFOTgOCzpw7fCBubk0fEyxp8AgOL/jvLgYA/uV0cMbe43ElF1JA==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
@@ -9674,8 +9626,8 @@ packages:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
 
-  electron-to-chromium@1.5.505:
-    resolution: {integrity: sha512-kxiBs+FZMQyYMRjM1JMxwC374KRfarCiFnNSlCkFPEUqFOn2oDc8l3Nq2fEEkCuZ/L67GLJiPlVJkcGQcmnCEQ==}
+  electron-to-chromium@1.5.506:
+    resolution: {integrity: sha512-JhFskueBono6E/zOUXtRaCigBZ/jMcHXk5xhm3yIoQxTTSjmtff89uj8JbI7xUxRYuTJ5FhArUlfqF1MkD+wjw==}
 
   emoji-mart@5.6.0:
     resolution: {integrity: sha512-eJp3QRe79pjwa+duv+n7+5YsNhRcMl812EcFVwrnRvYKoNPoQb5qxU8DG6Bgwji0akHdp6D4Ln6tYLG58MFSow==}
@@ -10142,9 +10094,6 @@ packages:
     resolution: {integrity: sha512-w/XBfkibaTl3YDqASwfDUqkna4Z2p9cFSr1aHDt0WoMTECnRfBOv2WArlZILlqgWlmdIlALXGpM2AOhEk5W3IA==}
     engines: {node: '>=0.8'}
 
-  framework-utils@1.1.0:
-    resolution: {integrity: sha512-KAfqli5PwpFJ8o3psRNs8svpMGyCSAe8nmGcjQ0zZBWN2H6dZDnq+ABp3N3hdUmFeMrLtjOCTXD4yplUJIWceg==}
-
   fs-extra@11.4.1:
     resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
     engines: {node: '>=14.14'}
@@ -10179,9 +10128,6 @@ packages:
   generator-function@2.0.1:
     resolution: {integrity: sha512-SFdFmIJi+ybC0vjlHN0ZGVGHc3lgE0DxPAT0djjVg+kjOnSqclqmj0KQ7ykTOLP6YxoqOvuAODGdcHJn+43q3g==}
     engines: {node: '>= 0.4'}
-
-  gesto@1.19.4:
-    resolution: {integrity: sha512-hfr/0dWwh0Bnbb88s3QVJd1ZRJeOWcgHPPwmiH6NnafDYvhTsxg+SLYu+q/oPNh9JS3V+nlr6fNs8kvPAtcRDQ==}
 
   get-caller-file@2.0.5:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
@@ -10348,9 +10294,6 @@ packages:
 
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
-
-  hotkeys-js@4.1.4:
-    resolution: {integrity: sha512-RwTcrHKL2fwFtzZ/3+IPDLFnbWLAmZgmPOcfpxde5eyhlGjFViiB2jm1iOSMo9FLjvX8ussMTTODc8/Ays6hIw==}
 
   html-entities@2.6.0:
     resolution: {integrity: sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==}
@@ -10605,8 +10548,8 @@ packages:
   js-base64@3.9.4:
     resolution: {integrity: sha512-PtOMXpEGuP0RRiRXsjzHzl44dMHxSu2CPvAhinupR1tBa88me+1DPqsobl7eupn5UukjLkln1ZnAOAOXOrYG0Q==}
 
-  js-base64@3.9.8:
-    resolution: {integrity: sha512-7NWSBPIxE0LY7ShjVwJYA2YnuzNghaxIj6S6hUbbAOqTf89Kp5UoJCVQ+3rKy1Wa+oK76bGtg/d8kgmTlXQtlw==}
+  js-base64@3.9.9:
+    resolution: {integrity: sha512-1kGGpOEYWVc1wsdmKxvIzfIjJYnA3guGURNove/82PeP2MqjPWEwH1xvfGNBlfXQnKZZ+BeHqr2zBxG3+omDGw==}
 
   js-cookie@3.0.8:
     resolution: {integrity: sha512-yeJd4aNAdYZQjaon2bpD/Gb0B/omw7HQOsynXXcOiWVCacbBcPlgn8S/d1X6blFSaHao7ozqtW7NZW19xpCtIw==}
@@ -10660,12 +10603,6 @@ packages:
 
   jszip@3.10.2:
     resolution: {integrity: sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==}
-
-  keycode@2.2.1:
-    resolution: {integrity: sha512-Rdgz9Hl9Iv4QKi8b0OlCRQEzp4AgVxyCtz5S/+VIHezDmrDhkp2N2TqBWOLz0/gbeREXOOiI9/4b8BY9uw2vFg==}
-
-  keycon@1.4.0:
-    resolution: {integrity: sha512-p1NAIxiRMH3jYfTeXRs2uWbVJ1WpEjpi8ktzUyBJsX7/wn2qu2VRXktneBLNtKNxJmlUYxRi9gOJt1DuthXR7A==}
 
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
@@ -10814,13 +10751,8 @@ packages:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
-  lucide-react@0.577.0:
-    resolution: {integrity: sha512-4LjoFv2eEPwYDPg/CUdBJQSDfPyzXCRrVW1X7jrx/trgxnxkHFjnVZINbzvzxjN70dxychOfg+FTYwBiS3pQ5A==}
-    peerDependencies:
-      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
-  lucide-react@1.89.0:
-    resolution: {integrity: sha512-yBHSg1Axuap6ebaiCNd88ZRE8hEIGyRYiX/4WdXf4bTT5kx/OkDyoILBpB1HaNuA5YvrZXH3A42aeK85mAxV9A==}
+  lucide-react@1.90.0:
+    resolution: {integrity: sha512-XI8n7p0/a/mayznuOyYTGudRESzIJcjJfQkZw7/leue3gAjr7wQYcSNnrI1ZY05avg9c1mbyOm+JobTKmfq5nw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -11166,9 +11098,6 @@ packages:
 
   orderedmap@2.1.1:
     resolution: {integrity: sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g==}
-
-  overlap-area@1.1.0:
-    resolution: {integrity: sha512-3dlJgJCaVeXH0/eZjYVJvQiLVVrPO4U1ZGqlATtx6QGO3b5eNM6+JgUKa7oStBTdYuGTk7gVoABCW6Tp+dhRdw==}
 
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
@@ -11798,14 +11727,6 @@ packages:
       react: '>=16.9.0'
       react-dom: '>=16.9.0'
 
-  react-css-styled@1.1.9:
-    resolution: {integrity: sha512-M7fJZ3IWFaIHcZEkoFOnkjdiUFmwd8d+gTh2bpqMOcnxy/0Gsykw4dsL4QBiKsxcGow6tETUa4NAUcmJF+/nfw==}
-
-  react-dom@16.14.0:
-    resolution: {integrity: sha512-1gCeQXDLoIqMgqD3IO2Ah9bnf0w9kzhwN5q4FGnHZ67hBm9yePzB5JJAIQCc8x3pFnNlwFq4RidZggNAAkzWWw==}
-    peerDependencies:
-      react: ^16.14.0
-
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -11840,9 +11761,6 @@ packages:
 
   react-lifecycles-compat@3.0.4:
     resolution: {integrity: sha512-fBASbA6LnOU9dOU2eW7aQ8xmYBSXUIWr+UmF9b1efZBazGNO+rcXT/icdKnYm2pTwcRylVUYwW7H1PHfLekVzA==}
-
-  react-moveable@0.56.0:
-    resolution: {integrity: sha512-FmJNmIOsOA36mdxbrc/huiE4wuXSRlmon/o+/OrfNhSiYYYL0AV5oObtPluEhb2Yr/7EfYWBHTxF5aWAvjg1SA==}
 
   react-refresh@0.18.0:
     resolution: {integrity: sha512-QgT5//D3jfjJb6Gsjxv0Slpj23ip+HtOpnNgnb2S5zU3CB26G/IDPGoy4RJB42wzFE46DRsstbW6tKHoKbhAxw==}
@@ -11884,9 +11802,6 @@ packages:
       '@types/react':
         optional: true
 
-  react-selecto@1.26.3:
-    resolution: {integrity: sha512-Ubik7kWSnZyQEBNro+1k38hZaI1tJarE+5aD/qsqCOA1uUBSjgKVBy3EWRzGIbdmVex7DcxznFZLec/6KZNvwQ==}
-
   react-style-singleton@2.2.3:
     resolution: {integrity: sha512-b6jSvxvVnyptAiLjbkWLE/lOnR4lfTtDAl+eUC7RZy+QQWc6wRzIV2CE6xBuMmDxc2qIihtDCZD5NPOFl7fRBQ==}
     engines: {node: '>=10'}
@@ -11902,10 +11817,6 @@ packages:
     peerDependencies:
       react: '>=16.6.0'
       react-dom: '>=16.6.0'
-
-  react@16.14.0:
-    resolution: {integrity: sha512-0X2CImDkJGApiAlcf0ODKIneSwBPhqJawOa5wCtKbu7ZECrmS26NvtSILynQ66cgkT/RJ4LidJOc3bUESwmU8g==}
-    engines: {node: '>=0.10.0'}
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -12051,9 +11962,6 @@ packages:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
 
-  scheduler@0.19.1:
-    resolution: {integrity: sha512-n/zwRWRYSUj0/3g/otKDRPMh6qv2SYMWNq85IEa8iZyAv8od9zDYpGSnpBEjNgcMNq6Scbu5KfIPxNF72R/2EA==}
-
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
@@ -12063,9 +11971,6 @@ packages:
 
   scroll-into-view-if-needed@3.2.1:
     resolution: {integrity: sha512-dgeJvJhSV9MY6hyhtsivbSxHoZVm+lumsWTObtUdAchJflwOGmKKHNkEpU8pVYMomZ8h/yrfzVQkcPlObQNDWQ==}
-
-  selecto@1.26.3:
-    resolution: {integrity: sha512-gZHgqMy5uyB6/2YDjv3Qqaf7bd2hTDOpPdxXlrez4R3/L0GiEWDCFaUfrflomgqdb3SxHF2IXY0Jw0EamZi7cw==}
 
   semver@6.3.2:
     resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
@@ -12829,13 +12734,13 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 4.6.7
 
-  '@ai-sdk/google@4.0.137(zod@4.6.7)':
+  '@ai-sdk/google@4.0.138(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.91(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/openai-compatible@3.0.103(zod@4.6.7)':
+  '@ai-sdk/openai-compatible@3.0.104(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.91(zod@4.6.7)
@@ -12889,14 +12794,6 @@ snapshots:
     dependencies:
       '@ant-design/fast-color': 2.0.6
 
-  '@ant-design/cssinjs-utils@1.1.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@ant-design/cssinjs': 1.24.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@babel/runtime': 7.29.17
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@ant-design/cssinjs-utils@1.1.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ant-design/cssinjs': 1.24.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -12904,18 +12801,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@ant-design/cssinjs@1.24.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@emotion/hash': 0.8.0
-      '@emotion/unitless': 0.7.5
-      classnames: 2.5.1
-      csstype: 3.2.4
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      stylis: 4.4.0
 
   '@ant-design/cssinjs@1.24.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -12935,17 +12820,6 @@ snapshots:
 
   '@ant-design/icons-svg@4.6.0': {}
 
-  '@ant-design/icons@4.8.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@ant-design/colors': 6.0.0
-      '@ant-design/icons-svg': 4.6.0
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      lodash: 4.18.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@ant-design/icons@4.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ant-design/colors': 6.0.0
@@ -12957,16 +12831,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@ant-design/icons@5.6.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@ant-design/colors': 7.2.1
-      '@ant-design/icons-svg': 4.6.0
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@ant-design/icons@5.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ant-design/colors': 7.2.1
@@ -12976,15 +12840,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@ant-design/react-slick@1.1.2(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      json2mq: 0.2.0
-      react: 16.14.0
-      resize-observer-polyfill: 1.5.1
-      throttle-debounce: 5.0.2
 
   '@ant-design/react-slick@1.1.2(react@19.3.1)':
     dependencies:
@@ -13086,10 +12941,6 @@ snapshots:
   '@biomejs/cli-win32-x64@2.5.14':
     optional: true
 
-  '@cfcs/core@0.0.6':
-    dependencies:
-      '@egjs/component': 3.0.5
-
   '@colordx/core@5.8.0': {}
 
   '@ctrl/tinycolor@3.6.1': {}
@@ -13165,24 +13016,9 @@ snapshots:
       - prettier
       - supports-color
 
-  '@daybrush/utils@1.13.0': {}
-
-  '@dnd-kit/accessibility@3.1.1(react@16.14.0)':
-    dependencies:
-      react: 16.14.0
-      tslib: 2.9.1
-
   '@dnd-kit/accessibility@3.1.1(react@19.3.1)':
     dependencies:
       react: 19.3.1
-      tslib: 2.9.1
-
-  '@dnd-kit/core@6.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@dnd-kit/accessibility': 3.1.1(react@16.14.0)
-      '@dnd-kit/utilities': 3.2.2(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
       tslib: 2.9.1
 
   '@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
@@ -13200,23 +13036,11 @@ snapshots:
       react: 19.3.1
       tslib: 2.9.1
 
-  '@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@dnd-kit/utilities': 3.2.2(react@16.14.0)
-      react: 16.14.0
-      tslib: 2.9.1
-
   '@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
       react: 19.3.1
-      tslib: 2.9.1
-
-  '@dnd-kit/utilities@3.2.2(react@16.14.0)':
-    dependencies:
-      react: 16.14.0
       tslib: 2.9.1
 
   '@dnd-kit/utilities@3.2.2(react@19.3.1)':
@@ -13225,16 +13049,6 @@ snapshots:
       tslib: 2.9.1
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
-
-  '@egjs/agent@2.4.4': {}
-
-  '@egjs/children-differ@1.0.1':
-    dependencies:
-      '@egjs/list-differ': 1.0.1
-
-  '@egjs/component@3.0.5': {}
-
-  '@egjs/list-differ@1.0.1': {}
 
   '@emnapi/core@1.11.3':
     dependencies:
@@ -13856,7 +13670,7 @@ snapshots:
       axios: 0.27.2(debug@4.4.3(supports-color@11.0.0))
       core-js: 3.51.0
       form-data: 4.0.7
-      js-base64: 3.9.8
+      js-base64: 3.9.9
       mime: 3.0.0
       qs: 6.17.2
     transitivePeerDependencies:
@@ -13867,7 +13681,7 @@ snapshots:
       axios: 1.22.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)
       core-js: 3.51.0
       form-data: 4.0.7
-      js-base64: 3.9.8
+      js-base64: 3.9.9
       mime: 3.0.0
       qs: 6.17.2
     transitivePeerDependencies:
@@ -14235,34 +14049,6 @@ snapshots:
       dompurify: 3.5.1
       fontkit: 2.0.4
       lucide: 0.577.0
-
-  '@pdfme/ui@5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@pdfme/schemas@5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))))(@types/react@19.3.3)(date-fns@4.4.0)(immer@11.2.14)(luxon@3.7.2)(supports-color@11.0.0)':
-    dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0))(react@16.14.0)
-      '@pdfme/common': 5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@pdfme/converter': 5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@11.0.0)
-      '@pdfme/schemas': 5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))
-      '@scena/react-guides': 0.28.2
-      antd: 5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      dompurify: 3.5.1
-      form-render: 2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      globrex: 0.1.2
-      hotkeys-js: 4.1.4
-      lucide-react: 0.577.0(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      react-moveable: 0.56.0
-      react-refresh: 0.18.0
-      react-selecto: 1.26.3
-    transitivePeerDependencies:
-      - '@types/react'
-      - date-fns
-      - encoding
-      - immer
-      - luxon
-      - moment
-      - supports-color
 
   '@pkgr/core@0.3.6': {}
 
@@ -14654,15 +14440,6 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.29.17
 
-  '@rc-component/color-picker@2.0.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@ant-design/fast-color': 2.0.6
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@rc-component/color-picker@2.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ant-design/fast-color': 2.0.6
@@ -14671,13 +14448,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@rc-component/context@1.4.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   '@rc-component/context@1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -14690,14 +14460,6 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.29.17
 
-  '@rc-component/mutate-observer@1.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@rc-component/mutate-observer@1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -14705,14 +14467,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@rc-component/portal@1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   '@rc-component/portal@1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -14722,27 +14476,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@rc-component/qrcode@1.1.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   '@rc-component/qrcode@1.1.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.17
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@rc-component/tour@1.15.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/portal': 1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   '@rc-component/tour@1.15.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -14753,17 +14491,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@rc-component/trigger@2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/portal': 1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   '@rc-component/trigger@2.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -14908,34 +14635,6 @@ snapshots:
       react-refresh: 0.18.0
 
   '@rtsao/scc@1.1.0': {}
-
-  '@scena/dragscroll@1.4.0':
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@scena/event-emitter': 1.0.5
-
-  '@scena/event-emitter@1.0.5':
-    dependencies:
-      '@daybrush/utils': 1.13.0
-
-  '@scena/matrix@1.1.1':
-    dependencies:
-      '@daybrush/utils': 1.13.0
-
-  '@scena/react-guides@0.28.2':
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@scena/dragscroll': 1.4.0
-      '@scena/react-ruler': 0.19.0
-      css-to-mat: 1.1.1
-      framework-utils: 1.1.0
-      gesto: 1.19.4
-      react-css-styled: 1.1.9
-
-  '@scena/react-ruler@0.19.0':
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      framework-utils: 1.1.0
 
   '@sqlite.org/sqlite-wasm@3.49.1-build4': {}
 
@@ -15750,19 +15449,6 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  ahooks@3.11.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      dayjs: 1.11.23
-      js-cookie: 3.0.8
-      lodash: 4.18.1
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      react-fast-compare: 3.2.4
-      resize-observer-polyfill: 1.5.1
-      screenfull: 5.2.0
-      tslib: 2.9.1
-
   ahooks@3.11.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -15812,64 +15498,6 @@ snapshots:
       color-convert: 2.0.1
 
   ansi-styles@6.2.3: {}
-
-  antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@ant-design/colors': 7.2.1
-      '@ant-design/cssinjs': 1.24.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@ant-design/cssinjs-utils': 1.1.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@ant-design/fast-color': 2.0.6
-      '@ant-design/icons': 5.6.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@ant-design/react-slick': 1.1.2(react@16.14.0)
-      '@babel/runtime': 7.29.17
-      '@rc-component/color-picker': 2.0.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@rc-component/mutate-observer': 1.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@rc-component/qrcode': 1.1.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@rc-component/tour': 1.15.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      copy-to-clipboard: 3.3.3
-      dayjs: 1.11.23
-      rc-cascader: 3.34.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-checkbox: 3.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-collapse: 3.9.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-dialog: 9.6.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-drawer: 7.3.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-dropdown: 4.2.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-field-form: 2.7.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-image: 7.12.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-input: 1.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-input-number: 9.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-mentions: 2.20.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-menu: 9.16.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-notification: 5.6.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-pagination: 5.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-picker: 4.11.3(date-fns@4.4.0)(dayjs@1.11.23)(luxon@3.7.2)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-progress: 4.0.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-rate: 2.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-segmented: 2.7.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-select: 14.16.8(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-slider: 11.1.9(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-steps: 6.0.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-switch: 4.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-table: 7.54.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tabs: 15.7.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-textarea: 1.10.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tooltip: 6.4.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tree: 5.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tree-select: 5.27.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-upload: 4.11.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      scroll-into-view-if-needed: 3.2.1
-      throttle-debounce: 5.0.2
-    transitivePeerDependencies:
-      - date-fns
-      - luxon
-      - moment
 
   antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -16103,7 +15731,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.43
       caniuse-lite: 1.0.30001832
-      electron-to-chromium: 1.5.505
+      electron-to-chromium: 1.5.506
       node-releases: 2.0.69
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
@@ -16377,15 +16005,6 @@ snapshots:
       domhandler: 5.0.3
       domutils: 3.2.2
       nth-check: 2.1.1
-
-  css-styled@1.0.8:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-
-  css-to-mat@1.1.1:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@scena/matrix': 1.1.1
 
   css-tree@2.2.1:
     dependencies:
@@ -16662,7 +16281,7 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
-  electron-to-chromium@1.5.505: {}
+  electron-to-chromium@1.5.506: {}
 
   emoji-mart@5.6.0: {}
 
@@ -17375,25 +16994,6 @@ snapshots:
       hasown: 2.0.4
       mime-types: 2.1.35
 
-  form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@ant-design/icons': 4.8.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      ahooks: 3.11.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      antd: 5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      async-validator: 3.5.2
-      classnames: 2.5.1
-      color: 3.2.1
-      dayjs: 1.11.23
-      lodash-es: 4.18.1
-      rc-color-picker: 1.2.6(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      virtualizedtableforantd4: 1.3.2(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      zustand: 4.5.7(@types/react@19.3.3)(immer@11.2.14)(react@16.14.0)
-    transitivePeerDependencies:
-      - '@types/react'
-      - immer
-
   form-render@2.5.6(@types/react@19.3.3)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@ant-design/icons': 4.8.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -17414,8 +17014,6 @@ snapshots:
       - immer
 
   frac@1.1.2: {}
-
-  framework-utils@1.1.0: {}
 
   fs-extra@11.4.1:
     dependencies:
@@ -17463,11 +17061,6 @@ snapshots:
     optional: true
 
   generator-function@2.0.1: {}
-
-  gesto@1.19.4:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@scena/event-emitter': 1.0.5
 
   get-caller-file@2.0.5: {}
 
@@ -17712,8 +17305,6 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hotkeys-js@4.1.4: {}
-
   html-entities@2.6.0: {}
 
   html-minifier-terser@7.2.0:
@@ -17951,7 +17542,7 @@ snapshots:
 
   js-base64@3.9.4: {}
 
-  js-base64@3.9.8: {}
+  js-base64@3.9.9: {}
 
   js-cookie@3.0.8: {}
 
@@ -18004,15 +17595,6 @@ snapshots:
       pako: 1.0.11
       readable-stream: 2.3.8
       setimmediate: 1.0.5
-
-  keycode@2.2.1: {}
-
-  keycon@1.4.0:
-    dependencies:
-      '@cfcs/core': 0.0.6
-      '@daybrush/utils': 1.13.0
-      '@scena/event-emitter': 1.0.5
-      keycode: 2.2.1
 
   keyv@4.5.4:
     dependencies:
@@ -18134,11 +17716,7 @@ snapshots:
 
   lru-cache@11.6.0: {}
 
-  lucide-react@0.577.0(react@16.14.0):
-    dependencies:
-      react: 16.14.0
-
-  lucide-react@1.89.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.90.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -18558,10 +18136,6 @@ snapshots:
 
   orderedmap@2.1.1: {}
 
-  overlap-area@1.1.0:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-
   own-keys@1.0.2:
     dependencies:
       call-bound: 1.0.4
@@ -18961,18 +18535,6 @@ snapshots:
       prop-types: 15.8.1
       rc-util: 4.21.1
 
-  rc-animate@2.11.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      babel-runtime: 6.26.0
-      classnames: 2.5.1
-      css-animation: 1.6.1
-      prop-types: 15.8.1
-      raf: 3.4.1
-      rc-util: 4.21.1
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      react-lifecycles-compat: 3.0.4
-
   rc-animate@2.11.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       babel-runtime: 6.26.0
@@ -18985,16 +18547,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-lifecycles-compat: 3.0.4
 
-  rc-cascader@3.34.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-select: 14.16.8(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tree: 5.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-cascader@3.34.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19005,14 +18557,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-checkbox@3.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-checkbox@3.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19020,15 +18564,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-collapse@3.9.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-collapse@3.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19038,16 +18573,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-color-picker@1.2.6(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      classnames: 2.5.1
-      prop-types: 15.8.1
-      rc-trigger: 1.11.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 4.21.1
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      tinycolor2: 1.6.0
 
   rc-color-picker@1.2.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19059,16 +18584,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       tinycolor2: 1.6.0
 
-  rc-dialog@9.6.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/portal': 1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-dialog@9.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19078,16 +18593,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-drawer@7.3.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/portal': 1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-drawer@7.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19099,15 +18604,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-dropdown@4.2.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-dropdown@4.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19117,14 +18613,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-field-form@2.7.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/async-validator': 5.1.2
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-field-form@2.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19132,17 +18620,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-image@7.12.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/portal': 1.1.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-dialog: 9.6.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-image@7.12.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19155,16 +18632,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-input-number@9.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/mini-decimal': 1.1.4
-      classnames: 2.5.1
-      rc-input: 1.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-input-number@9.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19175,14 +18642,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-input@1.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-input@1.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19190,18 +18649,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-mentions@2.20.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-input: 1.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-menu: 9.16.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-textarea: 1.10.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-mentions@2.20.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19215,17 +18662,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-menu@9.16.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-overflow: 1.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-menu@9.16.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19237,14 +18673,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-motion@2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-motion@2.9.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19252,15 +18680,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-notification@5.6.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-notification@5.6.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19271,15 +18690,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-overflow@1.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-overflow@1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19289,14 +18699,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-pagination@5.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-pagination@5.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19304,21 +18706,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-picker@4.11.3(date-fns@4.4.0)(dayjs@1.11.23)(luxon@3.7.2)(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-overflow: 1.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-    optionalDependencies:
-      date-fns: 4.4.0
-      dayjs: 1.11.23
-      luxon: 3.7.2
 
   rc-picker@4.11.3(date-fns@4.4.0)(dayjs@1.11.23)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19335,14 +18722,6 @@ snapshots:
       dayjs: 1.11.23
       luxon: 3.7.2
 
-  rc-progress@4.0.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-progress@4.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19351,14 +18730,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-rate@2.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-rate@2.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19366,15 +18737,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-resize-observer@1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      resize-observer-polyfill: 1.5.1
 
   rc-resize-observer@1.4.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19385,15 +18747,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       resize-observer-polyfill: 1.5.1
 
-  rc-segmented@2.7.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-segmented@2.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19402,18 +18755,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-select@14.16.8(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-overflow: 1.5.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-virtual-list: 3.19.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-select@14.16.8(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19427,14 +18768,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-slider@11.1.9(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-slider@11.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19442,14 +18775,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-steps@6.0.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-steps@6.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19459,14 +18784,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-switch@4.1.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-switch@4.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19474,17 +18791,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-table@7.54.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/context': 1.4.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-virtual-list: 3.19.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-table@7.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19496,18 +18802,6 @@ snapshots:
       rc-virtual-list: 3.19.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-tabs@15.7.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-dropdown: 4.2.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-menu: 9.16.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-tabs@15.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19521,16 +18815,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-textarea@1.10.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-input: 1.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-textarea@1.10.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19541,15 +18825,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-tooltip@6.4.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@rc-component/trigger': 2.3.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-tooltip@6.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19558,16 +18833,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-tree-select@5.27.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-select: 14.16.8(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-tree: 5.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-tree-select@5.27.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19579,16 +18844,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  rc-tree@5.13.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-motion: 2.9.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-virtual-list: 3.19.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-
   rc-tree@5.13.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
@@ -19598,18 +18853,6 @@ snapshots:
       rc-virtual-list: 3.19.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  rc-trigger@1.11.5(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      babel-runtime: 6.26.0
-      create-react-class: 15.7.0
-      prop-types: 15.8.1
-      rc-align: 2.4.5
-      rc-animate: 2.11.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 4.21.1
-    transitivePeerDependencies:
-      - react
-      - react-dom
 
   rc-trigger@1.11.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19622,14 +18865,6 @@ snapshots:
     transitivePeerDependencies:
       - react
       - react-dom
-
-  rc-upload@4.11.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-upload@4.11.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19647,28 +18882,12 @@ snapshots:
       react-lifecycles-compat: 3.0.4
       shallowequal: 1.1.0
 
-  rc-util@5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
-      react-is: 18.3.1
-
   rc-util@5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.17
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 18.3.1
-
-  rc-virtual-list@3.19.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      classnames: 2.5.1
-      rc-resize-observer: 1.4.3(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      rc-util: 5.44.4(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   rc-virtual-list@3.19.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -19678,19 +18897,6 @@ snapshots:
       rc-util: 5.44.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  react-css-styled@1.1.9:
-    dependencies:
-      css-styled: 1.0.8
-      framework-utils: 1.1.0
-
-  react-dom@16.14.0(react@16.14.0):
-    dependencies:
-      loose-envify: 1.4.0
-      object-assign: 4.1.1
-      prop-types: 15.8.1
-      react: 16.14.0
-      scheduler: 0.19.1
 
   react-dom@19.3.1(react@19.3.1):
     dependencies:
@@ -19719,22 +18925,6 @@ snapshots:
   react-is@19.3.1: {}
 
   react-lifecycles-compat@3.0.4: {}
-
-  react-moveable@0.56.0:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@egjs/agent': 2.4.4
-      '@egjs/children-differ': 1.0.1
-      '@egjs/list-differ': 1.0.1
-      '@scena/dragscroll': 1.4.0
-      '@scena/event-emitter': 1.0.5
-      '@scena/matrix': 1.1.1
-      css-to-mat: 1.1.1
-      framework-utils: 1.1.0
-      gesto: 1.19.4
-      overlap-area: 1.1.0
-      react-css-styled: 1.1.9
-      react-selecto: 1.26.3
 
   react-refresh@0.18.0: {}
 
@@ -19769,10 +18959,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-selecto@1.26.3:
-    dependencies:
-      selecto: 1.26.3
-
   react-style-singleton@2.2.3(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       get-nonce: 1.0.1
@@ -19789,12 +18975,6 @@ snapshots:
       prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  react@16.14.0:
-    dependencies:
-      loose-envify: 1.4.0
-      object-assign: 4.1.1
-      prop-types: 15.8.1
 
   react@19.3.1: {}
 
@@ -19993,11 +19173,6 @@ snapshots:
 
   sax@1.6.1: {}
 
-  scheduler@0.19.1:
-    dependencies:
-      loose-envify: 1.4.0
-      object-assign: 4.1.1
-
   scheduler@0.28.0: {}
 
   screenfull@5.2.0: {}
@@ -20005,19 +19180,6 @@ snapshots:
   scroll-into-view-if-needed@3.2.1:
     dependencies:
       compute-scroll-into-view: 3.2.2
-
-  selecto@1.26.3:
-    dependencies:
-      '@daybrush/utils': 1.13.0
-      '@egjs/children-differ': 1.0.1
-      '@scena/dragscroll': 1.4.0
-      '@scena/event-emitter': 1.0.5
-      css-styled: 1.0.8
-      css-to-mat: 1.1.1
-      framework-utils: 1.1.0
-      gesto: 1.19.4
-      keycon: 1.4.0
-      overlap-area: 1.1.0
 
   semver@6.3.2: {}
 
@@ -20574,10 +19736,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  use-sync-external-store@1.7.0(react@16.14.0):
-    dependencies:
-      react: 16.14.0
-
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -20602,12 +19760,6 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
-
-  virtualizedtableforantd4@1.3.2(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
-    dependencies:
-      antd: 5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react: 16.14.0
-      react-dom: 16.14.0(react@16.14.0)
 
   virtualizedtableforantd4@1.3.2(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -20829,14 +19981,6 @@ snapshots:
   yoctocolors-cjs@2.1.3: {}
 
   zod@4.6.7: {}
-
-  zustand@4.5.7(@types/react@19.3.3)(immer@11.2.14)(react@16.14.0):
-    dependencies:
-      use-sync-external-store: 1.7.0(react@16.14.0)
-    optionalDependencies:
-      '@types/react': 19.3.3
-      immer: 11.2.14
-      react: 16.14.0
 
   zustand@4.5.7(@types/react@19.3.3)(immer@11.2.14)(react@19.3.1):
     dependencies:

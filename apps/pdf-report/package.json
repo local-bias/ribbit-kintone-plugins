@@ -1,6 +1,6 @@
 {
   "name": "pdf-report",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -38,7 +38,6 @@
     "@pdfme/generator": "^5.5.10",
     "@pdfme/pdf-lib": "^5.5.10",
     "@pdfme/schemas": "^5.5.10",
-    "@pdfme/ui": "^5.5.10",
     "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/idb-cache": "workspace:*",

@@ -13,12 +13,13 @@ import { cn } from '../../lib/cn';
 import { IconButton } from '../button';
 import { acquireScrollLock } from './scroll-lock';
 
-export type DialogSize = 'sm' | 'md' | 'lg';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'full';
 
 const DIALOG_WIDTH: Record<DialogSize, string> = {
   sm: 'w-(--rb-dialog-w-sm)',
   md: 'w-(--rb-dialog-w-md)',
   lg: 'w-(--rb-dialog-w-lg)',
+  full: 'rb-dialog--full',
 };
 
 const ISOLATED_KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const;

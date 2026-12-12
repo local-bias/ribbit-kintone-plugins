@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'pdf-report',
   port: 16810,
-  version: '1.0.0',
+  version: '1.1.0',
   includeMobile: false,
   includeNotoSansFont: true,
   name: {

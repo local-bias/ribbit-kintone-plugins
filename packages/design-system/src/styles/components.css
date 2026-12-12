@@ -281,6 +281,16 @@
     flex-direction: column;
   }
 
+  dialog.rb-dialog.rb-dialog--full {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
   dialog.rb-dialog::backdrop {
     background-color: var(--rb-backdrop);
     backdrop-filter: blur(var(--rb-backdrop-blur));

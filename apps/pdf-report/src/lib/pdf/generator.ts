@@ -3,6 +3,7 @@ import type { Font } from '@pdfme/common';
 import { generate } from '@pdfme/generator';
 import { PDFDocument } from '@pdfme/pdf-lib';
 import { zipSync } from 'fflate';
+import { type ExternalTableRowsMap, resolveReferenceTablesForRecords } from '@/lib/reference-table';
 import type { LoadedTemplateAsset } from '@/lib/template-repository';
 import type { FontConfig } from '@/schema/plugin-config';
 import { resolvePdfmeFonts } from './font-loader';
@@ -162,8 +163,19 @@ export const generateRecordPdf = async (params: {
   primaryFontName: string;
   now?: Date;
   resolveImage?: ImageDataUrlResolver;
+  externalTableRows?: ExternalTableRowsMap;
 }): Promise<Uint8Array> => {
-  const { asset, record, recordId, appId, font, primaryFontName, now, resolveImage } = params;
+  const {
+    asset,
+    record,
+    recordId,
+    appId,
+    font,
+    primaryFontName,
+    now,
+    resolveImage,
+    externalTableRows,
+  } = params;
 
   const plans = await buildRecordPagePlans({
     document: asset.document,
@@ -176,6 +188,7 @@ export const generateRecordPdf = async (params: {
     primaryFontName: asset.document.fontName || primaryFontName,
     now,
     resolveImage,
+    externalTableRows,
   });
 
   const pagePdfs: Uint8Array[] = [];
@@ -233,6 +246,15 @@ export const generateBulkReport = async (params: {
     customFontName: asset.customFontName,
   });
 
+  // テンプレート内で参照されている関連レコード一覧があれば、全レコード分をバッチ解決
+  const externalTableRowsList = await resolveReferenceTablesForRecords({
+    appId,
+    document: asset.document,
+    records,
+    guestSpaceId,
+    signal,
+  });
+
   const resolveImage = createKintoneImageResolver(guestSpaceId);
   const now = new Date();
   const entries: Array<{ fileName: string; bytes: Uint8Array }> = [];
@@ -263,6 +285,7 @@ export const generateBulkReport = async (params: {
       primaryFontName,
       now,
       resolveImage,
+      externalTableRows: externalTableRowsList[i],
     });
 
     const fileName = renderFileNameTemplate({

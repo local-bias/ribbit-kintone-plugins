@@ -80,7 +80,6 @@ const TemplateRecordSelector: FC = () => {
         draftDocument: asset.document,
         pendingBasePdf: null,
         pendingContinuationPdf: null,
-        templateRevision: 0,
         dirty: false,
       });
     } catch (error) {

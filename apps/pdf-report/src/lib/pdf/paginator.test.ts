@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createDefaultFieldFormat,
   createEmptyReportTemplateDocument,
+  SUBTABLE_ROW_NUMBER_COLUMN,
 } from '@/schema/report-template';
 import { buildRecordPagePlans, chunkSubtableRows } from './paginator';
 
@@ -147,6 +148,217 @@ describe('paginator', () => {
     expect(plans[0]?.input).toMatchObject({
       page_no__p1: '1 / 2',
       page_no__p2: '2 / 2',
+    });
+  });
+
+  it('通し行番号(__rowNumber__)がページ跨ぎで連番になり、2つ目のサブテーブルもsubtableRepeatersで複数行展開される', async () => {
+    const doc = createEmptyReportTemplateDocument();
+    doc.schemas = [
+      [
+        { name: 'row_no', type: 'text', position: { x: 10, y: 80 }, width: 12, height: 8 },
+        { name: 'item_name', type: 'text', position: { x: 25, y: 80 }, width: 60, height: 8 },
+        { name: 'note_text', type: 'text', position: { x: 20, y: 200 }, width: 80, height: 8 },
+      ],
+    ];
+    doc.bindings = [
+      {
+        schemaName: 'row_no',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '明細',
+        subtableColumnCode: SUBTABLE_ROW_NUMBER_COLUMN,
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+      {
+        schemaName: 'item_name',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '明細',
+        subtableColumnCode: '品名',
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+      {
+        schemaName: 'note_text',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '備考明細',
+        subtableColumnCode: '内容',
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+    ];
+    doc.subtablePagination = {
+      enabled: true,
+      subtableCode: '明細',
+      rowsPerFirstPage: 2,
+      rowsPerContinuationPage: 2,
+      rowHeightMm: 10,
+      continuationStartYOffsetMm: 0,
+    };
+    doc.subtableRepeaters = [{ subtableCode: '備考明細', maxRows: 2, rowHeightMm: 8 }];
+
+    const record = {
+      明細: {
+        type: 'SUBTABLE',
+        value: ['A', 'B', 'C'].map((v, i) => ({
+          id: String(i + 1),
+          value: { 品名: { type: 'SINGLE_LINE_TEXT', value: v } },
+        })),
+      },
+      備考明細: {
+        type: 'SUBTABLE',
+        value: ['注記1', '注記2', '注記3'].map((v, i) => ({
+          id: String(i + 1),
+          value: { 内容: { type: 'SINGLE_LINE_TEXT', value: v } },
+        })),
+      },
+    } as unknown as kintoneAPI.RecordData;
+
+    const plans = await buildRecordPagePlans({
+      document: doc,
+      record,
+      recordId: '1',
+      appId: '1',
+      templateName: '請求書',
+      basePdfBytes: null,
+      continuationPdfBytes: null,
+      primaryFontName: 'JP-Gothic',
+    });
+
+    expect(plans).toHaveLength(2);
+    expect(plans[0]?.input).toMatchObject({
+      row_no__row_0: '1',
+      row_no__row_1: '2',
+      item_name__row_0: 'A',
+      item_name__row_1: 'B',
+      note_text__row_0: '注記1',
+      note_text__row_1: '注記2',
+    });
+    // maxRows=2 のため3行目は出力されない
+    expect(plans[0]?.input.note_text__row_2).toBeUndefined();
+    // 2ページ目の行番号は通し連番の 3
+    expect(plans[1]?.input).toMatchObject({
+      row_no__row_0: '3',
+      item_name__row_0: 'C',
+    });
+  });
+
+  it('改ページ無効時でもsubtableRepeatersにより複数行展開される', async () => {
+    const doc = createEmptyReportTemplateDocument();
+    doc.schemas = [
+      [{ name: 'item', type: 'text', position: { x: 20, y: 60 }, width: 60, height: 8 }],
+    ];
+    doc.bindings = [
+      {
+        schemaName: 'item',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '明細',
+        subtableColumnCode: '品名',
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+    ];
+    doc.subtableRepeaters = [{ subtableCode: '明細', maxRows: 5, rowHeightMm: 9 }];
+
+    const record = {
+      明細: {
+        type: 'SUBTABLE',
+        value: ['X', 'Y', 'Z'].map((v, i) => ({
+          id: String(i + 1),
+          value: { 品名: { type: 'SINGLE_LINE_TEXT', value: v } },
+        })),
+      },
+    } as unknown as kintoneAPI.RecordData;
+
+    const plans = await buildRecordPagePlans({
+      document: doc,
+      record,
+      recordId: '1',
+      appId: '1',
+      templateName: '納品書',
+      basePdfBytes: null,
+      continuationPdfBytes: null,
+      primaryFontName: 'JP-Gothic',
+    });
+
+    expect(plans).toHaveLength(1);
+    expect(plans[0]?.input).toMatchObject({
+      item__row_0: 'X',
+      item__row_1: 'Y',
+      item__row_2: 'Z',
+    });
+    const row2 = plans[0]?.template.schemas[0]?.find((s) => s.name === 'item__row_2');
+    expect(row2?.position.y).toBe(78); // 60 + 2 * 9
+  });
+
+  it('externalTableRows(関連レコード)で自動改ページ・通し行番号がサブテーブルと同様に動作する', async () => {
+    const doc = createEmptyReportTemplateDocument();
+    doc.schemas = [
+      [
+        { name: 'no', type: 'text', position: { x: 10, y: 80 }, width: 12, height: 8 },
+        { name: 'title', type: 'text', position: { x: 25, y: 80 }, width: 70, height: 8 },
+      ],
+    ];
+    doc.bindings = [
+      {
+        schemaName: 'no',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '関連案件',
+        subtableColumnCode: SUBTABLE_ROW_NUMBER_COLUMN,
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+      {
+        schemaName: 'title',
+        sourceType: 'subtable-column',
+        fieldCode: '',
+        subtableCode: '関連案件',
+        subtableColumnCode: '案件名',
+        systemKey: 'pageOfTotal',
+        format: createDefaultFieldFormat('text'),
+      },
+    ];
+    doc.subtablePagination = {
+      enabled: true,
+      subtableCode: '関連案件',
+      rowsPerFirstPage: 2,
+      rowsPerContinuationPage: 2,
+      rowHeightMm: 10,
+      continuationStartYOffsetMm: 0,
+    };
+
+    const plans = await buildRecordPagePlans({
+      document: doc,
+      record: {} as kintoneAPI.RecordData,
+      recordId: '1',
+      appId: '10',
+      templateName: '案件一覧',
+      basePdfBytes: null,
+      continuationPdfBytes: null,
+      primaryFontName: 'JP-Gothic',
+      externalTableRows: {
+        関連案件: [
+          { 案件名: { type: 'SINGLE_LINE_TEXT', value: '案件1' } },
+          { 案件名: { type: 'SINGLE_LINE_TEXT', value: '案件2' } },
+          { 案件名: { type: 'SINGLE_LINE_TEXT', value: '案件3' } },
+        ],
+      },
+    });
+
+    expect(plans).toHaveLength(2);
+    expect(plans[0]?.input).toMatchObject({
+      no__row_0: '1',
+      no__row_1: '2',
+      title__row_0: '案件1',
+      title__row_1: '案件2',
+    });
+    expect(plans[1]?.input).toMatchObject({
+      no__row_0: '3',
+      title__row_0: '案件3',
     });
   });
 });

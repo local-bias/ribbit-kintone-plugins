@@ -36,8 +36,8 @@ const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdf
         "schemaName": "上のschemaNameと一致",
         "sourceType": "field | subtable-column | system",
         "fieldCode": "通常フィールドのコード (field時)",
-        "subtableCode": "サブテーブルコード (subtable-column時)",
-        "subtableColumnCode": "サブテーブル内列コード (subtable-column時)",
+        "subtableCode": "サブテーブルまたは関連レコード一覧のフィールドコード (subtable-column時)",
+        "subtableColumnCode": "サブテーブル内列コードまたは関連レコード一覧のsubtableColumns内列コード (subtable-column時)",
         "systemKey": "page | totalPages | pageOfTotal | today | now | recordId | appId | templateName",
         "format": {
           "kind": "text | number | date | datetime | image | page-number",
@@ -70,7 +70,7 @@ const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdf
 - 座標系はすべて左上原点(0, 0)、単位はミリメートル(mm)です。ページ寸法内に確実に収めてください。
 - フィールドコードは与えられた kintone フィールド一覧に実際に存在するコードのみを使用してください。
 - 金額・数量など数値系は format.kind="number"・alignment="right"、日付系は format.kind="date"、添付ファイル画像(FILE)は schemaType="image" かつ format.kind="image" にしてください。
-- サブテーブルがある場合は、1行目のセル位置に subtable-column 要素を並べ、行の高さと1ページの行数を subtablePaginationSuggestion に設定してください。
+- サブテーブル（type="SUBTABLE"）または関連レコード一覧（type="REFERENCE_TABLE"）がある場合は、1行目のセル位置に subtable-column 要素を並べ（subtableCode に対象フィールドコード、subtableColumnCode に subtableColumns 内の列コードを指定）、行の高さと1ページの行数を subtablePaginationSuggestion に設定してください。
 - AcroForm欄が存在する場合は、その正確な座標(xMm, yMm, widthMm, heightMm)を最優先で活用してください。`;
 
 const buildUserPromptText = (request: AiMappingRequest): string => {

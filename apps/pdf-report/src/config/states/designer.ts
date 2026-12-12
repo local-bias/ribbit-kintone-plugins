@@ -11,8 +11,6 @@ export type DesignerModalState =
       draftDocument: ReportTemplateDocument;
       pendingBasePdf: { name: string; bytes: Uint8Array } | null;
       pendingContinuationPdf: { name: string; bytes: Uint8Array } | null;
-      /** デザイナーインスタンスの再描画を促す世代カウンタ */
-      templateRevision: number;
       /** 未保存の変更があるか */
       dirty: boolean;
     };
