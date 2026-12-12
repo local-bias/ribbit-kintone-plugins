@@ -1,7 +1,6 @@
-import { Checkbox, Stack } from '@repo/design-system';
-import { useAtomValue, type WritableAtom } from 'jotai';
-import { useAtomCallback } from 'jotai/utils';
-import { type SetStateAction, useCallback } from 'react';
+import { CheckboxGroup } from '@repo/design-system';
+import { useAtom, type WritableAtom } from 'jotai';
+import type { SetStateAction } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { TARGET_EVENT_OPTIONS } from '@/lib/tooltip-presets';
 import type { TargetEvent } from '@/schema/plugin-config';
@@ -15,32 +14,15 @@ export default function TargetEventsForm({
 }: {
   targetEventsAtom?: TargetEventsAtom;
 }) {
-  const value = useAtomValue(targetEventsAtom);
-
-  const onChange = useAtomCallback(
-    useCallback(
-      (_, set, optionValue: TargetEvent, checked: boolean) => {
-        set(targetEventsAtom, (prev) => {
-          if (checked) {
-            return prev.includes(optionValue) ? prev : [...prev, optionValue];
-          }
-          return prev.filter((v) => v !== optionValue);
-        });
-      },
-      [targetEventsAtom]
-    )
-  );
+  const [value, setValue] = useAtom(targetEventsAtom);
 
   return (
-    <Stack gap='xs'>
-      {TARGET_EVENT_OPTIONS.map((option) => (
-        <Checkbox
-          key={option.value}
-          checked={value.includes(option.value)}
-          onCheckedChange={(checked) => onChange(option.value, checked)}
-          label={option.label}
-        />
-      ))}
-    </Stack>
+    <CheckboxGroup
+      aria-label='対象画面'
+      selectAllLabel='すべての画面'
+      options={TARGET_EVENT_OPTIONS}
+      value={value}
+      onValueChange={setValue}
+    />
   );
 }

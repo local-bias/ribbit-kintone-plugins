@@ -1,4 +1,13 @@
-import { APICallError, generateText, type LanguageModel, RetryError, type UserContent } from 'ai';
+import {
+  APICallError,
+  generateText,
+  type LanguageModel,
+  NoObjectGeneratedError,
+  NoOutputGeneratedError,
+  Output,
+  RetryError,
+  type UserContent,
+} from 'ai';
 import { PLUGIN_ID } from '@/lib/global';
 import type { AiCommonConfig } from '@/schema/plugin-config';
 import {
@@ -8,8 +17,13 @@ import {
   PROXY_MANAGED_API_KEY,
   type ProviderSettings,
 } from './endpoint';
-import { parseAiMappingJsonText } from './mapping-applier';
-import type { AiMappingProvider, AiMappingRequest, AiMappingResponse } from './mapping-types';
+import { normalizeAiMappingResponse, parseAiMappingJsonText } from './mapping-applier';
+import {
+  type AiMappingProvider,
+  type AiMappingRequest,
+  type AiMappingResponse,
+  AiMappingStructuredOutputSchema,
+} from './mapping-types';
 import {
   createKintoneProxyTransport,
   createRestrictedProxyFetch,
@@ -60,7 +74,7 @@ const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdf
       "reason": "配置・対応付けの根拠を短く記述"
     }
   ],
-  "subtablePaginationSuggestion": null または {
+  "subtablePaginationSuggestion": {
     "enabled": true,
     "subtableCode": "明細サブテーブルコード",
     "rowsPerFirstPage": 10,
@@ -71,6 +85,8 @@ const SYSTEM_PROMPT = `あなたは kintone 帳票PDF出力プラグイン（pdf
 }
 
 重要な制約:
+- 出力は必ず RFC 8259 準拠の有効な JSON オブジェクトのみとし、コメントや末尾カンマを含めないでください。
+- サブテーブルまたは関連レコード一覧の改ページ設定が不要な場合は、"subtablePaginationSuggestion" に null を設定してください。
 - 座標系はすべて左上原点(0, 0)、単位はミリメートル(mm)です。ページ寸法内に確実に収めてください。
 - フィールドコードは与えられた kintone フィールド一覧に実際に存在するコードのみを使用してください。
 - 金額・数量など数値系は format.kind="number"・alignment="right"、日付系は format.kind="date"、添付ファイル画像(FILE)は schemaType="image" かつ format.kind="image" にしてください。
@@ -196,6 +212,115 @@ const formatAiSdkError = (error: unknown): Error => {
   return new Error(fallbackMessage || 'AI APIの呼び出しに失敗しました');
 };
 
+const TRUNCATED_OUTPUT_ERROR_MESSAGE =
+  'AIの応答が最大出力トークン数に達して途中で途切れました。対象フィールドを絞るか、補足指示で出力項目を限定して再試行してください。';
+
+const EMPTY_OUTPUT_ERROR_MESSAGE = 'AIの応答が空でした。入力条件を見直して再試行してください。';
+
+const MAPPING_STRUCTURED_OUTPUT = Output.object({
+  schema: AiMappingStructuredOutputSchema,
+  name: 'pdf_mapping_suggestions',
+  description: 'kintone帳票PDFのフィールドマッピング提案',
+});
+
+const unwrapRetryError = (error: unknown): unknown =>
+  RetryError.isInstance(error) ? unwrapRetryError(error.lastError) : error;
+
+/**
+ * モデルやプロバイダーが Structured Output / JSON モードをサポートしていないために
+ * HTTP 400 / 422 を返した場合のみ true を返す。
+ */
+const isStructuredOutputUnsupportedError = (error: unknown): boolean => {
+  const unwrapped = unwrapRetryError(error);
+  if (!APICallError.isInstance(unwrapped)) {
+    return false;
+  }
+  if (unwrapped.statusCode !== 400 && unwrapped.statusCode !== 422) {
+    return false;
+  }
+  const haystack = `${unwrapped.message ?? ''}\n${unwrapped.responseBody ?? ''}`;
+  return /response_format|json_schema|text\.format|structured.?output|json_object|response_?json_?schema|response_?schema|response_?mime_?type|json\s+mode|output_config|output_format/i.test(
+    haystack
+  );
+};
+
+const recoverFromNoObjectGeneratedError = (error: NoObjectGeneratedError): AiMappingResponse => {
+  if (error.finishReason === 'length') {
+    throw new Error(TRUNCATED_OUTPUT_ERROR_MESSAGE);
+  }
+  if (typeof error.text === 'string' && error.text.trim() !== '') {
+    return parseAiMappingJsonText(error.text);
+  }
+  throw formatAiSdkError(error);
+};
+
+/**
+ * Structured Output (`Output.object`) を優先してマッピング提案を生成し、
+ * 非対応エンドポイントやコードフェンス混入等の揺れを安全にフォールバック救済する。
+ */
+export const executeMappingGeneration = async (params: {
+  model: LanguageModel;
+  content: UserContent;
+  signal?: AbortSignal;
+}): Promise<AiMappingResponse> => {
+  const { model, content, signal } = params;
+
+  try {
+    const result = await generateText({
+      model,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content }],
+      output: MAPPING_STRUCTURED_OUTPUT,
+      maxRetries: 0,
+      abortSignal: signal,
+    });
+    if (result.finishReason === 'length') {
+      throw new Error(TRUNCATED_OUTPUT_ERROR_MESSAGE);
+    }
+    return normalizeAiMappingResponse(result.output);
+  } catch (error) {
+    if (signal?.aborted) {
+      throw error;
+    }
+
+    if (NoObjectGeneratedError.isInstance(error)) {
+      return recoverFromNoObjectGeneratedError(error);
+    }
+
+    if (NoOutputGeneratedError.isInstance(error)) {
+      if (NoObjectGeneratedError.isInstance(error.cause)) {
+        return recoverFromNoObjectGeneratedError(error.cause);
+      }
+      throw new Error(EMPTY_OUTPUT_ERROR_MESSAGE);
+    }
+
+    if (isStructuredOutputUnsupportedError(error)) {
+      let fallbackResult: Awaited<ReturnType<typeof generateText>>;
+      try {
+        fallbackResult = await generateText({
+          model,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content }],
+          maxRetries: 0,
+          abortSignal: signal,
+        });
+      } catch (fallbackError) {
+        if (signal?.aborted) {
+          throw fallbackError;
+        }
+        throw formatAiSdkError(fallbackError);
+      }
+
+      if (fallbackResult.finishReason === 'length') {
+        throw new Error(TRUNCATED_OUTPUT_ERROR_MESSAGE);
+      }
+      return parseAiMappingJsonText(fallbackResult.text);
+    }
+
+    throw formatAiSdkError(error);
+  }
+};
+
 /**
  * Vercel AI SDK + kintone プロキシ経由で動作するマッピングプロバイダー。
  */
@@ -244,23 +369,11 @@ export class VercelAiSdkMappingProvider implements AiMappingProvider {
       }
     }
 
-    let result: Awaited<ReturnType<typeof generateText>>;
-    try {
-      result = await generateText({
-        model,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content }],
-        maxRetries: 0,
-        abortSignal: request.signal,
-      });
-    } catch (error) {
-      if (request.signal?.aborted) {
-        throw error;
-      }
-      throw formatAiSdkError(error);
-    }
-
-    return parseAiMappingJsonText(result.text);
+    return executeMappingGeneration({
+      model,
+      content,
+      signal: request.signal,
+    });
   }
 }
 

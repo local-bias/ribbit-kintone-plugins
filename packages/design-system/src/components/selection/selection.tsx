@@ -1,9 +1,12 @@
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface CheckboxProps {
   checked: boolean;
+  /** 一部選択時は checked={false} と組み合わせる。 */
+  indeterminate?: boolean;
+  'aria-label'?: string;
   onCheckedChange: (checked: boolean) => void;
   label?: ReactNode;
   description?: ReactNode;
@@ -12,10 +15,12 @@ export interface CheckboxProps {
 }
 
 /**
- * 共通チェックボックス（微角丸 4px + コバルトブルー）。
+ * 共通チェックボックス。部分選択もネイティブの状態として公開する。
  */
 export function Checkbox({
   checked,
+  indeterminate = false,
+  'aria-label': ariaLabel,
   onCheckedChange,
   label,
   description,
@@ -29,7 +34,7 @@ export function Checkbox({
     <label
       htmlFor={id}
       className={cn(
-        'inline-flex items-start gap-2.5 select-none',
+        'group/checkbox inline-flex items-start gap-2.5 select-none',
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
       )}
     >
@@ -37,6 +42,10 @@ export function Checkbox({
         <input
           id={id}
           type='checkbox'
+          aria-label={ariaLabel}
+          ref={(input) => {
+            if (input) input.indeterminate = indeterminate;
+          }}
           checked={checked}
           disabled={disabled}
           onChange={(e) => onCheckedChange(e.target.checked)}
@@ -46,14 +55,19 @@ export function Checkbox({
           aria-hidden='true'
           className={cn(
             'inline-flex size-4.5 items-center justify-center rounded-control border',
-            'transition-[background-color,border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-            'peer-focus-visible:shadow-focus',
-            checked
+            'motion-safe:transition-colors duration-150 ease-[var(--rb-ease)]',
+            'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+            checked || indeterminate
               ? 'border-primary bg-primary text-primary-fg'
-              : 'border-border-strong bg-surface hover:border-primary'
+              : 'border-fg-muted bg-surface',
+            !disabled && 'group-hover/checkbox:border-primary-hover'
           )}
         >
-          {checked && <Check className='h-3.5 w-3.5' strokeWidth={2.5} />}
+          {indeterminate ? (
+            <Minus className='size-3.5' strokeWidth={2.5} />
+          ) : (
+            checked && <Check className='size-3.5' strokeWidth={2.5} />
+          )}
         </span>
       </span>
       {(label || description) && (

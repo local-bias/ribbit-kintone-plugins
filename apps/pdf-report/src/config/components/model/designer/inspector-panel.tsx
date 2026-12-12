@@ -8,12 +8,14 @@ import {
   getKintoneFieldTypeLabel,
   IconButton,
   rbToast,
+  SegmentedControl,
   SelectField,
   Stack,
   TextareaField,
   TextField,
 } from '@repo/design-system';
 import {
+  AlignCenter,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
@@ -708,72 +710,50 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                     <div className='grid grid-cols-2 gap-2'>
                       <div>
                         <div className='mb-1 text-2xs text-fg-muted'>水平揃え</div>
-                        <div className='grid grid-cols-3 gap-1'>
-                          {(
-                            [
-                              {
-                                value: 'left',
-                                label: '左揃え',
-                                icon: <AlignLeft className='h-3.5 w-3.5' />,
-                              },
-                              {
-                                value: 'center',
-                                label: '中央揃え',
-                                icon: <AlignCenterVertical className='h-3.5 w-3.5' />,
-                              },
-                              {
-                                value: 'right',
-                                label: '右揃え',
-                                icon: <AlignRight className='h-3.5 w-3.5' />,
-                              },
-                            ] as const
-                          ).map((opt) => {
-                            const active = (singleRec.alignment ?? 'left') === opt.value;
-                            return (
-                              <Button
-                                key={opt.value}
-                                variant={active ? 'primary' : 'outline'}
-                                size='sm'
-                                aria-label={opt.label}
-                                title={opt.label}
-                                disabled={continuationInheritsFirstPage}
-                                onClick={() =>
-                                  onUpdateItem(singleItem.name, { alignment: opt.value })
-                                }
-                              >
-                                {opt.icon}
-                              </Button>
-                            );
-                          })}
-                        </div>
+                        <SegmentedControl
+                          aria-label='水平揃え'
+                          fullWidth
+                          disabled={continuationInheritsFirstPage}
+                          value={String(singleRec.alignment ?? 'left')}
+                          onValueChange={(alignment) =>
+                            onUpdateItem(singleItem.name, { alignment })
+                          }
+                          options={[
+                            {
+                              value: 'left',
+                              label: '左揃え',
+                              content: <AlignLeft className='size-4' />,
+                            },
+                            {
+                              value: 'center',
+                              label: '中央揃え',
+                              content: <AlignCenter className='size-4' />,
+                            },
+                            {
+                              value: 'right',
+                              label: '右揃え',
+                              content: <AlignRight className='size-4' />,
+                            },
+                          ]}
+                        />
                       </div>
 
                       <div>
                         <div className='mb-1 text-2xs text-fg-muted'>垂直揃え</div>
-                        <div className='grid grid-cols-3 gap-1'>
-                          {(
-                            [
-                              { value: 'top', label: '上' },
-                              { value: 'middle', label: '中' },
-                              { value: 'bottom', label: '下' },
-                            ] as const
-                          ).map((opt) => {
-                            const active = (singleRec.verticalAlignment ?? 'top') === opt.value;
-                            return (
-                              <Button
-                                key={opt.value}
-                                variant={active ? 'primary' : 'outline'}
-                                size='sm'
-                                disabled={continuationInheritsFirstPage}
-                                onClick={() =>
-                                  onUpdateItem(singleItem.name, { verticalAlignment: opt.value })
-                                }
-                              >
-                                {opt.label}
-                              </Button>
-                            );
-                          })}
-                        </div>
+                        <SegmentedControl
+                          aria-label='垂直揃え'
+                          fullWidth
+                          disabled={continuationInheritsFirstPage}
+                          value={String(singleRec.verticalAlignment ?? 'top')}
+                          onValueChange={(verticalAlignment) =>
+                            onUpdateItem(singleItem.name, { verticalAlignment })
+                          }
+                          options={[
+                            { value: 'top', label: '上' },
+                            { value: 'middle', label: '中' },
+                            { value: 'bottom', label: '下' },
+                          ]}
+                        />
                       </div>
                     </div>
 

@@ -7,6 +7,7 @@ import {
   Inline,
   Radio,
   RadioGroup,
+  SegmentedControl,
   SelectField,
   Stack,
   TextField,
@@ -29,6 +30,7 @@ import type {
   TooltipDesign,
   TooltipTrigger,
 } from '@/schema/plugin-config';
+import { PreviewVisual } from './preview';
 
 type DesignAtom = WritableAtom<TooltipDesign, [SetStateAction<TooltipDesign>], void>;
 
@@ -290,22 +292,28 @@ export function DesignEditor({ designAtom }: Props) {
         title='アイコンのサイズ'
         description='一覧画面やテーブル内の狭い列では「小」を選ぶとラベルが見切れにくくなります。'
       >
-        <Inline gap='xs'>
-          {(['sm', 'md', 'lg'] as const satisfies readonly IconSize[]).map((size) => {
-            const isSelected = design.iconSize === size;
-            return (
-              <Button
-                key={size}
-                size='sm'
-                variant={isSelected ? 'primary' : 'outline'}
-                aria-pressed={isSelected}
-                onClick={() => patchDesign({ iconSize: size })}
-              >
-                {ICON_SIZE_SPECS[size].label}
-              </Button>
-            );
+        <SegmentedControl
+          aria-label='アイコンのサイズ'
+          value={design.iconSize}
+          onValueChange={(iconSize) => patchDesign({ iconSize })}
+          options={(['sm', 'md', 'lg'] as const satisfies readonly IconSize[]).map((size) => {
+            const spec = ICON_SIZE_SPECS[size];
+            const px = design.type === 'emoji' ? spec.emojiPx : spec.iconPx;
+            const label = `${spec.label} ${px}px`;
+            return {
+              value: size,
+              label,
+              content: (
+                <span className='flex flex-col items-center gap-1 py-1 tabular-nums'>
+                  <span className='grid h-8 place-items-center'>
+                    <PreviewVisual design={{ ...design, iconSize: size }} />
+                  </span>
+                  {label}
+                </span>
+              ),
+            };
           })}
-        </Inline>
+        />
       </FormSection>
 
       <FormSection
@@ -333,22 +341,12 @@ export function DesignEditor({ designAtom }: Props) {
         <Stack gap='md'>
           <Stack gap='xs'>
             <span className='text-xs font-medium text-fg-muted'>表示位置</span>
-            <Inline gap='xs'>
-              {PLACEMENT_OPTIONS.map((option) => {
-                const isSelected = design.placement === option.value;
-                return (
-                  <Button
-                    key={option.value}
-                    size='sm'
-                    variant={isSelected ? 'primary' : 'outline'}
-                    aria-pressed={isSelected}
-                    onClick={() => patchDesign({ placement: option.value })}
-                  >
-                    {option.label}
-                  </Button>
-                );
-              })}
-            </Inline>
+            <SegmentedControl
+              aria-label='表示位置'
+              value={design.placement}
+              onValueChange={(placement) => patchDesign({ placement })}
+              options={PLACEMENT_OPTIONS}
+            />
           </Stack>
 
           <Stack gap='xs'>

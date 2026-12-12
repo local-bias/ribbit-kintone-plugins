@@ -68,19 +68,19 @@ export const ICON_SIZE_SPECS: Record<
   }
 > = {
   sm: {
-    label: '小 (18px)',
+    label: '小',
     iconPx: 18,
     emojiPx: 14,
     labelPaddingRightPx: 26,
   },
   md: {
-    label: '中 (24px)',
+    label: '中',
     iconPx: 24,
     emojiPx: 18,
     labelPaddingRightPx: 36,
   },
   lg: {
-    label: '大 (30px)',
+    label: '大',
     iconPx: 30,
     emojiPx: 24,
     labelPaddingRightPx: 42,

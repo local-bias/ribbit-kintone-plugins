@@ -18,6 +18,14 @@
 }
 
 @layer components {
+  :host([data-surface="desktop"]) .rb-card[data-elevation="1"] {
+    box-shadow: var(--rb-elevation-1);
+  }
+
+  :host([data-surface="desktop"]) .rb-card[data-elevation="2"] {
+    box-shadow: var(--rb-elevation-2);
+  }
+
   /* =========================================================================
    * MUI Outlined スタイルのフローティングラベル入力（影なし・外側アウトラインなし）
    * ========================================================================= */

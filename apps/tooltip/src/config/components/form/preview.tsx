@@ -12,7 +12,7 @@ import { ICON_SIZE_SPECS } from '@/lib/tooltip-presets';
 import { isTooltipContentEmpty } from '@/lib/tooltip-warnings';
 import type { TooltipDesign } from '@/schema/plugin-config';
 
-function PreviewVisual({ design }: { design: TooltipDesign }) {
+export function PreviewVisual({ design }: { design: TooltipDesign }) {
   if (design.type === 'emoji') {
     const fontSize = ICON_SIZE_SPECS[design.iconSize]?.emojiPx ?? ICON_SIZE_SPECS.md.emojiPx;
     return <span style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}>{design.emoji}</span>;

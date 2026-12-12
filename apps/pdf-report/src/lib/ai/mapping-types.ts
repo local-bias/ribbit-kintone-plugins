@@ -1,6 +1,13 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { z } from 'zod';
-import { FieldBindingSchema, SubtablePaginationSchema } from '@/schema/report-template';
+import {
+  DateFormatPatternSchema,
+  FieldBindingSchema,
+  FieldFormatKindSchema,
+  RoundingModeSchema,
+  SubtablePaginationSchema,
+  SystemBindingKeySchema,
+} from '@/schema/report-template';
 import type { AnalyzedPdf } from './pdf-analyzer';
 
 /**
@@ -169,6 +176,70 @@ export const AiMappingResponseSchema = z.object({
   subtablePaginationSuggestion: SubtablePaginationSchema.nullable().optional(),
 });
 export type AiMappingResponse = z.infer<typeof AiMappingResponseSchema>;
+
+/**
+ * 各AIプロバイダー（OpenAI strict mode / Anthropic / Google / Azure）の
+ * Structured Outputs (JSON Schema) に共通準拠するための厳密スキーマ。
+ * - すべてのオブジェクトプロパティを required として定義（optional / default を持たない）
+ * - OpenAI strict: true 等で非対応となる制約キーワード（minLength / minimum / maximum / exclusiveMinimum）を含めない
+ * 値の範囲検証や既定値補完は受信後に normalizeAiMappingResponse + AiMappingResponseSchema で行う。
+ */
+const StructuredFieldFormatSchema = z.object({
+  kind: FieldFormatKindSchema,
+  thousandsSeparator: z.boolean(),
+  decimalPlaces: z.number().nullable(),
+  roundingMode: RoundingModeSchema,
+  prefix: z.string(),
+  suffix: z.string(),
+  dateFormat: DateFormatPatternSchema,
+  pageNumberTemplate: z.string(),
+  arraySeparator: z.string(),
+  attachmentIndex: z.number(),
+});
+
+const StructuredFieldBindingSchema = z.object({
+  schemaName: z.string(),
+  sourceType: z.enum(['field', 'subtable-column', 'system', 'static']),
+  fieldCode: z.string(),
+  subtableCode: z.string(),
+  subtableColumnCode: z.string(),
+  systemKey: SystemBindingKeySchema,
+  format: StructuredFieldFormatSchema,
+});
+
+const StructuredSubtablePaginationSchema = z.object({
+  enabled: z.boolean(),
+  subtableCode: z.string(),
+  rowsPerFirstPage: z.number(),
+  rowsPerContinuationPage: z.number(),
+  rowHeightMm: z.number(),
+  continuationStartYOffsetMm: z.number(),
+});
+
+const StructuredSuggestionItemSchema = z.object({
+  id: z.string(),
+  schemaName: z.string(),
+  label: z.string(),
+  schemaType: z.enum(['text', 'image']),
+  pageIndex: z.number(),
+  position: z.object({
+    x: z.number(),
+    y: z.number(),
+  }),
+  width: z.number(),
+  height: z.number(),
+  fontSize: z.number(),
+  alignment: z.enum(['left', 'center', 'right']),
+  binding: StructuredFieldBindingSchema,
+  confidence: z.enum(['high', 'medium', 'low']),
+  reason: z.string(),
+});
+
+export const AiMappingStructuredOutputSchema = z.object({
+  summary: z.string(),
+  suggestions: z.array(StructuredSuggestionItemSchema),
+  subtablePaginationSuggestion: StructuredSubtablePaginationSchema.nullable(),
+});
 
 export type AiMappingRequest = {
   /** 解析済みのベースPDF情報（白紙ベースの場合は null） */

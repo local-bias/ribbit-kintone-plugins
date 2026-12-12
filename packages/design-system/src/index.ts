@@ -105,11 +105,15 @@ export {
 export { SelectField, type SelectFieldProps, type SelectOption } from './components/select-field';
 export {
   Checkbox,
+  CheckboxGroup,
+  type CheckboxGroupProps,
   type CheckboxProps,
   Radio,
   RadioGroup,
   type RadioGroupProps,
   type RadioProps,
+  SegmentedControl,
+  type SegmentedControlProps,
 } from './components/selection';
 export { Loader, type LoaderProps, Skeleton, type SkeletonProps } from './components/skeleton';
 export { Switch, type SwitchProps, SwitchRow, type SwitchRowProps } from './components/switch';

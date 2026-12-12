@@ -78,6 +78,7 @@ const CARD_PADDING = {
 } as const;
 
 export interface CardProps {
+  /** 業務画面での影の強さ。設定画面は常に罫線のみ。 */
   elevation?: 0 | 1 | 2;
   padding?: keyof typeof CARD_PADDING;
   subtle?: boolean;
@@ -85,16 +86,15 @@ export interface CardProps {
 }
 
 /**
- * 直角サーフェス（`radius: 0px`）＋極薄ヘアライン＋上品な影の共通コンテナ。
+ * 細い罫線で内容をまとめる共通コンテナ。
  */
 export function Card({ elevation = 2, padding = 'lg', subtle = false, children }: CardProps) {
   return (
     <div
+      data-elevation={elevation}
       className={cn(
-        'rounded-surface border border-hairline',
+        'rb-card rounded-surface border border-hairline',
         subtle ? 'bg-bg-subtle' : 'bg-surface',
-        elevation === 1 && 'shadow-elev-1',
-        elevation === 2 && 'shadow-elev-2',
         CARD_PADDING[padding]
       )}
     >
@@ -111,11 +111,11 @@ export interface FormSectionProps {
 }
 
 /**
- * 設定画面の各セクションを統一リズムで構成する Paper カード。
+ * 設定画面の見出しと入力欄をまとめるセクション。
  */
 export function FormSection({ title, description, badge, children }: FormSectionProps) {
   return (
-    <section className='rounded-surface border border-hairline bg-surface p-(--rb-space-card) shadow-elev-2'>
+    <section className='rounded-surface border border-hairline bg-surface p-4 sm:p-(--rb-space-card)'>
       <div className='mb-6'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <h2 className='m-0 text-lg font-semibold tracking-[-0.01em] text-fg leading-[1.4]'>

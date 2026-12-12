@@ -59,6 +59,8 @@ import { PaletteSidebar } from './palette-sidebar';
 const isEditableElement = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
+  // 文字揃えを選択した直後も、エディタの元に戻す・やり直すを使えるようにする。
+  if (target instanceof HTMLInputElement && target.type === 'radio') return false;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
   if (target.isContentEditable) return true;
   return false;
@@ -67,7 +69,7 @@ const isEditableElement = (target: EventTarget | null): boolean => {
 const isInteractiveControl = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
   if (isEditableElement(target)) return true;
-  if (target.closest('button, a, [role="combobox"], [role="option"], [role="menuitem"]')) {
+  if (target.closest('input, button, a, [role="combobox"], [role="option"], [role="menuitem"]')) {
     return true;
   }
   return false;

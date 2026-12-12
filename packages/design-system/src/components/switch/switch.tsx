@@ -13,7 +13,6 @@ export interface SwitchProps {
 
 /**
  * 丸みのあるピル型スイッチ（`role="switch"`）。
- * ホバー時にブルーウォッシュハローを表示する。
  */
 export function Switch({
   checked,
@@ -38,9 +37,9 @@ export function Switch({
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         'relative inline-flex h-6.5 w-11.5 shrink-0 cursor-pointer items-center rounded-pill border p-0',
-        'transition-[background-color,border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-        'hover:enabled:shadow-halo',
-        'focus-visible:outline-none focus-visible:shadow-focus-wide',
+        'motion-safe:transition-[background-color,border-color] duration-150 ease-[var(--rb-ease)]',
+        'hover:enabled:border-primary-hover',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         'disabled:cursor-not-allowed disabled:opacity-45',
         checked ? 'border-primary bg-primary' : 'border-border bg-surface-hover'
       )}
@@ -50,7 +49,7 @@ export function Switch({
         className={cn(
           'pointer-events-none block size-5 rounded-pill bg-white',
           'shadow-elev-thumb',
-          'transition-transform duration-150 ease-[var(--rb-ease)]',
+          'motion-safe:transition-transform duration-150 ease-[var(--rb-ease)]',
           checked ? 'translate-x-5.5' : 'translate-x-0.5'
         )}
       />
@@ -99,9 +98,9 @@ export function SwitchRow({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-6 rounded-surface border border-hairline bg-surface px-5 py-4.5 shadow-elev-1',
-        'transition-[border-color,box-shadow] duration-150 ease-[var(--rb-ease)]',
-        !disabled && 'hover:border-border hover:shadow-elev-2'
+        'flex items-center justify-between gap-6 rounded-surface border border-hairline bg-surface px-5 py-4.5',
+        'motion-safe:transition-colors duration-150 ease-[var(--rb-ease)]',
+        !disabled && 'hover:border-border hover:bg-bg-subtle'
       )}
     >
       <label
