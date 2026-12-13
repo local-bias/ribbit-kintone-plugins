@@ -1,11 +1,13 @@
-import { JotaiFieldSelect } from '@repo/jotai';
+import { FieldCombobox, Skeleton } from '@repo/design-system';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { fieldSubtableCodeMapAtom, targetFieldsAtom } from '@/config/states/kintone';
+import { Suspense } from 'react';
+import { fieldSubtableCodeMapAtom, targetFieldComboboxItemsAtom } from '@/config/states/kintone';
 import {
   calculationsAtom,
   targetFieldCodeAtom,
   targetSubtableCodeAtom,
 } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import type { DateCalculation } from '@/schema/plugin-config';
 
@@ -96,17 +98,28 @@ const handleTargetFieldCodeChangeAtom = atom(null, async (get, set, value: strin
   }
 });
 
-export default function TargetFieldCodeForm() {
+function TargetFieldCodeCombobox() {
+  const fields = useAtomValue(targetFieldComboboxItemsAtom);
   const fieldCode = useAtomValue(targetFieldCodeAtom);
   const onChange = useSetAtom(handleTargetFieldCodeChangeAtom);
 
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={targetFieldsAtom}
-      fieldCode={fieldCode}
-      onChange={onChange}
+    <FieldCombobox
+      fields={fields}
+      value={fieldCode}
+      onChange={(nextCode) => void onChange(nextCode)}
       label={t('config.condition.targetFieldCode.label')}
       placeholder={t('config.condition.targetFieldCode.placeholder')}
+      width='lg'
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
     />
+  );
+}
+
+export default function TargetFieldCodeForm() {
+  return (
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
+      <TargetFieldCodeCombobox />
+    </Suspense>
   );
 }

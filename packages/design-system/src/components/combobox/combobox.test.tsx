@@ -337,4 +337,44 @@ describe('Combobox / MultiCombobox (Shadow Root + Top Layer)', () => {
 
     view.unmount();
   });
+
+  it('MultiCombobox の freeSolo + 空候補時は不要なポップアップを出さず、blur 時にも入力値を確定する', () => {
+    const onChangeSpy = vi.fn();
+
+    function Harness() {
+      const [vals, setVals] = useState<string[]>([]);
+      return (
+        <MultiCombobox
+          label='キーワード'
+          placeholder='値を入力して Enter で追加...'
+          options={[]}
+          values={vals}
+          freeSolo
+          onChange={(next) => {
+            onChangeSpy(next);
+            setVals(next);
+          }}
+        />
+      );
+    }
+
+    const view = renderInShadow(<Harness />);
+    const input = view.shadowRoot.querySelector('input[role="combobox"]') as HTMLInputElement;
+
+    act(() => {
+      input.focus();
+    });
+    expect(view.shadowRoot.querySelector('.rb-combobox-popup')).toBeNull();
+    expect(input.placeholder).toBe('値を入力して Enter で追加...');
+
+    act(() => {
+      setInputValue(input, '  緊急  ');
+    });
+    act(() => {
+      input.blur();
+    });
+    expect(onChangeSpy).toHaveBeenLastCalledWith(['緊急']);
+
+    view.unmount();
+  });
 });

@@ -5,6 +5,8 @@ import { getNewCalculation, getNewCondition } from '@/lib/plugin';
 import {
   buildFieldSubtableCodeMap,
   getConditionCandidateFields,
+  getGroupedScopedCandidateFields,
+  getGroupedTargetCandidateFields,
   getScopedCandidateFields,
   getTargetCandidateFields,
   syncConditionsSubtableCode,
@@ -115,6 +117,21 @@ describe('config kintone field selectors', () => {
       { code: 'a_start', label: '[明細A] 開始日' },
       { code: 'a_due', label: '[明細A] 期限日' },
       { code: 'b_due', label: '[table_b] 予定日時' },
+    ]);
+  });
+
+  it('getGroupedTargetCandidateFields / getGroupedScopedCandidateFields はサブテーブル名でグループ化する', () => {
+    expect(getGroupedTargetCandidateFields(sampleFields)).toEqual([
+      { code: 'top_date', label: '基準日', type: 'DATE', group: undefined },
+      { code: 'a_start', label: '開始日', type: 'DATE', group: '明細A' },
+      { code: 'a_due', label: '期限日', type: 'DATE', group: '明細A' },
+      { code: 'b_due', label: '予定日時', type: 'DATETIME', group: 'table_b' },
+    ]);
+
+    const isNumber = (f: kintoneAPI.FieldProperty) => f.type === 'NUMBER';
+    expect(getGroupedScopedCandidateFields(sampleFields, 'table_a', isNumber)).toEqual([
+      { code: 'top_days', label: '標準日数', type: 'NUMBER', group: undefined },
+      { code: 'a_days', label: '加算日数', type: 'NUMBER', group: '明細A' },
     ]);
   });
 

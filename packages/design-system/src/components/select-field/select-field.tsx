@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, type SelectHTMLAttributes, useId } from 'react';
 import { cn } from '../../lib/cn';
-import { FIELD_WIDTH_CLASS, type FieldWidth } from '../text-field/text-field';
+import { FIELD_WIDTH_CLASS, type FieldSize, type FieldWidth } from '../text-field/text-field';
 
 export interface SelectOption {
   value: string;
@@ -15,6 +15,7 @@ export interface SelectFieldProps
   helperText?: string;
   error?: string;
   width?: FieldWidth;
+  size?: FieldSize;
   options?: readonly SelectOption[];
   children?: ReactNode;
 }
@@ -29,6 +30,7 @@ export function SelectField({
   helperText,
   error,
   width = 'full',
+  size = 'md',
   options,
   children,
   ...rest
@@ -40,7 +42,12 @@ export function SelectField({
 
   return (
     <div className={cn('flex flex-col gap-1.5', FIELD_WIDTH_CLASS[width])}>
-      <div className='rb-outlined' data-invalid={hasError ? 'true' : undefined} data-shrink='true'>
+      <div
+        className='rb-outlined'
+        data-size={size === 'sm' ? 'sm' : undefined}
+        data-invalid={hasError ? 'true' : undefined}
+        data-shrink='true'
+      >
         <select
           id={id}
           aria-invalid={hasError || undefined}

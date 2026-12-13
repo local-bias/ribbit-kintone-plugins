@@ -51,6 +51,14 @@ const ui = mergeDeep(commonUi, {
     'config.condition.isBulkUpdateButtonVisible.label': '一括更新ボタンを表示する',
     'config.condition.isBulkUpdateButtonVisibleForSpecificEntities.label':
       '一括更新ボタンを表示するユーザーを制御する',
+    'config.sidebar.rulesCount': 'ルール',
+    'config.sidebar.copyFailed': 'クリップボードへのコピーに失敗しました',
+    'config.condition.delete.button': 'この設定を削除',
+    'config.condition.delete.dialog.title': 'この設定を削除しますか？',
+    'config.condition.delete.dialog.description':
+      '選択中の日付制御設定を削除します。この操作は「設定を保存」を押すまで確定されません。',
+    'config.condition.delete.dialog.cancel': 'キャンセル',
+    'config.condition.delete.dialog.confirm': '削除する',
 
     'desktop.bulkUpdate.dialog.title': '一括更新',
     'desktop.bulkUpdate.dialog.actions.run': '実行',
@@ -127,6 +135,14 @@ const ui = mergeDeep(commonUi, {
     'config.condition.isBulkUpdateButtonVisible.label': 'Show Bulk Update Button',
     'config.condition.isBulkUpdateButtonVisibleForSpecificEntities.label':
       'Control which users can see the bulk update button',
+    'config.sidebar.rulesCount': ' rules',
+    'config.sidebar.copyFailed': 'Failed to copy to clipboard',
+    'config.condition.delete.button': 'Delete this setting',
+    'config.condition.delete.dialog.title': 'Delete this setting?',
+    'config.condition.delete.dialog.description':
+      'The selected date control setting will be deleted. Changes are not finalized until you click "Save Settings".',
+    'config.condition.delete.dialog.cancel': 'Cancel',
+    'config.condition.delete.dialog.confirm': 'Delete',
     'config.sidebar.tab.label': 'Settings',
     'config.button.save': 'Save Settings',
     'config.button.return': 'Return to Plugin List',
@@ -218,6 +234,14 @@ const ui = mergeDeep(commonUi, {
     'config.condition.isBulkUpdateButtonVisible.label': 'Mostrar botón de actualización masiva',
     'config.condition.isBulkUpdateButtonVisibleForSpecificEntities.label':
       'Controlar los usuarios que pueden ver el botón de actualización masiva',
+    'config.sidebar.rulesCount': ' reglas',
+    'config.sidebar.copyFailed': 'Error al copiar al portapapeles',
+    'config.condition.delete.button': 'Eliminar esta configuración',
+    'config.condition.delete.dialog.title': '¿Eliminar esta configuración?',
+    'config.condition.delete.dialog.description':
+      'Se eliminará la configuración de control de fecha seleccionada. Los cambios no se guardarán hasta que haga clic en "Guardar configuración".',
+    'config.condition.delete.dialog.cancel': 'Cancelar',
+    'config.condition.delete.dialog.confirm': 'Eliminar',
     'config.sidebar.tab.label': 'Configuración',
     'config.button.save': 'Guardar configuración',
     'config.button.return': 'Volver a la lista de plugins',
@@ -308,6 +332,14 @@ const ui = mergeDeep(commonUi, {
     'config.condition.isBulkUpdateButtonVisible.label': '显示批量更新按钮',
     'config.condition.isBulkUpdateButtonVisibleForSpecificEntities.label':
       '控制显示批量更新按钮的用户',
+    'config.sidebar.rulesCount': '条规则',
+    'config.sidebar.copyFailed': '复制到剪贴板失败',
+    'config.condition.delete.button': '删除此设置',
+    'config.condition.delete.dialog.title': '要删除此设置吗？',
+    'config.condition.delete.dialog.description':
+      '将删除当前选中的日期控制设置。点击“保存设置”前不会正式生效。',
+    'config.condition.delete.dialog.cancel': '取消',
+    'config.condition.delete.dialog.confirm': '删除',
     'config.sidebar.tab.label': '设置',
     'config.button.save': '保存设置',
     'config.button.return': '返回插件列表',

@@ -259,6 +259,48 @@
     box-shadow: inset 0 0 0 1px var(--rb-destructive);
   }
 
+  .rb-number-control {
+    display: flex;
+    align-items: center;
+    height: var(--rb-input-h);
+    width: 100%;
+    border-radius: var(--rb-radius-control);
+    border: 1px solid var(--rb-border);
+    background-color: transparent;
+    color: var(--rb-fg);
+    transition:
+      border-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-outlined[data-size="sm"] .rb-number-control {
+    height: var(--rb-input-h-sm);
+  }
+
+  .rb-outlined:hover .rb-number-control {
+    border-color: var(--rb-border-strong);
+  }
+
+  .rb-outlined[data-disabled="true"] .rb-number-control {
+    border-color: var(--rb-border);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rb-outlined:focus-within .rb-number-control {
+    border-color: var(--rb-primary);
+    box-shadow: inset 0 0 0 1px var(--rb-primary);
+  }
+
+  .rb-outlined[data-invalid="true"] .rb-number-control {
+    border-color: var(--rb-destructive);
+  }
+
+  .rb-outlined[data-invalid="true"]:focus-within .rb-number-control {
+    border-color: var(--rb-destructive);
+    box-shadow: inset 0 0 0 1px var(--rb-destructive);
+  }
+
   .rb-combobox-popup {
     position: fixed;
     z-index: 9999;
@@ -427,7 +469,8 @@
     .rb-outlined-select,
     .rb-outlined-textarea,
     .rb-outlined-label,
-    .rb-combobox-control {
+    .rb-combobox-control,
+    .rb-number-control {
       transition: none;
     }
   }

@@ -1,27 +1,25 @@
-import AddIcon from '@mui/icons-material/Add';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import DeleteIcon from '@mui/icons-material/Delete';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   Alert,
+  Badge,
   Button,
-  FormControlLabel,
+  CollapsibleCard,
+  FieldCombobox,
+  FieldConditionInput,
   IconButton,
-  MenuItem,
-  Radio,
-  RadioGroup,
+  Inline,
+  SegmentedControl,
   Skeleton,
+  Stack,
   TextField,
-  Tooltip,
-} from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { FieldConditionInput } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { type FC, Suspense } from 'react';
-import { basisDateFieldsAtom, conditionCandidateFieldsAtom } from '@/config/states/kintone';
+import {
+  basisDateFieldComboboxItemsAtom,
+  conditionCandidateFieldsAtom,
+} from '@/config/states/kintone';
 import { calculationsAtom, unmatchedBehaviorAtom } from '@/config/states/plugin';
 import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -37,13 +35,13 @@ import { CalculationAdjustmentsForm, formatAdjustmentSummary } from './form-adju
 /** 計算カードの開閉状態（キー: calculation.id）。未登録のIDは既定ルールで判定する */
 const expandedCalculationMapAtom = atom<Record<string, boolean>>({});
 
-const toggleCalculationExpandedAtom = atom(
+const setCalculationExpandedAtom = atom(
   null,
-  (get, set, params: { id: string; currentExpanded: boolean }) => {
+  (get, set, params: { id: string; expanded: boolean }) => {
     const prev = get(expandedCalculationMapAtom);
     set(expandedCalculationMapAtom, {
       ...prev,
-      [params.id]: !params.currentExpanded,
+      [params.id]: params.expanded,
     });
   }
 );
@@ -163,80 +161,96 @@ const MatchConditionsEditorContent: FC<MatchConditionsEditorProps> = ({
 
   if (matchConditions.length === 0) {
     return (
-      <div className='flex flex-wrap items-center gap-3'>
-        <span className='text-sm text-muted-foreground'>
-          {t('config.condition.calculations.matchConditions.always')}
-        </span>
+      <Inline gap='sm' align='center'>
+        <Badge tone='neutral'>{t('config.condition.calculations.matchConditions.always')}</Badge>
         <Button
-          variant='outlined'
-          size='small'
-          startIcon={<AddIcon fontSize='small' />}
+          variant='outline'
+          size='sm'
+          startIcon={<Plus className='size-3.5' strokeWidth={1.75} />}
           onClick={() => addCondition(0)}
         >
           {t('config.condition.calculations.matchConditions.add')}
         </Button>
-      </div>
+      </Inline>
     );
   }
 
   return (
-    <div className='flex flex-col gap-3'>
+    <Stack gap='sm'>
       {matchConditions.length > 1 && (
-        <TextField
-          select
-          label={t('config.condition.calculations.matchConditions.logic')}
+        <SegmentedControl<ConditionLogic>
+          aria-label={t('config.condition.calculations.matchConditions.logic')}
           value={matchConditionLogic}
-          sx={{ width: 280, maxWidth: '100%' }}
-          onChange={(e) => onChangeLogic(e.target.value as ConditionLogic)}
-        >
-          <MenuItem value='and'>
-            {t('config.condition.calculations.matchConditions.logic.and')}
-          </MenuItem>
-          <MenuItem value='or'>
-            {t('config.condition.calculations.matchConditions.logic.or')}
-          </MenuItem>
-        </TextField>
+          onValueChange={onChangeLogic}
+          options={[
+            { value: 'and', label: t('config.condition.calculations.matchConditions.logic.and') },
+            { value: 'or', label: t('config.condition.calculations.matchConditions.logic.or') },
+          ]}
+        />
       )}
       {matchConditions.map((matchCondition, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: 適用条件はインデックス単位で追加・更新・削除するため
-        <div key={i} className='flex flex-wrap items-start gap-3'>
-          <FieldConditionInput
-            fields={fields}
-            value={matchCondition}
-            lang={LANGUAGE}
-            onChange={(nextCondition) => updateCondition(i, nextCondition)}
-          />
-          <div className='flex items-center gap-1 pt-1'>
-            <Tooltip title={t('config.condition.calculations.matchConditions.add')}>
-              <IconButton
-                size='small'
-                aria-label={t('config.condition.calculations.matchConditions.add')}
-                onClick={() => addCondition(i + 1)}
-              >
-                <AddIcon fontSize='small' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t('config.condition.calculations.matchConditions.delete')}>
-              <IconButton
-                size='small'
-                aria-label={t('config.condition.calculations.matchConditions.delete')}
-                onClick={() => deleteCondition(i)}
-              >
-                <DeleteIcon fontSize='small' />
-              </IconButton>
-            </Tooltip>
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: 適用条件はインデックス単位で追加・更新・削除するため
+          key={i}
+          className='flex flex-wrap items-start gap-2.5 rounded-control border border-hairline bg-bg-subtle p-3'
+        >
+          <div className='min-w-0 flex-1'>
+            <FieldConditionInput
+              fields={fields}
+              value={matchCondition}
+              lang={LANGUAGE}
+              size='sm'
+              onChange={(nextCondition) => updateCondition(i, nextCondition)}
+            />
+          </div>
+          <div className='flex shrink-0 items-center gap-0.5 pt-1.5'>
+            <IconButton
+              size='sm'
+              aria-label={t('config.condition.calculations.matchConditions.add')}
+              title={t('config.condition.calculations.matchConditions.add')}
+              onClick={() => addCondition(i + 1)}
+            >
+              <Plus className='size-4' strokeWidth={1.75} />
+            </IconButton>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              aria-label={t('config.condition.calculations.matchConditions.delete')}
+              title={t('config.condition.calculations.matchConditions.delete')}
+              onClick={() => deleteCondition(i)}
+            >
+              <Trash2 className='size-4' strokeWidth={1.75} />
+            </IconButton>
           </div>
         </div>
       ))}
-    </div>
+    </Stack>
   );
 };
 
 const MatchConditionsEditor: FC<MatchConditionsEditorProps> = (props) => (
-  <Suspense fallback={<Skeleton variant='rounded' width={480} height={56} />}>
+  <Suspense fallback={<Skeleton width='full' height='input' />}>
     <MatchConditionsEditorContent {...props} />
   </Suspense>
 );
+
+const BasisFieldSelect: FC<{
+  value: string;
+  onChange: (fieldCode: string) => void;
+}> = ({ value, onChange }) => {
+  const fields = useAtomValue(basisDateFieldComboboxItemsAtom);
+  return (
+    <FieldCombobox
+      fields={fields}
+      value={value}
+      label={t('config.condition.basisFieldCode.label')}
+      size='sm'
+      width='lg'
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      onChange={(nextCode) => onChange(nextCode)}
+    />
+  );
+};
 
 type CalculationCardProps = {
   calculation: DateCalculation;
@@ -246,7 +260,7 @@ type CalculationCardProps = {
 
 const CalculationCard: FC<CalculationCardProps> = ({ calculation, index, total }) => {
   const expandedMap = useAtomValue(expandedCalculationMapAtom);
-  const toggleExpanded = useSetAtom(toggleCalculationExpandedAtom);
+  const setExpanded = useSetAtom(setCalculationExpandedAtom);
   const moveCalculation = useSetAtom(moveCalculationAtom);
   const duplicateCalculation = useSetAtom(duplicateCalculationAtom);
   const deleteCalculation = useSetAtom(deleteCalculationAtom);
@@ -259,204 +273,173 @@ const CalculationCard: FC<CalculationCardProps> = ({ calculation, index, total }
   const shadowsSubsequent = isUnconditional && index < total - 1;
 
   return (
-    <div className='rounded-md border border-border bg-background'>
-      <div className='flex items-center gap-2 px-3 py-2.5'>
-        <button
-          type='button'
-          aria-expanded={isExpanded}
-          className='flex min-w-0 flex-1 items-center gap-3 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-          onClick={() => toggleExpanded({ id: calculation.id, currentExpanded: isExpanded })}
-        >
-          <ExpandMoreIcon
-            fontSize='small'
-            className={`shrink-0 text-muted-foreground transition-transform ${
-              isExpanded ? 'rotate-180' : ''
-            }`}
-          />
-          <span className='inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded bg-muted px-1.5 text-xs font-medium text-muted-foreground'>
-            {index + 1}
-          </span>
-          <div className='min-w-0 flex-1'>
-            <div className='flex flex-wrap items-center gap-2'>
-              <span className='font-medium text-foreground'>{title}</span>
-              <span
-                className={`inline-flex items-center rounded px-2 py-0.5 text-xs ${
-                  !isUnconditional ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {formatMatchConditionSummary(calculation)}
-              </span>
-            </div>
-            <div className='mt-0.5 truncate text-xs text-muted-foreground'>
-              {formatCalculationSummary(calculation)}
-            </div>
-          </div>
-        </button>
-
-        <div className='flex shrink-0 items-center gap-0.5'>
+    <CollapsibleCard
+      expanded={isExpanded}
+      onExpandedChange={(expanded) => setExpanded({ id: calculation.id, expanded })}
+      leading={
+        <Badge tone='neutral' mono>
+          {index + 1}
+        </Badge>
+      }
+      title={title}
+      badge={
+        <Badge tone={isUnconditional ? 'neutral' : 'primary'}>
+          {formatMatchConditionSummary(calculation)}
+        </Badge>
+      }
+      summary={formatCalculationSummary(calculation)}
+      actions={
+        <>
           {total > 1 && (
             <>
-              <Tooltip title={t('config.condition.calculations.moveUp')}>
-                <span>
-                  <IconButton
-                    size='small'
-                    aria-label={t('config.condition.calculations.moveUp')}
-                    disabled={index === 0}
-                    onClick={() => moveCalculation({ index, delta: -1 })}
-                  >
-                    <ArrowUpwardIcon fontSize='small' />
-                  </IconButton>
-                </span>
-              </Tooltip>
-              <Tooltip title={t('config.condition.calculations.moveDown')}>
-                <span>
-                  <IconButton
-                    size='small'
-                    aria-label={t('config.condition.calculations.moveDown')}
-                    disabled={index === total - 1}
-                    onClick={() => moveCalculation({ index, delta: 1 })}
-                  >
-                    <ArrowDownwardIcon fontSize='small' />
-                  </IconButton>
-                </span>
-              </Tooltip>
+              <IconButton
+                size='sm'
+                aria-label={t('config.condition.calculations.moveUp')}
+                title={t('config.condition.calculations.moveUp')}
+                disabled={index === 0}
+                onClick={() => moveCalculation({ index, delta: -1 })}
+              >
+                <ArrowUp className='size-4' strokeWidth={1.75} />
+              </IconButton>
+              <IconButton
+                size='sm'
+                aria-label={t('config.condition.calculations.moveDown')}
+                title={t('config.condition.calculations.moveDown')}
+                disabled={index === total - 1}
+                onClick={() => moveCalculation({ index, delta: 1 })}
+              >
+                <ArrowDown className='size-4' strokeWidth={1.75} />
+              </IconButton>
             </>
           )}
-          <Tooltip title={t('config.condition.calculations.duplicate')}>
-            <IconButton
-              size='small'
-              aria-label={t('config.condition.calculations.duplicate')}
-              onClick={() => duplicateCalculation(index)}
-            >
-              <ContentCopyIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
+          <IconButton
+            size='sm'
+            aria-label={t('config.condition.calculations.duplicate')}
+            title={t('config.condition.calculations.duplicate')}
+            onClick={() => duplicateCalculation(index)}
+          >
+            <Copy className='size-4' strokeWidth={1.75} />
+          </IconButton>
           {total > 1 && (
-            <Tooltip title={t('config.condition.calculations.delete')}>
-              <IconButton
-                size='small'
-                aria-label={t('config.condition.calculations.delete')}
-                onClick={() => deleteCalculation(index)}
-              >
-                <DeleteIcon fontSize='small' />
-              </IconButton>
-            </Tooltip>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              aria-label={t('config.condition.calculations.delete')}
+              title={t('config.condition.calculations.delete')}
+              onClick={() => deleteCalculation(index)}
+            >
+              <Trash2 className='size-4' strokeWidth={1.75} />
+            </IconButton>
           )}
-        </div>
-      </div>
-
-      {shadowsSubsequent && (
-        <div className='px-3 pb-2.5'>
-          <Alert severity='warning'>
+        </>
+      }
+      notice={
+        shadowsSubsequent ? (
+          <Alert tone='warning'>
             {t('config.condition.calculations.matchConditions.shadowingWarning')}
           </Alert>
-        </div>
-      )}
+        ) : undefined
+      }
+    >
+      <Stack gap='lg'>
+        <TextField
+          label={t('config.condition.calculations.label.field')}
+          placeholder={t('config.condition.calculations.label.placeholder')}
+          value={calculation.label}
+          size='sm'
+          width='lg'
+          onChange={(event) =>
+            updateCalculation({ index, patch: { label: event.currentTarget.value } })
+          }
+        />
 
-      {isExpanded && (
-        <div className='flex flex-col gap-6 border-t border-border px-4 py-4'>
-          <div>
-            <TextField
-              label={t('config.condition.calculations.label.field')}
-              placeholder={t('config.condition.calculations.label.placeholder')}
-              value={calculation.label}
-              sx={{ width: 320, maxWidth: '100%' }}
-              onChange={(e) => updateCalculation({ index, patch: { label: e.target.value } })}
+        <Stack gap='xs'>
+          <div className='text-sm font-semibold text-fg'>
+            {t('config.condition.calculations.matchConditions.title')}
+          </div>
+          <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
+            {t('config.condition.calculations.matchConditions.description')}
+          </p>
+          <div className='pt-1.5'>
+            <MatchConditionsEditor
+              matchConditions={calculation.matchConditions}
+              matchConditionLogic={calculation.matchConditionLogic}
+              onChangeConditions={(matchConditions) =>
+                updateCalculation({ index, patch: { matchConditions } })
+              }
+              onChangeLogic={(matchConditionLogic) =>
+                updateCalculation({ index, patch: { matchConditionLogic } })
+              }
             />
           </div>
+        </Stack>
 
-          <div className='flex flex-col gap-2'>
-            <div className='text-sm font-medium text-foreground'>
-              {t('config.condition.calculations.matchConditions.title')}
-            </div>
-            <p className='text-xs text-muted-foreground'>
-              {t('config.condition.calculations.matchConditions.description')}
-            </p>
-            <div className='pt-1'>
-              <MatchConditionsEditor
-                matchConditions={calculation.matchConditions}
-                matchConditionLogic={calculation.matchConditionLogic}
-                onChangeConditions={(matchConditions) =>
-                  updateCalculation({ index, patch: { matchConditions } })
-                }
-                onChangeLogic={(matchConditionLogic) =>
-                  updateCalculation({ index, patch: { matchConditionLogic } })
-                }
-              />
-            </div>
+        <Stack gap='xs'>
+          <div className='text-sm font-semibold text-fg'>
+            {t('config.condition.basisType.title')}
           </div>
-
-          <div className='flex flex-col gap-2'>
-            <div className='text-sm font-medium text-foreground'>
-              {t('config.condition.basisType.title')}
-            </div>
-            <p className='text-xs text-muted-foreground'>
-              {t('config.condition.basisType.description')}
-            </p>
-            <RadioGroup
-              row
+          <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
+            {t('config.condition.basisType.description')}
+          </p>
+          <div className='pt-1'>
+            <SegmentedControl<DateCalculation['basisType']>
+              aria-label={t('config.condition.basisType.title')}
               value={calculation.basisType}
-              onChange={(e) =>
-                updateCalculation({
-                  index,
-                  patch: { basisType: e.target.value as DateCalculation['basisType'] },
-                })
-              }
-            >
-              {BASIS_TYPES.map(({ label, value }) => (
-                <FormControlLabel key={value} value={value} control={<Radio />} label={label} />
-              ))}
-            </RadioGroup>
-            {calculation.basisType === 'field' && (
-              <div className='pt-1'>
-                <JotaiFieldSelect
-                  fieldPropertiesAtom={basisDateFieldsAtom}
-                  fieldCode={calculation.basisFieldCode}
+              options={BASIS_TYPES}
+              onValueChange={(basisType) => updateCalculation({ index, patch: { basisType } })}
+            />
+          </div>
+          {calculation.basisType === 'field' && (
+            <div className='pt-2'>
+              <Suspense fallback={<Skeleton width='lg' height='input' />}>
+                <BasisFieldSelect
+                  value={calculation.basisFieldCode}
                   onChange={(basisFieldCode) =>
                     updateCalculation({ index, patch: { basisFieldCode } })
                   }
-                  label={t('config.condition.basisFieldCode.label')}
                 />
-              </div>
-            )}
-          </div>
+              </Suspense>
+            </div>
+          )}
+        </Stack>
 
-          <div className='flex flex-col gap-2'>
-            <div className='text-sm font-medium text-foreground'>
-              {t('config.condition.adjustments.title')}
-            </div>
-            <p className='text-xs text-muted-foreground'>
-              {t('config.condition.adjustments.description')}
-            </p>
-            <div className='pt-1'>
-              <CalculationAdjustmentsForm
-                adjustments={calculation.adjustments}
-                onChange={(adjustments) => updateCalculation({ index, patch: { adjustments } })}
-              />
-            </div>
+        <Stack gap='xs'>
+          <div className='text-sm font-semibold text-fg'>
+            {t('config.condition.adjustments.title')}
           </div>
-        </div>
-      )}
-    </div>
+          <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
+            {t('config.condition.adjustments.description')}
+          </p>
+          <div className='pt-1.5'>
+            <CalculationAdjustmentsForm
+              adjustments={calculation.adjustments}
+              onChange={(adjustments) => updateCalculation({ index, patch: { adjustments } })}
+            />
+          </div>
+        </Stack>
+      </Stack>
+    </CollapsibleCard>
   );
 };
 
-const UnmatchedBehaviorSelect: FC = () => {
+const UnmatchedBehaviorField: FC = () => {
   const [behavior, setBehavior] = useAtom(unmatchedBehaviorAtom);
 
   return (
-    <TextField
-      select
-      label={t('config.condition.calculations.unmatchedBehavior.title')}
-      value={behavior}
-      sx={{ width: 320, maxWidth: '100%' }}
-      onChange={(e) => setBehavior(e.target.value as UnmatchedBehavior)}
-    >
-      <MenuItem value='keep'>{t('config.condition.calculations.unmatchedBehavior.keep')}</MenuItem>
-      <MenuItem value='clear'>
-        {t('config.condition.calculations.unmatchedBehavior.clear')}
-      </MenuItem>
-    </TextField>
+    <Stack gap='xs'>
+      <div className='text-sm font-semibold text-fg'>
+        {t('config.condition.calculations.unmatchedBehavior.title')}
+      </div>
+      <SegmentedControl<UnmatchedBehavior>
+        aria-label={t('config.condition.calculations.unmatchedBehavior.title')}
+        value={behavior}
+        onValueChange={setBehavior}
+        options={[
+          { value: 'keep', label: t('config.condition.calculations.unmatchedBehavior.keep') },
+          { value: 'clear', label: t('config.condition.calculations.unmatchedBehavior.clear') },
+        ]}
+      />
+    </Stack>
   );
 };
 
@@ -466,8 +449,8 @@ export default function CalculationsForm() {
   const hasConditionalCalculation = calculations.some((calc) => !isUnconditionalCalculation(calc));
 
   return (
-    <div className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-3'>
+    <Stack gap='md'>
+      <Stack gap='sm'>
         {calculations.map((calculation, index) => (
           <CalculationCard
             key={calculation.id}
@@ -476,19 +459,24 @@ export default function CalculationsForm() {
             total={calculations.length}
           />
         ))}
-      </div>
+      </Stack>
 
-      <div className='flex flex-wrap items-center gap-4'>
-        <Button variant='outlined' startIcon={<AddIcon />} onClick={() => addCalculation()}>
+      <Inline>
+        <Button
+          variant='primary-outline'
+          size='sm'
+          startIcon={<Plus className='size-4' strokeWidth={1.75} />}
+          onClick={() => addCalculation()}
+        >
           {t('config.condition.calculations.add')}
         </Button>
-      </div>
+      </Inline>
 
       {hasConditionalCalculation && (
-        <div className='pt-2'>
-          <UnmatchedBehaviorSelect />
+        <div className='border-t border-hairline pt-4'>
+          <UnmatchedBehaviorField />
         </div>
       )}
-    </div>
+    </Stack>
   );
 }

@@ -142,7 +142,8 @@ function ComboboxShell({
 
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
 
-  const isOpen = open && !disabled;
+  const hasPopup = !(freeSolo && options.length === 0 && !loading);
+  const isOpen = open && !disabled && hasPopup;
   const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
 
   // 単一選択で「開いた直後（まだ文字編集していない状態）」は全候補を表示する
@@ -181,7 +182,9 @@ function ComboboxShell({
   const hasError = Boolean(error);
   const hasValue = selectedValues.length > 0;
   const inputValue = multiple ? query : isEditing ? query : displayValue;
-  const shouldShrink = Boolean(shrinkLabel || isOpen || hasValue || inputValue.length > 0);
+  const shouldShrink = Boolean(
+    shrinkLabel || (open && !disabled) || hasValue || inputValue.length > 0
+  );
 
   const scrollOptionIntoView = useCallback((index: number) => {
     const popup = popupRef.current;
@@ -521,26 +524,28 @@ function ComboboxShell({
                 <X className='h-3.5 w-3.5' strokeWidth={1.9} />
               </button>
             )}
-            <button
-              type='button'
-              tabIndex={-1}
-              disabled={disabled}
-              aria-label={labels.toggle}
-              onMouseDown={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-              }}
-              onClick={handleToggleClick}
-              className='inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent p-0 text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg disabled:cursor-not-allowed disabled:opacity-45'
-            >
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 transition-transform duration-150 ease-[var(--rb-ease)]',
-                  isOpen && 'rotate-180'
-                )}
-                strokeWidth={1.75}
-              />
-            </button>
+            {hasPopup && (
+              <button
+                type='button'
+                tabIndex={-1}
+                disabled={disabled}
+                aria-label={labels.toggle}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+                onClick={handleToggleClick}
+                className='inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent p-0 text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg disabled:cursor-not-allowed disabled:opacity-45'
+              >
+                <ChevronDown
+                  className={cn(
+                    'h-4 w-4 transition-transform duration-150 ease-[var(--rb-ease)]',
+                    isOpen && 'rotate-180'
+                  )}
+                  strokeWidth={1.75}
+                />
+              </button>
+            )}
           </div>
         </div>
 
@@ -896,9 +901,15 @@ export function MultiCombobox({
   }, [emitValues]);
 
   const handleBlurInput = useCallback(() => {
+    if (freeSolo) {
+      const trimmed = query.trim();
+      if (trimmed.length > 0 && !values.includes(trimmed)) {
+        emitValues([...values, trimmed]);
+      }
+    }
     setOpen(false);
     setQuery('');
-  }, []);
+  }, [emitValues, freeSolo, query, values]);
 
   return (
     <ComboboxShell

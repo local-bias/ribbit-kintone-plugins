@@ -3,7 +3,7 @@ import {
   type kintoneAPI,
   type UpdateAllRecordsParams,
 } from '@konomi-app/kintone-utilities';
-import { evaluateCondition, type FieldConditionValue } from '@repo/kintone-react/condition';
+import { evaluateCondition, type FieldConditionValue } from '@repo/utils/kintone-condition';
 import { DateTime } from 'luxon';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';

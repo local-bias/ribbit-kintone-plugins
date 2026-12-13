@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import type { FieldConditionValue as DesignSystemFieldConditionValue } from '@repo/design-system';
+import type { FieldConditionValue as UtilsFieldConditionValue } from '@repo/utils/kintone-condition';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { AnyPluginConfig } from '@/schema/plugin-config';
 import { createConfig, getNewCalculation, isPluginConditionMet, migrateConfig } from './plugin';
 
@@ -182,5 +184,9 @@ describe('date plugin config & migration', () => {
         ],
       })
     ).toBe(false);
+  });
+
+  it('@repo/design-system と @repo/utils/kintone-condition の FieldConditionValue 型が完全一致する', () => {
+    expectTypeOf<DesignSystemFieldConditionValue>().toEqualTypeOf<UtilsFieldConditionValue>();
   });
 });

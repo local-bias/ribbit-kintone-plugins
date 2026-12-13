@@ -1,54 +1,37 @@
-import {
-  Notification,
-  PluginBanner,
-  PluginConfigProvider,
-  PluginContent,
-  PluginLayout,
-} from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
-import { SnackbarProvider } from 'notistack';
+import { ConfigBanner, ConfigShell, Loader } from '@repo/design-system';
+import { store } from '@repo/jotai';
+import { Provider } from 'jotai';
 import { type FC, Suspense } from 'react';
-import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
-import { ThemeProvider } from '@/lib/components/theme-provider';
 import { URL_BANNER, URL_PROMOTION } from '@/lib/constants';
+import { t } from '@/lib/i18n';
 import Footer from './components/model/footer';
 import ConditionForm from './components/model/form';
 import Sidebar from './components/model/sidebar';
 
-const Component: FC = () => {
-  return (
-    <>
-      <Sidebar />
-      <PluginContent>
-        <PluginErrorBoundary>
-          <ConditionForm />
-        </PluginErrorBoundary>
-      </PluginContent>
-      <PluginBanner url={URL_BANNER} />
-      <Footer />
-    </>
-  );
-};
-
-const Container: FC = () => (
-  <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
-    <ThemeProvider>
+const ConfigApp: FC = () => (
+  <Suspense fallback={<Loader label={t('common.config.rootIsLoading')} />}>
+    <Provider store={store}>
       <PluginErrorBoundary>
-        <PluginConfigProvider config={config}>
-          <Notification />
-          <SnackbarProvider maxSnack={1}>
-            <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-              <PluginLayout>
-                <Component />
-              </PluginLayout>
-            </Suspense>
-          </SnackbarProvider>
-        </PluginConfigProvider>
+        <Suspense fallback={<Loader label={t('common.config.formIsLoading')} />}>
+          <ConfigShell
+            sidebar={
+              <PluginErrorBoundary>
+                <Sidebar />
+              </PluginErrorBoundary>
+            }
+            banner={<ConfigBanner url={URL_BANNER} />}
+            footer={<Footer />}
+            promotionUrl={URL_PROMOTION}
+          >
+            <PluginErrorBoundary>
+              <ConditionForm />
+            </PluginErrorBoundary>
+          </ConfigShell>
+        </Suspense>
       </PluginErrorBoundary>
-    </ThemeProvider>
-    <iframe title='promotion' loading='lazy' src={URL_PROMOTION} className='border-0 w-full h-16' />
+    </Provider>
   </Suspense>
 );
 
-export default Container;
+export default ConfigApp;

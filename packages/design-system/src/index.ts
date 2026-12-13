@@ -9,6 +9,10 @@ export {
   type IconButtonProps,
 } from './components/button';
 export {
+  CollapsibleCard,
+  type CollapsibleCardProps,
+} from './components/collapsible-card';
+export {
   Combobox,
   type ComboboxBaseProps,
   type ComboboxLabels,
@@ -57,6 +61,31 @@ export {
   type PluginErrorBoundaryLabels,
   type PluginErrorBoundaryProps,
 } from './components/error-boundary';
+export {
+  type ConditionType,
+  changeConditionType,
+  type DateConditionType,
+  type DatePreset,
+  type DateRelativeUnit,
+  type DateValueCondition,
+  type DateValueType,
+  type FieldCondition,
+  FieldConditionInput,
+  type FieldConditionInputProps,
+  type FieldConditionValue,
+  type GeneralValueCondition,
+  type GeneralValueConditionType,
+  isDateValueCondition,
+  isGeneralValueCondition,
+  isNoValueCondition,
+  isSelectValueCondition,
+  type KintoneConditionFieldLike,
+  type KintoneEntityOption,
+  type NoValueCondition,
+  type NoValueConditionType,
+  type SelectConditionType,
+  type SelectValueCondition,
+} from './components/kintone-condition';
 export {
   AppCombobox,
   type AppComboboxOptionParams,
@@ -124,6 +153,8 @@ export {
   type ColorFieldProps,
   type FieldSize,
   type FieldWidth,
+  NumberField,
+  type NumberFieldProps,
   normalizeHexColor,
   TextareaField,
   type TextareaFieldProps,

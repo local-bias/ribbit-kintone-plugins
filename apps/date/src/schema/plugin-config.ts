@@ -1,4 +1,4 @@
-import type { FieldConditionValue } from '@repo/kintone-react/condition';
+import type { FieldConditionValue } from '@repo/utils/kintone-condition';
 import { z } from 'zod';
 
 export type { FieldConditionValue };
@@ -290,6 +290,7 @@ export type PluginCondition = PluginConfig['conditions'][number];
 export type DateCalculation = PluginCondition['calculations'][number];
 
 export const LatestPluginConditionSchema = PluginConditionV5Schema;
+export const LatestPluginConfigSchema = PluginConfigV5Schema;
 
 export const AnyPluginConfigSchema = z.discriminatedUnion('version', [
   PluginConfigV1Schema,

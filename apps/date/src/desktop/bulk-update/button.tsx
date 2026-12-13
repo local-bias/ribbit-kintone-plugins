@@ -1,106 +1,89 @@
-import styled from '@emotion/styled';
+import { Button, Inline } from '@repo/design-system';
 import { store } from '@repo/jotai';
-import { Provider, useAtomValue } from 'jotai';
+import { Provider, useAtomValue, useSetAtom } from 'jotai';
+import { CalendarSync } from 'lucide-react';
 import { type FC, Suspense } from 'react';
+import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import type { PluginCondition } from '@/schema/plugin-config';
-import { currentAppFormFieldsAtom } from './state';
-import { useBulkUpdate } from './use-bulk-update';
+import { BulkUpdateDialog } from './dialog';
+import {
+  currentAppFormFieldsAtom,
+  resolveFieldLabel,
+  startBulkUpdateAtom,
+  visibleBulkUpdateConditionsAtom,
+} from './state';
 
-type Props = {
-  condition: PluginCondition;
-};
-
-const resolveFieldLabel = (
-  fieldProperties: ReturnType<typeof useAtomValue<typeof currentAppFormFieldsAtom>>,
-  fieldCode: string,
-  subtableCode: string
-): string => {
-  if (subtableCode) {
-    const subtable = fieldProperties.find(
-      (field) => field.type === 'SUBTABLE' && field.code === subtableCode
-    );
-    if (subtable?.type === 'SUBTABLE') {
-      const innerField = Object.values(subtable.fields).find((field) => field.code === fieldCode);
-      if (innerField) {
-        const subtableLabel = subtable.label || subtable.code;
-        return `${subtableLabel} / ${innerField.label}`;
-      }
-    }
-  }
-
-  const topLevelProperty = fieldProperties.find(
-    (field) => field.type !== 'SUBTABLE' && field.code === fieldCode
-  );
-  if (topLevelProperty) {
-    return topLevelProperty.label;
-  }
-
-  for (const field of fieldProperties) {
-    if (field.type === 'SUBTABLE') {
-      const innerField = Object.values(field.fields).find((inner) => inner.code === fieldCode);
-      if (innerField) {
-        const subtableLabel = field.label || field.code;
-        return `${subtableLabel} / ${innerField.label}`;
-      }
-    }
-  }
-
-  return fieldCode;
-};
-
-const Label: FC<{ fieldCode: string; subtableCode: string }> = ({ fieldCode, subtableCode }) => {
+const ResolvedBulkUpdateButton: FC<{ condition: PluginCondition }> = ({ condition }) => {
   const fieldProperties = useAtomValue(currentAppFormFieldsAtom);
-  const fieldName = resolveFieldLabel(fieldProperties, fieldCode, subtableCode);
+  const startBulkUpdate = useSetAtom(startBulkUpdateAtom);
+  const fieldName = resolveFieldLabel(
+    fieldProperties,
+    condition.targetFieldCode,
+    condition.targetSubtableCode
+  );
+  const label = `${fieldName}を一括更新`;
+
+  return (
+    <Button
+      variant='outline'
+      size='sm'
+      startIcon={<CalendarSync className='size-4 text-primary' strokeWidth={1.75} />}
+      onClick={() => void startBulkUpdate({ condition, targetLabel: fieldName })}
+    >
+      {label}
+    </Button>
+  );
+};
+
+const BulkUpdateButtonItem: FC<{ condition: PluginCondition }> = ({ condition }) => {
+  const startBulkUpdate = useSetAtom(startBulkUpdateAtom);
+  const fallbackName = condition.targetFieldCode;
+
+  return (
+    <Suspense
+      fallback={
+        <Button
+          variant='outline'
+          size='sm'
+          startIcon={<CalendarSync className='size-4 text-primary' strokeWidth={1.75} />}
+          onClick={() => void startBulkUpdate({ condition, targetLabel: fallbackName })}
+        >
+          {`${fallbackName}を一括更新`}
+        </Button>
+      }
+    >
+      <ResolvedBulkUpdateButton condition={condition} />
+    </Suspense>
+  );
+};
+
+const BulkUpdateToolbar: FC = () => {
+  const conditions = useAtomValue(visibleBulkUpdateConditionsAtom);
+
+  if (conditions.length === 0) {
+    return null;
+  }
 
   return (
     <>
-      {fieldName}
-      を一括更新
+      <span className='mx-1 inline-flex items-center align-middle'>
+        <Inline gap='xs'>
+          {conditions.map((condition) => (
+            <BulkUpdateButtonItem key={condition.id} condition={condition} />
+          ))}
+        </Inline>
+      </span>
+      <BulkUpdateDialog />
     </>
   );
 };
 
-const Component = ({ condition, className }: Props & { className?: string }) => {
-  const bulkUpdate = useBulkUpdate({ condition });
-
-  return (
-    <div className={className} onClick={bulkUpdate}>
-      <Suspense
-        fallback={
-          <>
-            {condition.targetFieldCode}
-            を一括更新
-          </>
-        }
-      >
-        <Label fieldCode={condition.targetFieldCode} subtableCode={condition.targetSubtableCode} />
-      </Suspense>
-    </div>
-  );
-};
-
-const StyledComponent = styled(Component)`
-  display: inline-flex;
-  box-sizing: border-box;
-  cursor: pointer;
-  line-height: 48px;
-  padding: 0 12px;
-  font-size: 14px;
-  color: color-mix(in oklab, var(--🐸foreground) 70%, transparent);
-  border: 1px solid #e3e7e8;
-  background-color: #f7f9fa;
-  background-position: center center;
-  background-repeat: no-repeat;
-  vertical-align: middle;
-  &:hover {
-    color: var(--🐸primary);
-  }
-`;
-
-export default function App(props: Props) {
+export default function BulkUpdateApp() {
   return (
     <Provider store={store}>
-      <StyledComponent {...props} />
+      <PluginErrorBoundary>
+        <BulkUpdateToolbar />
+      </PluginErrorBoundary>
     </Provider>
   );
 }

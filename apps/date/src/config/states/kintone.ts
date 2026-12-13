@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { KintoneFieldLike } from '@repo/design-system';
 import { eagerAtom } from 'jotai-eager';
 import { buildFieldSubtableCodeMap, currentAppFormFieldsAtom } from './form-fields';
 import { targetFieldCodeAtom, targetSubtableCodeAtom } from './plugin';
@@ -23,6 +24,13 @@ const withSubtablePrefix = (
   label: `[${subtable.label || subtable.code}] ${field.label}`,
 });
 
+const toGroupedFieldLike = (field: kintoneAPI.FieldProperty, group?: string): KintoneFieldLike => ({
+  code: field.code,
+  label: field.label || field.code,
+  type: field.type,
+  group,
+});
+
 /**
  * 対象フィールドの選択肢（トップレベル + 全サブテーブル内の対象型フィールド）を構築します。
  */
@@ -39,6 +47,28 @@ export const getTargetCandidateFields = (
       result.push(...innerFields);
     } else if (isDateCandidateField(field)) {
       result.push(field);
+    }
+  }
+  return result;
+};
+
+/**
+ * `FieldCombobox` のグループ見出し表示向けに、サブテーブル単位でグループ化した対象フィールド一覧を構築します。
+ */
+export const getGroupedTargetCandidateFields = (
+  fields: kintoneAPI.FieldProperty[]
+): KintoneFieldLike[] => {
+  const result: KintoneFieldLike[] = [];
+  for (const field of fields) {
+    if (field.type === 'SUBTABLE') {
+      const groupName = field.label || field.code;
+      const innerFields = Object.values(field.fields)
+        .filter(isDateCandidateField)
+        .sort((a, b) => a.label.localeCompare(b.label, 'ja'))
+        .map((inner) => toGroupedFieldLike(inner, groupName));
+      result.push(...innerFields);
+    } else if (isDateCandidateField(field)) {
+      result.push(toGroupedFieldLike(field));
     }
   }
   return result;
@@ -71,6 +101,32 @@ export const getScopedCandidateFields = (
   return result;
 };
 
+/**
+ * `FieldCombobox` のグループ見出し表示向けに、スコープに応じた参照可能フィールド一覧を構築します。
+ */
+export const getGroupedScopedCandidateFields = (
+  fields: kintoneAPI.FieldProperty[],
+  targetSubtableCode: string,
+  predicate: (field: kintoneAPI.FieldProperty) => boolean
+): KintoneFieldLike[] => {
+  const result: KintoneFieldLike[] = [];
+  for (const field of fields) {
+    if (field.type === 'SUBTABLE') {
+      if (targetSubtableCode && field.code === targetSubtableCode) {
+        const groupName = field.label || field.code;
+        const innerFields = Object.values(field.fields)
+          .filter(predicate)
+          .sort((a, b) => a.label.localeCompare(b.label, 'ja'))
+          .map((inner) => toGroupedFieldLike(inner, groupName));
+        result.push(...innerFields);
+      }
+    } else if (predicate(field)) {
+      result.push(toGroupedFieldLike(field));
+    }
+  }
+  return result;
+};
+
 export const fieldSubtableCodeMapAtom = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
   return buildFieldSubtableCodeMap(fields);
@@ -93,21 +149,21 @@ export const selectedTargetSubtableCodeAtom = eagerAtom((get) => {
   return savedSubtableCode;
 });
 
-export const targetFieldsAtom = eagerAtom((get) => {
+export const targetFieldComboboxItemsAtom = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
-  return getTargetCandidateFields(fields);
+  return getGroupedTargetCandidateFields(fields);
 });
 
-export const basisDateFieldsAtom = eagerAtom((get) => {
+export const basisDateFieldComboboxItemsAtom = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
   const targetSubtableCode = get(selectedTargetSubtableCodeAtom);
-  return getScopedCandidateFields(fields, targetSubtableCode, isDateCandidateField);
+  return getGroupedScopedCandidateFields(fields, targetSubtableCode, isDateCandidateField);
 });
 
-export const basisFieldsState = eagerAtom((get) => {
+export const adjustmentBasisFieldComboboxItemsAtom = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
   const targetSubtableCode = get(selectedTargetSubtableCodeAtom);
-  return getScopedCandidateFields(fields, targetSubtableCode, isAdjustmentBasisField);
+  return getGroupedScopedCandidateFields(fields, targetSubtableCode, isAdjustmentBasisField);
 });
 
 /**
@@ -133,12 +189,18 @@ export const conditionCandidateFieldsAtom = eagerAtom((get) => {
   return getConditionCandidateFields(fields, targetSubtableCode);
 });
 
-export const flatFieldsState = eagerAtom((get) => {
+export const fieldLabelMapAtom = eagerAtom((get) => {
   const fields = get(currentAppFormFieldsAtom);
-  return fields.flatMap((field) => {
+  const map = new Map<string, string>();
+  for (const field of fields) {
     if (field.type === 'SUBTABLE') {
-      return Object.values(field.fields);
+      map.set(field.code, field.label || field.code);
+      for (const inner of Object.values(field.fields)) {
+        map.set(inner.code, inner.label || inner.code);
+      }
+    } else {
+      map.set(field.code, field.label || field.code);
     }
-    return field;
-  });
+  }
+  return map;
 });
