@@ -16,7 +16,7 @@ export type TooltipColorPreset = {
 export const TOOLTIP_COLOR_PRESETS: readonly TooltipColorPreset[] = [
   {
     id: 'dark',
-    label: 'ダーク（標準）',
+    label: '標準',
     backgroundColor: '#4b5563',
     foregroundColor: '#f9fafb',
     iconColor: '#9ca3af',
@@ -30,28 +30,28 @@ export const TOOLTIP_COLOR_PRESETS: readonly TooltipColorPreset[] = [
   },
   {
     id: 'info',
-    label: '情報（ブルー）',
+    label: '情報',
     backgroundColor: '#1e40af',
     foregroundColor: '#eff6ff',
     iconColor: '#2563eb',
   },
   {
     id: 'warning',
-    label: '注意（アンバー）',
+    label: '注意',
     backgroundColor: '#fef3c7',
     foregroundColor: '#78350f',
     iconColor: '#d97706',
   },
   {
     id: 'error',
-    label: '警告（レッド）',
+    label: '警告',
     backgroundColor: '#991b1b',
     foregroundColor: '#fef2f2',
     iconColor: '#dc2626',
   },
   {
     id: 'success',
-    label: '成功（グリーン）',
+    label: '成功',
     backgroundColor: '#166534',
     foregroundColor: '#f0fdf4',
     iconColor: '#16a34a',

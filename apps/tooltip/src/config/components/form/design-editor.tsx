@@ -20,7 +20,6 @@ import {
   ICON_SIZE_SPECS,
   MAX_WIDTH_PRESETS,
   PLACEMENT_OPTIONS,
-  TOOLTIP_COLOR_PRESETS,
   TRIGGER_OPTIONS,
 } from '@/lib/tooltip-presets';
 import type {
@@ -30,6 +29,7 @@ import type {
   TooltipDesign,
   TooltipTrigger,
 } from '@/schema/plugin-config';
+import { ColorSettings } from './color-settings';
 import { PreviewVisual } from './preview';
 
 type DesignAtom = WritableAtom<TooltipDesign, [SetStateAction<TooltipDesign>], void>;
@@ -50,54 +50,6 @@ const ICON_TYPE_OPTIONS: readonly { value: IconType; label: string }[] = [
   { value: 'error', label: '危険' },
   { value: 'success', label: 'チェック' },
 ];
-
-function toColorPickerHex(value: string): string {
-  const trimmed = value.trim();
-  if (/^#[0-9a-f]{6}$/i.test(trimmed)) {
-    return trimmed;
-  }
-  if (/^#[0-9a-f]{8}$/i.test(trimmed)) {
-    return trimmed.slice(0, 7);
-  }
-  if (/^#[0-9a-f]{3,4}$/i.test(trimmed)) {
-    const r = trimmed[1];
-    const g = trimmed[2];
-    const b = trimmed[3];
-    return `#${r}${r}${g}${g}${b}${b}`;
-  }
-  return '#4b5563';
-}
-
-function ColorInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (next: string) => void;
-}) {
-  const safePickerValue = toColorPickerHex(value);
-
-  return (
-    <Inline gap='xs' align='center' wrap={false}>
-      <TextField
-        size='sm'
-        width='xs'
-        label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <input
-        type='color'
-        aria-label={`${label}カラーピッカー`}
-        value={safePickerValue}
-        onChange={(event) => onChange(event.target.value)}
-        className='h-(--rb-input-h-sm) w-11 shrink-0 cursor-pointer rounded-control border border-border bg-surface p-1 transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:shadow-focus'
-      />
-    </Inline>
-  );
-}
 
 function MaxWidthInput({ value, onChange }: { value: number; onChange: (next: number) => void }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -169,48 +121,7 @@ export function DesignEditor({ designAtom }: Props) {
         </RadioGroup>
       </FormSection>
 
-      <FormSection
-        title='配色プリセット'
-        description='プリセットをクリックすると、背景色・テキストの色・アイコンの色をまとめて設定できます。'
-      >
-        <Inline gap='xs'>
-          {TOOLTIP_COLOR_PRESETS.map((preset) => {
-            const isSelected =
-              design.backgroundColor.toLowerCase() === preset.backgroundColor.toLowerCase() &&
-              design.foregroundColor.toLowerCase() === preset.foregroundColor.toLowerCase() &&
-              design.iconColor.toLowerCase() === preset.iconColor.toLowerCase();
-
-            return (
-              <Button
-                key={preset.id}
-                size='sm'
-                variant={isSelected ? 'primary' : 'outline'}
-                aria-pressed={isSelected}
-                startIcon={
-                  <span
-                    className='inline-flex size-5 items-center justify-center rounded-pill border border-border text-2xs font-bold leading-none'
-                    style={{
-                      backgroundColor: preset.backgroundColor,
-                      color: preset.foregroundColor,
-                    }}
-                  >
-                    A
-                  </span>
-                }
-                onClick={() =>
-                  patchDesign({
-                    backgroundColor: preset.backgroundColor,
-                    foregroundColor: preset.foregroundColor,
-                    iconColor: preset.iconColor,
-                  })
-                }
-              >
-                {preset.label}
-              </Button>
-            );
-          })}
-        </Inline>
-      </FormSection>
+      <ColorSettings design={design} onChange={patchDesign} />
 
       <FormSection
         title='アイコンタイプ'
@@ -256,18 +167,7 @@ export function DesignEditor({ designAtom }: Props) {
         </Stack>
       </FormSection>
 
-      {design.type === 'icon' ? (
-        <FormSection
-          title='アイコンの色'
-          description='アイコンの色を指定してください。色は16進数のカラーコードで指定することもできます。'
-        >
-          <ColorInput
-            label='アイコンの色'
-            value={design.iconColor}
-            onChange={(iconColor) => patchDesign({ iconColor })}
-          />
-        </FormSection>
-      ) : (
+      {design.type === 'emoji' && (
         <FormSection
           title='表示する絵文字'
           description='表示する絵文字を選択してください。表示される絵文字は、利用しているブラウザによって異なる場合や、絵文字がサポートされていない場合があります。'
@@ -314,24 +214,6 @@ export function DesignEditor({ designAtom }: Props) {
             };
           })}
         />
-      </FormSection>
-
-      <FormSection
-        title='ツールチップの色'
-        description='ツールチップ本体の背景色とテキストの色を設定してください。'
-      >
-        <Inline gap='lg' align='center'>
-          <ColorInput
-            label='背景色'
-            value={design.backgroundColor}
-            onChange={(backgroundColor) => patchDesign({ backgroundColor })}
-          />
-          <ColorInput
-            label='テキストの色'
-            value={design.foregroundColor}
-            onChange={(foregroundColor) => patchDesign({ foregroundColor })}
-          />
-        </Inline>
       </FormSection>
 
       <FormSection

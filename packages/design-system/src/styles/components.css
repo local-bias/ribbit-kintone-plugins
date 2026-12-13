@@ -29,6 +29,12 @@
   /* =========================================================================
    * MUI Outlined スタイルのフローティングラベル入力（影なし・外側アウトラインなし）
    * ========================================================================= */
+  .rb-color-checkerboard {
+    background:
+      repeating-conic-gradient(var(--rb-border) 0 25%, var(--rb-surface) 0 50%) 0 0 / --spacing(2.5)
+      --spacing(2.5);
+  }
+
   .rb-outlined {
     position: relative;
     width: 100%;

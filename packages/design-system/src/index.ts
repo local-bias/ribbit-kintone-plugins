@@ -108,6 +108,8 @@ export {
   CheckboxGroup,
   type CheckboxGroupProps,
   type CheckboxProps,
+  PresetPicker,
+  type PresetPickerProps,
   Radio,
   RadioGroup,
   type RadioGroupProps,
@@ -118,8 +120,11 @@ export {
 export { Loader, type LoaderProps, Skeleton, type SkeletonProps } from './components/skeleton';
 export { Switch, type SwitchProps, SwitchRow, type SwitchRowProps } from './components/switch';
 export {
+  ColorField,
+  type ColorFieldProps,
   type FieldSize,
   type FieldWidth,
+  normalizeHexColor,
   TextareaField,
   type TextareaFieldProps,
   TextField,

@@ -1,3 +1,4 @@
+export { ColorField, type ColorFieldProps, normalizeHexColor } from './color-field';
 export {
   type FieldSize,
   type FieldWidth,

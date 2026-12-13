@@ -7,14 +7,17 @@ Shadow Root 前提の kintone プラグイン共通 UI パッケージ（100% OS
 | 区分 | コンポーネント | 用途 |
 | --- | --- | --- |
 | 操作 | `Button`, `IconButton` | Closed Variant API（位置移動なし、色と影のみ） |
-| 入力 | `TextField`, `TextareaField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル・検索/チップ付きリッチ選択（Top Layer） |
+| 入力 | `TextField`, `ColorField`, `TextareaField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル・検索/チップ付きリッチ選択（Top Layer） |
 | kintone 選択 | `AppCombobox`, `FieldCombobox`, `MultiFieldCombobox` | アプリ ID/コード・フィールドコード/型アイコンを 2 段表示するリッチ検索ドロップダウン（`kintoneAPI.App` / `FieldProperty` 構造互換） |
-| 選択 | `Switch`, `SwitchRow`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Radio`, `SegmentedControl` | 状態切替・一括選択と件数表示・単一選択・少数の候補の見比べ |
+| 選択 | `Switch`, `SwitchRow`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Radio`, `SegmentedControl`, `PresetPicker` | 状態切替・一括選択と件数表示・単一選択・少数の候補の見比べ |
 | 表示 | `Badge`, `Alert`, `ProgressBar`, `StepIndicator`, `Skeleton`, `Loader` | ステータス・進捗・待機表示 |
 | オーバーレイ | `Dialog` (`Root`/`Header`/`Title`/`Description`/`Body`/`Footer`), `PopoverMenu` | HTML 標準 Top Layer（ポータル不要） |
 | 通知・復旧 | `ToastViewport`, `rbToast`, `createDesignSystemNotifier`, `PluginErrorBoundary` | Shadow Root 内トースト・エラー復旧 |
 | 骨格 | `Stack`, `Inline`, `Card`, `FormSection`, `ConfigShell`, `ConfigSidebar`, `ConfigFooter`, `ConfigBanner` | 画面レイアウト・設定画面テンプレート |
 | マウント | `@repo/design-system/shadow` (`renderShadowConfig`, `renderShadowDesktop`, `mountShadowRoot`) | Emotion 非依存の Shadow Root 描画 |
+
+配色や書式を見比べる場合は `PresetPicker` に見本とラベルを渡す。見本は装飾専用で、操作可能な要素は含めない。個別調整で候補から外れたら `selectedId={null}` とする。
+`ColorField` は HEX の入力途中も通知する。色として描画するときは `normalizeHexColor` で検証する。3・4・6・8 桁に対応し、ピッカーで RGB を変えても透明度を保持する。
 
 設定画面の `FormSection` / `Card` / `SwitchRow` は罫線と余白で区切る。`Card` の `elevation` は業務画面でのみ有効。チェックボックスのキーボードフォーカスはアウトラインで示す。
 
