@@ -566,139 +566,6 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
 
-  apps/ai-customize:
-    dependencies:
-      '@ai-sdk/anthropic':
-        specifier: ^4.0.84
-        version: 4.0.120(zod@4.6.7)
-      '@ai-sdk/azure':
-        specifier: ^4.0.106
-        version: 4.0.142(zod@4.6.7)
-      '@ai-sdk/google':
-        specifier: ^4.0.101
-        version: 4.0.139(zod@4.6.7)
-      '@ai-sdk/openai':
-        specifier: ^4.0.98
-        version: 4.0.134(zod@4.6.7)
-      '@ai-sdk/openai-compatible':
-        specifier: ^3.0.74
-        version: 3.0.105(zod@4.6.7)
-      '@dnd-kit/core':
-        specifier: 'catalog:'
-        version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/modifiers':
-        specifier: 'catalog:'
-        version: 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/sortable':
-        specifier: 'catalog:'
-        version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@dnd-kit/utilities':
-        specifier: 'catalog:'
-        version: 3.2.2(react@19.3.1)
-      '@konomi-app/ketch':
-        specifier: 'catalog:'
-        version: 0.4.0
-      '@konomi-app/kintone-utilities':
-        specifier: 'catalog:'
-        version: 6.3.0(@emotion/css@11.13.5(supports-color@11.0.0))(zod@4.6.7)
-      '@repo/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
-      '@repo/design-system':
-        specifier: workspace:*
-        version: link:../../packages/design-system
-      '@repo/jotai':
-        specifier: workspace:*
-        version: link:../../packages/jotai
-      '@repo/plugin':
-        specifier: workspace:*
-        version: link:../../packages/plugin
-      '@repo/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
-      ai:
-        specifier: ^7.0.146
-        version: 7.1.5(zod@4.6.7)
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
-      jotai:
-        specifier: 'catalog:'
-        version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
-      js-tokens:
-        specifier: ^10.0.0
-        version: 10.0.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      react-error-boundary:
-        specifier: 'catalog:'
-        version: 6.1.7(@types/react@19.3.3)(react@19.3.1)
-      remeda:
-        specifier: 'catalog:'
-        version: 2.62.4
-      tiny-invariant:
-        specifier: 'catalog:'
-        version: 1.3.3
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@kintone/cli':
-        specifier: 'catalog:'
-        version: 1.22.6(@types/node@26.6.12)(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)
-      '@kintone/dts-gen':
-        specifier: 'catalog:'
-        version: 10.0.0(@typescript-eslint/utils@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@7.0.2))(debug@4.4.3(supports-color@11.0.0))(eslint-import-resolver-node@0.3.10(supports-color@11.0.0))(jiti@2.7.0)(supports-color@11.0.0)(typescript@7.0.2)
-      '@konomi-app/k2':
-        specifier: 'catalog:'
-        version: 5.1.0(@tailwindcss/postcss@4.3.5)(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)(tailwindcss@4.3.5)
-      '@repo/tailwindcss':
-        specifier: workspace:*
-        version: link:../../packages/tailwindcss
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../packages/typescript-config
-      '@repo/vitest-config':
-        specifier: workspace:*
-        version: link:../../packages/vitest-config
-      '@tailwindcss/cli':
-        specifier: 'catalog:'
-        version: 4.3.5
-      '@tailwindcss/postcss':
-        specifier: 'catalog:'
-        version: 4.3.5
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.3)
-      concurrently:
-        specifier: 'catalog:'
-        version: 10.1.0
-      cross-env:
-        specifier: 'catalog:'
-        version: 10.1.0
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.5
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
-
   apps/ai-output:
     dependencies:
       '@dnd-kit/core':
@@ -10488,9 +10355,6 @@ packages:
   js-cookie@3.0.8:
     resolution: {integrity: sha512-yeJd4aNAdYZQjaon2bpD/Gb0B/omw7HQOsynXXcOiWVCacbBcPlgn8S/d1X6blFSaHao7ozqtW7NZW19xpCtIw==}
 
-  js-tokens@10.0.2:
-    resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
-
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
@@ -17477,8 +17341,6 @@ snapshots:
   js-base64@3.9.4: {}
 
   js-cookie@3.0.8: {}
-
-  js-tokens@10.0.2: {}
 
   js-tokens@4.0.0: {}
 
