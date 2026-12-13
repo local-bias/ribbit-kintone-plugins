@@ -1,5 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import type { PluginCommonConfig } from '@/schema/plugin-config';
+import { formerConversationFields } from './conversation-fields';
 
 /**
  * 設定画面の「フィールドの対応付け」と「選択肢の値」の定義(純粋関数)
@@ -125,3 +126,39 @@ export const getDefaultSelectedOptions = (
  */
 export const findUpdatedTimeFieldCode = (fields: readonly kintoneAPI.FieldProperty[]): string =>
   fields.find((field) => field.type === 'UPDATED_TIME')?.code ?? '';
+
+// 旧ログを「説明」などに流用すると、承認不要の一覧から本文がAIへ渡る。
+export const conversationFieldConflict = (common: PluginCommonConfig) => {
+  const protectedFields = new Set(formerConversationFields(common));
+  if (common.conversationFieldCode) protectedFields.add(common.conversationFieldCode);
+  return FIELD_MAPPINGS.find(
+    ({ key }) => key !== 'conversationFieldCode' && protectedFields.has(common[key])
+  );
+};
+
+export const validateMappings = (
+  common: PluginCommonConfig,
+  fields: readonly kintoneAPI.FieldProperty[],
+  checkOptions = true
+) => {
+  const conflict = conversationFieldConflict(common);
+  if (conflict) return { reason: 'reserved', mapping: conflict } as const;
+  const seen = new Set<string>();
+  for (const mapping of FIELD_MAPPINGS) {
+    const code = common[mapping.key];
+    if (!code && !mapping.required) continue;
+    const field = fields.find((candidate) => candidate.code === code);
+    if (!code || !field || !mapping.types.includes(field.type))
+      return { reason: 'field', mapping } as const;
+    if (seen.has(code)) return { reason: 'duplicate', mapping } as const;
+    seen.add(code);
+    const choices = CHOICE_VALUE_MAPPINGS.filter((choice) => choice.fieldKey === mapping.key);
+    const values = choices.map((choice) => common[choice.key]);
+    if (new Set(values).size !== values.length || values.includes(''))
+      return { reason: 'ambiguous', mapping } as const;
+    if (checkOptions && values.some((value) => !getFieldOptions(field).includes(value))) {
+      return { reason: 'choice', mapping } as const;
+    }
+  }
+  return null;
+};

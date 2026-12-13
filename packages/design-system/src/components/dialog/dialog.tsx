@@ -14,12 +14,13 @@ import { IconButton } from '../button';
 import { acquireScrollLock } from './scroll-lock';
 import { registerOpenModalDialog } from './top-modal-store';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'full';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 const DIALOG_WIDTH: Record<DialogSize, string> = {
   sm: 'w-(--rb-dialog-w-sm)',
   md: 'w-(--rb-dialog-w-md)',
   lg: 'w-(--rb-dialog-w-lg)',
+  xl: 'rb-dialog--xl',
   full: 'rb-dialog--full',
 };
 

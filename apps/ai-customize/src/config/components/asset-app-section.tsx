@@ -1,8 +1,9 @@
 import { isGuestSpace } from '@konomi-app/kintone-utilities';
-import { Alert } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 import { currentAppIdAtom, JotaiAppSelect } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { checkAppAtom, checkResultAtom } from '@/config/states/connection';
 import { kintoneAppsAtom } from '@/config/states/kintone';
 import { commonPropertyAtoms } from '@/config/states/plugin';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
@@ -59,6 +60,9 @@ function AssetAppWarnings() {
 }
 
 export default function AssetAppSection() {
+  const check = useSetAtom(checkAppAtom);
+  const result = useAtomValue(checkResultAtom);
+  const busy = result !== null && result.error === undefined;
   return (
     <PluginFormSection>
       <PluginFormTitle>{t('config.assetApp.title')}</PluginFormTitle>
@@ -68,6 +72,16 @@ export default function AssetAppSection() {
           <AssetAppSelect />
         </AsyncFormField>
         <AssetAppWarnings />
+        <div>
+          <Button variant='outlined' disabled={busy} onClick={() => void check()}>
+            {t(busy ? 'config.check.busy' : 'config.check.app')}
+          </Button>
+        </div>
+        {result && !busy && (
+          <Alert severity={result.error ? 'error' : 'success'}>
+            {result.error ?? t('config.check.appSuccess')}
+          </Alert>
+        )}
       </div>
     </PluginFormSection>
   );

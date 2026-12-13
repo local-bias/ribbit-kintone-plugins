@@ -20,12 +20,17 @@ export { PROXY_MANAGED_API_KEY };
 
 export const createLanguageModel = async (
   raw: ProviderSettings,
-  fetch: typeof globalThis.fetch
+  fetch: typeof globalThis.fetch | null
 ): Promise<LanguageModel> => {
+  if (raw.providerType === 'kintone') {
+    const { createKintoneModel } = await import(/* webpackMode: "eager" */ './kintone-model');
+    return createKintoneModel(raw.kintoneModel);
+  }
+  if (!fetch) throw new Error('Proxy transport required');
   const apiKey = PROXY_MANAGED_API_KEY;
   // 送信先の算出(`buildProxyEndpoint`)と同じ正規化をかける
   const settings = normalizeProviderSettings(raw);
-  switch (settings.providerType) {
+  switch (raw.providerType) {
     case 'openai': {
       const { createOpenAI } = await import(/* webpackMode: "eager" */ '@ai-sdk/openai');
       return createOpenAI({ apiKey, fetch }).responses(settings.model);

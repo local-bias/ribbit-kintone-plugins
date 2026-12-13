@@ -1,6 +1,7 @@
 import type { AssetScreen } from '@/schema/asset';
 import type { PluginCommonConfig } from '@/schema/plugin-config';
 import { buildProxyEndpoint, type EndpointError, type ProxyEndpoint } from './endpoint';
+import { isKintoneModel } from './kintone-settings';
 
 /**
  * チャットを始められるか(AIの設定とAPIキーの登録)を判定します(純粋関数)
@@ -9,11 +10,17 @@ import { buildProxyEndpoint, type EndpointError, type ProxyEndpoint } from './en
  * いまの設定から求めた送信先が一致することで「登録済み」とみなす(docs/07b 5章)
  */
 
+export type AiDestination = ProxyEndpoint | { kind: 'kintone' };
 export type ChatConfigCheck =
-  | { ok: true; endpoint: ProxyEndpoint }
+  | { ok: true; endpoint: AiDestination }
   | { ok: false; reason: EndpointError | 'key-not-registered' };
 
 export const checkChatConfig = (common: PluginCommonConfig): ChatConfigCheck => {
+  if (common.providerType === 'kintone') {
+    return isKintoneModel(common.kintoneModel)
+      ? { ok: true, endpoint: { kind: 'kintone' } }
+      : { ok: false, reason: 'invalid-model' };
+  }
   const result = buildProxyEndpoint(common);
   if (!result.ok) return result;
   return result.endpoint.url === common.registeredProxyEndpoint

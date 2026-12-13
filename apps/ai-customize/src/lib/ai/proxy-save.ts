@@ -1,5 +1,6 @@
-import type { PluginCommonConfig } from '@/schema/plugin-config';
+import type { ProviderSettings } from './endpoint';
 import { buildAuthHeaders, buildProxyEndpoint, type EndpointError } from './endpoint';
+import { isKintoneModel } from './kintone-settings';
 
 /**
  * 設定を保存するとき、proxy設定(APIキー)へ何をするかを決めます(純粋関数)
@@ -32,16 +33,6 @@ export type ProxySavePlan =
       confirmDestination: boolean;
     };
 
-type AiSettings = Pick<
-  PluginCommonConfig,
-  | 'providerType'
-  | 'baseUrl'
-  | 'azureResourceName'
-  | 'azureDeploymentName'
-  | 'azureApiVersion'
-  | 'model'
->;
-
 /** kintoneに保存済みの状態 */
 export type PersistedProxy = {
   /** 最後に保存した設定の`registeredProxyEndpoint` */
@@ -51,10 +42,13 @@ export type PersistedProxy = {
 };
 
 /** AIの項目が1つでも入力されているか(全て空ならAIを使わない設定) */
-const hasAnyAiInput = (settings: AiSettings): boolean =>
-  [settings.model, settings.baseUrl, settings.azureResourceName, settings.azureDeploymentName].some(
-    (value) => value.trim() !== ''
-  );
+const hasAnyAiInput = (settings: ProviderSettings): boolean =>
+  (settings.providerType === 'azure-openai'
+    ? [settings.azureResourceName, settings.azureDeploymentName, settings.azureApiVersion]
+    : settings.providerType === 'custom'
+      ? [settings.model, settings.baseUrl]
+      : [settings.model]
+  ).some((value) => value.trim() !== '');
 
 const hostOf = (url: string): string | null => {
   try {
@@ -65,13 +59,15 @@ const hostOf = (url: string): string | null => {
 };
 
 export const planProxySave = (
-  settings: AiSettings,
+  settings: ProviderSettings,
   apiKey: string,
   persisted: PersistedProxy
 ): ProxySavePlan => {
   const previous = persisted.endpoint;
   const key = apiKey.trim();
-  if (!hasAnyAiInput(settings)) {
+  if (settings.providerType === 'kintone' && !isKintoneModel(settings.kintoneModel))
+    return { ok: false, reason: 'invalid-model' };
+  if (settings.providerType === 'kintone' || (!hasAnyAiInput(settings) && !key)) {
     return {
       ok: true,
       register: null,

@@ -3,14 +3,14 @@ import {
   getApp,
   getFormFields,
   getFormLayout,
-  getRecord,
   getRecords,
   getViews,
 } from '@konomi-app/kintone-utilities';
 import { createCustomizeAgent } from '@/lib/ai/agent';
+import type { AiDestination } from '@/lib/ai/chat-availability';
 import type { GenerateOutcome } from '@/lib/ai/chat-session';
+import { modelName } from '@/lib/ai/conversation';
 import { inspectDom } from '@/lib/ai/dom-inspector';
-import type { ProxyEndpoint } from '@/lib/ai/endpoint';
 import { type AiError, classifyAiError } from '@/lib/ai/errors';
 import { buildSystemPrompt } from '@/lib/ai/prompt';
 import { createLanguageModel } from '@/lib/ai/provider-factory';
@@ -25,6 +25,7 @@ import {
   type WriteToolServices,
 } from '@/lib/ai/write-tools';
 import { type AssetRecord, toAsset, toNewAssetRecord } from '@/lib/asset-mapper';
+import { getPanelFieldCodes } from '@/lib/asset-query';
 import { LAUNCHER_ROOT_ID, NOTICE_ROOT_ID } from '@/lib/constants';
 import { GUEST_SPACE_ID, isDev, LANGUAGE, LOGIN_USER, PLUGIN_ID } from '@/lib/global';
 import { checkJsSyntax } from '@/lib/js-syntax';
@@ -81,13 +82,16 @@ const toPlainText = (html: string, max: number): string => {
 
 const loadAssetById = async (common: LauncherServices['common'], id: string) => {
   try {
-    const record = await getRecord({
+    if (!/^[1-9]\d*$/.test(id)) return null;
+    const { records } = await getRecords({
       app: common.assetAppId,
-      id,
+      query: `$id = ${id} limit 1`,
+      fields: getPanelFieldCodes(common, ''),
       guestSpaceId: common.assetAppSpaceId || undefined,
       debug: isDev,
     });
-    const result = toAsset(record as unknown as AssetRecord, common);
+    if (!records[0]) return null;
+    const result = toAsset(records[0] as unknown as AssetRecord, common);
     return result.ok ? result.asset : null;
   } catch {
     return null;
@@ -131,7 +135,7 @@ const createWriteServices = (
           ? record
           : {
               ...record,
-              [common.modelFieldCode]: { value: `${common.providerType}:${common.model}` },
+              [common.modelFieldCode]: { value: `${common.providerType}:${modelName(common)}` },
             };
       return services.addAsset(withModel);
     },
@@ -204,7 +208,7 @@ const createToolServices = (params: {
 
 export const createChatRuntime = async (params: {
   services: LauncherServices;
-  endpoint: ProxyEndpoint;
+  endpoint: AiDestination;
   screen: AssetScreen;
   recordId: string | null;
   hooks: ChatRuntimeHooks;
@@ -213,8 +217,13 @@ export const createChatRuntime = async (params: {
   const { common, target } = services;
 
   // 認証ヘッダーを含むため、ketchのデバッグ出力は開発時も使わない
-  const proxyFetch = createKetch({ pluginId: PLUGIN_ID, debug: false });
-  const fetch = createRestrictedProxyFetch({ endpoint, proxyFetch });
+  const fetch =
+    'url' in endpoint
+      ? createRestrictedProxyFetch({
+          endpoint,
+          proxyFetch: createKetch({ pluginId: PLUGIN_ID, debug: false }),
+        })
+      : null;
   const model = await createLanguageModel(common, fetch);
 
   const [appInfo, panel] = await Promise.all([

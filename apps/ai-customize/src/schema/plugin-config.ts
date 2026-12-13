@@ -1,14 +1,8 @@
 import { z } from 'zod';
 
-/** AIプロバイダの種類(docs/07b-ai-providers.md 2章) */
-export const ProviderTypeSchema = z.enum([
-  'openai',
-  'anthropic',
-  'google',
-  'openrouter',
-  'azure-openai',
-  'custom',
-]);
+import { PROVIDER_TYPES } from '@/lib/ai/providers';
+
+export const ProviderTypeSchema = z.enum(PROVIDER_TYPES);
 export type ProviderType = z.infer<typeof ProviderTypeSchema>;
 
 /**
@@ -82,8 +76,10 @@ export const PluginCommonConfigSchema = z.object({
   sendsRecordToAi: z.boolean(),
   /** 対話ログをアセットのレコードへ保存する(`conversationFieldCode`も要る) */
   savesConversation: z.boolean(),
+  /** 過去の対話ログの保存先。管理アプリごとに公開時に確認する */
+  conversationFields: z.array(z.string()),
 
-  // AI(BYOK。APIキーはプラグインのproxy設定に保存し、ここには持たない)
+  // AI(外部AIのAPIキーはプラグインのproxy設定に保存し、ここには持たない)
   providerType: ProviderTypeSchema,
   /** OpenAI互換API(`custom`)のベースURL。`https:`のみ */
   baseUrl: z.string(),
@@ -91,6 +87,8 @@ export const PluginCommonConfigSchema = z.object({
   azureDeploymentName: z.string(),
   azureApiVersion: z.string(),
   model: z.string(),
+  /** 外部AIの入力をプロバイダー選択の往復で失わないように分けて保存する */
+  kintoneModel: z.string(),
   /** 未指定(`null`)なら送らない。モデルによって未対応・推奨値が異なるため */
   temperature: z.number().min(0).max(2).nullable(),
   maxOutputTokens: z.number().int().min(256).max(65_536),

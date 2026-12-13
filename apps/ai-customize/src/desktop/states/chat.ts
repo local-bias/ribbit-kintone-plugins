@@ -16,14 +16,20 @@ import {
   remainingSteps,
   retryAfterError,
 } from '@/lib/ai/chat-session';
+import { conversationEnabled, createConsultation } from '@/lib/ai/conversation';
+import type { SavedAsset } from '@/lib/ai/conversation-repository';
 import type { AiError } from '@/lib/ai/errors';
 import type { AssetChange } from '@/lib/ai/write-tools';
+import { t } from '@/lib/i18n';
+import type { Asset } from '@/schema/asset';
 import { cssPreview } from '../chat/css-preview';
 import type { ChatRuntime } from '../chat/runtime';
 import {
   deletedAssetsAtom,
+  openPanelAtom,
   panelStateAtom,
   reloadPanelAtom,
+  selectedAssetIdAtom,
   servicesAtom,
   syncRuntimeAtom,
 } from './launcher';
@@ -71,6 +77,9 @@ const runtimeAtom = atom<RuntimeEntry | null>(null);
 const abortControllerAtom = atom<AbortController | null>(null);
 /** 生成のたびに増やす。止めた・新しい会話にした後に届いた結果を捨てるため */
 const generationIdAtom = atom(0);
+const savedAssetsAtom = atom<ReadonlyMap<string, SavedAsset>>(new Map());
+export const conversationWarningAtom = atom<string | null>(null);
+export const consultationApprovalAtom = atom<string | null>(null);
 
 const UNKNOWN_ERROR = (detail: string): AiError => ({ kind: 'unknown', retryable: false, detail });
 
@@ -122,6 +131,17 @@ const generateAtom = atom(null, async (get, set) => {
       key,
       runtime: services.createChatRuntime(config.endpoint, {
         onAssetsChanged: (change) => {
+          if (
+            get(runtimeAtom)?.runtime === entry?.runtime &&
+            conversationEnabled(services.common)
+          ) {
+            set(savedAssetsAtom, (saved) => {
+              const next = new Map(saved);
+              if (change.type === 'deleted') next.delete(change.asset.id);
+              else next.set(change.assetId, { assetId: change.assetId, revision: change.revision });
+              return next;
+            });
+          }
           // 一覧の取り直しに失敗しても、保存の結果(AIへ返す)は変わらない。一覧はパネルで再読み込みできる
           set(applyAssetChangeAtom, change).catch(() => undefined);
         },
@@ -142,9 +162,11 @@ const generateAtom = atom(null, async (get, set) => {
   set(abortControllerAtom, controller);
   set(generationStartedAtAtom, Date.now());
 
+  let completed: ChatState | null = null;
   let runtime: ChatRuntime | null = null;
   try {
     runtime = await entry.runtime;
+    if (get(generationIdAtom) !== id) return;
     const state = get(chatStateAtom);
     const outcome = await runtime.run({
       messages: messagesForGeneration(state),
@@ -156,7 +178,9 @@ const generateAtom = atom(null, async (get, set) => {
       },
     });
     if (get(generationIdAtom) !== id) return;
-    set(chatStateAtom, (current) => applyGenerateOutcome(current, outcome, maxSteps));
+    completed = applyGenerateOutcome(state, outcome, maxSteps);
+    set(consultationApprovalAtom, null);
+    set(chatStateAtom, completed);
   } catch (error) {
     if (get(generationIdAtom) !== id) return;
     if (runtime === null) {
@@ -174,6 +198,19 @@ const generateAtom = atom(null, async (get, set) => {
       set(inflightMessagesAtom, []);
     }
   }
+
+  // 生成結果を先に確定する。ログ保存中に停止しても承認待ちに戻らず、保存失敗でツールも再実行しない。
+  const saved = get(savedAssetsAtom);
+  if (completed?.status !== 'idle' || !saved.size || get(generationIdAtom) !== id) return;
+  set(savedAssetsAtom, new Map());
+  const { messages } = completed;
+  const results = await Promise.allSettled(
+    Array.from(saved.values(), async (asset) => services.conversations.save(asset, messages))
+  );
+  set(reloadPanelAtom);
+  if (get(generationIdAtom) === id && results.some((result) => result.status === 'rejected')) {
+    set(conversationWarningAtom, t('conversation.saveFailed'));
+  }
 });
 
 export const sendMessageAtom = atom(null, async (get, set, text: string) => {
@@ -181,7 +218,10 @@ export const sendMessageAtom = atom(null, async (get, set, text: string) => {
   const services = get(servicesAtom);
   if (trimmed === '' || services === null || !canSend(get(chatStateAtom))) return;
   // 画面の表示だけに頼らず、送る前にもチャットの権限を確かめる
-  if (!(await services.loadCanChat())) return;
+  const before = get(chatStateAtom);
+  if (!(await services.loadCanChat()) || get(chatStateAtom) !== before) return;
+  set(savedAssetsAtom, new Map());
+  set(conversationWarningAtom, null);
   set(chatStateAtom, (state) => appendUserMessage(state, trimmed));
   await set(generateAtom);
 });
@@ -190,6 +230,10 @@ export const decideApprovalAtom = atom(
   null,
   async (get, set, params: { approvalId: string } & ApprovalDecision) => {
     const { approvalId, ...decision } = params;
+    if (approvalId === get(consultationApprovalAtom) && !decision.approved) {
+      set(newConversationAtom);
+      return;
+    }
     const maxSteps = get(servicesAtom)?.common.maxToolSteps ?? 0;
     set(chatStateAtom, (state) => decideApproval(state, approvalId, decision, maxSteps));
     // 全ての承認を判断し終えたら、同じ会話で再開する(実行はAI SDKが行う)
@@ -231,5 +275,44 @@ export const newConversationAtom = atom(null, (_get, set) => {
   set(stopGenerationAtom);
   cssPreview.clear();
   set(runtimeAtom, null);
+  set(savedAssetsAtom, new Map());
+  set(consultationApprovalAtom, null);
+  set(conversationWarningAtom, null);
   set(chatStateAtom, createChatState());
+});
+
+// ログの取得中に別の詳細へ移ったり、チャットを始めたりしたら遅れて来た結果を捨てる。
+export const consultAssetAtom = atom(null, async (get, set, asset: Asset) => {
+  const services = get(servicesAtom);
+  const previous = get(chatStateAtom);
+  const panel = get(panelStateAtom);
+  if (
+    !services ||
+    previous.status === 'generating' ||
+    asset.targetAppId !== services.target.appId ||
+    asset.targetSpaceId !== services.target.spaceId ||
+    (asset.scope === 'private' &&
+      (!asset.ownerCode || asset.ownerCode !== services.loginUserCode)) ||
+    !get(chatConfigAtom)?.ok ||
+    !(await services.loadCanChat())
+  )
+    return;
+  const history =
+    asset.scope === 'private' && conversationEnabled(services.common)
+      ? await services.conversations
+          .load({ assetId: asset.id, revision: asset.revision })
+          .catch(() => null)
+      : [];
+  if (
+    get(chatStateAtom) !== previous ||
+    get(panelStateAtom) !== panel ||
+    get(selectedAssetIdAtom) !== asset.id
+  )
+    return;
+  const state = createConsultation(asset.id, history ?? [], t('conversation.prompt', asset.id));
+  set(newConversationAtom);
+  set(chatStateAtom, state);
+  set(consultationApprovalAtom, state.pending[0]?.approvalId ?? null);
+  if (history === null) set(conversationWarningAtom, t('conversation.loadFailed'));
+  set(openPanelAtom, 'chat');
 });

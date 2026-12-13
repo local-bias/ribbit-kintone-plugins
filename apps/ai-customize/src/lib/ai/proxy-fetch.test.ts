@@ -8,6 +8,7 @@ const endpointResult = buildProxyEndpoint({
   azureResourceName: 'res',
   azureDeploymentName: 'dep',
   azureApiVersion: '2024-10-21',
+  kintoneModel: '',
   model: '',
 });
 if (!endpointResult.ok) throw new Error('fixture');

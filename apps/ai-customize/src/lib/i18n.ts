@@ -1,10 +1,49 @@
-import { commonUi, useTranslations } from '@repo/utils';
+import { commonUi, useTranslations as createTranslator } from '@repo/utils';
 import { mergeDeep } from 'remeda';
 import { LANGUAGE } from './global';
 import { chatWriteUi } from './i18n-chat-write';
 
 const baseUi = mergeDeep(commonUi, {
   ja: {
+    'conversation.replace': '現在の会話を終了し、このカスタマイズについて相談しますか？',
+    'conversation.consult': 'AIに相談',
+    'conversation.prompt':
+      'カスタマイズ #{0} の最新コードを確認し、現在の動作を簡潔に説明してください。変更はまだ行わないでください。',
+    'conversation.enable': 'AIによる保存時に対話ログを記録する',
+    'conversation.help':
+      '「自分だけ」は会話本文を保存します。管理アプリで閲覧できる人にも読めるため、アクセス権と変更履歴の公開範囲を確認してください。「全員」は本文を含まない監査情報だけを保存します。',
+    'conversation.unmapped': '対話ログのフィールドを対応付けるまで保存されません。',
+    'conversation.notice': '保存時に「自分だけ」は会話本文、「全員」は監査情報を記録します。',
+    'conversation.resend':
+      '承認すると、上の復元した会話本文もコードと一緒にAIへ送ります。却下すると送信せずに終了します。',
+    'conversation.publish':
+      '公開時に、対応付けた対話ログの本文を削除します。管理アプリの変更履歴に残る場合があります。',
+    'conversation.publishError':
+      '対話ログの安全を確認できないため公開を中止しました。再読み込みし、ログの設定・アクセス権・既存の本文を確認してください。',
+    'conversation.saveFailed':
+      'カスタマイズは保存しましたが、対話ログを保存できませんでした。アクセス権、競合、会話の長さを確認してください。',
+    'conversation.loadFailed': '対話ログを復元できませんでした。新しい会話として開始します。',
+    'config.allow.title': 'チャットと公開の権限',
+    'config.allow.Users': 'ユーザー（ログイン名）',
+    'config.allow.Groups': 'グループ（コード）',
+    'config.allow.Organizations': '組織（コード）',
+    'config.allow.fallback':
+      '候補を取得できません。ログイン名またはコードを入力してEnterで追加できます。',
+    'config.check.app': '管理アプリの接続を確認',
+    'config.check.ai': 'AIの接続を確認',
+    'config.check.enterKey':
+      '設定画面の確認にはキーの入力が必要です。登録済みのキーはチャットの「AIに送信される情報」から確認できます。',
+    'config.check.confirm':
+      '{0} にモデル {1} でテストを1回送信します。料金が発生する場合があります。実行しますか？',
+    'config.check.busy': '確認中…',
+    'config.check.appSuccess': 'フォームの対応付けとレコード取得の接続を確認しました。',
+    'config.check.aiSuccess': 'AIへの接続とツール呼び出しを確認しました。',
+    'config.check.field': '「{0}」に対応するフィールド（{1}）を選択してください。',
+    'config.check.reserved': '「{0}」には現在または過去の対話ログ用フィールドを使用できません。',
+    'config.check.duplicate': '「{0}」と他の項目に同じフィールドが設定されています。',
+    'config.check.choice': '「{0}」の選択肢が管理アプリと一致しません。',
+    'config.check.ambiguous': '「{0}」の選択肢にはそれぞれ異なる値を指定してください。',
+    'config.check.access': '管理アプリとフィールドの閲覧権限、アプリの更新状況を確認してください。',
     'desktop.submitError':
       'カスタマイズの保存前処理でエラーが発生したため、保存を中止しました。管理者に連絡してください。',
     'desktop.notice.safeMode': 'セーフモードで表示しています(カスタマイズは適用されていません)',
@@ -275,7 +314,7 @@ const baseUi = mergeDeep(commonUi, {
     'desktop.chat.continue': '続ける',
     'desktop.chat.retry': '再試行',
     'desktop.chat.notConfigured':
-      'AIの設定が完了していません。プラグインの設定でプロバイダ・モデル・APIキーを設定してください。',
+      'AIの設定が完了していません。プラグインの設定でプロバイダ・モデルと、必要な場合はAPIキーを確認してください。',
     'desktop.chat.error.auth':
       'AIの認証に失敗しました。プラグイン設定のAPIキーを確認してください。',
     'desktop.chat.error.rate-limit': 'AIの利用制限に達しました。しばらく待って再試行してください。',
@@ -369,6 +408,23 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.adminNotice':
       'APIキーはアプリ管理者が取得できます。チャットは、許可するユーザーを設定するまでアプリ管理者だけが使えます。',
     'config.ai.providerType': 'プロバイダ',
+    'config.ai.provider.kintone': 'kintone AI（APIラボ）',
+    'config.ai.kintoneHelp':
+      'APIキーは不要です。APIラボとkintone AIの両方で「生成AIでテキストを生成するJavaScript API」を有効にしてください。設定を保存してアプリを更新した後、チャットの「AIに送信される情報」から接続を確認できます。呼び出しごとにAIクレジットを消費します。',
+    'config.ai.kintoneSwitch':
+      '保存すると以前のプロバイダーのAPIキー登録を解除します。元に戻すにはキーの再入力が必要です。',
+    'config.ai.kintoneTokens': '256〜8192。温度はモデルの既定値を使用します。',
+    'config.ai.error.no-proxy': 'kintone AIは対象アプリから利用してください。',
+    'config.check.kintoneConfirm':
+      'kintone AI（{0}）に確認用のリクエストを1回送信しますか？ AIクレジットを消費します。',
+    'desktop.chat.kintoneCredits':
+      '{0} · ツールの往復を含め、呼び出しごとにAIクレジットを消費します。',
+    'desktop.chat.error.kintone-unavailable':
+      'kintone AIを利用できません。APIラボとkintone AIの設定、選択したモデルを確認してください。',
+    'desktop.chat.error.kintone-failed':
+      'kintone AIの呼び出しに失敗しました。利用権限、AIクレジットの残量、モデルとAPIラボの設定を確認してください。',
+    'desktop.chat.error.kintone-output':
+      'kintone AIの応答形式を確認できませんでした。この応答の操作は実行していません。依頼を短くするか、出力上限を増やしてください。',
     'config.ai.provider.openai': 'OpenAI',
     'config.ai.provider.anthropic': 'Anthropic',
     'config.ai.provider.google': 'Google(Gemini)',
@@ -416,7 +472,7 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.additionalSystemPrompt.help':
       'このアプリを開ける全員が読めます。秘密の情報は書かないでください。',
     'config.ai.error.model-required': 'モデルを入力すると、チャットを使えるようになります。',
-    'config.ai.error.invalid-model': 'モデルIDに使えない文字が含まれています。',
+    'config.ai.error.invalid-model': 'このモデルIDは使用できません。',
     'config.ai.error.invalid-base-url':
       'ベースURLは https で始まり、?や#を含まないURLにしてください。',
     'config.ai.error.azure-resource-required': 'Azureのリソース名を入力してください。',
@@ -451,6 +507,45 @@ const baseUi = mergeDeep(commonUi, {
       '「通信先」フィールドを対応付けていないため、「外部通信(指定先のみ)」は常に全て拒否されます。',
   },
   en: {
+    'conversation.replace': 'End the current chat and discuss this customization?',
+    'conversation.consult': 'Ask AI',
+    'conversation.prompt':
+      'Read the latest code for customization #{0} and briefly explain what it does. Do not make changes yet.',
+    'conversation.enable': 'Log conversations when AI saves a customization',
+    'conversation.help':
+      'Private logs contain chat text. Check access to records and revision history. Shared logs contain audit metadata only.',
+    'conversation.unmapped': 'Map a conversation field to start saving logs.',
+    'conversation.notice':
+      'Saving logs chat text for private assets and audit metadata for shared assets.',
+    'conversation.resend':
+      'Approving also sends the restored messages above to the AI. Decline to cancel without sending.',
+    'conversation.publish':
+      'Publishing removes chat text from the mapped log. Earlier revisions may still contain it.',
+    'conversation.publishError':
+      'Publishing stopped because the log could not be verified. Reload and check settings, permissions and existing chat text.',
+    'conversation.saveFailed':
+      'Customization saved. The log could not be saved. Check permissions, revisions and chat length.',
+    'conversation.loadFailed': 'Could not restore the log. Starting a new conversation.',
+    'config.allow.title': 'Chat and publishing permissions',
+    'config.allow.Users': 'Users (login names)',
+    'config.allow.Groups': 'Groups (codes)',
+    'config.allow.Organizations': 'Organizations (codes)',
+    'config.allow.fallback': 'Suggestions unavailable. Enter a login name or code and press Enter.',
+    'config.check.app': 'Check management app',
+    'config.check.ai': 'Check AI connection',
+    'config.check.enterKey':
+      'Enter a key to test here. Test a stored key from the data disclosure section of the chat.',
+    'config.check.confirm': 'Send one test request to {0} with model {1}? Charges may apply.',
+    'config.check.busy': 'Checking…',
+    'config.check.appSuccess': 'Verified form mappings and record retrieval.',
+    'config.check.aiSuccess': 'Verified the connection and a tool call.',
+    'config.check.field': 'Select a field of type {1} for {0}.',
+    'config.check.reserved': 'Choose a field for {0} that has never been used for chat logs.',
+    'config.check.duplicate': 'The field for {0} is already in use.',
+    'config.check.choice': 'Check the options for {0} in the management app.',
+    'config.check.ambiguous': 'Choose a distinct value for each option in {0}.',
+    'config.check.access':
+      'Check read access to the app and its fields and deploy pending changes.',
     'desktop.submitError':
       'Saving was canceled because an error occurred in a customization. Please contact your administrator.',
     'desktop.notice.safeMode': 'Safe mode: customizations are not applied',
@@ -726,7 +821,7 @@ const baseUi = mergeDeep(commonUi, {
     'desktop.chat.continue': 'Continue',
     'desktop.chat.retry': 'Retry',
     'desktop.chat.notConfigured':
-      'The AI is not set up. Set the provider, model and API key in the plugin settings.',
+      'The AI is not set up. Check the provider, model and any required API key in the plugin settings.',
     'desktop.chat.error.auth':
       'The AI rejected the credentials. Check the API key in the plugin settings.',
     'desktop.chat.error.rate-limit': 'The AI usage limit was reached. Wait a while and retry.',
@@ -822,6 +917,22 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.adminNotice':
       'App administrators can read the API key. Until allowed users are configured, only app administrators can use the chat.',
     'config.ai.providerType': 'Provider',
+    'config.ai.provider.kintone': 'kintone AI (API Lab)',
+    'config.ai.kintoneHelp':
+      'No API key is needed. Enable the JavaScript API for generating text in both API Lab and kintone AI. After saving and updating the app, test the connection under “What is sent to the AI” in chat. Each request consumes AI credits.',
+    'config.ai.kintoneSwitch':
+      'Saving removes the previous provider’s API key. Switching back requires entering it again.',
+    'config.ai.kintoneTokens': '256–8192. Uses the default model temperature.',
+    'config.ai.error.no-proxy': 'Use kintone AI from the target app.',
+    'config.check.kintoneConfirm':
+      'Send one test request to kintone AI ({0})? This consumes AI credits.',
+    'desktop.chat.kintoneCredits': '{0} · Each request consumes AI credits, including tool calls.',
+    'desktop.chat.error.kintone-unavailable':
+      'kintone AI is unavailable. Check API Lab, kintone AI settings and the selected model.',
+    'desktop.chat.error.kintone-failed':
+      'kintone AI request failed. Check permissions, AI credits, model and API Lab settings.',
+    'desktop.chat.error.kintone-output':
+      'Unexpected kintone AI output. No action from this response was run. Try a shorter request or a larger output limit.',
     'config.ai.provider.openai': 'OpenAI',
     'config.ai.provider.anthropic': 'Anthropic',
     'config.ai.provider.google': 'Google (Gemini)',
@@ -870,7 +981,7 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.additionalSystemPrompt.help':
       'Everyone who can open this app can read this. Do not write secrets.',
     'config.ai.error.model-required': 'Enter a model to enable the chat.',
-    'config.ai.error.invalid-model': 'The model ID contains characters that cannot be used.',
+    'config.ai.error.invalid-model': 'This model ID is not supported.',
     'config.ai.error.invalid-base-url':
       'The base URL must start with https and must not contain ? or #.',
     'config.ai.error.azure-resource-required': 'Enter the Azure resource name.',
@@ -908,7 +1019,7 @@ const baseUi = mergeDeep(commonUi, {
 
 const ui = mergeDeep(baseUi, chatWriteUi);
 
-export const t = useTranslations({
+export const t = createTranslator({
   ui,
   lang: LANGUAGE as keyof typeof ui,
   defaultLang: 'ja',

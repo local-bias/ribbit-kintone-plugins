@@ -6,6 +6,7 @@ import {
   getChatAllowList,
   getPublishAllowList,
   isAllowListEmpty,
+  organizationCodes,
   resolveAllowListPermission,
   toAdminProbe,
   type Viewer,
@@ -134,4 +135,24 @@ describe('getChatAllowList', () => {
     expect((await probe('not-admin')).allowed).toBe(false);
     expect((await probe('admin')).allowed).toBe(true);
   });
+});
+
+test.each([
+  { organizationTitles: [{ organization: { code: 'dx' } }] },
+  { organizations: [{ code: 'dx' }] },
+])('所属組織だけで一般利用者にチャットと公開を許可する %j', async (response) => {
+  const common = createTestCommonConfig({
+    chatAllowedOrganizations: ['dx'],
+    publishAllowedOrganizations: ['dx'],
+  });
+  for (const list of [getChatAllowList(common), getPublishAllowList(common)]) {
+    const result = await resolveAllowListPermission({
+      list,
+      loginUserCode: 'sato',
+      fetchGroups: async () => [],
+      fetchOrganizations: async () => organizationCodes(response),
+      probeAdmin: async () => 'not-admin',
+    });
+    expect(result.allowed).toBe(true);
+  }
 });

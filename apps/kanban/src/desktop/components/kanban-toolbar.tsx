@@ -1,15 +1,8 @@
-import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import {
-  ToolbarAddButton,
-  ToolbarContainer,
-  ToolbarSearchClear,
-  ToolbarSearchIcon,
-  ToolbarSearchInput,
-  ToolbarSearchWrapper,
-  ToolbarSpacer,
-} from '@repo/ui';
-import { type FC, useMemo, useState } from 'react';
+import { Button, SearchField } from '@repo/design-system';
+import { clsx } from 'clsx';
+import { Plus } from 'lucide-react';
+import { type FC, useMemo } from 'react';
 import { kanbanEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import { KanbanFilterMenu } from './kanban-filter-menu';
@@ -20,53 +13,40 @@ interface KanbanToolbarProps {
   onAddCard: () => void;
 }
 
-// モバイル版は kintone 側の固定ヘッダーがデスクトップと異なる高さで
-// スクロール領域の外に存在するため、PC 用の top オフセット（48px）を適用すると
-// ツールバーが先頭のカードと重なってしまう。モバイルでは 0 に補正する。
-const ResponsiveToolbarContainer = styled(ToolbarContainer)<{ $isMobile: boolean }>`
-  ${({ $isMobile }) => $isMobile && `top: 0;`}
-
-  /* sticky はブラウザにより印刷時の挙動が不安定なため、印刷時は通常の配置に戻す */
-  @media print {
-    position: static;
-  }
-`;
-
 export const KanbanToolbar: FC<KanbanToolbarProps> = ({
   searchQuery,
   onSearchChange,
   onAddCard,
 }) => {
-  const [filterOpen, setFilterOpen] = useState(false);
   const isMobileView = useMemo(() => isMobile(), []);
 
   return (
-    <ResponsiveToolbarContainer $isMobile={isMobileView}>
-      <ToolbarSearchWrapper>
-        <ToolbarSearchIcon>🔍</ToolbarSearchIcon>
-        {kanbanEdition.features.search ? (
-          <>
-            <ToolbarSearchInput
-              type='text'
-              placeholder={t('desktop.toolbar.search')}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-            />
-            {searchQuery && (
-              <ToolbarSearchClear onClick={() => onSearchChange('')}>×</ToolbarSearchClear>
-            )}
-          </>
-        ) : (
-          <ToolbarSearchInput type='text' disabled placeholder={t('desktop.toolbar.search')} />
-        )}
-      </ToolbarSearchWrapper>
-      <KanbanFilterMenu
-        open={filterOpen}
-        onToggle={() => setFilterOpen((v) => !v)}
-        onClose={() => setFilterOpen(false)}
+    <div
+      className={clsx(
+        // モバイル版は kintone 側の固定ヘッダーがスクロール領域外のため top-0 に補正する
+        'sticky z-10 flex flex-wrap items-center gap-2.5 border-b border-hairline bg-surface px-4 py-2.5 print:static',
+        isMobileView ? 'top-0' : 'top-(--rb-kintone-header-h)'
+      )}
+    >
+      <SearchField
+        size='sm'
+        width='md'
+        value={kanbanEdition.features.search ? searchQuery : ''}
+        onValueChange={onSearchChange}
+        disabled={!kanbanEdition.features.search}
+        placeholder={t('desktop.toolbar.search')}
+        clearLabel={t('desktop.toolbar.searchClear')}
       />
-      <ToolbarSpacer />
-      <ToolbarAddButton onClick={onAddCard}>+ {t('desktop.toolbar.addCard')}</ToolbarAddButton>
-    </ResponsiveToolbarContainer>
+      <KanbanFilterMenu />
+      <div className='flex-1' />
+      <Button
+        variant='primary'
+        size='sm'
+        startIcon={<Plus className='size-4' strokeWidth={1.75} />}
+        onClick={onAddCard}
+      >
+        {t('desktop.toolbar.addCard')}
+      </Button>
+    </div>
   );
 };

@@ -8,6 +8,11 @@ import invariant from 'tiny-invariant';
 import type { RestorePluginConfigResult } from '../restore-config';
 import type { PluginConfigNotifier } from './notifier';
 
+export {
+  type CreateCustomViewSyncHookOptions,
+  createCustomViewSyncHook,
+} from './custom-view';
+
 /**
  * 複数条件(`conditions`)を持つプラグイン設定情報の最小形です。
  */

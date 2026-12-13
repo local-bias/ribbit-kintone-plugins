@@ -1,6 +1,7 @@
 import { Alert, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useAtomValue } from 'jotai';
+import { loadable } from '@repo/jotai/utils';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type ReactNode, useMemo } from 'react';
 import { NO_ACCESS } from '@/lib/asset-access';
 import { type AssetUsage, listAssetUsage, listUrlLiterals } from '@/lib/asset-usage';
@@ -8,6 +9,7 @@ import { groupDenials } from '@/lib/diagnostics';
 import { t } from '@/lib/i18n';
 import type { Asset, AssetScreen } from '@/schema/asset';
 import { describeDiagnostic, describeOperation } from '../diagnostic-text';
+import { chatAvailableAtom, chatStateAtom, consultAssetAtom } from '../states/chat';
 import {
   panelAccessAtom,
   panelAssetsAtom,
@@ -20,8 +22,10 @@ import { CodeEditor } from './code-editor';
 import { CodeView } from './code-view';
 import { PERMISSIONS_SECTION_ID, PermissionSection } from './permission-section';
 import { ScopeControl } from './scope-control';
+import { isTrustedEvent } from './use-edit-action';
 import { useUnsavedGuard } from './use-unsaved-guard';
 
+const chatAllowedAtom = loadable(chatAvailableAtom);
 const Root = styled('div')({ display: 'grid', gap: 16, padding: 16 });
 
 const Heading = styled('h3')({ margin: 0, fontSize: 15, overflowWrap: 'anywhere' });
@@ -180,6 +184,9 @@ export function AssetDetail(props: { assetId: string; onBack: () => void }) {
   const assets = useAtomValue(panelAssetsAtom);
   const accessMap = useAtomValue(panelAccessAtom);
   const services = useAtomValue(servicesAtom);
+  const allowed = useAtomValue(chatAllowedAtom);
+  const chat = useAtomValue(chatStateAtom);
+  const consult = useSetAtom(consultAssetAtom);
   const guardUnsaved = useUnsavedGuard();
   const asset = assets.find((item) => item.asset.id === props.assetId)?.asset;
   const usage = useMemo(() => (asset ? listAssetUsage(asset, location.origin) : []), [asset]);
@@ -218,6 +225,19 @@ export function AssetDetail(props: { assetId: string; onBack: () => void }) {
       <Heading>
         {assetTitle(asset)} <small>#{asset.id}</small>
       </Heading>
+      {allowed.state === 'hasData' && allowed.data && (
+        <Button
+          variant='outlined'
+          disabled={chat.status === 'generating'}
+          onClick={(event) => {
+            if (!isTrustedEvent(event) || !guardUnsaved()) return;
+            if (chat.messages.length && !window.confirm(t('conversation.replace'))) return;
+            void consult(asset);
+          }}
+        >
+          {t('conversation.consult')}
+        </Button>
+      )}
       <Definition
         asset={asset}
         scope={<ScopeControl asset={asset} access={access} usage={usage} />}

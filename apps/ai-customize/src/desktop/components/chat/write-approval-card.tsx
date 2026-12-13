@@ -410,6 +410,9 @@ function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInp
         granted={existing ? existing.externalUrls : null}
         onChange={setKeptUrls}
       />
+      {existing?.scope === 'private' && effectiveScope === 'public' && (
+        <div>{t('conversation.publish')}</div>
+      )}
       <ApprovalActions
         approveLabel={t(
           isNew ? 'desktop.chat.write.approveCreate' : 'desktop.chat.write.approveUpdate'

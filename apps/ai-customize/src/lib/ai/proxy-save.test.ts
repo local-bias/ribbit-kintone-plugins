@@ -8,6 +8,7 @@ const settings = {
   azureResourceName: '',
   azureDeploymentName: '',
   azureApiVersion: '',
+  kintoneModel: '',
   model: 'gpt-x',
 };
 const nothingSaved = { endpoint: '', keyRegistered: false };
@@ -83,5 +84,14 @@ describe('planProxySave', () => {
         nothingSaved
       )
     ).toEqual({ ok: false, reason: 'invalid-base-url' });
+  });
+});
+
+test('非表示の以前の接続先はAIの無効化を妨げず、モデルなしで入力したキーは黙って破棄しない', () => {
+  const empty = { ...settings, model: '', azureResourceName: 'old' };
+  expect(planProxySave(empty, '', savedOpenAi)).toMatchObject({ ok: true, unregister: OPENAI });
+  expect(planProxySave(empty, 'example', savedOpenAi)).toMatchObject({
+    ok: false,
+    reason: 'model-required',
   });
 });

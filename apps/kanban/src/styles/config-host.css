@@ -1,8 +1,4 @@
 /*!
- * マニフェストで kintone の設定画面（外側の document）に読み込まれる CSS。
- *
- * 設定画面は Shadow Root の中に描画し、Tailwind などのスタイルは config.js から Shadow Root に入れる
- * （src/styles/config.css を ?inline で読み込む）。外側のページの見た目を変えないよう通常のスタイルは書かず、
- * standalone / pinned / dev でも Shadow Root 内へ継承できるよう共通トークン（--🐸*）のみ @layer theme で定義する。
+ * 設定画面のスタイルと --rb-* トークンはすべて Shadow Root 内の `:host` で完結するため、
+ * 外側の kintone ドキュメントへはスタイルを出力しない。
  */
-@import "@repo/tailwindcss/tokens.css";

@@ -25,6 +25,7 @@ import { type PermissionDenial, PermissionDeniedError } from './permission-error
  * | `api` | 権限を判定してから本物へ委譲 |
  * | `proxy` / `proxy.upload` | 外部通信の設定と通信先で判定してから委譲 |
  * | `plugin.app.proxy` / `.upload` | 常に拒否 |
+ * | `ai` | チャットを介さないクレジット消費を避けるため渡さない |
  * | `getRequestToken` | 書き込み系権限が無ければ拒否 |
  *
  * これは安全装置であって、檻ではない。`window.kintone`を使えば本物へ届く(静的検出で扱う)。
@@ -231,5 +232,12 @@ export const createAssetKintone = (options: AssetKintoneOptions): KintoneGlobal 
     off: (types?: unknown, handler?: unknown) => bridge.off(assetId, types, handler),
   });
 
-  return snapshot(real, { events, api, proxy, plugin, getRequestToken }) as KintoneGlobal;
+  return snapshot(real, {
+    events,
+    api,
+    proxy,
+    plugin,
+    getRequestToken,
+    ai: undefined,
+  }) as KintoneGlobal;
 };

@@ -8,6 +8,7 @@ import {
   RetryError,
   ToolCallNotFoundForApprovalError,
 } from 'ai';
+import { KintoneAiError } from './kintone-settings';
 import { ProxyFetchError } from './proxy-fetch';
 
 /**
@@ -20,6 +21,7 @@ import { ProxyFetchError } from './proxy-fetch';
  */
 
 export type AiErrorKind =
+  | KintoneAiError['kind']
   | 'auth'
   | 'rate-limit'
   | 'timeout'
@@ -90,6 +92,8 @@ const isAbort = (error: unknown): boolean =>
   (error instanceof Error || error instanceof DOMException) && error.name === 'AbortError';
 
 export const classifyAiError = (error: unknown): AiError => {
+  if (error instanceof KintoneAiError)
+    return { kind: error.kind, retryable: error.kind !== 'kintone-unavailable', detail: '' };
   if (RetryError.isInstance(error)) {
     return classifyAiError(error.lastError);
   }

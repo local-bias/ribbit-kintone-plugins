@@ -108,6 +108,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.priorityFieldCode.label': '優先度フィールド',
     'config.form.section.deadline': '期限の表示',
     'config.form.section.priority': '優先度の表示',
+    'config.form.section.deadlineAndPriority': '期限・優先度の表示',
     'config.form.description.deadlineFieldCode':
       'カードに期限を表示するための日付／日時フィールドを選択してください。期限超過は赤、当日は橙、3日以内は黄でハイライトされます。',
     'config.form.description.priorityFieldCode':
@@ -134,6 +135,36 @@ const ui = mergeDeep(commonUi, {
     'desktop.card.deadline.today': '本日',
     'desktop.card.deadline.soon': 'あと{0}日',
     'desktop.card.priority': '優先度',
+    'config.badge.required': '必須',
+    'config.badge.optional': '任意',
+    'config.sidebar.incomplete': '未設定',
+    'config.sidebar.copyFailed': '設定のコピーに失敗しました',
+    'config.viewId.emptyAlert':
+      'カスタムビューが見つかりません。先にアプリ設定の「一覧」から表示形式が「カスタマイズ」の一覧を作成してください。',
+    'config.colors.fillFromOptions': '選択肢から一括追加',
+    'config.colors.suggestionsLabel': 'フィールドの選択肢から追加',
+    'config.colors.invalidColor': '「#」に続けて3、4、6、8桁の16進数を入力してください。',
+    'config.condition.delete.button': 'この設定を削除',
+    'config.condition.delete.dialog.title': 'この設定を削除しますか？',
+    'config.condition.delete.dialog.description':
+      '選択中のカンバン設定を削除します。この操作は「設定を保存」を押すまで確定されません。',
+    'config.condition.delete.dialog.cancel': 'キャンセル',
+    'config.condition.delete.dialog.confirm': '削除する',
+    'config.recordCreateMode.standardDescription':
+      'kintone のレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。',
+    'config.recordCreateMode.simpleDescription':
+      'プラグイン内の最小入力フォーム（タイトル・ステータス）から直接レコードを追加します。',
+    'config.permissionDeniedViewSync':
+      '設定を更新しましたが、システム管理権限がないため、一覧の更新がスキップされました。',
+    'desktop.deleteDialog.title': 'カードを削除しますか？',
+    'desktop.deleteDialog.confirm': '削除する',
+    'desktop.deleteDialog.cancel': 'キャンセル',
+    'desktop.close': '閉じる',
+    'desktop.toolbar.searchClear': '検索をクリア',
+    'desktop.empty.filteredTitle': '条件に一致するカードがありません',
+    'desktop.empty.filteredDescription': '検索キーワードやフィルタ条件を変更してお試しください。',
+    'desktop.empty.clearAll': '検索・フィルタをクリア',
+    'desktop.card.contextMenuLabel': 'カード操作メニュー',
   },
   en: {
     'config.condition.memo.label': 'Memo',
@@ -237,6 +268,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.priorityFieldCode.label': 'Priority Field',
     'config.form.section.deadline': 'Deadline Display',
     'config.form.section.priority': 'Priority Display',
+    'config.form.section.deadlineAndPriority': 'Deadline & Priority Display',
     'config.form.description.deadlineFieldCode':
       'Select a date / datetime field to display a deadline on each card. Overdue cards are highlighted in red, today in orange, and within 3 days in yellow.',
     'config.form.description.priorityFieldCode':
@@ -263,6 +295,36 @@ const ui = mergeDeep(commonUi, {
     'desktop.card.deadline.today': 'Today',
     'desktop.card.deadline.soon': '{0} days left',
     'desktop.card.priority': 'Priority',
+    'config.badge.required': 'Required',
+    'config.badge.optional': 'Optional',
+    'config.sidebar.incomplete': 'Incomplete',
+    'config.sidebar.copyFailed': 'Failed to copy settings',
+    'config.viewId.emptyAlert':
+      'No custom views found. Please create a view with the "Customize" format in app settings first.',
+    'config.colors.fillFromOptions': 'Fill from options',
+    'config.colors.suggestionsLabel': 'Quick add from field options',
+    'config.colors.invalidColor': 'Enter a 3, 4, 6, or 8-digit hex color starting with #.',
+    'config.condition.delete.button': 'Delete this setting',
+    'config.condition.delete.dialog.title': 'Delete this setting?',
+    'config.condition.delete.dialog.description':
+      'The selected Kanban setting will be removed. Changes are applied after saving.',
+    'config.condition.delete.dialog.cancel': 'Cancel',
+    'config.condition.delete.dialog.confirm': 'Delete',
+    'config.recordCreateMode.standardDescription':
+      'Opens the kintone record creation screen in a dialog so all required fields can be completed.',
+    'config.recordCreateMode.simpleDescription':
+      'Creates a record directly using the minimal inline form (title and status).',
+    'config.permissionDeniedViewSync':
+      'Settings were saved, but updating the custom view was skipped due to insufficient permissions.',
+    'desktop.deleteDialog.title': 'Delete card?',
+    'desktop.deleteDialog.confirm': 'Delete',
+    'desktop.deleteDialog.cancel': 'Cancel',
+    'desktop.close': 'Close',
+    'desktop.toolbar.searchClear': 'Clear search',
+    'desktop.empty.filteredTitle': 'No matching cards found',
+    'desktop.empty.filteredDescription': 'Try adjusting your search query or filters.',
+    'desktop.empty.clearAll': 'Clear search & filters',
+    'desktop.card.contextMenuLabel': 'Card actions menu',
   },
   zh: {
     'config.condition.recordCreateMode.label': '新建模式',

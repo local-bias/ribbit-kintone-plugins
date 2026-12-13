@@ -1,14 +1,13 @@
-import { EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
+import { IframeDialog, rbToast } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, useCallback, useMemo } from 'react';
-import { toast } from 'sonner';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { getConditionFieldCodes } from '@/lib/plugin';
 import { currentConditionAtom, editRecordDialogAtom, kanbanAppIdAtom } from '../public-state';
 import { refreshSingleRecord } from '../record-operations';
 
-const CLOSE_MESSAGE_TYPES = ['kanban-edit-submit-success', 'kanban-edit-cancelled'];
+const CLOSE_MESSAGE_TYPES = ['kanban-edit-submit-success', 'kanban-edit-cancelled'] as const;
 
 export const EditRecordDialog: FC = () => {
   const editState = useAtomValue(editRecordDialogAtom);
@@ -37,7 +36,7 @@ export const EditRecordDialog: FC = () => {
         });
       } catch (error) {
         console.error('[kanban] Failed to refresh record after edit:', error);
-        toast.error(t('desktop.toast.editRefreshError'));
+        rbToast.error(t('desktop.toast.editRefreshError'));
       }
     }
   }, [taskId, condition, appId, setEditState]);
@@ -49,11 +48,12 @@ export const EditRecordDialog: FC = () => {
   );
 
   return (
-    <SharedEditRecordDialog
+    <IframeDialog
       open={open}
       title={t('desktop.editRecord.title', taskTitle)}
       loadingText={t('desktop.editRecord.loading')}
-      editUrl={editUrl}
+      closeLabel={t('desktop.close')}
+      src={editUrl}
       closeMessageTypes={CLOSE_MESSAGE_TYPES}
       onClose={handleClose}
     />

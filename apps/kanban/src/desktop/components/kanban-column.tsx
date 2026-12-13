@@ -1,7 +1,10 @@
-import styled from '@emotion/styled';
+import { Badge, Button } from '@repo/design-system';
+import { clsx } from 'clsx';
 import { useAtomValue } from 'jotai';
 import { selectAtom } from 'jotai/utils';
-import { type FC, memo, useMemo } from 'react';
+import { AlertTriangle, Plus } from 'lucide-react';
+import { type DragEvent, type FC, memo, type ReactNode, useMemo } from 'react';
+import { getContrastTextColor, resolveSafeHexColor } from '@/lib/color';
 import type { ColumnOption } from '@/lib/column-field';
 import { t } from '@/lib/i18n';
 import type { KanbanCard as KanbanCardType, KanbanColumnGroup } from '../hooks/use-kanban-layout';
@@ -9,113 +12,19 @@ import { dropTargetAtom } from '../public-state';
 import { CardContextMenu } from './card-context-menu';
 import { KanbanCard } from './kanban-card';
 
-// ─── 共通スタイル ─────────────
+// ─── WIP 制限警告 ─────────────
 
-const CardList = styled.div<{ isDropTarget?: boolean }>`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 80px;
-  border-radius: 8px;
-  border: 2px dashed transparent;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* スクロール領域は印刷時に見切れるため、全カードが印刷範囲に収まるようにする */
-  @media print {
-    overflow-y: visible;
-  }
-
-  ${({ isDropTarget }) =>
-    isDropTarget &&
-    `
-    background: #eff6ff;
-    border-color: #93c5fd;
-    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.08);
-  `}
-`;
-
-const AddButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 7px 8px;
-  margin: 0 10px 10px;
-  border: 1px dashed #d1d5db;
-  border-radius: 8px;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
-  &:hover {
-    background: #eff6ff;
-    border-color: #93c5fd;
-    color: #3b82f6;
-  }
-`;
-
-const WipWarning = styled.div`
-  font-size: 11px;
-  color: #ea580c;
-  padding: 4px 16px;
-  background: #fff7ed;
-  font-weight: 500;
-  border-bottom: 1px solid #fed7aa;
-`;
+const WipWarningBanner: FC<{ wipLimit: number }> = ({ wipLimit }) => (
+  <div
+    role='status'
+    className='flex items-center gap-1.5 border-b border-warning-border bg-warning-wash px-3.5 py-1.5 text-2xs font-medium text-warning-fg'
+  >
+    <AlertTriangle className='size-3.5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
+    <span>{t('desktop.column.wipExceeded', String(wipLimit))}</span>
+  </div>
+);
 
 // ─── フラットカラム (1階層) ─────────────
-
-const FlatWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 300px;
-  flex-shrink: 0;
-  background: #f8f9fb;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-`;
-
-const FlatHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  background: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
-`;
-
-const StatusDot = styled.div<{ dotColor: string }>`
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: ${({ dotColor }) => dotColor};
-  flex-shrink: 0;
-`;
-
-const StatusLabel = styled.span`
-  font-size: 14px;
-  font-weight: 600;
-  color: #1e293b;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
-
-const CountBadge = styled.span`
-  font-size: 12px;
-  font-weight: 500;
-  color: #64748b;
-  background: #f1f5f9;
-  padding: 2px 8px;
-  border-radius: 10px;
-  flex-shrink: 0;
-`;
 
 interface FlatColumnProps {
   status: string;
@@ -135,11 +44,11 @@ interface FlatColumnProps {
   onDuplicateRecord: (card: KanbanCardType) => void;
   onChangeStatus: (card: KanbanCardType, newStatus: string) => void;
   onAddCard?: (status: string, group?: string) => void;
-  onDragStart?: (e: React.DragEvent, card: KanbanCardType) => void;
-  onDragOver?: (e: React.DragEvent, status: string, group: string) => void;
-  onDragLeave?: (e: React.DragEvent) => void;
+  onDragStart?: (e: DragEvent, card: KanbanCardType) => void;
+  onDragOver?: (e: DragEvent, status: string, group: string) => void;
+  onDragLeave?: (e: DragEvent) => void;
   onDragEnd?: () => void;
-  onDrop?: (e: React.DragEvent, status: string, groupLabel: string) => void;
+  onDrop?: (e: DragEvent, status: string, groupLabel: string) => void;
 }
 
 export const FlatColumn: FC<FlatColumnProps> = memo(
@@ -167,17 +76,22 @@ export const FlatColumn: FC<FlatColumnProps> = memo(
   }) => {
     const displayStatus = statusLabel || t('desktop.noStatus');
     const isWipExceeded = wipLimit > 0 && cards.length > wipLimit;
+    const safeColor = resolveSafeHexColor(color);
 
     return (
-      <FlatWrapper>
-        <FlatHeader>
-          <StatusDot dotColor={color} />
-          <StatusLabel>{displayStatus}</StatusLabel>
-          <CountBadge>{cards.length}</CountBadge>
-        </FlatHeader>
-        {isWipExceeded && (
-          <WipWarning>{t('desktop.column.wipExceeded', String(wipLimit))}</WipWarning>
-        )}
+      <section className='flex w-75 shrink-0 flex-col overflow-hidden rounded-control border border-hairline bg-surface-subtle shadow-elev-1'>
+        <header className='flex items-center gap-2.5 border-b border-hairline bg-surface px-4 py-3'>
+          <span
+            aria-hidden='true'
+            className={clsx('size-2.5 shrink-0 rounded-pill', !safeColor && 'bg-fg-subtle')}
+            style={safeColor ? { backgroundColor: safeColor } : undefined}
+          />
+          <h3 className='m-0 min-w-0 flex-1 truncate text-sm font-semibold text-fg'>
+            {displayStatus}
+          </h3>
+          <Badge tone={isWipExceeded ? 'warning' : 'neutral'}>{cards.length}</Badge>
+        </header>
+        {isWipExceeded && <WipWarningBanner wipLimit={wipLimit} />}
         <DroppableCardList
           status={status}
           group=''
@@ -189,7 +103,7 @@ export const FlatColumn: FC<FlatColumnProps> = memo(
             <DraggableCard
               key={card.id}
               card={card}
-              accentColor={color}
+              accentColor={safeColor}
               statusOptions={statusOptions}
               isCardMovable={isCardMovable}
               isStatusMovable={isStatusMovable}
@@ -204,8 +118,18 @@ export const FlatColumn: FC<FlatColumnProps> = memo(
             />
           ))}
         </DroppableCardList>
-        <AddButton onClick={() => onAddCard?.(status)}>+ {t('desktop.toolbar.addCard')}</AddButton>
-      </FlatWrapper>
+        <div className='px-2.5 pb-2.5'>
+          <Button
+            variant='ghost'
+            size='sm'
+            fullWidth
+            startIcon={<Plus className='size-3.5' strokeWidth={1.75} />}
+            onClick={() => onAddCard?.(status)}
+          >
+            {t('desktop.toolbar.addCard')}
+          </Button>
+        </div>
+      </section>
     );
   }
 );
@@ -213,83 +137,6 @@ export const FlatColumn: FC<FlatColumnProps> = memo(
 FlatColumn.displayName = 'FlatColumn';
 
 // ─── グループカラム (2階層) ─────────────
-
-const GroupWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-`;
-
-const GroupHeader = styled.div<{ headerColor: string }>`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  background: ${({ headerColor }) => headerColor};
-  color: ${({ headerColor }) => getContrastColor(headerColor)};
-  font-size: 14px;
-  font-weight: 600;
-`;
-
-const GroupCountBadge = styled.span<{ headerColor: string }>`
-  font-size: 12px;
-  font-weight: 500;
-  background: rgba(255, 255, 255, 0.22);
-  padding: 2px 10px;
-  border-radius: 10px;
-  color: ${({ headerColor }) => getContrastColor(headerColor)};
-`;
-
-const SubColumnsRow = styled.div`
-  display: flex;
-`;
-
-const SubColumnDiv = styled.div`
-  flex: 1;
-  min-width: 220px;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #f1f5f9;
-  background: #f8f9fb;
-  &:last-child {
-    border-right: none;
-  }
-`;
-
-const SubColumnHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-  background: #f1f5f9;
-  border-bottom: 1px solid #e2e8f0;
-`;
-
-const SubCountBadge = styled.span`
-  font-size: 11px;
-  font-weight: 500;
-  color: #94a3b8;
-  background: #e2e8f0;
-  padding: 1px 6px;
-  border-radius: 8px;
-`;
-
-/** ヘッダー色に対するコントラスト文字色 */
-function getContrastColor(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-  return brightness > 150 ? '#1e293b' : '#ffffff';
-}
 
 interface GroupedColumnProps {
   group: KanbanColumnGroup;
@@ -304,11 +151,11 @@ interface GroupedColumnProps {
   onDuplicateRecord: (card: KanbanCardType) => void;
   onChangeStatus: (card: KanbanCardType, newStatus: string) => void;
   onAddCard?: (status: string, group?: string) => void;
-  onDragStart?: (e: React.DragEvent, card: KanbanCardType) => void;
-  onDragOver?: (e: React.DragEvent, status: string, group: string) => void;
-  onDragLeave?: (e: React.DragEvent) => void;
+  onDragStart?: (e: DragEvent, card: KanbanCardType) => void;
+  onDragOver?: (e: DragEvent, status: string, group: string) => void;
+  onDragLeave?: (e: DragEvent) => void;
   onDragEnd?: () => void;
-  onDrop?: (e: React.DragEvent, status: string, groupLabel: string) => void;
+  onDrop?: (e: DragEvent, status: string, groupLabel: string) => void;
 }
 
 export const GroupedColumn: FC<GroupedColumnProps> = memo(
@@ -332,14 +179,24 @@ export const GroupedColumn: FC<GroupedColumnProps> = memo(
     onDrop,
   }) => {
     const displayLabel = group.label || t('desktop.noStatus');
+    const safeColor = resolveSafeHexColor(group.color);
+    const headerTextColor = safeColor ? getContrastTextColor(safeColor) : undefined;
 
     return (
-      <GroupWrapper>
-        <GroupHeader headerColor={group.color}>
-          {displayLabel}
-          <GroupCountBadge headerColor={group.color}>{group.totalCards}</GroupCountBadge>
-        </GroupHeader>
-        <SubColumnsRow>
+      <section className='flex shrink-0 flex-col overflow-hidden rounded-control border border-hairline bg-surface shadow-elev-1'>
+        <header
+          className={clsx(
+            'flex items-center gap-2.5 px-4.5 py-3 text-sm font-semibold',
+            !safeColor && 'bg-primary text-primary-fg'
+          )}
+          style={safeColor ? { backgroundColor: safeColor, color: headerTextColor } : undefined}
+        >
+          <span className='truncate'>{displayLabel}</span>
+          <span className='inline-flex items-center rounded-pill bg-current/15 px-2.5 py-0.5 text-xs font-medium tabular-nums'>
+            {group.totalCards}
+          </span>
+        </header>
+        <div className='flex divide-x divide-hairline'>
           {group.subColumns.map((sub) => (
             <SubColumn
               key={sub.status}
@@ -347,7 +204,7 @@ export const GroupedColumn: FC<GroupedColumnProps> = memo(
               statusLabel={sub.statusLabel}
               cards={sub.cards}
               groupKey={group.key}
-              groupColor={group.color}
+              groupColor={safeColor}
               statusOptions={statusOptions}
               isCardMovable={isCardMovable}
               isStatusMovable={isStatusMovable}
@@ -366,8 +223,8 @@ export const GroupedColumn: FC<GroupedColumnProps> = memo(
               onDrop={onDrop}
             />
           ))}
-        </SubColumnsRow>
-      </GroupWrapper>
+        </div>
+      </section>
     );
   }
 );
@@ -382,7 +239,7 @@ interface SubColumnProps {
   cards: KanbanCardType[];
   /** ドロップ先の識別に使うグループの内部キー */
   groupKey: string;
-  groupColor: string;
+  groupColor?: string;
   statusOptions: ColumnOption[];
   isCardMovable: boolean;
   isStatusMovable: boolean;
@@ -394,11 +251,11 @@ interface SubColumnProps {
   onDuplicateRecord: (card: KanbanCardType) => void;
   onChangeStatus: (card: KanbanCardType, newStatus: string) => void;
   onAddCard?: (status: string, group?: string) => void;
-  onDragStart?: (e: React.DragEvent, card: KanbanCardType) => void;
-  onDragOver?: (e: React.DragEvent, status: string, group: string) => void;
-  onDragLeave?: (e: React.DragEvent) => void;
+  onDragStart?: (e: DragEvent, card: KanbanCardType) => void;
+  onDragOver?: (e: DragEvent, status: string, group: string) => void;
+  onDragLeave?: (e: DragEvent) => void;
   onDragEnd?: () => void;
-  onDrop?: (e: React.DragEvent, status: string, groupLabel: string) => void;
+  onDrop?: (e: DragEvent, status: string, groupLabel: string) => void;
 }
 
 const SubColumn: FC<SubColumnProps> = memo(
@@ -427,14 +284,12 @@ const SubColumn: FC<SubColumnProps> = memo(
   }) => {
     const isWipExceeded = wipLimit > 0 && cards.length > wipLimit;
     return (
-      <SubColumnDiv>
-        <SubColumnHeader>
-          {statusLabel || t('desktop.noStatus')}
-          <SubCountBadge>{cards.length}</SubCountBadge>
-        </SubColumnHeader>
-        {isWipExceeded && (
-          <WipWarning>{t('desktop.column.wipExceeded', String(wipLimit))}</WipWarning>
-        )}
+      <div className='flex min-w-55 flex-1 flex-col bg-surface-subtle'>
+        <div className='flex items-center justify-between gap-2 border-b border-hairline bg-bg-subtle px-3 py-2 text-xs font-semibold text-fg-muted'>
+          <span className='truncate'>{statusLabel || t('desktop.noStatus')}</span>
+          <Badge tone={isWipExceeded ? 'warning' : 'neutral'}>{cards.length}</Badge>
+        </div>
+        {isWipExceeded && <WipWarningBanner wipLimit={wipLimit} />}
         <DroppableCardList
           status={status}
           group={groupKey}
@@ -461,10 +316,18 @@ const SubColumn: FC<SubColumnProps> = memo(
             />
           ))}
         </DroppableCardList>
-        <AddButton onClick={() => onAddCard?.(status, groupKey)}>
-          + {t('desktop.toolbar.addCard')}
-        </AddButton>
-      </SubColumnDiv>
+        <div className='px-2.5 pb-2.5'>
+          <Button
+            variant='ghost'
+            size='sm'
+            fullWidth
+            startIcon={<Plus className='size-3.5' strokeWidth={1.75} />}
+            onClick={() => onAddCard?.(status, groupKey)}
+          >
+            {t('desktop.toolbar.addCard')}
+          </Button>
+        </div>
+      </div>
     );
   }
 );
@@ -485,7 +348,7 @@ interface DraggableCardProps {
   onDeleteRecord: (card: KanbanCardType) => void;
   onDuplicateRecord: (card: KanbanCardType) => void;
   onChangeStatus: (card: KanbanCardType, newStatus: string) => void;
-  onDragStart?: (e: React.DragEvent, card: KanbanCardType) => void;
+  onDragStart?: (e: DragEvent, card: KanbanCardType) => void;
   onDragEnd?: () => void;
 }
 
@@ -505,7 +368,7 @@ const DraggableCard: FC<DraggableCardProps> = memo(
     onDragStart,
     onDragEnd,
   }) => {
-    const handleDragStart = (e: React.DragEvent) => onDragStart?.(e, card);
+    const handleDragStart = (e: DragEvent) => onDragStart?.(e, card);
     return (
       <CardContextMenu
         card={card}
@@ -517,7 +380,12 @@ const DraggableCard: FC<DraggableCardProps> = memo(
         onChangeStatus={onChangeStatus}
       >
         <div draggable={isCardMovable} onDragStart={handleDragStart} onDragEnd={onDragEnd}>
-          <KanbanCard card={card} accentColor={accentColor} onClick={onCardClick} />
+          <KanbanCard
+            card={card}
+            accentColor={accentColor}
+            isCardMovable={isCardMovable}
+            onClick={onCardClick}
+          />
         </div>
       </CardContextMenu>
     );
@@ -533,10 +401,10 @@ const EMPTY_STATUS_OPTIONS: ColumnOption[] = [];
 interface DroppableCardListProps {
   status: string;
   group: string;
-  onDragOver?: (e: React.DragEvent, status: string, group: string) => void;
-  onDragLeave?: (e: React.DragEvent) => void;
-  onDrop?: (e: React.DragEvent, status: string, groupLabel: string) => void;
-  children: React.ReactNode;
+  onDragOver?: (e: DragEvent, status: string, group: string) => void;
+  onDragLeave?: (e: DragEvent) => void;
+  onDrop?: (e: DragEvent, status: string, groupLabel: string) => void;
+  children: ReactNode;
 }
 
 const DroppableCardList: FC<DroppableCardListProps> = ({
@@ -549,22 +417,30 @@ const DroppableCardList: FC<DroppableCardListProps> = ({
 }) => {
   // このリスト自身がドロップ対象かどうかのみ購読
   const isDropTargetAtom = useMemo(
-    () => selectAtom(dropTargetAtom, (t) => !!t && t.status === status && t.group === group),
+    () =>
+      selectAtom(
+        dropTargetAtom,
+        (target) => !!target && target.status === status && target.group === group
+      ),
     [status, group]
   );
   const isDropTarget = useAtomValue(isDropTargetAtom);
 
   return (
-    <CardList
-      isDropTarget={isDropTarget}
+    <div
       onDragOver={(e) => {
         e.preventDefault();
         onDragOver?.(e, status, group);
       }}
       onDragLeave={onDragLeave}
       onDrop={(e) => onDrop?.(e, status, group)}
+      className={clsx(
+        'flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto rounded-control border-2 border-dashed p-2.5 print:overflow-y-visible',
+        'motion-safe:transition-[background-color,border-color] duration-150 ease-[var(--rb-ease)]',
+        isDropTarget ? 'border-primary-border bg-primary-wash' : 'border-transparent'
+      )}
     >
       {children}
-    </CardList>
+    </div>
   );
 };

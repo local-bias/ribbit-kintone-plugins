@@ -7,7 +7,7 @@ import type { PendingApproval } from '@/lib/ai/chat-session';
 import { DEFAULT_RECORD_SAMPLE_LIMIT } from '@/lib/ai/limits';
 import { t } from '@/lib/i18n';
 import { cssPreview } from '../../chat/css-preview';
-import { decideApprovalAtom } from '../../states/chat';
+import { consultationApprovalAtom, decideApprovalAtom } from '../../states/chat';
 import { panelAssetsAtom } from '../../states/launcher';
 import { assetTitle } from '../asset-labels';
 import { isTrustedEvent } from '../use-edit-action';
@@ -113,6 +113,7 @@ export function ApprovalCard(props: { approval: PendingApproval; destination: st
  */
 function ReadApprovalCard(props: { approval: PendingApproval; destination: string }) {
   const decide = useSetAtom(decideApprovalAtom);
+  const consultation = useAtomValue(consultationApprovalAtom) === props.approval.approvalId;
   const description = useDescription(props.approval, props.destination);
   const [reason, setReason] = useState('');
 
@@ -131,17 +132,19 @@ function ReadApprovalCard(props: { approval: PendingApproval; destination: strin
     >
       <strong>{t('desktop.chat.approval.title')}</strong>
       <div style={{ margin: '4px 0 8px', overflowWrap: 'anywhere' }}>{description.text}</div>
-      <TextField
-        size='small'
-        fullWidth
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder={t('desktop.chat.approval.reason')}
-        slotProps={{
-          htmlInput: { 'aria-label': t('desktop.chat.approval.reason'), maxLength: 200 },
-        }}
-        sx={{ mb: 1 }}
-      />
+      {!consultation && (
+        <TextField
+          size='small'
+          fullWidth
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          placeholder={t('desktop.chat.approval.reason')}
+          slotProps={{
+            htmlInput: { 'aria-label': t('desktop.chat.approval.reason'), maxLength: 200 },
+          }}
+          sx={{ mb: 1 }}
+        />
+      )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <Button
           variant='contained'

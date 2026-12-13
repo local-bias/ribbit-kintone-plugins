@@ -1,6 +1,8 @@
 import { createPluginConfigStore } from '@repo/plugin/react';
+import { atom } from 'jotai';
 import { restorePluginConfig } from '@/lib/config-restore';
 import { PLUGIN_NAME } from '@/lib/constants';
+import { withConversationFields } from '@/lib/conversation-fields';
 import { t } from '@/lib/i18n';
 import { createCommonConfig, createConfig, migrateConfig } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginCommonConfig, PluginConfig } from '@/schema/plugin-config';
@@ -16,6 +18,7 @@ export const {
 } = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
+  beforeExport: (config) => ({ ...config, common: { ...config.common, conversationFields: [] } }),
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
@@ -37,3 +40,9 @@ export const commonPropertyAtoms = Object.fromEntries(
     getCommonPropertyAtom(key),
   ])
 ) as CommonPropertyAtoms;
+
+// インポート・初期化で変化しない保存済み設定を基準にする。
+export const persistedCommonAtom = atom(restorePluginConfig().common);
+export const commonForSaveAtom = atom((get) =>
+  withConversationFields(get(persistedCommonAtom), get(commonConfigAtom))
+);

@@ -48,7 +48,13 @@ export type NewAssetValues = Pick<
 >;
 
 export type AssetChange =
-  | { type: 'saved'; assetId: string; kind: Asset['kind']; reloadRequired: boolean }
+  | {
+      type: 'saved';
+      assetId: string;
+      revision: string;
+      kind: Asset['kind'];
+      reloadRequired: boolean;
+    }
   | { type: 'deleted'; asset: Asset };
 
 export type WriteToolServices = {
@@ -178,6 +184,7 @@ const createAsset = async (
   services.onChanged({
     type: 'saved',
     assetId: result.id,
+    revision: result.revision,
     kind: input.kind,
     reloadRequired: false,
   });
@@ -258,7 +265,13 @@ const updateAsset = async (
   if (result.status === 'error') return fromWriteError(result);
   // 評価済みのJSは取り消せない。有効なJSを直したら、再読み込みで反映される
   const reloadRequired = asset.kind === 'js' && asset.enabled;
-  services.onChanged({ type: 'saved', assetId: asset.id, kind: asset.kind, reloadRequired });
+  services.onChanged({
+    type: 'saved',
+    assetId: asset.id,
+    revision: result.revision,
+    kind: asset.kind,
+    reloadRequired,
+  });
   return {
     status: 'saved' as const,
     operation: 'updated' as const,
@@ -377,7 +390,13 @@ const setAssetState = async (
   // JSは、有効化・実行順の変更・権限の付与が再読み込みで反映される(無効化と取り消しはすぐ効く)
   const reloadRequired =
     asset.kind === 'js' && (enabled === true || order !== undefined || widened || scopeChanged);
-  services.onChanged({ type: 'saved', assetId: asset.id, kind: asset.kind, reloadRequired });
+  services.onChanged({
+    type: 'saved',
+    assetId: asset.id,
+    revision: result.revision,
+    kind: asset.kind,
+    reloadRequired,
+  });
   return {
     status: 'saved' as const,
     operation: 'state-changed' as const,
@@ -393,10 +412,11 @@ const setAssetState = async (
   };
 };
 
-const deleteAsset = async (services: WriteToolServices, id: string) => {
+const deleteAsset = async (services: WriteToolServices, id: string, revision: string) => {
   const asset = await loadReadable(services, id);
   if (asset === null) return reject('not-found');
   const access = await services.loadAccess(asset.id);
+  if (asset.revision !== revision) return reject('conflict');
   if (access === null || !access.canDelete) return reject('no-access');
   // 取り直した最新版のrevisionで消す(取り直してから消すまでの間に他の人が更新したら消さない)
   const result = await services.deleteAsset(asset);
@@ -497,8 +517,9 @@ export const createWriteTools = (services: WriteToolServices) => {
       contextSchema: WriteToolContextSchema,
       execute: (input, { context, toolCallId }) =>
         once({ toolName: 'delete_asset', toolCallId, input }, async () => {
-          if (context.approvals[toolCallId] === undefined) return reject('not-approved');
-          return deleteAsset(services, input.id);
+          const revision = context.approvals[toolCallId]?.deleteRevision;
+          if (!revision) return reject('not-approved');
+          return deleteAsset(services, input.id, revision);
         }),
     }),
   };

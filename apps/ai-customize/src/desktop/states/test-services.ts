@@ -23,6 +23,11 @@ export const createTestServices = (params: {
     common: createTestCommonConfig(),
     loginUserCode: 'sato',
     safeMode: false,
+    conversations: {
+      save: vi.fn(async () => {}),
+      load: vi.fn(async () => []),
+      publicationPatch: vi.fn(async () => ({})),
+    },
     loadPanel: vi.fn(async () => ({
       assets: items,
       access: params.access ?? new Map(),

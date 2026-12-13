@@ -14,6 +14,7 @@ const base: ProviderSettings = {
   azureResourceName: '',
   azureDeploymentName: '',
   azureApiVersion: '',
+  kintoneModel: '',
   model: 'model-x',
 };
 

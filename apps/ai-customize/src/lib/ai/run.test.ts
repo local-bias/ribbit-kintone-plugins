@@ -12,6 +12,7 @@ import {
   messagesForGeneration,
   remainingSteps,
 } from './chat-session';
+import { createConsultation } from './conversation';
 import { pruneForModel, runAgent } from './run';
 import { createTestWriteServices } from './test-write-services';
 import { type ChatToolServices, createReadTools, NO_APPROVAL_TOOLS } from './tools';
@@ -364,4 +365,92 @@ describe('承認の要否', () => {
       'write_asset',
     ]);
   });
+});
+
+test('詳細からの相談では復元した本文と承認後に読み直したコードをSDKが送る', async () => {
+  const services = createServices();
+  const model = new MockLanguageModelV4({ doGenerate: [text('done')] });
+  const agent = createCustomizeAgent({
+    model,
+    instructions: 'test',
+    tools: {
+      ...createReadTools(services, { recordSample: false }),
+      ...createWriteTools(createTestWriteServices()),
+    },
+    maxOutputTokens: 1000,
+    temperature: null,
+    rejectsWriteBeforeApproval: () => false,
+  });
+  const state = createConsultation(
+    '7',
+    [
+      { role: 'user', content: '前の依頼' },
+      { role: 'assistant', content: '以前の回答' },
+    ],
+    '確認'
+  );
+  expect(services.loadAsset).not.toHaveBeenCalled();
+  const resumed = decideApproval(
+    state,
+    state.pending[0]?.approvalId ?? '',
+    { approved: true },
+    MAX_STEPS
+  );
+  const result = await run(agent, messagesForGeneration(resumed), MAX_STEPS);
+  expect(result.text).toBe('done');
+  expect(services.loadAsset).toHaveBeenCalledWith('7');
+  const prompt = JSON.stringify(model.doGenerateCalls[0]?.prompt);
+  expect(prompt).toContain('前の依頼');
+  expect(prompt).toContain('既存のコード');
+});
+
+test('kintone AIの操作候補もSDKの承認を経由し、承認後だけコードを送る', async () => {
+  const { createKintoneModel } = await import('./kintone-model');
+  const services = createServices();
+  const writes = createTestWriteServices();
+  const steps = [
+    { action: 'read_asset', content: '{"id":"7"}', complete: true },
+    { action: 'delete_asset', content: '{"id":"7","reason":"整理"}', complete: true },
+  ];
+  const generateText = vi.fn(async (_request: unknown) => ({
+    partialOutputStream: new ReadableStream({
+      start(c) {
+        c.enqueue(steps.shift());
+        c.close();
+      },
+    }),
+  }));
+  vi.stubGlobal('kintone', { ai: { generateText } });
+  try {
+    const agent = createCustomizeAgent({
+      model: createKintoneModel('claude-4-6-sonnet-v1'),
+      instructions: 'test',
+      tools: { ...createReadTools(services, { recordSample: false }), ...createWriteTools(writes) },
+      maxOutputTokens: 1000,
+      temperature: null,
+      rejectsWriteBeforeApproval: () => false,
+    });
+    let state = appendUserMessage(createChatState(), 'コードを確認');
+    state = applyGenerateOutcome(state, await run(agent, state.messages, MAX_STEPS), MAX_STEPS);
+    expect(state.pending[0]?.toolName).toBe('read_asset');
+    expect(services.loadAsset).not.toHaveBeenCalled();
+    expect(JSON.stringify(generateText.mock.calls[0])).not.toContain('/* 既存のコード */');
+    state = decideApproval(
+      state,
+      state.pending[0]?.approvalId ?? '',
+      { approved: true },
+      MAX_STEPS
+    );
+    state = applyGenerateOutcome(
+      state,
+      await run(agent, messagesForGeneration(state), remainingSteps(state, MAX_STEPS)),
+      MAX_STEPS
+    );
+    expect(services.loadAsset).toHaveBeenCalledWith('7');
+    expect(JSON.stringify(generateText.mock.calls[1])).toContain('/* 既存のコード */');
+    expect(state.pending[0]?.toolName).toBe('delete_asset');
+    expect(writes.deleteAsset).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

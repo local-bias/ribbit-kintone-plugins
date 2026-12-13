@@ -152,6 +152,9 @@ function SetStateCard(props: { approval: PendingApproval; input: SetAssetStateIn
         <div>{t('desktop.chat.write.reloadAfterSave')}</div>
       )}
       <Blockers items={blockers} />
+      {asset?.scope === 'private' && input.scope === 'public' && (
+        <div>{t('conversation.publish')}</div>
+      )}
       <ApprovalActions
         approveLabel={t('desktop.chat.state.approve')}
         ready={asset !== undefined && publishable.state !== 'loading'}
@@ -193,9 +196,14 @@ export function DeleteApprovalCard(props: { approval: PendingApproval }) {
       <Blockers items={asset === null ? [t('desktop.chat.write.blocker.notFound')] : []} />
       <ApprovalActions
         approveLabel={t('desktop.chat.delete.approve')}
-        ready={asset !== undefined}
+        ready={!!asset?.revision}
         onApprove={() =>
-          void decide({ approvalId: approval.approvalId, approved: true, override: {} })
+          asset &&
+          void decide({
+            approvalId: approval.approvalId,
+            approved: true,
+            override: { deleteRevision: asset.revision },
+          })
         }
         onDeny={(denyReason) =>
           void decide({ approvalId: approval.approvalId, approved: false, reason: denyReason })

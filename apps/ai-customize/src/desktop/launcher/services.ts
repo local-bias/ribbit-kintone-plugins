@@ -9,8 +9,12 @@ import {
   updateAllRecords,
   updateRecord,
 } from '@konomi-app/kintone-utilities';
+import type { AiDestination } from '@/lib/ai/chat-availability';
 import { detectScreen } from '@/lib/ai/chat-availability';
-import type { ProxyEndpoint } from '@/lib/ai/endpoint';
+import {
+  type ConversationRepository,
+  createConversationRepository,
+} from '@/lib/ai/conversation-repository';
 import type { AssetAccess } from '@/lib/asset-access';
 import type { AssetRecordValues } from '@/lib/asset-mapper';
 import type { OrderUpdate } from '@/lib/asset-order';
@@ -38,11 +42,13 @@ import {
 } from '@/lib/browser-storage';
 import { findUpdatedTimeFieldCode } from '@/lib/field-mapping';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
+import { t } from '@/lib/i18n';
 import {
   type AdminProbe,
   type AllowList,
   getChatAllowList,
   getPublishAllowList,
+  organizationCodes,
   resolveAllowListPermission,
   toAdminProbe,
 } from '@/lib/permission';
@@ -65,6 +71,7 @@ export type PanelData = {
 };
 
 export type LauncherServices = {
+  conversations: ConversationRepository;
   target: TargetCoordinate;
   common: PluginCommonConfig;
   loginUserCode: string;
@@ -89,7 +96,7 @@ export type LauncherServices = {
    *
    * `ai`とプロバイダーは`desktop.js`に含めるが、評価はここで初めて行う(チャットを使わないページで初期化しない)
    */
-  createChatRuntime: (endpoint: ProxyEndpoint, hooks: ChatRuntimeHooks) => Promise<ChatRuntime>;
+  createChatRuntime: (endpoint: AiDestination, hooks: ChatRuntimeHooks) => Promise<ChatRuntime>;
   /** 指定したアセットのアクセス権(取得できなければ空) */
   loadAccess: (ids: readonly string[]) => Promise<ReadonlyMap<string, AssetAccess>>;
   readMuted: () => ReadonlySet<string>;
@@ -155,10 +162,7 @@ export const createLauncherServices = (params: {
       loginUserCode,
       fetchGroups: () =>
         getCybozuUserGroups(loginUserCode).then(({ groups }) => groups.map((g) => g.code)),
-      fetchOrganizations: () =>
-        getCybozuUserOrganizations(loginUserCode).then(({ organizations }) =>
-          organizations.map((o) => o.code)
-        ),
+      fetchOrganizations: () => getCybozuUserOrganizations(loginUserCode).then(organizationCodes),
       probeAdmin,
     });
 
@@ -169,7 +173,15 @@ export const createLauncherServices = (params: {
     return updatedTimeFieldCode;
   };
 
+  const conversations = createConversationRepository({
+    common,
+    target,
+    loginUserCode,
+    fetchRecords: (request) => getRecords({ ...request, debug: false }),
+    updateRecord: (request) => updateRecord({ ...request, debug: false }),
+  });
   const self: LauncherServices = {
+    conversations,
     target,
     common,
     loginUserCode,
@@ -196,14 +208,31 @@ export const createLauncherServices = (params: {
         truncated: result.truncated,
       };
     },
-    updateAsset: (asset, patch) =>
-      updateAssetFields({
-        updateRecord: (request) => updateRecord({ ...request, debug: isDev }),
+    updateAsset: async (asset, patch) => {
+      let publication = {};
+      if (asset.scope === 'private' && patch.scope === 'public') {
+        try {
+          publication = await conversations.publicationPatch({
+            assetId: asset.id,
+            revision: asset.revision,
+          });
+        } catch {
+          return {
+            status: 'error',
+            reason: 'request-failed',
+            message: t('conversation.publishError'),
+          };
+        }
+      }
+      return updateAssetFields({
+        updateRecord: (request) =>
+          updateRecord({ ...request, record: { ...request.record, ...publication }, debug: false }),
         common,
         assetId: asset.id,
         revision: asset.revision,
         patch,
-      }),
+      });
+    },
     updateOrders: (updates) =>
       updateAssetOrders({
         updateRecords: (request) => updateAllRecords({ ...request, debug: isDev }),

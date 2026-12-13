@@ -301,6 +301,39 @@
     box-shadow: inset 0 0 0 1px var(--rb-destructive);
   }
 
+  .rb-search-control {
+    display: flex;
+    align-items: center;
+    height: var(--rb-control-h-md);
+    width: 100%;
+    border-radius: var(--rb-radius-control);
+    border: 1px solid var(--rb-border);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg);
+    transition:
+      border-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-search-control[data-size="sm"] {
+    height: var(--rb-control-h-sm);
+  }
+
+  .rb-search-control:hover:not([data-disabled="true"]) {
+    border-color: var(--rb-border-strong);
+  }
+
+  .rb-search-control:focus-within:not([data-disabled="true"]) {
+    border-color: var(--rb-primary);
+    box-shadow: inset 0 0 0 1px var(--rb-primary);
+  }
+
+  .rb-search-control[data-disabled="true"] {
+    background-color: var(--rb-surface-subtle);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   .rb-combobox-popup {
     position: fixed;
     z-index: 9999;
@@ -337,6 +370,11 @@
     flex-direction: column;
   }
 
+  dialog.rb-dialog.rb-dialog--xl {
+    width: var(--rb-dialog-w-xl);
+    height: var(--rb-dialog-h-xl);
+  }
+
   dialog.rb-dialog.rb-dialog--full {
     inset: 0;
     margin: 0;
@@ -364,6 +402,51 @@
     box-shadow: var(--rb-elevation-4);
     min-width: --spacing(55);
     inset: auto;
+  }
+
+  .rb-popover-panel {
+    position: fixed;
+    z-index: 9999;
+    margin: 0;
+    padding: --spacing(4);
+    border: 1px solid var(--rb-hairline);
+    border-radius: var(--rb-radius-surface);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-body);
+    box-shadow: var(--rb-elevation-4);
+    max-height: calc(100dvh - var(--rb-viewport-gutter) * 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    inset: auto;
+  }
+
+  .rb-context-menu-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    color: var(--rb-fg-body);
+  }
+
+  .rb-context-menu-panel {
+    position: fixed;
+    min-width: --spacing(48);
+    max-height: calc(100dvh - var(--rb-viewport-gutter));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: --spacing(1.5) 0;
+    border: 1px solid var(--rb-hairline);
+    border-radius: var(--rb-radius-surface);
+    background-color: var(--rb-surface);
+    color: var(--rb-fg-body);
+    box-shadow: var(--rb-elevation-4);
+    outline: none;
   }
 
   .rb-toast-viewport[popover] {
@@ -470,7 +553,8 @@
     .rb-outlined-textarea,
     .rb-outlined-label,
     .rb-combobox-control,
-    .rb-number-control {
+    .rb-number-control,
+    .rb-search-control {
       transition: none;
     }
   }

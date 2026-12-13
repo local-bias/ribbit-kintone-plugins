@@ -4,6 +4,9 @@ import type {
   PluginConfig,
   ProviderType,
 } from '@/schema/plugin-config';
+import { KINTONE_MODELS } from './ai/kintone-settings';
+import { PROVIDER_TYPES } from './ai/providers';
+import { conversationFieldConflict } from './field-mapping';
 
 /** 共通設定の既定値を返します */
 export const createCommonConfig = (): PluginCommonConfig => ({
@@ -51,6 +54,7 @@ export const createCommonConfig = (): PluginCommonConfig => ({
   chatAllowedOrganizations: [],
   sendsRecordToAi: false,
   savesConversation: false,
+  conversationFields: [],
 
   providerType: 'openai',
   baseUrl: '',
@@ -58,6 +62,7 @@ export const createCommonConfig = (): PluginCommonConfig => ({
   azureDeploymentName: '',
   azureApiVersion: '',
   model: '',
+  kintoneModel: KINTONE_MODELS[0],
   temperature: null,
   maxOutputTokens: 8000,
   maxToolSteps: 8,
@@ -71,15 +76,6 @@ export const createConfig = (): PluginConfig => ({
   common: createCommonConfig(),
   conditions: [],
 });
-
-const PROVIDER_TYPES: readonly ProviderType[] = [
-  'openai',
-  'anthropic',
-  'google',
-  'openrouter',
-  'azure-openai',
-  'custom',
-];
 
 const isInteger = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
@@ -168,7 +164,9 @@ const REQUIRED_FIELD_KEYS = [
  * 満たさない場合、操作画面ではアセットを一切適用しません
  */
 export const isUsableConfig = (common: PluginCommonConfig): boolean =>
-  /^\d+$/.test(common.assetAppId) && REQUIRED_FIELD_KEYS.every((key) => common[key] !== '');
+  /^\d+$/.test(common.assetAppId) &&
+  REQUIRED_FIELD_KEYS.every((key) => common[key] !== '') &&
+  !conversationFieldConflict(common);
 
 /** 必須フィールドのうち、対応付けられていないもののキー */
 export const getMissingRequiredFieldKeys = (

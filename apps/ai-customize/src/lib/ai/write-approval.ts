@@ -86,6 +86,8 @@ export type DeleteAssetInput = z.infer<typeof DeleteAssetInputSchema>;
 
 /** 承認カードで利用者が決めた値 */
 export const ApprovalOverrideSchema = z.object({
+  /** 削除を承認したときに、画面で確認した版 */
+  deleteRevision: RevisionSchema.optional(),
   scope: ScopeSchema.optional(),
   /** 新規のCSSを保存後すぐ有効にする(JSは常に無効で保存する) */
   enableAfterSave: z.boolean().optional(),

@@ -1,6 +1,6 @@
 {
   "name": "kanban",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -26,20 +26,11 @@
     "path": false
   },
   "dependencies": {
-    "@emotion/css": "catalog:",
-    "@emotion/react": "catalog:",
-    "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@mui/icons-material": "catalog:",
-    "@mui/material": "catalog:",
-    "@radix-ui/react-context-menu": "catalog:",
-    "@radix-ui/react-dialog": "catalog:",
-    "@radix-ui/react-scroll-area": "catalog:",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
-    "@repo/kintone-react": "workspace:*",
-    "@repo/shadow-dom": "workspace:*",
-    "@repo/ui": "workspace:*",
+    "@repo/plugin": "workspace:*",
     "@repo/utils": "workspace:*",
     "clsx": "catalog:",
     "immer": "catalog:",
@@ -49,12 +40,9 @@
     "nanoid": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-error-boundary": "catalog:",
     "remeda": "catalog:",
-    "sonner": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:",
-    "@repo/plugin": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",
@@ -62,6 +50,7 @@
     "@konomi-app/k2": "catalog:",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
@@ -69,10 +58,9 @@
     "@types/react-dom": "catalog:",
     "concurrently": "catalog:",
     "cross-env": "catalog:",
+    "happy-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "tw-animate-css": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@repo/vitest-config": "workspace:*"
+    "vitest": "catalog:"
   }
 }

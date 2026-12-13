@@ -1,3 +1,4 @@
+export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
 export {
   Dialog,
   DialogBody,
@@ -11,3 +12,4 @@ export {
   type DialogSize,
   DialogTitle,
 } from './dialog';
+export { IframeDialog, type IframeDialogProps } from './iframe-dialog';

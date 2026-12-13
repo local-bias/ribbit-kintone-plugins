@@ -121,3 +121,16 @@ export const resolveAllowListPermission = async (params: {
   });
   return { allowed, conclusive: allowed || (conclusive && admin !== 'unknown') };
 };
+
+/** User APIの所属情報と、utilitiesの型定義側の形式の両方を受ける。 */
+export const organizationCodes = (response: {
+  organizationTitles?: { organization?: { code?: string } }[];
+  organizations?: { code?: string }[];
+}): string[] => {
+  const organizations =
+    response.organizationTitles?.map((item) => item.organization) ?? response.organizations;
+  if (!Array.isArray(organizations)) throw new Error('Invalid organization response');
+  return organizations.flatMap((item) =>
+    typeof item?.code === 'string' && item.code ? [item.code] : []
+  );
+};

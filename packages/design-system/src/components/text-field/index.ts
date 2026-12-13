@@ -1,5 +1,6 @@
 export { ColorField, type ColorFieldProps, normalizeHexColor } from './color-field';
 export { NumberField, type NumberFieldProps } from './number-field';
+export { SearchField, type SearchFieldProps } from './search-field';
 export {
   type FieldSize,
   type FieldWidth,

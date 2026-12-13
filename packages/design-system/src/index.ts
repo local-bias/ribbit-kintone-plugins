@@ -43,6 +43,24 @@ export {
   type SidebarConditionBase,
 } from './components/config-shell';
 export {
+  ContextMenu,
+  ContextMenuContent,
+  type ContextMenuContentProps,
+  ContextMenuItem,
+  type ContextMenuItemProps,
+  ContextMenuRoot,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  type ContextMenuSubContentProps,
+  ContextMenuSubTrigger,
+  type ContextMenuSubTriggerProps,
+  ContextMenuTrigger,
+  type ContextMenuTriggerProps,
+} from './components/context-menu';
+export {
+  ConfirmDialog,
+  type ConfirmDialogProps,
   Dialog,
   DialogBody,
   DialogDescription,
@@ -54,7 +72,10 @@ export {
   type DialogRootProps,
   type DialogSize,
   DialogTitle,
+  IframeDialog,
+  type IframeDialogProps,
 } from './components/dialog';
+export { EmptyState, type EmptyStateProps } from './components/empty-state';
 export {
   type ErrorBoundaryPluginMeta,
   PluginErrorBoundary,
@@ -118,11 +139,14 @@ export {
   type StackProps,
 } from './components/layout';
 export {
+  Popover,
+  type PopoverControls,
   PopoverMenu,
   PopoverMenuItem,
   type PopoverMenuItemProps,
   type PopoverMenuProps,
   PopoverMenuSeparator,
+  type PopoverProps,
 } from './components/popover';
 export {
   ProgressBar,
@@ -156,6 +180,8 @@ export {
   NumberField,
   type NumberFieldProps,
   normalizeHexColor,
+  SearchField,
+  type SearchFieldProps,
   TextareaField,
   type TextareaFieldProps,
   TextField,

@@ -50,7 +50,7 @@ const RUNTIME = `# 実行環境(最重要)
 - fetch / XMLHttpRequest / window.kintone / globalThis / self・top・parent などwindowの別名を値として使うこと /
   eval / new Function / 動的 import / document.write / script・iframe 要素の生成 / HTML文字列のインラインイベント属性(onclick= など)は使わないでください。
   これらを含むコードは実行されません。イベントは addEventListener で登録してください。
-- kintone.plugin.app.proxy は使えません。
+- kintone.plugin.app.proxy は使えません。カスタマイズのコードから kintone.ai は利用できません。
 
 ## kintoneの知識
 - イベント: app.record.index.show / detail.show / create.show / edit.show / create.submit / edit.submit / create.change.<フィールドコード> など。

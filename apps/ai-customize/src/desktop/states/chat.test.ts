@@ -1,9 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { GenerateOutcome } from '@/lib/ai/chat-session';
-import { createTestCommonConfig } from '@/test/fixtures';
+import { createTestAsset, createTestCommonConfig } from '@/test/fixtures';
 import type { ChatRuntime } from '../chat/runtime';
 import {
   chatStateAtom,
+  consultAssetAtom,
+  conversationWarningAtom,
   decideApprovalAtom,
   generationStartedAtAtom,
   newConversationAtom,
@@ -11,6 +13,7 @@ import {
   sendMessageAtom,
   stopGenerationAtom,
 } from './chat';
+import { panelStateAtom, selectedAssetIdAtom } from './launcher';
 import { createTestServices } from './test-services';
 
 const common = createTestCommonConfig({
@@ -168,4 +171,85 @@ describe('チャットの状態', () => {
     store.set(newConversationAtom);
     expect(store.get(chatStateAtom).messages).toEqual([]);
   });
+});
+
+test('承認待ちをまたぎ最後の回答を保存し、保存に失敗しても会話を正常終了する', async () => {
+  const { store, services, runtime } = setup(async () => outcome());
+  services.common = { ...common, savesConversation: true, conversationFieldCode: 'log' };
+  vi.mocked(runtime.run).mockImplementationOnce(async () => {
+    const hooks = vi.mocked(services.createChatRuntime).mock.calls[0]?.[1];
+    for (const revision of ['1', '2'])
+      hooks?.onAssetsChanged({
+        type: 'saved',
+        assetId: '7',
+        kind: 'css',
+        reloadRequired: false,
+        revision,
+      });
+    return outcome({
+      approvals: [{ approvalId: 'a', toolCallId: 'c', toolName: 'read_asset', input: { id: '1' } }],
+    });
+  });
+  vi.mocked(services.conversations.save).mockRejectedValueOnce(new Error('conflict'));
+  await store.set(sendMessageAtom, 'save');
+  expect(services.conversations.save).not.toHaveBeenCalled();
+  await store.set(decideApprovalAtom, { approvalId: 'a', approved: true });
+  const state = store.get(chatStateAtom);
+  expect(services.conversations.save).toHaveBeenCalledExactlyOnceWith(
+    { assetId: '7', revision: '2' },
+    state.messages
+  );
+  expect(state.status).toBe('idle');
+  expect(store.get(conversationWarningAtom)).toBeTruthy();
+  await store.set(sendMessageAtom, 'next');
+  expect(services.conversations.save).toHaveBeenCalledTimes(1);
+});
+test('詳細で復元を選び、送信を断ったらAIを呼ばず破棄する', async () => {
+  const { store, services, runtime } = setup(async () => outcome());
+  services.common = { ...common, savesConversation: true, conversationFieldCode: 'log' };
+  vi.mocked(services.conversations.load).mockResolvedValue([{ role: 'user', content: 'previous' }]);
+  store.set(selectedAssetIdAtom, '1');
+  await store.set(consultAssetAtom, createTestAsset({ scope: 'private', ownerCode: 'other' }));
+  expect(services.conversations.load).not.toHaveBeenCalled();
+  await store.set(consultAssetAtom, createTestAsset({ scope: 'private' }));
+  expect(store.get(panelStateAtom).tab).toBe('chat');
+  const state = store.get(chatStateAtom);
+  expect(state.messages[0]?.content).toBe('previous');
+  await store.set(decideApprovalAtom, {
+    approvalId: state.pending[0]?.approvalId ?? '',
+    approved: false,
+  });
+  expect(store.get(chatStateAtom).messages).toEqual([]);
+  expect(runtime.run).not.toHaveBeenCalled();
+});
+
+test('ログの保存待ちに停止しても、成功した書き込みの承認を再要求しない', async () => {
+  const { store, services, runtime } = setup(async () => outcome());
+  services.common = { ...common, savesConversation: true, conversationFieldCode: 'log' };
+  const log = Promise.withResolvers<void>();
+  vi.mocked(services.conversations.save).mockReturnValueOnce(log.promise);
+  vi.mocked(runtime.run)
+    .mockResolvedValueOnce(
+      outcome({
+        approvals: [{ approvalId: 'a', toolCallId: 'c', toolName: 'write_asset', input: {} }],
+      })
+    )
+    .mockImplementationOnce(async () => {
+      vi.mocked(services.createChatRuntime).mock.calls[0]?.[1].onAssetsChanged({
+        type: 'saved',
+        assetId: '1',
+        revision: '1',
+        kind: 'js',
+        reloadRequired: false,
+      });
+      return outcome();
+    });
+  await store.set(sendMessageAtom, 'save');
+  const pending = store.set(decideApprovalAtom, { approvalId: 'a', approved: true });
+  await vi.waitFor(() => expect(services.conversations.save).toHaveBeenCalled());
+  expect(store.get(chatStateAtom).status).toBe('idle');
+  store.set(stopGenerationAtom);
+  log.resolve();
+  await pending;
+  expect(store.get(chatStateAtom)).toMatchObject({ status: 'idle', pending: [], resume: null });
 });

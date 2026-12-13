@@ -9,7 +9,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "2.1.0",
+      "version": "3.0.0",
       "type": "APP",
       "name": {
         "en": "Kanban Board Plugin",

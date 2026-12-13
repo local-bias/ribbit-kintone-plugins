@@ -10,16 +10,21 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { ConnectionCheck } from '@/components/connection-check';
 import { detectScreen } from '@/lib/ai/chat-availability';
 import { toChatItems } from '@/lib/ai/chat-items';
 import { canSend, messagesForGeneration, nextPendingApproval } from '@/lib/ai/chat-session';
+import { conversationEnabled } from '@/lib/ai/conversation';
+import { PLUGIN_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import type { AssetScreen } from '@/schema/asset';
 import { cssPreview } from '../../chat/css-preview';
 import {
   chatConfigAtom,
   chatStateAtom,
+  consultationApprovalAtom,
   continueChatAtom,
+  conversationWarningAtom,
   generationStartedAtAtom,
   inflightMessagesAtom,
   newConversationAtom,
@@ -103,6 +108,10 @@ function ChatContext(props: { destination: string }) {
             : 'desktop.chat.recordSending.off'
         )}
       </span>
+      {services?.common.providerType === 'kintone' && (
+        <span>{t('desktop.chat.kintoneCredits', services.common.kintoneModel)}</span>
+      )}
+      {services && conversationEnabled(services.common) && <span>{t('conversation.notice')}</span>}
       <details>
         <summary>{t('desktop.chat.dataPolicy')}</summary>
         <ul>
@@ -113,6 +122,13 @@ function ChatContext(props: { destination: string }) {
           <li>{t('desktop.chat.dataPolicy.assets')}</li>
           <li>{t('desktop.chat.dataPolicy.user')}</li>
         </ul>
+        {services && (
+          <ConnectionCheck
+            common={services.common}
+            auth={{ pluginId: PLUGIN_ID }}
+            version={services.common}
+          />
+        )}
       </details>
     </ContextBar>
   );
@@ -288,6 +304,8 @@ function ChatInput() {
  */
 export function ChatPanel() {
   const config = useAtomValue(chatConfigAtom);
+  const warning = useAtomValue(conversationWarningAtom);
+  const consultation = useAtomValue(consultationApprovalAtom);
   const state = useAtomValue(chatStateAtom);
   const newConversation = useSetAtom(newConversationAtom);
   const endRef = useRef<HTMLDivElement>(null);
@@ -315,7 +333,8 @@ export function ChatPanel() {
       </Alert>
     );
   }
-  const destination = new URL(config.endpoint.url).host;
+  const destination =
+    'url' in config.endpoint ? new URL(config.endpoint.url).host : t('config.ai.provider.kintone');
 
   return (
     <Root>
@@ -344,6 +363,10 @@ export function ChatPanel() {
               />
             )
           )
+        )}
+        {warning && <Alert severity='warning'>{warning}</Alert>}
+        {pending && pending.approvalId === consultation && state.messages.length > 2 && (
+          <Alert severity='info'>{t('conversation.resend')}</Alert>
         )}
         {pending !== null && (
           <ApprovalCard key={pending.approvalId} approval={pending} destination={destination} />

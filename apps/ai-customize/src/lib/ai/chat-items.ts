@@ -28,102 +28,75 @@ export type ChatItem =
       toolName: string;
       input: unknown;
       status: ToolStatus;
+      approved?: boolean;
       /** 結果(エラーならその説明)。承認待ち・却下では無い */
       output?: unknown;
     };
-
-type ToolResultOutput =
-  | { type: 'json' | 'text'; value: unknown }
-  | { type: 'error-text' | 'error-json'; value: unknown }
-  | { type: 'execution-denied'; reason?: string }
-  | { type: string; value?: unknown };
-
-type Outcome = { status: ToolStatus; output?: unknown };
 
 const toText = (content: ModelMessage['content']): string =>
   typeof content === 'string'
     ? content
     : content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('');
 
-/** ツールの結果と承認の応答を、toolCallIdごとに集める */
-const collectOutcomes = (messages: readonly ModelMessage[]) => {
-  const outcomes = new Map<string, Outcome>();
-  const approvalToCall = new Map<string, string>();
-  const approvals = new Map<string, boolean>();
-  for (const message of messages) {
-    if (typeof message.content === 'string') continue;
-    for (const part of message.content) {
-      if (part.type === 'tool-approval-request') {
-        approvalToCall.set(part.approvalId, part.toolCallId);
-      } else if (part.type === 'tool-approval-response') {
-        approvals.set(part.approvalId, part.approved);
-      } else if (part.type === 'tool-result') {
-        const output = part.output as ToolResultOutput;
-        outcomes.set(
-          part.toolCallId,
-          output.type === 'execution-denied'
-            ? { status: 'denied' }
-            : output.type === 'error-text' || output.type === 'error-json'
-              ? { status: 'error', output: 'value' in output ? output.value : undefined }
-              : { status: 'done', output: 'value' in output ? output.value : undefined }
-        );
-      }
-    }
-  }
-  const approvalByCall = new Map(
-    [...approvalToCall].map(([approvalId, toolCallId]) => [toolCallId, approvals.get(approvalId)])
-  );
-  return { outcomes, approvalToCall, approvalByCall };
-};
+type ToolItem = Extract<ChatItem, { kind: 'tool' }>;
 
+/** IDが再利用されても以前のカードを上書きしないよう、出現順に直近の呼び出しへ結び付ける。 */
 export const toChatItems = (
   messages: readonly ModelMessage[],
   options: { generating: boolean }
 ): ChatItem[] => {
-  const { outcomes, approvalToCall, approvalByCall } = collectOutcomes(messages);
-  const requested = new Set(approvalToCall.values());
   const items: ChatItem[] = [];
-  messages.forEach((message, messageIndex) => {
+  const calls = new Map<string, ToolItem>();
+  const approvals = new Map<string, ToolItem>();
+  const pending = options.generating ? 'running' : 'interrupted';
+  messages.forEach((message, index) => {
     if (message.role === 'user') {
-      items.push({ kind: 'user', id: `m${messageIndex}`, text: toText(message.content) });
+      calls.clear();
+      approvals.clear();
+      items.push({ kind: 'user', id: `m${index}`, text: toText(message.content) });
       return;
     }
-    if (message.role !== 'assistant') {
-      return;
-    }
+    if (message.role === 'system') return;
     if (typeof message.content === 'string') {
-      items.push({ kind: 'assistant', id: `m${messageIndex}`, text: message.content });
+      items.push({ kind: 'assistant', id: `m${index}`, text: message.content });
       return;
     }
-    message.content.forEach((part, partIndex) => {
-      const id = `m${messageIndex}-${partIndex}`;
-      if (part.type === 'text' && part.text.trim() !== '') {
+    message.content.forEach((part, position) => {
+      const id = `m${index}-${position}`;
+      if (part.type === 'text' && part.text.trim()) {
         items.push({ kind: 'assistant', id, text: part.text });
       } else if (part.type === 'tool-call') {
-        const outcome = outcomes.get(part.toolCallId);
-        const approved = approvalByCall.get(part.toolCallId);
-        const status: ToolStatus =
-          outcome?.status ??
-          (approved === false
-            ? 'denied'
-            : approved === true
-              ? options.generating
-                ? 'running'
-                : 'interrupted'
-              : requested.has(part.toolCallId)
-                ? 'awaiting-approval'
-                : options.generating
-                  ? 'running'
-                  : 'interrupted');
-        items.push({
+        const item: ToolItem = {
           kind: 'tool',
           id,
           toolCallId: part.toolCallId,
           toolName: part.toolName,
           input: part.input,
-          status,
-          ...(outcome?.output === undefined ? {} : { output: outcome.output }),
-        });
+          status: pending,
+        };
+        calls.set(part.toolCallId, item);
+        items.push(item);
+      } else if (part.type === 'tool-approval-request') {
+        const item = calls.get(part.toolCallId);
+        if (!item) return;
+        item.status = 'awaiting-approval';
+        approvals.set(part.approvalId, item);
+      } else if (part.type === 'tool-approval-response') {
+        const item = approvals.get(part.approvalId);
+        if (!item) return;
+        item.approved = part.approved;
+        item.status = part.approved ? pending : 'denied';
+      } else if (part.type === 'tool-result') {
+        const item = calls.get(part.toolCallId);
+        if (!item) return;
+        const { output } = part;
+        item.status =
+          output.type === 'execution-denied'
+            ? 'denied'
+            : output.type === 'error-text' || output.type === 'error-json'
+              ? 'error'
+              : 'done';
+        if ('value' in output) item.output = output.value;
       }
     });
   });

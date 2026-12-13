@@ -25,6 +25,7 @@ const createReal = () => {
   return {
     events: { on: vi.fn(), off: vi.fn() },
     api,
+    ai: { generateText: vi.fn() },
     proxy,
     plugin: { app: { proxy: pluginProxy, getConfig: vi.fn(() => ({ a: '1' })) } },
     getRequestToken: vi.fn(() => 'token'),
@@ -58,6 +59,12 @@ const setup = (permissions: AssetPermission[] = [], externalUrls: string[] = [])
   const facade = createAssetKintone(options) as unknown as ReturnType<typeof createReal>;
   return { real, facade, bridge, grants, onDenied };
 };
+
+test('カスタマイズにはチャット用のkintone AIを渡さない', () => {
+  const { real, facade } = setup(['post'], ['https://example.com']);
+  expect(facade.ai).toBeUndefined();
+  expect(real.ai.generateText).toBeTypeOf('function');
+});
 
 /** 権限なしのファサードを作るための最小の設定 */
 const setupOptions = (): AssetKintoneOptions => ({

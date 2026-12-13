@@ -27,6 +27,7 @@ export type ProviderSettings = Pick<
   | 'azureDeploymentName'
   | 'azureApiVersion'
   | 'model'
+  | 'kintoneModel'
 >;
 
 export type ProxyEndpoint = Readonly<{
@@ -39,6 +40,7 @@ export type ProxyEndpoint = Readonly<{
 }>;
 
 export type EndpointError =
+  | 'no-proxy'
   | 'model-required'
   | 'invalid-model'
   | 'invalid-base-url'
@@ -107,12 +109,15 @@ export const normalizeProviderSettings = (settings: ProviderSettings): ProviderS
   azureDeploymentName: settings.azureDeploymentName.trim(),
   azureApiVersion: settings.azureApiVersion.trim(),
   model: settings.model.trim(),
+  kintoneModel: settings.kintoneModel,
 });
 
 export const buildProxyEndpoint = (raw: ProviderSettings): EndpointResult => {
   const settings = normalizeProviderSettings(raw);
   const model = settings.model;
   switch (settings.providerType) {
+    case 'kintone':
+      return { ok: false, reason: 'no-proxy' };
     case 'openai':
       return model === ''
         ? { ok: false, reason: 'model-required' }
@@ -159,6 +164,7 @@ export const requiresKeyReentry = (
   registeredProxyEndpoint: string,
   settings: ProviderSettings
 ): boolean => {
+  if (settings.providerType === 'kintone') return false;
   const result = buildProxyEndpoint(settings);
   return !result.ok || result.endpoint.url !== registeredProxyEndpoint;
 };
@@ -174,6 +180,8 @@ export const buildAuthHeaders = (
   apiKey: string
 ): Record<string, string> => {
   switch (providerType) {
+    case 'kintone':
+      return {};
     case 'anthropic':
       return { 'x-api-key': apiKey };
     case 'google':

@@ -5,12 +5,14 @@ import {
   getQueryCondition,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
+import { Alert } from '@repo/design-system';
+import { lazyStyleSheet, mountShadowRoot, type ShadowRootMount } from '@repo/design-system/shadow';
 import { store } from '@repo/jotai';
-import { mountShadowApp, type ShadowMount } from '@repo/shadow-dom';
 import { kanbanEdition } from '#edition';
 import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID, PLUGIN_ID } from '@/lib/global';
 import { getConditionFieldCodes, VIEW_ROOT_ID } from '@/lib/plugin';
+import desktopCss from '@/styles/desktop-shadow.css?inline';
 import KanbanApp from './app';
 import {
   applyKanbanInlineCreateInitialValues,
@@ -27,9 +29,10 @@ import {
   kanbanRecordsAtom,
   pluginConditionsAtom,
 } from './public-state';
-import { getKanbanStyleSheets } from './shadow-styles';
 
-let currentMount: ShadowMount | null = null;
+const getDesktopStyleSheet = lazyStyleSheet(desktopCss);
+
+let currentMount: ShadowRootMount | null = null;
 
 /**
  * Shadow Root のホスト要素を追加する先を探す。
@@ -59,12 +62,13 @@ const unmountCurrent = (): void => {
 };
 
 /** カンバンボードの Shadow Root を返す。何度呼んでも、同じマウント先なら同じものを返す */
-const mountKanban = (container: HTMLElement): ShadowMount | null => {
+const mountKanban = (container: HTMLElement): ShadowRootMount | null => {
   try {
-    const mount = mountShadowApp({
+    const mount = mountShadowRoot({
       container,
       key: PLUGIN_ID,
-      styleSheets: getKanbanStyleSheets(),
+      surface: 'desktop',
+      styleSheets: [getDesktopStyleSheet()],
     });
     if (currentMount !== mount) {
       unmountCurrent();
@@ -112,8 +116,8 @@ manager.add(['app.record.index.show'], async (event) => {
   // 認証を待つ間に別の画面へ移って片付けられていた場合、render は何もしない
   if (!auth.authorized) {
     mount.render(
-      <div style={{ padding: '20px', color: 'red' }}>
-        {auth.errorMessage || 'Authentication failed'}
+      <div className='p-5'>
+        <Alert tone='destructive'>{auth.errorMessage || 'Authentication failed'}</Alert>
       </div>
     );
     return event;

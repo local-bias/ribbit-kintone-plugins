@@ -1,16 +1,5 @@
-import {
-  PopoverContextMenuContent,
-  PopoverContextMenuDestructiveItem,
-  PopoverContextMenuIconWrapper,
-  PopoverContextMenuItem,
-  PopoverContextMenuRoot,
-  PopoverContextMenuSeparator,
-  PopoverContextMenuSub,
-  PopoverContextMenuSubContent,
-  PopoverContextMenuSubTrigger,
-  PopoverContextMenuSubTriggerArrow,
-  PopoverContextMenuTrigger,
-} from '@repo/ui';
+import { ContextMenu } from '@repo/design-system';
+import { ArrowRightLeft, Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import { type FC, memo, type ReactElement, useCallback } from 'react';
 import type { ColumnOption } from '@/lib/column-field';
 import { t } from '@/lib/i18n';
@@ -29,8 +18,7 @@ interface CardContextMenuProps {
 }
 
 /**
- * カードの右クリックメニュー。
- * Shadow Root の中で使うため、Radix ではなく最上位レイヤー（popover）に描画するメニューを使う。
+ * カードの右クリックメニュー（`@repo/design-system` Top Layer ContextMenu）。
  */
 export const CardContextMenu: FC<CardContextMenuProps> = memo(
   ({
@@ -62,48 +50,57 @@ export const CardContextMenu: FC<CardContextMenuProps> = memo(
     }, [card, onDeleteRecord]);
 
     return (
-      <PopoverContextMenuRoot>
-        <PopoverContextMenuTrigger asChild>{children}</PopoverContextMenuTrigger>
-        <PopoverContextMenuContent>
-          <PopoverContextMenuItem onSelect={handleOpenRecord}>
-            <PopoverContextMenuIconWrapper>📄</PopoverContextMenuIconWrapper>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger>{children}</ContextMenu.Trigger>
+        <ContextMenu.Content aria-label={t('desktop.card.contextMenuLabel')}>
+          <ContextMenu.Item
+            icon={<ExternalLink className='size-4' strokeWidth={1.75} />}
+            onSelect={handleOpenRecord}
+          >
             {t('desktop.contextMenu.openRecord')}
-          </PopoverContextMenuItem>
-          <PopoverContextMenuItem onSelect={handleEditRecord}>
-            <PopoverContextMenuIconWrapper>✏️</PopoverContextMenuIconWrapper>
+          </ContextMenu.Item>
+          <ContextMenu.Item
+            icon={<Pencil className='size-4' strokeWidth={1.75} />}
+            onSelect={handleEditRecord}
+          >
             {t('desktop.contextMenu.editRecord')}
-          </PopoverContextMenuItem>
-          <PopoverContextMenuSeparator />
-          <PopoverContextMenuItem onSelect={handleDuplicateRecord}>
-            <PopoverContextMenuIconWrapper>📋</PopoverContextMenuIconWrapper>
+          </ContextMenu.Item>
+          <ContextMenu.Separator />
+          <ContextMenu.Item
+            icon={<Copy className='size-4' strokeWidth={1.75} />}
+            onSelect={handleDuplicateRecord}
+          >
             {t('desktop.contextMenu.duplicateRecord')}
-          </PopoverContextMenuItem>
+          </ContextMenu.Item>
           {availableStatuses.length > 0 && (
-            <PopoverContextMenuSub>
-              <PopoverContextMenuSubTrigger>
-                <PopoverContextMenuIconWrapper>🔄</PopoverContextMenuIconWrapper>
+            <ContextMenu.Sub>
+              <ContextMenu.SubTrigger
+                icon={<ArrowRightLeft className='size-4' strokeWidth={1.75} />}
+              >
                 {t('desktop.contextMenu.changeStatus')}
-                <PopoverContextMenuSubTriggerArrow>▶</PopoverContextMenuSubTriggerArrow>
-              </PopoverContextMenuSubTrigger>
-              <PopoverContextMenuSubContent sideOffset={2} alignOffset={-5}>
+              </ContextMenu.SubTrigger>
+              <ContextMenu.SubContent>
                 {availableStatuses.map((option) => (
-                  <PopoverContextMenuItem
+                  <ContextMenu.Item
                     key={option.key}
                     onSelect={() => onChangeStatus(card, option.key)}
                   >
                     {option.label || t('desktop.noStatus')}
-                  </PopoverContextMenuItem>
+                  </ContextMenu.Item>
                 ))}
-              </PopoverContextMenuSubContent>
-            </PopoverContextMenuSub>
+              </ContextMenu.SubContent>
+            </ContextMenu.Sub>
           )}
-          <PopoverContextMenuSeparator />
-          <PopoverContextMenuDestructiveItem onSelect={handleDeleteRecord}>
-            <PopoverContextMenuIconWrapper>🗑️</PopoverContextMenuIconWrapper>
+          <ContextMenu.Separator />
+          <ContextMenu.Item
+            tone='destructive'
+            icon={<Trash2 className='size-4' strokeWidth={1.75} />}
+            onSelect={handleDeleteRecord}
+          >
             {t('desktop.contextMenu.deleteRecord')}
-          </PopoverContextMenuDestructiveItem>
-        </PopoverContextMenuContent>
-      </PopoverContextMenuRoot>
+          </ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
     );
   }
 );

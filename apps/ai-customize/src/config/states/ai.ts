@@ -2,9 +2,18 @@ import { atom } from 'jotai';
 import { enqueueSnackbar } from 'notistack';
 import type { ChangeEvent, ReactNode } from 'react';
 import { planProxySave } from '@/lib/ai/proxy-save';
-import { restorePluginConfig } from '@/lib/config-restore';
+import { validateMappings } from '@/lib/field-mapping';
+import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { importPluginConfigAtom, pluginConfigAtom, updatePluginConfig } from './plugin';
+import { mappingError } from './connection';
+import { assetAppFieldsAtom } from './kintone';
+import {
+  commonForSaveAtom,
+  importPluginConfigAtom,
+  persistedCommonAtom,
+  pluginConfigAtom,
+  updatePluginConfig,
+} from './plugin';
 
 /**
  * 設定画面のAI(BYOK)の状態と保存
@@ -23,7 +32,9 @@ export const apiKeyInputAtom = atom('');
  *
  * 画面上の設定はインポートやリセットで書き換わるため、旧送信先の無効化や「登録済み」の判定には使わない
  */
-export const persistedEndpointAtom = atom(restorePluginConfig().common.registeredProxyEndpoint);
+export const persistedEndpointAtom = atom(
+  (get) => get(persistedCommonAtom).registeredProxyEndpoint
+);
 
 const setProxyConfig = (url: string, headers: Record<string, string>): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -60,10 +71,29 @@ export const isProxyKeyRegistered = (url: string): boolean => {
  */
 export const saveConfigAtom = atom(null, async (get, set, actionComponent: ReactNode) => {
   const config = get(pluginConfigAtom);
+  const common = get(commonForSaveAtom);
+  if (common.assetAppId) {
+    if (common.assetAppSpaceId !== (GUEST_SPACE_ID ?? '')) {
+      enqueueSnackbar(t('config.assetApp.guestWarning'), { variant: 'error' });
+      return;
+    }
+    try {
+      const fields = await get(assetAppFieldsAtom);
+      if (config !== get(pluginConfigAtom)) return;
+      const issue = validateMappings(common, fields, false);
+      if (issue) {
+        enqueueSnackbar(mappingError(issue), { variant: 'error' });
+        return;
+      }
+    } catch {
+      enqueueSnackbar(t('config.check.access'), { variant: 'error' });
+      return;
+    }
+  }
   const persisted = get(persistedEndpointAtom);
   const plan = planProxySave(config.common, get(apiKeyInputAtom), {
     endpoint: persisted,
-    keyRegistered: isProxyKeyRegistered(persisted),
+    keyRegistered: common.providerType !== 'kintone' && isProxyKeyRegistered(persisted),
   });
   if (!plan.ok) {
     enqueueSnackbar(t(`config.ai.error.${plan.reason}`), { variant: 'error' });
@@ -97,13 +127,14 @@ export const saveConfigAtom = atom(null, async (get, set, actionComponent: React
     enqueueSnackbar(t('config.ai.error.proxy'), { variant: 'error' });
     return;
   }
-  set(pluginConfigAtom, {
-    ...config,
-    common: { ...config.common, registeredProxyEndpoint: plan.registeredProxyEndpoint },
-  });
-  set(persistedEndpointAtom, plan.registeredProxyEndpoint);
+  const next = {
+    ...common,
+    registeredProxyEndpoint: plan.registeredProxyEndpoint,
+  };
+  set(pluginConfigAtom, { ...config, common: next });
+  set(persistedCommonAtom, next);
   set(apiKeyInputAtom, '');
-  set(updatePluginConfig, actionComponent);
+  await set(updatePluginConfig, actionComponent);
 });
 
 /**

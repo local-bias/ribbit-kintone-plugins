@@ -1,54 +1,37 @@
 import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { ConfigBanner, ConfigShell, Loader } from '@repo/design-system';
 import { store } from '@repo/jotai';
-import {
-  Notification,
-  PluginBanner,
-  PluginConfigProvider,
-  PluginContent,
-  PluginLayout,
-} from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { Suspense } from 'react';
-import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';
-import { ThemeProvider } from '@/components/theme-provider';
+import { t } from '@/lib/i18n';
 import Footer from './components/model/footer';
 import Form from './components/model/form';
 import Sidebar from './components/model/sidebar';
 
 export default function App() {
   return (
-    <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
+    <Suspense fallback={<Loader label={t('common.config.rootIsLoading')} />}>
       <Provider store={store}>
-        <ThemeProvider>
-          <PluginErrorBoundary>
-            <PluginConfigProvider config={config}>
-              <Notification />
-              <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-                <PluginLayout>
-                  <PluginErrorBoundary>
-                    <Sidebar />
-                  </PluginErrorBoundary>
-                  <PluginContent>
-                    <PluginErrorBoundary>
-                      <Form />
-                    </PluginErrorBoundary>
-                  </PluginContent>
-                  <PluginBanner url={URL_BANNER} />
-                  <Footer />
-                </PluginLayout>
-              </Suspense>
-            </PluginConfigProvider>
-          </PluginErrorBoundary>
-        </ThemeProvider>
+        <PluginErrorBoundary>
+          <Suspense fallback={<Loader label={t('common.config.formIsLoading')} />}>
+            <ConfigShell
+              sidebar={
+                <PluginErrorBoundary>
+                  <Sidebar />
+                </PluginErrorBoundary>
+              }
+              banner={<ConfigBanner url={URL_BANNER} />}
+              footer={<Footer />}
+              promotionUrl={URL_PROMOTION}
+            >
+              <PluginErrorBoundary>
+                <Form />
+              </PluginErrorBoundary>
+            </ConfigShell>
+          </Suspense>
+        </PluginErrorBoundary>
       </Provider>
-      <iframe
-        title='promotion'
-        loading='lazy'
-        src={URL_PROMOTION}
-        style={{ border: 0, width: '100%', height: 64 }}
-      />
     </Suspense>
   );
 }

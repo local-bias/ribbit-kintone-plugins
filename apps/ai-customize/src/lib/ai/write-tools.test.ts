@@ -82,6 +82,7 @@ describe('write_asset(新規)', () => {
     expect(services.onChanged).toHaveBeenCalledWith({
       type: 'saved',
       assetId: '50',
+      revision: '1',
       kind: 'css',
       reloadRequired: false,
     });
@@ -361,9 +362,23 @@ describe('set_asset_state', () => {
 });
 
 describe('delete_asset', () => {
-  test('削除できる権限があれば、取り直した版で削除する', async () => {
+  test('承認時の版が不明または変わっていれば削除しない', async () => {
     const { services, tools } = setup();
-    const result = await execute(tools, 'delete_asset', { id: '7', reason: '不要' }, approved());
+    for (const decision of [approved(), approved({ deleteRevision: '2' })]) {
+      expect(
+        await execute(tools, 'delete_asset', { id: '7', reason: '不要' }, decision)
+      ).toMatchObject({ status: 'rejected' });
+    }
+    expect(services.deleteAsset).not.toHaveBeenCalled();
+  });
+  test('削除できる権限があり承認時と同じ版なら削除する', async () => {
+    const { services, tools } = setup();
+    const result = await execute(
+      tools,
+      'delete_asset',
+      { id: '7', reason: '不要' },
+      approved({ deleteRevision: '3' })
+    );
     expect(services.deleteAsset).toHaveBeenCalledWith(existing);
     expect(services.onChanged).toHaveBeenCalledWith({ type: 'deleted', asset: existing });
     expect(result).toEqual({ status: 'deleted', id: '7', title: existing.title });
@@ -372,7 +387,12 @@ describe('delete_asset', () => {
   test('削除の権限が無ければ拒否する。承認が無ければ何もしない', async () => {
     const { services, tools } = setup({ access: { ...FULL_ACCESS, canDelete: false } });
     expect(
-      await execute(tools, 'delete_asset', { id: '7', reason: '不要' }, approved())
+      await execute(
+        tools,
+        'delete_asset',
+        { id: '7', reason: '不要' },
+        approved({ deleteRevision: '3' })
+      )
     ).toMatchObject({ reason: 'no-access' });
     expect(
       await execute(tools, 'delete_asset', { id: '7', reason: '不要' }, {}, 'c2')

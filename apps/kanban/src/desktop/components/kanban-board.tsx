@@ -1,9 +1,16 @@
-import styled from '@emotion/styled';
 import { isMobile } from '@konomi-app/kintone-utilities';
-import { EmptyState, EditRecordDialog as SharedEditRecordDialog } from '@repo/ui';
+import { Button, ConfirmDialog, EmptyState, IframeDialog, rbToast } from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { type FC, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { Plus, RotateCcw, SearchX } from 'lucide-react';
+import {
+  type DragEvent,
+  type FC,
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   buildColumnFieldUpdate,
   type ColumnOption,
@@ -26,9 +33,11 @@ import {
   KANBAN_INLINE_CREATE_SUBMIT_SUCCESS_MESSAGE,
 } from '../inline-create';
 import {
+  activeFilterCountAtom,
   addCardDialogOpenAtom,
   addCardInitialGroupAtom,
   addCardInitialStatusAtom,
+  clearAllFiltersAtom,
   currentConditionAtom,
   draggingCardIdAtom,
   dropTargetAtom,
@@ -59,36 +68,10 @@ import { FlatColumn, GroupedColumn } from './kanban-column';
 import { KanbanToolbar } from './kanban-toolbar';
 import { KanbanSkeleton } from './skeleton-loader';
 
-const BoardWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: #f0f2f5;
-
-  @media print {
-    height: auto;
-  }
-`;
-
 const ADD_CARD_CLOSE_MESSAGE_TYPES = [
   KANBAN_INLINE_CREATE_SUBMIT_SUCCESS_MESSAGE,
   KANBAN_INLINE_CREATE_CANCELLED_MESSAGE,
-];
-
-const ColumnsWrapper = styled.div`
-  display: flex;
-  gap: 16px;
-  padding: 20px;
-  overflow-x: auto;
-  flex: 1;
-  align-items: flex-start;
-
-  /* スクロール領域は印刷時に見切れるため、折り返して全カラムを印刷範囲に収める */
-  @media print {
-    overflow-x: visible;
-    flex-wrap: wrap;
-  }
-`;
+] as const;
 
 /** 全フィールドコード配列を取得するヘルパー */
 const getFieldCodes = getConditionFieldCodes;
@@ -103,6 +86,8 @@ export const KanbanBoard: FC = () => {
   const formFields = useAtomValue(kanbanFormFieldsAtom);
   const appStatus = useAtomValue(kanbanAppStatusAtom);
   const [searchQuery, setSearchQuery] = useAtom(kanbanSearchQueryAtom);
+  const activeFilterCount = useAtomValue(activeFilterCountAtom);
+  const clearAllFilters = useSetAtom(clearAllFiltersAtom);
   const filterAssignee = useAtomValue(filterAssigneeAtom);
   const filterPriority = useAtomValue(filterPriorityAtom);
   const filterDeadlineBucket = useAtomValue(filterDeadlineBucketAtom);
@@ -121,9 +106,11 @@ export const KanbanBoard: FC = () => {
   const setDraggingCardId = useSetAtom(draggingCardIdAtom);
   const setDropTarget = useSetAtom(dropTargetAtom);
   const [saving, setSaving] = useState(false);
+  const [deleteTargetCard, setDeleteTargetCard] = useState<KanbanCardType | null>(null);
+  const [deleting, setDeleting] = useState(false);
   /**
    * 追加ダイアログを開いている間のエラー。
-   * ダイアログは最上位レイヤー（top layer）に描画されトーストより前面に来るため、トーストではなくダイアログ内に表示する。
+   * ダイアログ内で直接エラーを伝えることで操作中のコンテキストを保ちやすくする。
    */
   const [addCardError, setAddCardError] = useState<string | null>(null);
 
@@ -195,7 +182,7 @@ export const KanbanBoard: FC = () => {
       });
     } catch (error) {
       console.error('[kanban] Failed to refresh records after create:', error);
-      toast.error(t('desktop.toast.addCardRefreshError'));
+      rbToast.error(t('desktop.toast.addCardRefreshError'));
     }
   }, [appId, condition, queryCondition, handleCloseAddCard]);
 
@@ -227,7 +214,7 @@ export const KanbanBoard: FC = () => {
   // ─── ドラッグ＆ドロップ ──────────────
 
   const handleDragStart = useCallback(
-    (_e: React.DragEvent, card: KanbanCardType) => {
+    (_e: DragEvent, card: KanbanCardType) => {
       dragCardRef.current = card;
       setDraggingCardId(card.id);
     },
@@ -235,7 +222,7 @@ export const KanbanBoard: FC = () => {
   );
 
   const handleDragOver = useCallback(
-    (e: React.DragEvent, status: string, group: string) => {
+    (e: DragEvent, status: string, group: string) => {
       e.preventDefault();
       const prev = dropTargetCacheRef.current;
       if (prev && prev.status === status && prev.group === group) {
@@ -249,7 +236,7 @@ export const KanbanBoard: FC = () => {
   );
 
   const handleDragLeave = useCallback(
-    (e: React.DragEvent) => {
+    (e: DragEvent) => {
       const related = e.relatedTarget as Node | null;
       if (!related || !(e.currentTarget as HTMLElement).contains(related)) {
         dropTargetCacheRef.current = null;
@@ -287,13 +274,13 @@ export const KanbanBoard: FC = () => {
       if (wantsStatusChange) {
         const strategy = getColumnUpdateStrategy(statusFieldType);
         if (strategy === 'none') {
-          toast.error(t('desktop.toast.columnNotEditable'));
+          rbToast.error(t('desktop.toast.columnNotEditable'));
           return false;
         }
         if (strategy === 'status') {
           statusAction = findStatusAction(appStatus?.actions, card.status, targetStatus);
           if (!statusAction) {
-            toast.error(t('desktop.toast.statusTransitionUnavailable'));
+            rbToast.error(t('desktop.toast.statusTransitionUnavailable'));
             return false;
           }
         } else {
@@ -315,7 +302,7 @@ export const KanbanBoard: FC = () => {
           currentValue: (card.record[condition.columnGroupFieldCode] as { value: unknown })?.value,
         });
         if (!update) {
-          toast.error(t('desktop.toast.columnNotEditable'));
+          rbToast.error(t('desktop.toast.columnNotEditable'));
           return false;
         }
         updates[condition.columnGroupFieldCode] = update;
@@ -360,7 +347,7 @@ export const KanbanBoard: FC = () => {
         return true;
       } catch (error) {
         console.error('[kanban] Failed to move card:', error);
-        toast.error(t('desktop.toast.moveError'));
+        rbToast.error(t('desktop.toast.moveError'));
         return false;
       }
     },
@@ -368,7 +355,7 @@ export const KanbanBoard: FC = () => {
   );
 
   const handleDrop = useCallback(
-    async (_e: React.DragEvent, targetStatus: string, targetGroup: string) => {
+    async (_e: DragEvent, targetStatus: string, targetGroup: string) => {
       const card = dragCardRef.current;
       dragCardRef.current = null;
       dropTargetCacheRef.current = null;
@@ -382,7 +369,7 @@ export const KanbanBoard: FC = () => {
         layout.statusOptions.find((option) => option.key === targetStatus)?.label ?? targetStatus;
 
       if (await moveCardToColumn(card, targetStatus, targetGroup)) {
-        toast.success(t('desktop.toast.moveSuccess', targetLabel || t('desktop.noStatus')));
+        rbToast.success(t('desktop.toast.moveSuccess', targetLabel || t('desktop.noStatus')));
       }
     },
     [layout.statusOptions, moveCardToColumn, setDraggingCardId, setDropTarget]
@@ -406,21 +393,25 @@ export const KanbanBoard: FC = () => {
     [setEditDialog]
   );
 
-  const handleDeleteRecord = useCallback(
-    async (card: KanbanCardType) => {
-      const confirmed = window.confirm(t('desktop.contextMenu.deleteConfirm', card.title));
-      if (!confirmed) {
-        return;
-      }
-      try {
-        await deleteCard({ appId, taskId: card.id, guestSpaceId: GUEST_SPACE_ID });
-        toast.success(t('desktop.toast.deleteSuccess'));
-      } catch {
-        toast.error(t('desktop.toast.deleteError'));
-      }
-    },
-    [appId]
-  );
+  const handleRequestDeleteRecord = useCallback((card: KanbanCardType) => {
+    setDeleteTargetCard(card);
+  }, []);
+
+  const handleConfirmDeleteRecord = useCallback(async () => {
+    if (!deleteTargetCard) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteCard({ appId, taskId: deleteTargetCard.id, guestSpaceId: GUEST_SPACE_ID });
+      rbToast.success(t('desktop.toast.deleteSuccess'));
+      setDeleteTargetCard(null);
+    } catch {
+      rbToast.error(t('desktop.toast.deleteError'));
+    } finally {
+      setDeleting(false);
+    }
+  }, [appId, deleteTargetCard]);
 
   const handleDuplicateRecord = useCallback(
     async (card: KanbanCardType) => {
@@ -430,7 +421,7 @@ export const KanbanBoard: FC = () => {
           record: card.record,
           guestSpaceId: GUEST_SPACE_ID,
         });
-        toast.success(t('desktop.toast.duplicateSuccess'));
+        rbToast.success(t('desktop.toast.duplicateSuccess'));
         await refreshRecords({
           appId,
           fields: getFieldCodes(condition!),
@@ -438,7 +429,7 @@ export const KanbanBoard: FC = () => {
           guestSpaceId: GUEST_SPACE_ID,
         });
       } catch {
-        toast.error(t('desktop.toast.duplicateError'));
+        rbToast.error(t('desktop.toast.duplicateError'));
       }
     },
     [appId, condition, queryCondition]
@@ -450,7 +441,7 @@ export const KanbanBoard: FC = () => {
         layout.statusOptions.find((option) => option.key === newStatus)?.label ?? newStatus;
 
       if (await moveCardToColumn(card, newStatus, card.groupValue)) {
-        toast.success(t('desktop.toast.moveSuccess', targetLabel || t('desktop.noStatus')));
+        rbToast.success(t('desktop.toast.moveSuccess', targetLabel || t('desktop.noStatus')));
       }
     },
     [layout.statusOptions, moveCardToColumn]
@@ -479,7 +470,6 @@ export const KanbanBoard: FC = () => {
       }
       setAddCardError(null);
       setSaving(true);
-      // 追加に成功してダイアログを閉じた後のエラー（再取得の失敗）は、ダイアログがないのでトーストで出す
       let isDialogClosed = false;
       try {
         const record: Record<string, { value: unknown }> = {
@@ -507,7 +497,7 @@ export const KanbanBoard: FC = () => {
         }
 
         await addNewCard({ appId, record, guestSpaceId: GUEST_SPACE_ID });
-        toast.success(t('desktop.toast.addCardSuccess'));
+        rbToast.success(t('desktop.toast.addCardSuccess'));
         handleCloseAddCard();
         isDialogClosed = true;
         await refreshRecords({
@@ -518,7 +508,7 @@ export const KanbanBoard: FC = () => {
         });
       } catch {
         if (isDialogClosed) {
-          toast.error(t('desktop.toast.addCardError'));
+          rbToast.error(t('desktop.toast.addCardError'));
         } else {
           setAddCardError(t('desktop.toast.addCardError'));
         }
@@ -537,6 +527,11 @@ export const KanbanBoard: FC = () => {
     ]
   );
 
+  const handleClearSearchAndFilters = useCallback(() => {
+    setSearchQuery('');
+    clearAllFilters();
+  }, [setSearchQuery, clearAllFilters]);
+
   if (!condition) {
     return null;
   }
@@ -545,17 +540,51 @@ export const KanbanBoard: FC = () => {
     return <KanbanSkeleton />;
   }
 
+  const hasActiveSearchOrFilter = Boolean(searchQuery) || activeFilterCount > 0;
+  const totalVisibleCards = layout.groups.reduce((sum, group) => sum + group.totalCards, 0);
+  const isFilteredEmpty = !noRecords && hasActiveSearchOrFilter && totalVisibleCards === 0;
+
   return (
-    <BoardWrapper>
+    <div className='flex h-full flex-col bg-bg print:h-auto'>
       <KanbanToolbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onAddCard={() => handleAddCard()}
       />
-      {noRecords || layout.groups.length === 0 ? (
-        <EmptyState message={t('desktop.noRecords')} />
+      {noRecords ? (
+        <EmptyState
+          title={t('desktop.noRecords')}
+          action={
+            <Button
+              variant='primary'
+              size='sm'
+              startIcon={<Plus className='size-4' strokeWidth={1.75} />}
+              onClick={() => handleAddCard()}
+            >
+              {t('desktop.toolbar.addCard')}
+            </Button>
+          }
+        />
+      ) : isFilteredEmpty ? (
+        <EmptyState
+          icon={<SearchX className='size-6' strokeWidth={1.5} />}
+          title={t('desktop.empty.filteredTitle')}
+          description={t('desktop.empty.filteredDescription')}
+          action={
+            <Button
+              variant='outline'
+              size='sm'
+              startIcon={<RotateCcw className='size-3.5' strokeWidth={1.75} />}
+              onClick={handleClearSearchAndFilters}
+            >
+              {t('desktop.empty.clearAll')}
+            </Button>
+          }
+        />
+      ) : layout.groups.length === 0 ? (
+        <EmptyState title={t('desktop.noRecords')} />
       ) : (
-        <ColumnsWrapper>
+        <div className='flex flex-1 items-start gap-4 overflow-x-auto p-5 print:flex-wrap print:overflow-x-visible'>
           {layout.isGrouped
             ? layout.groups.map((group) => (
                 <GroupedColumn
@@ -568,7 +597,7 @@ export const KanbanBoard: FC = () => {
                   onCardClick={handleCardClick}
                   onOpenRecord={handleOpenRecord}
                   onEditRecord={handleEditRecord}
-                  onDeleteRecord={handleDeleteRecord}
+                  onDeleteRecord={handleRequestDeleteRecord}
                   onDuplicateRecord={handleDuplicateRecord}
                   onChangeStatus={handleChangeStatus}
                   onAddCard={handleAddCard}
@@ -593,7 +622,7 @@ export const KanbanBoard: FC = () => {
                   onCardClick={handleCardClick}
                   onOpenRecord={handleOpenRecord}
                   onEditRecord={handleEditRecord}
-                  onDeleteRecord={handleDeleteRecord}
+                  onDeleteRecord={handleRequestDeleteRecord}
                   onDuplicateRecord={handleDuplicateRecord}
                   onChangeStatus={handleChangeStatus}
                   onAddCard={handleAddCard}
@@ -604,14 +633,15 @@ export const KanbanBoard: FC = () => {
                   onDrop={handleDrop}
                 />
               ))}
-        </ColumnsWrapper>
+        </div>
       )}
       {condition.recordCreateMode === 'standard' ? (
-        <SharedEditRecordDialog
+        <IframeDialog
           open={dialogOpen && Boolean(appId)}
           title={addCardDialogTitle}
           loadingText={t('desktop.addCard.loading')}
-          editUrl={standardCreateUrl}
+          closeLabel={t('desktop.close')}
+          src={standardCreateUrl}
           closeMessageTypes={ADD_CARD_CLOSE_MESSAGE_TYPES}
           onClose={handleCloseStandardAddCard}
         />
@@ -628,6 +658,25 @@ export const KanbanBoard: FC = () => {
         />
       )}
       <EditRecordDialog />
-    </BoardWrapper>
+      <ConfirmDialog
+        open={deleteTargetCard !== null}
+        onClose={() => setDeleteTargetCard(null)}
+        onConfirm={handleConfirmDeleteRecord}
+        title={t('desktop.deleteDialog.title')}
+        description={
+          deleteTargetCard
+            ? t(
+                'desktop.contextMenu.deleteConfirm',
+                deleteTargetCard.title || `#${deleteTargetCard.id}`
+              )
+            : undefined
+        }
+        confirmLabel={t('desktop.deleteDialog.confirm')}
+        cancelLabel={t('desktop.deleteDialog.cancel')}
+        closeLabel={t('desktop.close')}
+        tone='destructive'
+        loading={deleting}
+      />
+    </div>
   );
 };

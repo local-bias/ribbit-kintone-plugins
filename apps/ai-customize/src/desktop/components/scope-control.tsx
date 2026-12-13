@@ -40,6 +40,7 @@ function PublishSummary(props: { asset: Asset; usage: readonly AssetUsage[] }) {
   return (
     <>
       <p style={{ margin: 0 }}>{t('desktop.scope.publishBody')}</p>
+      <p>{t('conversation.publish')}</p>
       {chips.length === 0 ? (
         <p style={{ margin: 0 }}>
           {t('desktop.scope.publishPermissions', t('desktop.detail.permissions.readOnly'))}
