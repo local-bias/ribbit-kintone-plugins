@@ -238,15 +238,21 @@ const TONE_ICON: Record<ToastTone, ReactNode> = {
   error: <XCircle className='h-4 w-4 text-destructive-fg-soft' strokeWidth={1.75} />,
 };
 
+export type ToastPlacement = 'bottom-right' | 'bottom-left';
+
 export interface ToastViewportProps {
   closeLabel?: string;
+  placement?: ToastPlacement;
 }
 
 /**
- * Shadow Root 内の右下に固定表示される通知領域。
+ * Shadow Root 内の下部（右下または左下）に固定表示される通知領域。
  * スクリーンリーダーの読み上げを取りこぼさないよう、`aria-live` コンテナ自体は常にマウントを維持する。
  */
-export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewportProps = {}) {
+export function ToastViewport({
+  closeLabel = '通知を閉じる',
+  placement = 'bottom-right',
+}: ToastViewportProps = {}) {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const { dialog: topModalDialog, revision: modalRevision } = useSyncExternalStore(
     subscribeTopModalDialog,
@@ -277,10 +283,12 @@ export function ToastViewport({ closeLabel = '通知を閉じる' }: ToastViewpo
     <div
       ref={viewportRef}
       popover={useModalPopover ? 'manual' : undefined}
+      data-placement={placement}
       aria-live='polite'
       aria-atomic='false'
       className={cn(
-        'rb-toast-viewport pointer-events-none fixed right-6 bottom-6 z-[9999] flex w-(--rb-toast-max-w) flex-col-reverse'
+        'rb-toast-viewport pointer-events-none fixed bottom-6 z-[9999] flex w-(--rb-toast-max-w) flex-col-reverse',
+        placement === 'bottom-left' ? 'left-6' : 'right-6'
       )}
     >
       {items.map((item, index) => {

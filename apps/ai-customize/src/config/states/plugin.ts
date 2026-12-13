@@ -1,4 +1,5 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemNotifier } from '@repo/design-system';
+import { createPluginConfigStoreBase } from '@repo/plugin/store';
 import { atom } from 'jotai';
 import { restorePluginConfig } from '@/lib/config-restore';
 import { PLUGIN_NAME } from '@/lib/constants';
@@ -6,6 +7,12 @@ import { withConversationFields } from '@/lib/conversation-fields';
 import { t } from '@/lib/i18n';
 import { createCommonConfig, createConfig, migrateConfig } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginCommonConfig, PluginConfig } from '@/schema/plugin-config';
+
+const notifier = createDesignSystemNotifier({
+  saveDescription: t('common.config.toast.save.description'),
+  returnLabel: t('common.config.button.return'),
+  saveWithReturnAction: true,
+});
 
 export const {
   pluginConfigAtom,
@@ -15,13 +22,14 @@ export const {
   exportPluginConfigAtom,
   commonConfigAtom,
   getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createPluginConfigStoreBase<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   beforeExport: (config) => ({ ...config, common: { ...config.common, conversationFields: [] } }),
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
+  notifier,
 });
 
 type CommonPropertyAtoms = {

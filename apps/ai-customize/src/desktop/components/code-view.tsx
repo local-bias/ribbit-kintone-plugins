@@ -1,38 +1,3 @@
-import { styled } from '@mui/material/styles';
-
-const Pre = styled('pre')(({ theme }) => ({
-  margin: 0,
-  padding: '8px 0',
-  maxHeight: 360,
-  overflow: 'auto',
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: 6,
-  background: theme.palette.action.hover,
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  fontSize: 12,
-  lineHeight: 1.6,
-  tabSize: 2,
-  counterReset: 'line',
-}));
-
-const Line = styled('span')(({ theme }) => ({
-  display: 'block',
-  paddingRight: 12,
-  whiteSpace: 'pre',
-  '&::before': {
-    counterIncrement: 'line',
-    content: 'counter(line)',
-    display: 'inline-block',
-    width: '3.5em',
-    marginRight: 12,
-    paddingRight: 8,
-    borderRight: `1px solid ${theme.palette.divider}`,
-    color: theme.palette.text.disabled,
-    textAlign: 'right',
-    userSelect: 'none',
-  },
-}));
-
 /**
  * 行番号つきのコード表示(読み取り専用)
  *
@@ -40,15 +5,31 @@ const Line = styled('span')(({ theme }) => ({
  * コードは文字列として描画し、HTMLとして解釈しない
  */
 export function CodeView(props: { code: string; label: string }) {
+  const lines = props.code.split(/\r\n|\r|\n/);
   return (
-    <Pre aria-label={props.label} tabIndex={0}>
-      <code>
-        {props.code.split(/\r\n|\r|\n/).map((line, index) => (
-          // 行は並び替わらず、同じ位置の行は同じ行として扱ってよい
-          // biome-ignore lint/suspicious/noArrayIndexKey: 行番号そのものが識別子
-          <Line key={index}>{line}</Line>
-        ))}
-      </code>
-    </Pre>
+    <section
+      aria-label={props.label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: キーボードで長いコードを横・縦スクロールできるようにする
+      tabIndex={0}
+      className='max-h-96 overflow-auto rounded-control border border-hairline bg-bg-subtle py-2 focus-visible:outline-none focus-visible:shadow-focus'
+    >
+      <pre className='m-0 font-mono text-xs leading-[1.6] text-fg [tab-size:2]'>
+        <code className='block min-w-max'>
+          {lines.map((line, index) => (
+            // 行は並び替わらず、同じ位置の行は同じ行として扱ってよい
+            // biome-ignore lint/suspicious/noArrayIndexKey: 行番号そのものが識別子
+            <span key={index} className='flex pr-3 whitespace-pre'>
+              <span
+                aria-hidden='true'
+                className='mr-3 inline-block w-11 shrink-0 border-r border-hairline pr-2.5 text-right text-fg-subtle tabular-nums select-none'
+              >
+                {index + 1}
+              </span>
+              <span>{line}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </section>
   );
 }

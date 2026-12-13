@@ -1,5 +1,6 @@
-import { Button, Tooltip } from '@mui/material';
+import { Button, Inline, Tooltip } from '@repo/design-system';
 import { useSetAtom } from 'jotai';
+import { Copy, Trash2 } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { AssetAccess } from '@/lib/asset-access';
 import { t } from '@/lib/i18n';
@@ -35,8 +36,8 @@ export function AssetActions(props: { asset: Asset; access: AssetAccess }) {
       title: t('desktop.detail.deleteTitle', assetTitle(asset)),
       body: (
         <>
-          <p style={{ margin: 0 }}>{t('desktop.detail.deleteBody')}</p>
-          {asset.kind === 'js' && <p style={{ margin: 0 }}>{t('desktop.detail.deleteBodyJs')}</p>}
+          <p className='m-0'>{t('desktop.detail.deleteBody')}</p>
+          {asset.kind === 'js' && <p className='m-0'>{t('desktop.detail.deleteBodyJs')}</p>}
         </>
       ),
       confirmLabel: t('desktop.detail.delete'),
@@ -45,30 +46,29 @@ export function AssetActions(props: { asset: Asset; access: AssetAccess }) {
     if (confirmed) await run(() => remove(asset));
   };
 
-  const deleteButton = (
-    <Button
-      size='small'
-      color='error'
-      disabled={busy || !access.canDelete}
-      onClick={() => void handleDelete()}
-    >
-      {t('desktop.detail.delete')}
-    </Button>
-  );
-
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 }}>
-      <Button size='small' disabled={busy} onClick={handleDuplicate}>
+    <Inline justify='end' gap='xs'>
+      <Button
+        variant='outline'
+        size='sm'
+        disabled={busy}
+        startIcon={<Copy className='size-3.5' strokeWidth={1.75} />}
+        onClick={handleDuplicate}
+      >
         {t('desktop.detail.duplicate')}
       </Button>
-      {access.canDelete ? (
-        deleteButton
-      ) : (
-        <Tooltip title={t('desktop.detail.noDelete')}>
-          <span>{deleteButton}</span>
-        </Tooltip>
-      )}
+      <Tooltip content={access.canDelete ? '' : t('desktop.detail.noDelete')} placement='top'>
+        <Button
+          variant='destructive-outline'
+          size='sm'
+          disabled={busy || !access.canDelete}
+          startIcon={<Trash2 className='size-3.5' strokeWidth={1.75} />}
+          onClick={() => void handleDelete()}
+        >
+          {t('desktop.detail.delete')}
+        </Button>
+      </Tooltip>
       {dialog}
-    </div>
+    </Inline>
   );
 }

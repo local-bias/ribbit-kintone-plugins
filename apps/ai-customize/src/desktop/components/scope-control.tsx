@@ -1,4 +1,4 @@
-import { Button, Chip, Tooltip } from '@mui/material';
+import { Badge, Button, Inline, Tooltip } from '@repo/design-system';
 import { loadable } from '@repo/jotai/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
 import type { AssetAccess } from '@/lib/asset-access';
@@ -39,14 +39,14 @@ function PublishSummary(props: { asset: Asset; usage: readonly AssetUsage[] }) {
     summary.unrestricted.lines.length > 0 && !asset.permissions.includes('unrestricted');
   return (
     <>
-      <p style={{ margin: 0 }}>{t('desktop.scope.publishBody')}</p>
-      <p>{t('conversation.publish')}</p>
+      <p className='m-0'>{t('desktop.scope.publishBody')}</p>
+      <p className='m-0'>{t('conversation.publish')}</p>
       {chips.length === 0 ? (
-        <p style={{ margin: 0 }}>
+        <p className='m-0'>
           {t('desktop.scope.publishPermissions', t('desktop.detail.permissions.readOnly'))}
         </p>
       ) : (
-        <ul style={{ margin: 0, paddingLeft: 20 }}>
+        <ul className='m-0 pl-5'>
           {asset.permissions.map((permission, index) => {
             const used = summary[USAGE_KEY[permission]];
             const lines = [...used.lines, ...used.dynamicLines];
@@ -63,7 +63,7 @@ function PublishSummary(props: { asset: Asset; usage: readonly AssetUsage[] }) {
         </ul>
       )}
       {blockedBypass && (
-        <p style={{ margin: 0 }}>
+        <p className='m-0 font-medium text-warning-fg'>
           ⚠ {t('desktop.scope.publishBypass', formatLines(summary.unrestricted.lines))}
         </p>
       )}
@@ -113,35 +113,25 @@ export function ScopeControl(props: {
     await run(() => save({ asset, patch: { scope: next } }));
   };
 
-  const button = (
-    <Button
-      size='small'
-      // 「自分だけ」へ戻すのは公開権限の判定を待たない
-      disabled={
-        busy || disabledReason !== '' || (next === 'public' && publishable.state === 'loading')
-      }
-      onClick={() => void handleClick()}
-    >
-      {t('desktop.scope.change', scopeLabel(next))}
-    </Button>
-  );
-
   return (
-    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-      <Chip
-        size='small'
-        variant={asset.scope === 'public' ? 'filled' : 'outlined'}
-        color={asset.scope === 'public' ? 'primary' : 'default'}
-        label={scopeLabel(asset.scope)}
-      />
-      {disabledReason === '' ? (
-        button
-      ) : (
-        <Tooltip title={disabledReason}>
-          <span>{button}</span>
-        </Tooltip>
-      )}
+    <Inline gap='xs'>
+      <Badge tone={asset.scope === 'public' ? 'primary' : 'neutral'}>
+        {scopeLabel(asset.scope)}
+      </Badge>
+      <Tooltip content={disabledReason} placement='top'>
+        <Button
+          variant='outline'
+          size='sm'
+          // 「自分だけ」へ戻すのは公開権限の判定を待たない
+          disabled={
+            busy || disabledReason !== '' || (next === 'public' && publishable.state === 'loading')
+          }
+          onClick={() => void handleClick()}
+        >
+          {t('desktop.scope.change', scopeLabel(next))}
+        </Button>
+      </Tooltip>
       {dialog}
-    </span>
+    </Inline>
   );
 }

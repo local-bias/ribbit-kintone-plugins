@@ -12,6 +12,7 @@ export default definePluginConfig({
   port: 6329,
   version: '1.0.0',
   includeMobile: false,
+  includeNotoSansFont: true,
   name: {
     en: 'AI Customize Plugin',
     ja: 'AIカスタマイズプラグイン',

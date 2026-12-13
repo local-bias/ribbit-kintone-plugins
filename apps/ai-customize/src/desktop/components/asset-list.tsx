@@ -14,9 +14,9 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Alert, Button } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Button, Drawer, EmptyState } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { FileCode2, Palette, RefreshCw } from 'lucide-react';
 import { canReorderAll } from '@/lib/asset-order';
 import { type AssetRow as AssetRowModel, buildAssetRows, countApplied } from '@/lib/asset-panel';
 import { MAX_ASSETS_PER_APP } from '@/lib/constants';
@@ -33,8 +33,6 @@ import {
 import { assetTitle } from './asset-labels';
 import { AssetRow, type RowReorder } from './asset-row';
 import { useEditAction } from './use-edit-action';
-
-const List = styled('ul')({ listStyle: 'none', margin: 0, padding: 0 });
 
 /** ポインターで少し動かしてから掴む(クリックやスクロールと区別する) */
 const DRAG_ACTIVATION_DISTANCE = 4;
@@ -102,34 +100,15 @@ function SortableAssetList(props: { kind: AssetKind; rows: readonly AssetRowMode
         items={rows.map((row) => row.asset.id)}
         strategy={verticalListSortingStrategy}
       >
-        <List>
+        <ul className='m-0 list-none divide-y divide-hairline p-0'>
           {rows.map((row) => (
             <AssetRow key={row.asset.id} row={row} reorder={rowReorder} />
           ))}
-        </List>
+        </ul>
       </SortableContext>
     </DndContext>
   );
 }
-
-const Footer = styled('footer')(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-  marginTop: 'auto',
-  padding: '8px 16px',
-  borderTop: `1px solid ${theme.palette.divider}`,
-  color: theme.palette.text.secondary,
-  fontSize: 12,
-}));
-
-const Empty = styled('p')(({ theme }) => ({
-  margin: 0,
-  padding: '32px 16px',
-  color: theme.palette.text.secondary,
-  textAlign: 'center',
-}));
 
 /**
  * JS / CSSの一覧
@@ -154,30 +133,51 @@ export function AssetList(props: { kind: AssetKind }) {
   const { applied, total } = countApplied(rows);
 
   return (
-    <>
-      {data?.truncated && (
-        <Alert severity='warning' square>
-          {t('desktop.panel.truncated', String(MAX_ASSETS_PER_APP))}
-        </Alert>
-      )}
-      {(data?.skipped.length ?? 0) > 0 && (
-        <Alert severity='warning' square>
-          {t('desktop.panel.skipped', String(data?.skipped.length ?? 0))}
-        </Alert>
-      )}
-      {rows.length === 0 ? (
-        <Empty>
-          {t(props.kind === 'js' ? 'desktop.panel.empty.js' : 'desktop.panel.empty.css')}
-        </Empty>
-      ) : (
-        <SortableAssetList kind={props.kind} rows={rows} />
-      )}
-      <Footer>
-        <span>{t('desktop.panel.footer', String(applied), String(total))}</span>
-        <Button size='small' onClick={() => location.reload()}>
+    <div className='flex min-h-0 flex-1 flex-col'>
+      <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+        {data?.truncated && (
+          <div className='border-b border-hairline'>
+            <Alert tone='warning' compact>
+              {t('desktop.panel.truncated', String(MAX_ASSETS_PER_APP))}
+            </Alert>
+          </div>
+        )}
+        {(data?.skipped.length ?? 0) > 0 && (
+          <div className='border-b border-hairline'>
+            <Alert tone='warning' compact>
+              {t('desktop.panel.skipped', String(data?.skipped.length ?? 0))}
+            </Alert>
+          </div>
+        )}
+        {rows.length === 0 ? (
+          <EmptyState
+            size='sm'
+            icon={
+              props.kind === 'js' ? (
+                <FileCode2 className='size-5' strokeWidth={1.5} />
+              ) : (
+                <Palette className='size-5' strokeWidth={1.5} />
+              )
+            }
+            title={t(props.kind === 'js' ? 'desktop.panel.empty.js' : 'desktop.panel.empty.css')}
+          />
+        ) : (
+          <SortableAssetList kind={props.kind} rows={rows} />
+        )}
+      </div>
+      <Drawer.Footer align='between'>
+        <span className='text-xs font-medium text-fg-muted tabular-nums'>
+          {t('desktop.panel.footer', String(applied), String(total))}
+        </span>
+        <Button
+          variant='outline'
+          size='sm'
+          startIcon={<RefreshCw className='size-3.5' strokeWidth={1.75} />}
+          onClick={() => location.reload()}
+        >
           {t('desktop.panel.reload')}
         </Button>
-      </Footer>
-    </>
+      </Drawer.Footer>
+    </div>
   );
 }

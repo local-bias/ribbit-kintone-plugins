@@ -1,6 +1,7 @@
-import { Alert, Switch, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Card, SegmentedControl, Stack, Switch, Tooltip } from '@repo/design-system';
+import { clsx } from 'clsx';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { AlertTriangle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AssetAccess } from '@/lib/asset-access';
 import {
@@ -27,17 +28,6 @@ import { ExternalUrlEditor } from './external-url-editor';
 import { useEditAction } from './use-edit-action';
 
 export const PERMISSIONS_SECTION_ID = 'ai-customize-permissions';
-
-const Rows = styled('div')(({ theme }) => ({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(8em, max-content) auto 1fr',
-  alignItems: 'center',
-  gap: '2px 8px',
-  '& > .full': { gridColumn: '1 / -1' },
-  '& .usage': { color: theme.palette.text.secondary, fontSize: 12 },
-  '& .usage.unused': { color: theme.palette.text.disabled },
-  '& .usage.danger': { color: theme.palette.error.main, fontWeight: 600 },
-}));
 
 const SWITCH_KEYS: Record<SwitchPermission, Parameters<typeof t>[0]> = {
   post: 'desktop.perm.post',
@@ -73,7 +63,7 @@ const grantBody = (params: {
     asset.scope === 'public' ? t('desktop.perm.grantPublic') : '',
   ].filter(Boolean);
   return paragraphs.map((text) => (
-    <p key={text} style={{ margin: 0 }}>
+    <p key={text} className='m-0'>
       {text}
     </p>
   ));
@@ -131,8 +121,8 @@ export function PermissionSection(props: {
     enabled ? (
       control
     ) : (
-      <Tooltip title={t('desktop.perm.noPermission')}>
-        <span>{control}</span>
+      <Tooltip content={t('desktop.perm.noPermission')} placement='top'>
+        {control}
       </Tooltip>
     );
 
@@ -141,27 +131,46 @@ export function PermissionSection(props: {
     const granted = asset.permissions.includes(permission);
     const usageOf = summary[permission];
     const unused = usageOf.lines.length === 0 && usageOf.dynamicLines.length === 0;
+    const isDangerBypass = permission === 'unrestricted' && !unused;
     return (
-      <div key={permission} style={{ display: 'contents' }}>
-        <span>{label}</span>
-        {withTooltip(
-          <Switch
-            size='small'
-            checked={granted}
-            disabled={!editable}
-            onChange={(_, checked) =>
-              void change(withPermission(asset.permissions, permission, checked), permission, label)
-            }
-            slotProps={{ input: { 'aria-label': label } }}
-          />,
-          access.canEditPermissions
-        )}
+      <div key={permission} className='contents'>
+        <span className='text-sm font-medium text-fg'>{label}</span>
+        <div>
+          {withTooltip(
+            <Switch
+              size='sm'
+              checked={granted}
+              disabled={!editable}
+              onCheckedChange={(checked) =>
+                void change(
+                  withPermission(asset.permissions, permission, checked),
+                  permission,
+                  label
+                )
+              }
+              aria-label={label}
+            />,
+            access.canEditPermissions
+          )}
+        </div>
         <span
-          className={`usage${unused ? ' unused' : ''}${permission === 'unrestricted' && !unused ? ' danger' : ''}`}
+          className={clsx(
+            'text-xs',
+            isDangerBypass
+              ? 'inline-flex items-center gap-1 font-semibold text-destructive-fg-soft'
+              : unused
+                ? 'text-fg-subtle'
+                : 'text-fg-muted'
+          )}
         >
-          {permission === 'unrestricted' && !unused
-            ? `⚠ ${t('desktop.perm.bypassLines', formatLines(usageOf.lines))}`
-            : describeUsage(usageOf)}
+          {isDangerBypass ? (
+            <>
+              <AlertTriangle className='size-3.5 shrink-0' strokeWidth={2} aria-hidden='true' />
+              <span>{t('desktop.perm.bypassLines', formatLines(usageOf.lines))}</span>
+            </>
+          ) : (
+            describeUsage(usageOf)
+          )}
         </span>
       </div>
     );
@@ -170,69 +179,81 @@ export function PermissionSection(props: {
   const externalLabel = (value: ExternalMode) => t(`desktop.perm.external.${value}`);
 
   return (
-    <section
-      id={PERMISSIONS_SECTION_ID}
-      aria-label={t('desktop.perm.title')}
-      style={{ display: 'grid', gap: 8 }}
-    >
-      <Rows>
-        <span>{t('desktop.perm.read')}</span>
-        <span />
-        <span className='usage'>{t('desktop.perm.readAlways')}</span>
-        {(['post', 'put', 'delete'] as const).map(switchRow)}
-        <span>{t('desktop.perm.external')}</span>
-        <div style={{ gridColumn: '2 / -1' }}>
-          {withTooltip(
-            <ToggleButtonGroup
-              size='small'
-              exclusive
-              value={mode}
-              disabled={!editable}
-              aria-label={t('desktop.perm.external')}
-              onChange={(_, value: ExternalMode | null) => {
-                if (value === null || value === mode) return;
-                const permission = value === 'all' ? 'external-all' : 'external-listed';
-                void change(
-                  withExternalMode(asset.permissions, value),
-                  permission,
-                  `${t('desktop.perm.external')}(${externalLabel(value)})`
-                );
-              }}
-            >
-              {(['none', 'listed', 'all'] as const).map((value) => (
-                <ToggleButton key={value} value={value} sx={{ px: 1.5, py: 0.25 }}>
-                  {value === 'all' ? `⚠ ${externalLabel(value)}` : externalLabel(value)}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>,
-            access.canEditPermissions
-          )}{' '}
-          <span className='usage'>{describeUsage(summary.external)}</span>
-        </div>
-        <div className='full'>
-          {urlsMapped ? (
-            <ExternalUrlEditor
-              asset={asset}
-              usage={usage}
-              unregistered={
-                mode === 'all' ? [] : findUnregisteredTargets(usage, asset.externalUrls)
-              }
-              editable={access.canEditExternalUrls}
-              inactive={mode !== 'listed'}
-              busy={busy}
-              save={(externalUrlsText) => submit({ externalUrlsText })}
-              confirm={confirm}
-            />
-          ) : (
-            <Alert severity='info'>{t('desktop.urls.notMapped')}</Alert>
-          )}
-        </div>
-        {switchRow('unrestricted')}
-      </Rows>
-      <Alert severity='info' icon={<span aria-hidden='true'>ⓘ</span>}>
-        {t('desktop.perm.notice')}
-      </Alert>
-      {dialog}
+    <section id={PERMISSIONS_SECTION_ID} aria-label={t('desktop.perm.title')}>
+      <Stack gap='sm'>
+        <Card padding='sm' elevation={0}>
+          <div className='grid grid-cols-[minmax(8em,max-content)_auto_1fr] items-center gap-x-3 gap-y-2.5'>
+            <span className='text-sm font-medium text-fg'>{t('desktop.perm.read')}</span>
+            <span />
+            <span className='text-xs text-fg-muted'>{t('desktop.perm.readAlways')}</span>
+
+            {(['post', 'put', 'delete'] as const).map(switchRow)}
+
+            <span className='text-sm font-medium text-fg'>{t('desktop.perm.external')}</span>
+            <div className='col-span-2 flex flex-wrap items-center gap-2'>
+              {withTooltip(
+                <SegmentedControl<ExternalMode>
+                  aria-label={t('desktop.perm.external')}
+                  value={mode}
+                  disabled={!editable}
+                  onValueChange={(value) => {
+                    if (value === mode) return;
+                    const permission = value === 'all' ? 'external-all' : 'external-listed';
+                    void change(
+                      withExternalMode(asset.permissions, value),
+                      permission,
+                      `${t('desktop.perm.external')}(${externalLabel(value)})`
+                    );
+                  }}
+                  options={(['none', 'listed', 'all'] as const).map((value) => ({
+                    value,
+                    label: externalLabel(value),
+                    content:
+                      value === 'all' ? (
+                        <span className='inline-flex items-center gap-1'>
+                          <AlertTriangle className='size-3.5 text-warning-fg' strokeWidth={2} />
+                          <span>{externalLabel(value)}</span>
+                        </span>
+                      ) : (
+                        externalLabel(value)
+                      ),
+                  }))}
+                />,
+                access.canEditPermissions
+              )}
+              <span className='text-xs text-fg-muted'>{describeUsage(summary.external)}</span>
+            </div>
+
+            <div className='col-span-3 pt-1'>
+              {urlsMapped ? (
+                <ExternalUrlEditor
+                  asset={asset}
+                  usage={usage}
+                  unregistered={
+                    mode === 'all' ? [] : findUnregisteredTargets(usage, asset.externalUrls)
+                  }
+                  editable={access.canEditExternalUrls}
+                  inactive={mode !== 'listed'}
+                  busy={busy}
+                  save={(externalUrlsText) => submit({ externalUrlsText })}
+                  confirm={confirm}
+                />
+              ) : (
+                <Alert tone='info' compact>
+                  {t('desktop.urls.notMapped')}
+                </Alert>
+              )}
+            </div>
+
+            {switchRow('unrestricted')}
+          </div>
+        </Card>
+
+        <Alert tone='info' compact>
+          {t('desktop.perm.notice')}
+        </Alert>
+        {dialog}
+      </Stack>
     </section>
   );
 }

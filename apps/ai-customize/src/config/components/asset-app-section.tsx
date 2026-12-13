@@ -1,12 +1,12 @@
 import { isGuestSpace } from '@konomi-app/kintone-utilities';
-import { Alert, Button } from '@mui/material';
-import { currentAppIdAtom, JotaiAppSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { Alert, AppCombobox, Button, FormSection, Stack } from '@repo/design-system';
+import { currentAppIdAtom } from '@repo/jotai';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { PlugZap } from 'lucide-react';
 import { checkAppAtom, checkResultAtom } from '@/config/states/connection';
 import { kintoneAppsAtom } from '@/config/states/kintone';
 import { commonPropertyAtoms } from '@/config/states/plugin';
-import { GUEST_SPACE_ID, isDev } from '@/lib/global';
+import { GUEST_SPACE_ID, isDev, LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { AsyncFormField } from './async-form-field';
 
@@ -31,13 +31,14 @@ function AssetAppSelect() {
   };
 
   return (
-    <JotaiAppSelect
-      appsAtom={kintoneAppsAtom}
-      appId={assetAppId}
+    <AppCombobox
+      apps={apps}
+      value={assetAppId}
       onChange={(appId) => void handleChange(appId)}
       label={t('config.assetApp.label')}
       placeholder={t('config.assetApp.placeholder')}
-      sx={{ width: 420, maxWidth: '100%' }}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      width='lg'
     />
   );
 }
@@ -53,8 +54,8 @@ function AssetAppWarnings() {
   const isGuestMismatch = assetAppSpaceId !== (GUEST_SPACE_ID ?? '');
   return (
     <>
-      {isSelf && <Alert severity='warning'>{t('config.assetApp.selfWarning')}</Alert>}
-      {isGuestMismatch && <Alert severity='warning'>{t('config.assetApp.guestWarning')}</Alert>}
+      {isSelf && <Alert tone='warning'>{t('config.assetApp.selfWarning')}</Alert>}
+      {isGuestMismatch && <Alert tone='warning'>{t('config.assetApp.guestWarning')}</Alert>}
     </>
   );
 }
@@ -64,25 +65,29 @@ export default function AssetAppSection() {
   const result = useAtomValue(checkResultAtom);
   const busy = result !== null && result.error === undefined;
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.assetApp.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.assetApp.description')}</PluginFormDescription>
-      <div className='grid gap-4'>
+    <FormSection title={t('config.assetApp.title')} description={t('config.assetApp.description')}>
+      <Stack gap='md'>
         <AsyncFormField label={t('config.assetApp.label')}>
           <AssetAppSelect />
         </AsyncFormField>
         <AssetAppWarnings />
         <div>
-          <Button variant='outlined' disabled={busy} onClick={() => void check()}>
+          <Button
+            variant='outline'
+            size='sm'
+            loading={busy}
+            startIcon={<PlugZap className='size-4' strokeWidth={1.75} />}
+            onClick={() => void check()}
+          >
             {t(busy ? 'config.check.busy' : 'config.check.app')}
           </Button>
         </div>
         {result && !busy && (
-          <Alert severity={result.error ? 'error' : 'success'}>
+          <Alert tone={result.error ? 'destructive' : 'success'}>
             {result.error ?? t('config.check.appSuccess')}
           </Alert>
         )}
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 }

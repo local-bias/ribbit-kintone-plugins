@@ -1,6 +1,7 @@
-import { Alert, Button, TextField } from '@mui/material';
+import { Button, Inline, TextField } from '@repo/design-system';
 import { loadable } from '@repo/jotai/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { HelpCircle } from 'lucide-react';
 import { type MouseEvent, useEffect, useState } from 'react';
 import { detectScreen } from '@/lib/ai/chat-availability';
 import type { PendingApproval } from '@/lib/ai/chat-session';
@@ -11,6 +12,7 @@ import { consultationApprovalAtom, decideApprovalAtom } from '../../states/chat'
 import { panelAssetsAtom } from '../../states/launcher';
 import { assetTitle } from '../asset-labels';
 import { isTrustedEvent } from '../use-edit-action';
+import { ApprovalFrame } from './approval-parts';
 import { DeleteApprovalCard, StateApprovalCard } from './state-approval-card';
 import { toolLabel } from './tool-call-card';
 import { WriteApprovalCard } from './write-approval-card';
@@ -124,47 +126,36 @@ function ReadApprovalCard(props: { approval: PendingApproval; destination: strin
   };
 
   return (
-    <Alert
-      severity='warning'
-      icon={<span aria-hidden='true'>?</span>}
-      role='group'
-      aria-label={t('desktop.chat.approval.title')}
-    >
-      <strong>{t('desktop.chat.approval.title')}</strong>
-      <div style={{ margin: '4px 0 8px', overflowWrap: 'anywhere' }}>{description.text}</div>
+    <ApprovalFrame aria-label={t('desktop.chat.approval.title')}>
+      <div className='flex items-center gap-2 font-semibold text-warning-fg'>
+        <HelpCircle className='size-4 shrink-0' strokeWidth={2} aria-hidden='true' />
+        <span>{t('desktop.chat.approval.title')}</span>
+      </div>
+      <div className='text-sm text-fg wrap-anywhere'>{description.text}</div>
       {!consultation && (
         <TextField
-          size='small'
-          fullWidth
+          size='sm'
+          width='full'
+          label={t('desktop.chat.approval.reason')}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder={t('desktop.chat.approval.reason')}
-          slotProps={{
-            htmlInput: { 'aria-label': t('desktop.chat.approval.reason'), maxLength: 200 },
-          }}
-          sx={{ mb: 1 }}
+          maxLength={200}
         />
       )}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button
-          variant='contained'
-          size='small'
-          color='warning'
-          disabled={!description.ready}
-          onClick={approve}
-        >
+      <Inline gap='xs'>
+        <Button variant='primary' size='sm' disabled={!description.ready} onClick={approve}>
           {t('desktop.chat.approval.approve')}
         </Button>
         <Button
-          size='small'
-          color='inherit'
+          variant='outline'
+          size='sm'
           onClick={() =>
             void decide({ approvalId: props.approval.approvalId, approved: false, reason })
           }
         >
           {t('desktop.chat.approval.deny')}
         </Button>
-      </div>
-    </Alert>
+      </Inline>
+    </ApprovalFrame>
   );
 }

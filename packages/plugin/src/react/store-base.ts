@@ -260,6 +260,29 @@ export function createSinglePluginConfigStoreBase<
   };
 }
 
+/**
+ * 共通設定(`common`)を持たないプラグイン設定向けオーバーロード。
+ */
+export function createPluginConfigStoreBase<Config extends PluginConfigBase, AnyConfig = unknown>(
+  params: CreatePluginConfigStoreParamsBase<Config, AnyConfig> & {
+    enableCommonCondition: false;
+    notifier: PluginConfigNotifier;
+  }
+): StoreActions<Config> & PluginAtomsWithoutCommon<Config>;
+
+/**
+ * 共通設定(`common`)を持つプラグイン設定向けオーバーロード（既定）。
+ */
+export function createPluginConfigStoreBase<
+  Config extends CommonPluginConfigBase,
+  AnyConfig = unknown,
+>(
+  params: CreatePluginConfigStoreParamsBase<Config, AnyConfig> & {
+    enableCommonCondition?: true;
+    notifier: PluginConfigNotifier;
+  }
+): StoreActions<Config> & PluginAtomsWithCommon<Config>;
+
 export function createPluginConfigStoreBase<
   Config extends PluginConfigBase & Partial<{ common: Record<string, unknown> }>,
   AnyConfig = unknown,
@@ -268,7 +291,20 @@ export function createPluginConfigStoreBase<
     enableCommonCondition?: boolean;
     notifier: PluginConfigNotifier;
   }
-) {
+): StoreActions<Config> &
+  PluginAtomsWithoutCommon<Config> &
+  Partial<PluginAtomsWithCommon<Config & CommonPluginConfigBase>>;
+
+export function createPluginConfigStoreBase<
+  Config extends PluginConfigBase & Partial<{ common: Record<string, unknown> }>,
+  AnyConfig = unknown,
+>(
+  params: CreatePluginConfigStoreParamsBase<Config, AnyConfig> & {
+    enableCommonCondition?: boolean;
+    notifier: PluginConfigNotifier;
+  }
+  // biome-ignore lint/suspicious/noExplicitAny: オーバーロード実装の戻り値型は呼び出し側オーバーロードで厳密に規定される
+): any {
   const {
     flatProperties = ['conditions'] as (keyof Config)[],
     enableCommonCondition = true,

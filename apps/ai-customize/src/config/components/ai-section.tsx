@@ -1,7 +1,18 @@
-import { Alert, FormControlLabel, MenuItem, Switch, TextField } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Alert,
+  FormDescription,
+  FormSection,
+  IconButton,
+  NumberField,
+  SelectField,
+  Stack,
+  SwitchRow,
+  TextareaField,
+  TextField,
+} from '@repo/design-system';
 import { atom, useAtom, useAtomValue } from 'jotai';
-import { useMemo } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { ConnectionCheck } from '@/components/connection-check';
 import { apiKeyInputAtom, isProxyKeyRegistered, persistedEndpointAtom } from '@/config/states/ai';
 import { commonConfigAtom, commonPropertyAtoms } from '@/config/states/plugin';
@@ -10,8 +21,6 @@ import { isKintoneModel, KINTONE_MAX_TOKENS, KINTONE_MODELS } from '@/lib/ai/kin
 import { PROVIDER_TYPES } from '@/lib/ai/providers';
 import { t } from '@/lib/i18n';
 import type { ProviderType } from '@/schema/plugin-config';
-
-const WIDTH = { width: 420, maxWidth: '100%' } as const;
 
 const MIN_OUTPUT_TOKENS = 256;
 const MAX_OUTPUT_TOKENS = 65_536;
@@ -29,8 +38,9 @@ function TextSetting(props: {
       value={value}
       onChange={(event) => setValue(event.target.value)}
       helperText={props.helperText}
-      slotProps={{ htmlInput: { spellCheck: false, autoComplete: 'off' } }}
-      sx={WIDTH}
+      spellCheck={false}
+      autoComplete='off'
+      width='lg'
     />
   );
 }
@@ -50,7 +60,7 @@ function KeyStatus() {
   );
 
   if (!endpoint.ok) {
-    return <Alert severity='info'>{t(`config.ai.error.${endpoint.reason}`)}</Alert>;
+    return <Alert tone='info'>{t(`config.ai.error.${endpoint.reason}`)}</Alert>;
   }
   const status =
     apiKey.trim() !== ''
@@ -62,16 +72,16 @@ function KeyStatus() {
           : 'config.ai.key.missing';
   return (
     <Alert
-      severity={
+      tone={
         status === 'config.ai.key.saved' || status === 'config.ai.key.willSave'
           ? 'success'
           : 'warning'
       }
     >
-      <div>{t(status)}</div>
-      <small style={{ overflowWrap: 'anywhere' }}>
+      <div className='font-medium'>{t(status)}</div>
+      <div className='mt-0.5 font-mono text-xs break-all opacity-85'>
         {t('config.ai.endpoint', endpoint.endpoint.url)}
-      </small>
+      </div>
     </Alert>
   );
 }
@@ -87,38 +97,34 @@ function ProviderFields() {
   };
   return (
     <>
-      <TextField
-        select
+      <SelectField
         label={t('config.ai.providerType')}
         value={providerType}
         onChange={(event) => changeProvider(event.target.value as ProviderType)}
-        sx={WIDTH}
-      >
-        {PROVIDER_TYPES.map((provider) => (
-          <MenuItem key={provider} value={provider}>
-            {t(`config.ai.provider.${provider}`)}
-          </MenuItem>
-        ))}
-      </TextField>
+        options={PROVIDER_TYPES.map((provider) => ({
+          value: provider,
+          label: t(`config.ai.provider.${provider}`),
+        }))}
+        width='lg'
+      />
       {providerType === 'custom' && (
         <TextSetting name='baseUrl' helperText={t('config.ai.baseUrl.help')} />
       )}
       {providerType === 'kintone' ? (
-        <TextField
-          select
+        <SelectField
           label={t('config.ai.model')}
           value={isKintoneModel(model) ? model : ''}
           onChange={(event) => setModel(event.target.value)}
-          sx={WIDTH}
-          error={!isKintoneModel(model)}
-          helperText={!isKintoneModel(model) ? t('config.ai.error.invalid-model') : undefined}
+          error={!isKintoneModel(model) ? t('config.ai.error.invalid-model') : undefined}
+          width='lg'
         >
+          {!isKintoneModel(model) && <option value=''>{''}</option>}
           {KINTONE_MODELS.map((id) => (
-            <MenuItem key={id} value={id}>
+            <option key={id} value={id}>
               {id}
-            </MenuItem>
+            </option>
           ))}
-        </TextField>
+        </SelectField>
       ) : providerType === 'azure-openai' ? (
         <>
           <TextSetting name='azureResourceName' />
@@ -134,15 +140,31 @@ function ProviderFields() {
 
 function ApiKeyField() {
   const [apiKey, setApiKey] = useAtom(apiKeyInputAtom);
+  const [visible, setVisible] = useState(false);
   return (
     <TextField
-      type='password'
+      type={visible ? 'text' : 'password'}
       label={t('config.ai.apiKey')}
       value={apiKey}
       onChange={(event) => setApiKey(event.target.value)}
       helperText={t('config.ai.apiKey.help')}
-      slotProps={{ htmlInput: { autoComplete: 'new-password', spellCheck: false } }}
-      sx={WIDTH}
+      autoComplete='new-password'
+      spellCheck={false}
+      width='lg'
+      endAdornment={
+        <IconButton
+          size='sm'
+          aria-label={t(visible ? 'config.ai.apiKey.hide' : 'config.ai.apiKey.show')}
+          aria-pressed={visible}
+          onClick={() => setVisible((prev) => !prev)}
+        >
+          {visible ? (
+            <EyeOff className='size-4' strokeWidth={1.75} />
+          ) : (
+            <Eye className='size-4' strokeWidth={1.75} />
+          )}
+        </IconButton>
+      }
     />
   );
 }
@@ -158,83 +180,76 @@ function BehaviorFields() {
   const [maxOutputTokens, setMaxOutputTokens] = useAtom(commonPropertyAtoms.maxOutputTokens);
   const [temperature, setTemperature] = useAtom(commonPropertyAtoms.temperature);
   return (
-    <>
-      <FormControlLabel
-        control={
-          <Switch
-            checked={sendsRecordToAi}
-            onChange={(_, checked) => setSendsRecordToAi(checked)}
-          />
-        }
+    <Stack gap='md'>
+      <SwitchRow
+        checked={sendsRecordToAi}
+        onCheckedChange={setSendsRecordToAi}
         label={t('config.ai.sendsRecordToAi')}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={savesConversation}
-            onChange={(_, enabled) => setSavesConversation(enabled)}
-          />
-        }
+      {sendsRecordToAi && <Alert tone='warning'>{t('config.ai.sendsRecordToAi.help')}</Alert>}
+      <SwitchRow
+        checked={savesConversation}
+        onCheckedChange={setSavesConversation}
         label={t('conversation.enable')}
       />
       {savesConversation && (
-        <Alert severity='warning'>{t(field ? 'conversation.help' : 'conversation.unmapped')}</Alert>
+        <Alert tone='warning'>{t(field ? 'conversation.help' : 'conversation.unmapped')}</Alert>
       )}
-      {sendsRecordToAi && <Alert severity='warning'>{t('config.ai.sendsRecordToAi.help')}</Alert>}
-      <TextField
-        type='number'
-        label={t('config.ai.maxToolSteps')}
-        value={maxToolSteps}
-        onChange={(event) => {
-          const value = Math.trunc(Number(event.target.value));
-          if (Number.isFinite(value)) {
-            setMaxToolSteps(Math.min(Math.max(value, MIN_TOOL_STEPS), MAX_TOOL_STEPS));
-          }
-        }}
-        slotProps={{ htmlInput: { min: MIN_TOOL_STEPS, max: MAX_TOOL_STEPS } }}
-        helperText={t('config.ai.maxToolSteps.help')}
-        sx={WIDTH}
-      />
-      <TextField
-        type='number'
-        label={t('config.ai.maxOutputTokens')}
-        value={Math.min(maxOutputTokens, maxTokens)}
-        onChange={(event) => {
-          const value = Math.trunc(Number(event.target.value));
-          if (Number.isFinite(value)) {
-            setMaxOutputTokens(Math.min(Math.max(value, MIN_OUTPUT_TOKENS), maxTokens));
-          }
-        }}
-        slotProps={{ htmlInput: { min: MIN_OUTPUT_TOKENS, max: maxTokens, step: 256 } }}
-        helperText={t(native ? 'config.ai.kintoneTokens' : 'config.ai.maxOutputTokens.help')}
-        sx={WIDTH}
-      />
-      {!native && (
-        <TextField
-          type='number'
-          label={t('config.ai.temperature')}
-          value={temperature ?? ''}
-          onChange={(event) => {
-            const raw = event.target.value.trim();
-            const value = Number(raw);
-            if (raw === '') setTemperature(null);
-            else if (Number.isFinite(value)) setTemperature(Math.min(Math.max(value, 0), 2));
-          }}
-          slotProps={{ htmlInput: { min: 0, max: 2, step: 0.1 } }}
-          helperText={t('config.ai.temperature.help')}
-          sx={WIDTH}
+      <div className='flex flex-wrap items-start gap-4'>
+        <NumberField
+          label={t('config.ai.maxToolSteps')}
+          value={maxToolSteps}
+          onValueChange={(value) => setMaxToolSteps(Math.trunc(value))}
+          min={MIN_TOOL_STEPS}
+          max={MAX_TOOL_STEPS}
+          step={1}
+          emptyFallback={MIN_TOOL_STEPS}
+          showStepper
+          helperText={t('config.ai.maxToolSteps.help')}
+          width='md'
         />
-      )}
-      <TextField
-        multiline
-        minRows={3}
+        <NumberField
+          label={t('config.ai.maxOutputTokens')}
+          value={Math.min(maxOutputTokens, maxTokens)}
+          onValueChange={(value) => setMaxOutputTokens(Math.trunc(value))}
+          min={MIN_OUTPUT_TOKENS}
+          max={maxTokens}
+          step={256}
+          emptyFallback={MIN_OUTPUT_TOKENS}
+          showStepper
+          helperText={t(native ? 'config.ai.kintoneTokens' : 'config.ai.maxOutputTokens.help')}
+          width='md'
+        />
+        {!native && (
+          <TextField
+            type='number'
+            inputMode='decimal'
+            tabularNums
+            min={0}
+            max={2}
+            step={0.1}
+            label={t('config.ai.temperature')}
+            value={temperature ?? ''}
+            onChange={(event) => {
+              const raw = event.target.value.trim();
+              const value = Number(raw);
+              if (raw === '') setTemperature(null);
+              else if (Number.isFinite(value)) setTemperature(Math.min(Math.max(value, 0), 2));
+            }}
+            helperText={t('config.ai.temperature.help')}
+            width='md'
+          />
+        )}
+      </div>
+      <TextareaField
+        rows={3}
         label={t('config.ai.additionalSystemPrompt')}
         value={additional}
         onChange={(event) => setAdditional(event.target.value)}
         helperText={t('config.ai.additionalSystemPrompt.help')}
-        sx={{ width: 640, maxWidth: '100%' }}
+        width='full'
       />
-    </>
+    </Stack>
   );
 }
 
@@ -264,25 +279,24 @@ export default function AiSection() {
   const native = useAtomValue(commonPropertyAtoms.providerType) === 'kintone';
   const previous = useAtomValue(persistedEndpointAtom);
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.ai.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t(native ? 'config.ai.kintoneHelp' : 'config.ai.description')}
-      </PluginFormDescription>
-      <div className='grid gap-4'>
+    <FormSection
+      title={t('config.ai.title')}
+      description={t(native ? 'config.ai.kintoneHelp' : 'config.ai.description')}
+    >
+      <Stack gap='md'>
         <ProviderFields />
         {native ? (
-          previous && <Alert severity='warning'>{t('config.ai.kintoneSwitch')}</Alert>
+          previous && <Alert tone='warning'>{t('config.ai.kintoneSwitch')}</Alert>
         ) : (
           <>
-            <PluginFormDescription>{t('config.ai.adminNotice')}</PluginFormDescription>
+            <FormDescription>{t('config.ai.adminNotice')}</FormDescription>
             <ApiKeyField />
             <KeyStatus />
             <AiCheck />
           </>
         )}
         <BehaviorFields />
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 }

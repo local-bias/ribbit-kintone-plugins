@@ -39,25 +39,44 @@ export interface AlertProps {
   title?: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
+  /** ドロワー上部バナー等の省スペース表示向け */
+  compact?: boolean;
   children?: ReactNode;
 }
 
 /**
  * 左端 2px のエッジライン × 透けるウォッシュで構成された共通アラート。
  */
-export function Alert({ tone = 'info', title, icon, action, children }: AlertProps) {
+export function Alert({
+  tone = 'info',
+  title,
+  icon,
+  action,
+  compact = false,
+  children,
+}: AlertProps) {
   const role = tone === 'destructive' ? 'alert' : 'status';
 
   return (
-    <div role={role} className={cn(alertVariants({ tone }))}>
-      <span className='mt-0.75 inline-flex shrink-0 items-center' aria-hidden='true'>
+    <div
+      role={role}
+      className={cn(
+        alertVariants({ tone }),
+        compact && 'items-center px-4 py-2.5 text-xs shadow-none'
+      )}
+    >
+      <span
+        className={cn('inline-flex shrink-0 items-center', !compact && 'mt-0.75')}
+        aria-hidden='true'
+      >
         {icon ?? DEFAULT_ICONS[tone]}
       </span>
       <div className='min-w-0 flex-1'>
         {title && <div className='font-semibold leading-[1.5]'>{title}</div>}
         {children && <div className={cn(title && 'mt-1')}>{children}</div>}
-        {action && <div className='mt-3'>{action}</div>}
+        {!compact && action && <div className='mt-3'>{action}</div>}
       </div>
+      {compact && action && <div className='shrink-0'>{action}</div>}
     </div>
   );
 }

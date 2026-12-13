@@ -1,53 +1,12 @@
-import { Button } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Button, Inline, Stack } from '@repo/design-system';
 import { useAtom, useSetAtom } from 'jotai';
+import { AlertTriangle, RotateCcw, Save } from 'lucide-react';
 import { type MouseEvent, useRef } from 'react';
 import { MAX_CODE_BYTES } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import type { Asset } from '@/schema/asset';
 import { codeDraftAtom, isStaleDraft, saveAssetAtom } from '../states/asset-edit';
 import { isTrustedEvent, useEditAction } from './use-edit-action';
-
-const MONOSPACE = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-const LINE_HEIGHT = 1.6;
-
-const Frame = styled('div')(({ theme }) => ({
-  display: 'grid',
-  gridTemplateColumns: 'auto 1fr',
-  height: 360,
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: 6,
-  overflow: 'hidden',
-  fontFamily: MONOSPACE,
-  fontSize: 12,
-  lineHeight: LINE_HEIGHT,
-  '&:focus-within': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 1 },
-}));
-
-const Gutter = styled('pre')(({ theme }) => ({
-  margin: 0,
-  padding: '8px 8px 8px 12px',
-  overflow: 'hidden',
-  borderRight: `1px solid ${theme.palette.divider}`,
-  background: theme.palette.action.hover,
-  color: theme.palette.text.disabled,
-  font: 'inherit',
-  textAlign: 'right',
-  userSelect: 'none',
-}));
-
-const Area = styled('textarea')(({ theme }) => ({
-  margin: 0,
-  padding: 8,
-  border: 0,
-  outline: 'none',
-  resize: 'none',
-  background: theme.palette.background.paper,
-  color: theme.palette.text.primary,
-  font: 'inherit',
-  whiteSpace: 'pre',
-  tabSize: 2,
-}));
 
 const encoder = new TextEncoder();
 
@@ -92,12 +51,16 @@ export function CodeEditor(props: { asset: Asset; label: string }) {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <Frame>
-        <Gutter ref={gutterRef} aria-hidden='true'>
+    <Stack gap='xs'>
+      <div className='grid h-96 grid-cols-[auto_1fr] overflow-hidden rounded-control border border-border bg-surface font-mono text-xs leading-[1.6] focus-within:border-primary focus-within:shadow-focus'>
+        <pre
+          ref={gutterRef}
+          aria-hidden='true'
+          className='m-0 overflow-hidden border-r border-hairline bg-bg-subtle py-2.5 pr-2.5 pl-3 text-right font-mono text-xs leading-[1.6] text-fg-subtle tabular-nums select-none'
+        >
           {Array.from({ length: countLines(code) }, (_, index) => index + 1).join('\n')}
-        </Gutter>
-        <Area
+        </pre>
+        <textarea
           value={code}
           onChange={(event) => handleChange(event.target.value)}
           onScroll={(event) => {
@@ -109,30 +72,45 @@ export function CodeEditor(props: { asset: Asset; label: string }) {
           autoComplete='off'
           wrap='off'
           readOnly={busy}
+          className='m-0 resize-none border-0 bg-surface p-2.5 font-mono text-xs leading-[1.6] whitespace-pre text-fg outline-none [tab-size:2]'
         />
-      </Frame>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      </div>
+      <Inline gap='xs'>
         <Button
-          variant='contained'
-          size='small'
-          disabled={!dirty || busy || tooLarge || stale}
+          variant='primary'
+          size='sm'
+          loading={busy}
+          disabled={!dirty || tooLarge || stale}
+          startIcon={<Save className='size-3.5' strokeWidth={1.75} />}
           onClick={handleSave}
         >
           {t('desktop.code.save')}
         </Button>
-        <Button size='small' disabled={!dirty || busy} onClick={() => setDraft(null)}>
+        <Button
+          variant='outline'
+          size='sm'
+          disabled={!dirty || busy}
+          startIcon={<RotateCcw className='size-3.5' strokeWidth={1.75} />}
+          onClick={() => setDraft(null)}
+        >
           {t('desktop.code.discard')}
         </Button>
-        <span role='status' style={{ fontSize: 12 }}>
-          {stale
-            ? `⚠ ${t('desktop.code.stale')}`
-            : tooLarge
-              ? `⚠ ${t('desktop.code.tooLarge', String(MAX_CODE_BYTES / 1024))}`
-              : dirty
-                ? t('desktop.code.unsaved')
-                : ''}
-        </span>
-      </div>
-    </div>
+        <output className='text-xs text-fg-muted'>
+          {stale ? (
+            <span className='inline-flex items-center gap-1 font-medium text-warning-fg'>
+              <AlertTriangle className='size-3.5 shrink-0' strokeWidth={2} aria-hidden='true' />
+              <span>{t('desktop.code.stale')}</span>
+            </span>
+          ) : tooLarge ? (
+            <span className='inline-flex items-center gap-1 font-medium text-destructive-fg-soft'>
+              <AlertTriangle className='size-3.5 shrink-0' strokeWidth={2} aria-hidden='true' />
+              <span>{t('desktop.code.tooLarge', String(MAX_CODE_BYTES / 1024))}</span>
+            </span>
+          ) : dirty ? (
+            <span>{t('desktop.code.unsaved')}</span>
+          ) : null}
+        </output>
+      </Inline>
+    </Stack>
   );
 }

@@ -1,41 +1,51 @@
 import { useAtom } from 'jotai';
-import { useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { panelStateAtom } from '../states/launcher';
 import { LauncherButton } from './launcher-button';
-import { LauncherMenu } from './launcher-menu';
 import { Panel } from './panel';
 import { useUnsavedGuard } from './use-unsaved-guard';
 
 /**
- * 画面右下の起動ボタン・メニュー・パネル
+ * 画面右下の起動ボタンと管理ドロワー
  *
- * @see docs/06-ui.md 2〜4章
+ * アイコンクリックで直接ドロワー（60svw × 100svh）を開閉する。
+ * ドロワーを閉じた直後に起動ボタンが再マウントされたらフォーカスを戻す。
  */
 export function Launcher() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const shouldFocusButtonRef = useRef(false);
   const [panel, setPanel] = useAtom(panelStateAtom);
   const guardUnsaved = useUnsavedGuard();
 
-  /** パネルを開いているときは閉じる(メニューをパネルに重ねない)。閉じているときはメニューを開く */
-  const handleClick = (anchor: HTMLElement) => {
+  const attachButtonRef = useCallback((node: HTMLButtonElement | null) => {
+    if (node && shouldFocusButtonRef.current) {
+      shouldFocusButtonRef.current = false;
+      node.focus();
+    }
+  }, []);
+
+  const handleToggle = () => {
     if (panel.open) {
-      if (guardUnsaved()) setPanel({ open: false });
+      if (guardUnsaved()) {
+        shouldFocusButtonRef.current = true;
+        setPanel({ open: false });
+      }
       return;
     }
-    setMenuAnchor(anchor);
+    setPanel({ open: true });
   };
 
   return (
     <>
-      <LauncherButton
-        ref={buttonRef}
-        expanded={panel.open || menuAnchor !== null}
-        menuOpen={menuAnchor !== null}
-        onClick={(event) => handleClick(event.currentTarget)}
-      />
-      <LauncherMenu anchor={menuAnchor} onClose={() => setMenuAnchor(null)} />
-      {panel.open && <Panel onClosed={() => buttonRef.current?.focus()} />}
+      {!panel.open && (
+        <LauncherButton ref={attachButtonRef} expanded={panel.open} onClick={handleToggle} />
+      )}
+      {panel.open && (
+        <Panel
+          onClosed={() => {
+            shouldFocusButtonRef.current = true;
+          }}
+        />
+      )}
     </>
   );
 }

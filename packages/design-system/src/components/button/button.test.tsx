@@ -1,7 +1,8 @@
 import { renderInShadow } from '@repo/shadow-dom/testing';
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, IconButton } from './button';
+import { Button, IconButton, LinkButton } from './button';
+import { FloatingActionButton } from './floating-action-button';
 
 describe('Button (Shadow Root)', () => {
   it('クリックイベントを発火し、loading 時は無効化と aria-busy を設定する', () => {
@@ -59,6 +60,45 @@ describe('Button (Shadow Root)', () => {
     );
     const btn = view.shadowRoot.querySelector('button');
     expect(btn?.getAttribute('aria-label')).toBe('削除');
+
+    act(() => {
+      btn?.click();
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('LinkButton は href を持つアンカー要素として描画される', () => {
+    const view = renderInShadow(
+      <LinkButton href='/k/1/show#record=10' target='_blank' rel='noopener noreferrer'>
+        管理アプリで開く
+      </LinkButton>
+    );
+    const link = view.shadowRoot.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/k/1/show#record=10');
+    expect(link?.textContent).toContain('管理アプリで開く');
+    view.unmount();
+  });
+
+  it('FloatingActionButton は件数バッジ・状態バッジ・active 状態を描画する', () => {
+    const onClick = vi.fn();
+    const view = renderInShadow(
+      <FloatingActionButton
+        aria-label='カスタマイズを開く'
+        tooltip='ツールチップ'
+        active
+        count={3}
+        status={{ tone: 'destructive', icon: '!' }}
+        onClick={onClick}
+      >
+        <span>AI</span>
+      </FloatingActionButton>
+    );
+    const btn = view.shadowRoot.querySelector('button');
+    expect(btn?.getAttribute('aria-label')).toBe('カスタマイズを開く');
+    expect(btn?.dataset.active).toBe('true');
+    expect(btn?.textContent).toContain('3');
+    expect(btn?.textContent).toContain('!');
 
     act(() => {
       btn?.click();

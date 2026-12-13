@@ -1,7 +1,15 @@
-import { Alert, Autocomplete, TextField } from '@mui/material';
+import {
+  Alert,
+  Card,
+  type ComboboxOption,
+  FormSection,
+  MultiCombobox,
+  Stack,
+} from '@repo/design-system';
 import { loadable } from '@repo/jotai/utils';
-import { PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
 import { atom, useAtom, useAtomValue } from 'jotai';
+import { Building2, User, Users } from 'lucide-react';
+import { useMemo } from 'react';
 import { commonPropertyAtoms } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
@@ -25,37 +33,51 @@ const directory = (name: Directory) =>
       }
     })
   );
+
 const directories = {
   Users: directory('users'),
   Groups: directory('groups'),
   Organizations: directory('organizations'),
 };
+type DirectoryKind = keyof typeof directories;
 type Purpose = 'chat' | 'publish';
 
-function Selection({ purpose, kind }: { purpose: Purpose; kind: keyof typeof directories }) {
+const DIRECTORY_ICONS: Record<DirectoryKind, typeof User> = {
+  Users: User,
+  Groups: Users,
+  Organizations: Building2,
+};
+
+function Selection({ purpose, kind }: { purpose: Purpose; kind: DirectoryKind }) {
   const [selected, setSelected] = useAtom(commonPropertyAtoms[`${purpose}Allowed${kind}`]);
   const result = useAtomValue(directories[kind]);
-  const options = result.state === 'hasData' ? result.data : new Map<string, string>();
+  const Icon = DIRECTORY_ICONS[kind];
+
+  const options = useMemo<ComboboxOption[]>(() => {
+    if (result.state !== 'hasData') {
+      return [];
+    }
+    return Array.from(result.data.entries()).map(([code, name]) => ({
+      value: code,
+      label: name,
+      meta: code,
+      icon: <Icon className='size-3.5' strokeWidth={1.75} />,
+    }));
+  }, [Icon, result]);
+
   return (
-    <Autocomplete
-      multiple
+    <MultiCombobox
       freeSolo
       disableCloseOnSelect
       loading={result.state === 'loading'}
-      options={Array.from(options.keys())}
-      value={selected}
-      getOptionLabel={(code) => (options.has(code) ? `${options.get(code)} (${code})` : code)}
-      onChange={(_, values) =>
+      options={options}
+      values={selected}
+      label={t(`config.allow.${kind}`)}
+      helperText={result.state === 'hasError' ? t('config.allow.fallback') : undefined}
+      onChange={(values) =>
         setSelected([...new Set(values.map((code) => code.trim()).filter(Boolean))])
       }
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t(`config.allow.${kind}`)}
-          helperText={result.state === 'hasError' ? t('config.allow.fallback') : undefined}
-        />
-      )}
-      sx={{ width: 420, maxWidth: '100%' }}
+      width='full'
     />
   );
 }
@@ -74,26 +96,29 @@ function AllowList({ purpose }: { purpose: Purpose }) {
           String(organizations.length)
         );
   return (
-    <fieldset className='grid gap-4 border-0 p-0'>
-      <legend className='mb-3'>{t(`config.ai.allowList.${purpose}`, summary)}</legend>
-      <div className='flex flex-wrap gap-4'>
-        <Selection purpose={purpose} kind='Users' />
-        <Selection purpose={purpose} kind='Groups' />
-        <Selection purpose={purpose} kind='Organizations' />
-      </div>
-    </fieldset>
+    <Card padding='md' subtle>
+      <fieldset className='m-0 border-0 p-0'>
+        <legend className='mb-4 text-sm font-semibold text-fg'>
+          {t(`config.ai.allowList.${purpose}`, summary)}
+        </legend>
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
+          <Selection purpose={purpose} kind='Users' />
+          <Selection purpose={purpose} kind='Groups' />
+          <Selection purpose={purpose} kind='Organizations' />
+        </div>
+      </fieldset>
+    </Card>
   );
 }
 
 export default function AllowLists() {
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.allow.title')}</PluginFormTitle>
-      <div className='grid gap-4'>
-        <Alert severity='info'>{t('config.ai.allowList.note')}</Alert>
+    <FormSection title={t('config.allow.title')}>
+      <Stack gap='md'>
+        <Alert tone='info'>{t('config.ai.allowList.note')}</Alert>
         <AllowList purpose='chat' />
         <AllowList purpose='publish' />
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 }

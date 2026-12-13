@@ -1,4 +1,6 @@
-import { styled } from '@mui/material/styles';
+import { Badge, type BadgeTone } from '@repo/design-system';
+import { AlertTriangle, Check, ChevronRight, Clock, Loader2, Minus, Wrench, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { ToolStatus } from '@/lib/ai/chat-items';
 import { isWriteToolName } from '@/lib/ai/write-approval';
 import { t } from '@/lib/i18n';
@@ -6,41 +8,22 @@ import { t } from '@/lib/i18n';
 /** 折りたたんだ中に出す結果の上限(長いJSONで画面を埋めない) */
 const MAX_PREVIEW_CHARS = 2048;
 
-const Details = styled('details')(({ theme }) => ({
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: 6,
-  fontSize: 12,
-  '& > summary': {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'center',
-    padding: '4px 8px',
-    cursor: 'pointer',
-    listStyle: 'none',
-  },
-  '& > summary::-webkit-details-marker': { display: 'none' },
-  '& > summary:focus-visible': {
-    outline: `2px solid ${theme.palette.primary.main}`,
-    outlineOffset: 1,
-  },
-  '& pre': {
-    margin: 0,
-    padding: '4px 8px 8px',
-    maxHeight: 240,
-    overflow: 'auto',
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
-    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  },
-}));
+const STATUS_TONE: Record<ToolStatus, BadgeTone> = {
+  done: 'success',
+  error: 'destructive',
+  denied: 'neutral',
+  'awaiting-approval': 'warning',
+  running: 'primary',
+  interrupted: 'neutral',
+};
 
-const STATUS_MARK: Record<ToolStatus, string> = {
-  done: '✓',
-  error: '⚠',
-  denied: '✕',
-  'awaiting-approval': '…',
-  running: '…',
-  interrupted: '—',
+const STATUS_ICON: Record<ToolStatus, ReactNode> = {
+  done: <Check className='size-3' strokeWidth={2.25} />,
+  error: <AlertTriangle className='size-3' strokeWidth={2} />,
+  denied: <X className='size-3' strokeWidth={2.25} />,
+  'awaiting-approval': <Clock className='size-3' strokeWidth={2} />,
+  running: <Loader2 className='size-3 animate-spin' strokeWidth={2} />,
+  interrupted: <Minus className='size-3' strokeWidth={2} />,
 };
 
 const TOOL_LABEL_KEYS = {
@@ -92,24 +75,35 @@ export function ToolCallCard(props: {
 }) {
   const { toolName, input, status, output } = props;
   return (
-    <Details>
-      <summary>
-        <span aria-hidden='true'>🔧</span>
-        <span style={{ flex: 1 }}>{toolLabel(toolName)}</span>
-        <span>
-          {STATUS_MARK[status]} {statusLabel(toolName, status, output)}
-        </span>
+    <details className='group shrink-0 overflow-hidden rounded-control border border-hairline bg-bg-subtle text-xs'>
+      <summary className='flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-fg-body hover:bg-surface-subtle focus-visible:outline-none focus-visible:shadow-focus-inset [&::-webkit-details-marker]:hidden'>
+        <ChevronRight
+          className='size-3.5 shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-90'
+          strokeWidth={2}
+          aria-hidden='true'
+        />
+        <Wrench className='size-3.5 shrink-0 text-fg-muted' strokeWidth={1.75} aria-hidden='true' />
+        <span className='min-w-0 flex-1 truncate font-medium text-fg'>{toolLabel(toolName)}</span>
+        <Badge tone={STATUS_TONE[status]} icon={STATUS_ICON[status]}>
+          {statusLabel(toolName, status, output)}
+        </Badge>
       </summary>
-      <div>
-        <strong style={{ padding: '0 8px' }}>{t('desktop.chat.tool.input')}</strong>
-        <pre>{preview(input)}</pre>
+      <div className='border-t border-hairline bg-surface p-3'>
+        <div className='font-semibold text-fg-muted'>{t('desktop.chat.tool.input')}</div>
+        <pre className='mt-1 mb-0 max-h-60 overflow-auto rounded-control border border-hairline bg-bg-subtle p-2 font-mono text-2xs leading-[1.5] whitespace-pre-wrap text-fg wrap-anywhere'>
+          {preview(input)}
+        </pre>
         {output !== undefined && (
           <>
-            <strong style={{ padding: '0 8px' }}>{t('desktop.chat.tool.output')}</strong>
-            <pre>{preview(output)}</pre>
+            <div className='mt-2.5 font-semibold text-fg-muted'>
+              {t('desktop.chat.tool.output')}
+            </div>
+            <pre className='mt-1 mb-0 max-h-60 overflow-auto rounded-control border border-hairline bg-bg-subtle p-2 font-mono text-2xs leading-[1.5] whitespace-pre-wrap text-fg wrap-anywhere'>
+              {preview(output)}
+            </pre>
           </>
         )}
       </div>
-    </Details>
+    </details>
   );
 }

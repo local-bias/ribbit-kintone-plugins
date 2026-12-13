@@ -1,6 +1,14 @@
-import { Alert, Button, TextField, Tooltip } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Button, EmptyState, Tooltip } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
+import {
+  ChevronRight,
+  Info,
+  Loader2,
+  RotateCcw,
+  SendHorizontal,
+  Sparkles,
+  Square,
+} from 'lucide-react';
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -38,42 +46,6 @@ import { ApprovalCard } from './approval-card';
 import { ChatMessage } from './chat-message';
 import { ToolCallCard } from './tool-call-card';
 
-const Root = styled('div')({
-  flex: '1 1 auto',
-  minHeight: 0,
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const ContextBar = styled('div')(({ theme }) => ({
-  display: 'grid',
-  gap: 2,
-  padding: '6px 16px',
-  borderBottom: `1px solid ${theme.palette.divider}`,
-  color: theme.palette.text.secondary,
-  fontSize: 12,
-  '& details summary': { cursor: 'pointer' },
-  '& ul': { margin: '4px 0 0', paddingLeft: 18 },
-}));
-
-const Messages = styled('div')({
-  flex: '1 1 auto',
-  minHeight: 0,
-  overflowY: 'auto',
-  display: 'grid',
-  alignContent: 'start',
-  gap: 10,
-  padding: '12px 16px',
-});
-
-const Composer = styled('form')(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'flex-end',
-  gap: 8,
-  padding: '8px 16px 12px',
-  borderTop: `1px solid ${theme.palette.divider}`,
-}));
-
 const SCREEN_KEYS: Record<AssetScreen, Parameters<typeof t>[0]> = {
   index: 'desktop.detail.screen.index',
   detail: 'desktop.detail.screen.detail',
@@ -98,39 +70,53 @@ function ChatContext(props: { destination: string }) {
   const services = useAtomValue(servicesAtom);
   const { screen } = detectScreen(location.href);
   return (
-    <ContextBar>
-      <span>
-        {t('desktop.chat.context', services?.target.appId ?? '', t(SCREEN_KEYS[screen]))} ·{' '}
-        {t('desktop.chat.destination', props.destination)} ·{' '}
-        {t(
-          services?.common.sendsRecordToAi
-            ? 'desktop.chat.recordSending.on'
-            : 'desktop.chat.recordSending.off'
+    <div className='shrink-0 border-b border-hairline bg-bg-subtle px-5 py-2.5 text-xs text-fg-muted'>
+      <div className='flex flex-col gap-1'>
+        <span className='wrap-anywhere'>
+          {t('desktop.chat.context', services?.target.appId ?? '', t(SCREEN_KEYS[screen]))} ·{' '}
+          {t('desktop.chat.destination', props.destination)} ·{' '}
+          {t(
+            services?.common.sendsRecordToAi
+              ? 'desktop.chat.recordSending.on'
+              : 'desktop.chat.recordSending.off'
+          )}
+        </span>
+        {services?.common.providerType === 'kintone' && (
+          <span>{t('desktop.chat.kintoneCredits', services.common.kintoneModel)}</span>
         )}
-      </span>
-      {services?.common.providerType === 'kintone' && (
-        <span>{t('desktop.chat.kintoneCredits', services.common.kintoneModel)}</span>
-      )}
-      {services && conversationEnabled(services.common) && <span>{t('conversation.notice')}</span>}
-      <details>
-        <summary>{t('desktop.chat.dataPolicy')}</summary>
-        <ul>
-          <li>{t('desktop.chat.dataPolicy.schema')}</li>
-          <li>{t('desktop.chat.dataPolicy.dom')}</li>
-          <li>{t('desktop.chat.dataPolicy.records')}</li>
-          <li>{t('desktop.chat.dataPolicy.code')}</li>
-          <li>{t('desktop.chat.dataPolicy.assets')}</li>
-          <li>{t('desktop.chat.dataPolicy.user')}</li>
-        </ul>
-        {services && (
-          <ConnectionCheck
-            common={services.common}
-            auth={{ pluginId: PLUGIN_ID }}
-            version={services.common}
-          />
+        {services && conversationEnabled(services.common) && (
+          <span>{t('conversation.notice')}</span>
         )}
-      </details>
-    </ContextBar>
+        <details className='group'>
+          <summary className='inline-flex cursor-pointer list-none items-center gap-1 font-medium text-fg-body hover:text-primary [&::-webkit-details-marker]:hidden'>
+            <ChevronRight
+              className='size-3.5 transition-transform duration-150 group-open:rotate-90'
+              strokeWidth={2}
+              aria-hidden='true'
+            />
+            <Info className='size-3.5' strokeWidth={1.75} aria-hidden='true' />
+            <span>{t('desktop.chat.dataPolicy')}</span>
+          </summary>
+          <div className='mt-2 flex max-h-48 flex-col gap-2.5 overflow-y-auto overscroll-contain pl-4'>
+            <ul className='m-0 flex flex-col gap-0.5 pl-4'>
+              <li>{t('desktop.chat.dataPolicy.schema')}</li>
+              <li>{t('desktop.chat.dataPolicy.dom')}</li>
+              <li>{t('desktop.chat.dataPolicy.records')}</li>
+              <li>{t('desktop.chat.dataPolicy.code')}</li>
+              <li>{t('desktop.chat.dataPolicy.assets')}</li>
+              <li>{t('desktop.chat.dataPolicy.user')}</li>
+            </ul>
+            {services && (
+              <ConnectionCheck
+                common={services.common}
+                auth={{ pluginId: PLUGIN_ID }}
+                version={services.common}
+              />
+            )}
+          </div>
+        </details>
+      </div>
+    </div>
   );
 }
 
@@ -144,19 +130,24 @@ function ChatStatus() {
 
   if (state.status === 'generating') {
     return (
-      <span role='status' style={{ fontSize: 12 }}>
-        {t('desktop.chat.thinking', String(elapsed))}
-      </span>
+      <output className='inline-flex items-center gap-2 text-xs font-medium text-fg-muted'>
+        <Loader2
+          className='size-3.5 animate-spin text-primary'
+          strokeWidth={2}
+          aria-hidden='true'
+        />
+        <span className='tabular-nums'>{t('desktop.chat.thinking', String(elapsed))}</span>
+      </output>
     );
   }
   if (state.status === 'step-limit') {
     return (
       <Alert
-        severity='info'
+        tone='info'
         action={
           <Button
-            color='inherit'
-            size='small'
+            variant='outline'
+            size='sm'
             // 続けるとAIの呼び出し(費用)が起きるため、利用者の操作だけを受け付ける
             onClick={(event: MouseEvent) => {
               if (isTrustedEvent(event)) void continueChat();
@@ -173,12 +164,12 @@ function ChatStatus() {
   if (state.status === 'error' && state.error !== null) {
     return (
       <Alert
-        severity='error'
+        tone='destructive'
         action={
           state.error.retryable ? (
             <Button
-              color='inherit'
-              size='small'
+              variant='outline'
+              size='sm'
               onClick={(event: MouseEvent) => {
                 if (isTrustedEvent(event)) void retry();
               }}
@@ -190,13 +181,13 @@ function ChatStatus() {
       >
         <div>{t(`desktop.chat.error.${state.error.kind}`)}</div>
         {state.error.detail !== '' && (
-          <small style={{ overflowWrap: 'anywhere' }}>{state.error.detail}</small>
+          <div className='mt-1 font-mono text-xs break-all opacity-85'>{state.error.detail}</div>
         )}
       </Alert>
     );
   }
   if (state.notice !== null) {
-    return <Alert severity='warning'>{t(`desktop.chat.notice.${state.notice}`)}</Alert>;
+    return <Alert tone='warning'>{t(`desktop.chat.notice.${state.notice}`)}</Alert>;
   }
   return null;
 }
@@ -212,18 +203,20 @@ function PreviewBar() {
   useEffect(() => () => cssPreview.clear(), []);
   if (preview === null) return null;
   return (
-    <Alert
-      severity='info'
-      square
-      action={
-        // 解除は安全側の操作なので、利用者の操作かを問わない
-        <Button color='inherit' size='small' onClick={() => cssPreview.clear()}>
-          {t('desktop.chat.preview.clear')}
-        </Button>
-      }
-    >
-      {t('desktop.chat.preview.active')}
-    </Alert>
+    <div className='shrink-0 border-b border-hairline'>
+      <Alert
+        tone='info'
+        compact
+        action={
+          // 解除は安全側の操作なので、利用者の操作かを問わない
+          <Button variant='outline' size='sm' onClick={() => cssPreview.clear()}>
+            {t('desktop.chat.preview.clear')}
+          </Button>
+        }
+      >
+        {t('desktop.chat.preview.active')}
+      </Alert>
+    </div>
   );
 }
 
@@ -245,7 +238,7 @@ function ChatInput() {
     void send(value);
   };
 
-  const handleKeyDown = (event: KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // IMEの変換確定のEnterでは送らない
     if (
       event.key !== 'Enter' ||
@@ -261,35 +254,45 @@ function ChatInput() {
   };
 
   return (
-    <Composer
+    <form
       onSubmit={(event) => {
         event.preventDefault();
         if (isTrustedEvent(event)) submit();
       }}
+      className='flex shrink-0 items-end gap-2.5 border-t border-hairline bg-surface px-5 py-3.5'
     >
-      <TextField
+      <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={t('desktop.chat.placeholder')}
-        slotProps={{ htmlInput: { 'aria-label': t('desktop.chat.input') } }}
-        multiline
-        maxRows={6}
-        size='small'
-        fullWidth
+        aria-label={t('desktop.chat.input')}
+        rows={2}
+        className='min-h-11 max-h-40 min-w-0 flex-1 resize-y rounded-control border border-border bg-surface px-3.5 py-2.5 text-sm leading-[1.55] text-fg outline-none transition-[border-color,box-shadow] duration-150 ease-[var(--rb-ease)] placeholder:text-fg-subtle hover:border-border-strong focus:border-primary focus:shadow-focus'
       />
       {generating ? (
-        <Tooltip title={t('desktop.chat.stopHint')}>
-          <Button variant='outlined' color='inherit' onClick={() => stop()}>
+        <Tooltip content={t('desktop.chat.stopHint')} placement='top'>
+          <Button
+            variant='outline'
+            size='md'
+            startIcon={<Square className='size-3.5' strokeWidth={2} />}
+            onClick={() => stop()}
+          >
             {t('desktop.chat.stop')}
           </Button>
         </Tooltip>
       ) : (
-        <Button variant='contained' type='submit' disabled={!sendable}>
+        <Button
+          variant='primary'
+          size='md'
+          type='submit'
+          disabled={!sendable}
+          endIcon={<SendHorizontal className='size-4' strokeWidth={1.75} />}
+        >
           {t('desktop.chat.send')}
         </Button>
       )}
-    </Composer>
+    </form>
   );
 }
 
@@ -328,71 +331,73 @@ export function ChatPanel() {
 
   if (config === null || !config.ok) {
     return (
-      <Alert severity='info' square>
-        {t('desktop.chat.notConfigured')}
-      </Alert>
+      <div className='p-5'>
+        <Alert tone='info'>{t('desktop.chat.notConfigured')}</Alert>
+      </div>
     );
   }
   const destination =
     'url' in config.endpoint ? new URL(config.endpoint.url).host : t('config.ai.provider.kintone');
 
   return (
-    <Root>
+    <div className='flex min-h-0 flex-1 flex-col'>
       <ChatContext destination={destination} />
       <PreviewBar />
-      <Messages>
-        {items.length === 0 ? (
-          <span style={{ fontSize: 12 }}>
-            {t('desktop.chat.empty')} {t('desktop.chat.empty.write')}
-          </span>
-        ) : (
-          items.map((item) =>
-            item.kind === 'tool' ? (
-              <ToolCallCard
-                key={item.id}
-                toolName={item.toolName}
-                input={item.input}
-                status={item.status}
-                output={item.output}
+      <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4'>
+        <div className='flex min-h-full flex-col gap-3.5'>
+          {items.length === 0 ? (
+            <div className='my-auto'>
+              <EmptyState
+                size='sm'
+                icon={<Sparkles className='size-5 text-primary' strokeWidth={1.75} />}
+                title={t('desktop.chat.empty')}
+                description={t('desktop.chat.empty.write')}
               />
-            ) : (
-              <ChatMessage
-                key={item.id}
-                from={item.kind === 'user' ? 'user' : 'assistant'}
-                text={item.text}
-              />
+            </div>
+          ) : (
+            items.map((item) =>
+              item.kind === 'tool' ? (
+                <ToolCallCard
+                  key={item.id}
+                  toolName={item.toolName}
+                  input={item.input}
+                  status={item.status}
+                  output={item.output}
+                />
+              ) : (
+                <ChatMessage
+                  key={item.id}
+                  from={item.kind === 'user' ? 'user' : 'assistant'}
+                  text={item.text}
+                />
+              )
             )
-          )
-        )}
-        {warning && <Alert severity='warning'>{warning}</Alert>}
-        {pending && pending.approvalId === consultation && state.messages.length > 2 && (
-          <Alert severity='info'>{t('conversation.resend')}</Alert>
-        )}
-        {pending !== null && (
-          <ApprovalCard key={pending.approvalId} approval={pending} destination={destination} />
-        )}
-        <ChatStatus />
-        <div ref={endRef} />
-      </Messages>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          padding: '0 16px',
-          fontSize: 12,
-        }}
-      >
-        <small style={{ alignSelf: 'center' }}>
+          )}
+          {warning && <Alert tone='warning'>{warning}</Alert>}
+          {pending && pending.approvalId === consultation && state.messages.length > 2 && (
+            <Alert tone='info'>{t('conversation.resend')}</Alert>
+          )}
+          {pending !== null && (
+            <ApprovalCard key={pending.approvalId} approval={pending} destination={destination} />
+          )}
+          <ChatStatus />
+          <div ref={endRef} />
+        </div>
+      </div>
+      <div className='flex shrink-0 items-center justify-between gap-3 border-t border-hairline bg-bg-subtle px-5 py-1.5 text-xs text-fg-muted'>
+        <span className='tabular-nums'>
           {state.usage.inputTokens + state.usage.outputTokens > 0 &&
             t(
               'desktop.chat.usage',
               state.usage.inputTokens.toLocaleString(),
               state.usage.outputTokens.toLocaleString()
             )}
-        </small>
+        </span>
         <Button
-          size='small'
+          variant='ghost'
+          size='sm'
           disabled={state.messages.length === 0}
+          startIcon={<RotateCcw className='size-3.5' strokeWidth={1.75} />}
           onClick={(event: MouseEvent) => {
             if (isTrustedEvent(event)) newConversation();
           }}
@@ -401,6 +406,6 @@ export function ChatPanel() {
         </Button>
       </div>
       <ChatInput />
-    </Root>
+    </div>
   );
 }

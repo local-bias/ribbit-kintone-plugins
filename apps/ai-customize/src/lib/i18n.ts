@@ -93,6 +93,7 @@ const baseUi = mergeDeep(commonUi, {
     'desktop.menu.exitSafeMode': 'セーフモードを解除',
     'desktop.panel.title': 'カスタマイズ',
     'desktop.panel.close': '閉じる',
+    'desktop.panel.moreActions': 'その他の操作',
     'desktop.panel.tab.js': 'JavaScript',
     'desktop.panel.tab.css': 'CSS',
     'desktop.panel.loading': '読み込んでいます',
@@ -440,6 +441,8 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.azureApiVersion': 'APIバージョン',
     'config.ai.azureApiVersion.help': '空なら v1',
     'config.ai.apiKey': 'APIキー',
+    'config.ai.apiKey.show': 'APIキーを表示',
+    'config.ai.apiKey.hide': 'APIキーを隠す',
     'config.ai.apiKey.help':
       '入力したときだけ保存します。保存したキーは表示しません。送信先が変わったときは入力し直してください。',
     'config.ai.endpoint': '送信先: {0}',
@@ -505,6 +508,14 @@ const baseUi = mergeDeep(commonUi, {
       '「権限」フィールドの初期値で選択されている項目があります。初期値は全て未選択(読み取りのみ)にしてください。',
     'config.permissions.externalUrlsMissing':
       '「通信先」フィールドを対応付けていないため、「外部通信(指定先のみ)」は常に全て拒否されます。',
+    'config.footer.moreActions': 'その他の操作',
+    'config.footer.export': '設定をエクスポート',
+    'config.footer.import': '設定をインポート',
+    'config.footer.reset': '設定をリセット',
+    'config.footer.resetTitle': '設定をリセットしますか？',
+    'config.footer.resetMessage':
+      '現在のプラグイン設定を初期状態に戻します。この操作は「設定を保存」を押すまで確定されません。',
+    'config.footer.resetConfirm': '初期状態に戻す',
   },
   en: {
     'conversation.replace': 'End the current chat and discuss this customization?',
@@ -948,6 +959,8 @@ const baseUi = mergeDeep(commonUi, {
     'config.ai.azureApiVersion': 'API version',
     'config.ai.azureApiVersion.help': 'v1 when empty',
     'config.ai.apiKey': 'API key',
+    'config.ai.apiKey.show': 'Show API key',
+    'config.ai.apiKey.hide': 'Hide API key',
     'config.ai.apiKey.help':
       'Saved only when entered. The saved key is never shown. Enter it again when the destination changes.',
     'config.ai.endpoint': 'Destination: {0}',
@@ -1014,6 +1027,15 @@ const baseUi = mergeDeep(commonUi, {
       'Some options of the "Permissions" field are selected by default. Leave all of them unselected (read-only) by default.',
     'config.permissions.externalUrlsMissing':
       'Because the "Destinations" field is not mapped, "external (listed destinations)" always blocks everything.',
+    'desktop.panel.moreActions': 'More actions',
+    'config.footer.moreActions': 'More actions',
+    'config.footer.export': 'Export settings',
+    'config.footer.import': 'Import settings',
+    'config.footer.reset': 'Reset settings',
+    'config.footer.resetTitle': 'Reset settings?',
+    'config.footer.resetMessage':
+      'Reset the current plugin settings to defaults. Changes are not saved until you click Save Settings.',
+    'config.footer.resetConfirm': 'Reset to defaults',
   },
 } as const);
 

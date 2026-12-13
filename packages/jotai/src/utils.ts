@@ -28,13 +28,16 @@ export function loadable<Value>(anAtom: Atom<Value>): Atom<Loadable<Value>> {
 
   const refreshAtom = atom(0);
   const promiseStates = new WeakMap<PromiseLike<unknown>, Loadable<unknown>>();
-  const listeners = new Set<() => void>();
+  const listeners = new Set<(version: number) => void>();
+  let settlementVersion = 0;
 
   refreshAtom.onMount = (set) => {
-    const bump = () => set((c) => c + 1);
-    listeners.add(bump);
+    const sync = (version: number) => set((prev) => (prev === version ? prev : version));
+    listeners.add(sync);
+    // render 中の読み取りと useEffect の購読開始の間に解決していた場合も即座に同期する
+    sync(settlementVersion);
     return () => {
-      listeners.delete(bump);
+      listeners.delete(sync);
     };
   };
 
@@ -57,22 +60,24 @@ export function loadable<Value>(anAtom: Atom<Value>): Atom<Loadable<Value>> {
     }
 
     promiseStates.set(value, LOADING);
-    value.then(
-      (data) => {
-        promiseStates.set(value, { state: 'hasData', data });
-        for (const listener of listeners) {
-          listener();
-        }
-      },
-      (error) => {
-        promiseStates.set(value, { state: 'hasError', error });
-        for (const listener of listeners) {
-          listener();
-        }
+    let syncing = true;
+    const settle = (next: Loadable<unknown>) => {
+      promiseStates.set(value, next);
+      settlementVersion += 1;
+      if (syncing) {
+        return;
       }
+      for (const listener of listeners) {
+        listener(settlementVersion);
+      }
+    };
+    value.then(
+      (data) => settle({ state: 'hasData', data }),
+      (error) => settle({ state: 'hasError', error })
     );
+    syncing = false;
 
-    return LOADING;
+    return (promiseStates.get(value) ?? LOADING) as Loadable<Value>;
   });
 
   loadableCache.set(anAtom, derivedAtom);

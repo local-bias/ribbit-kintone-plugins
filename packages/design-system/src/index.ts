@@ -5,8 +5,13 @@ export {
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
+  FloatingActionButton,
+  type FloatingActionButtonProps,
+  type FloatingActionButtonStatus,
   IconButton,
   type IconButtonProps,
+  LinkButton,
+  type LinkButtonProps,
 } from './components/button';
 export {
   CollapsibleCard,
@@ -75,6 +80,22 @@ export {
   IframeDialog,
   type IframeDialogProps,
 } from './components/dialog';
+export {
+  Drawer,
+  DrawerBody,
+  type DrawerBodyProps,
+  DrawerDescription,
+  DrawerFooter,
+  type DrawerFooterProps,
+  DrawerHeader,
+  type DrawerHeaderProps,
+  DrawerRoot,
+  type DrawerRootProps,
+  type DrawerSide,
+  type DrawerSize,
+  DrawerTitle,
+  type DrawerTitleProps,
+} from './components/drawer';
 export { EmptyState, type EmptyStateProps } from './components/empty-state';
 export {
   type ErrorBoundaryPluginMeta,
@@ -172,6 +193,7 @@ export {
 } from './components/selection';
 export { Loader, type LoaderProps, Skeleton, type SkeletonProps } from './components/skeleton';
 export { Switch, type SwitchProps, SwitchRow, type SwitchRowProps } from './components/switch';
+export { type TabItem, Tabs, type TabsProps } from './components/tabs';
 export {
   ColorField,
   type ColorFieldProps,
@@ -195,7 +217,9 @@ export {
   type ToastAction,
   type ToastItem,
   type ToastOptions,
+  type ToastPlacement,
   type ToastTone,
   ToastViewport,
   type ToastViewportProps,
 } from './components/toast';
+export { Tooltip, type TooltipPlacement, type TooltipProps } from './components/tooltip';

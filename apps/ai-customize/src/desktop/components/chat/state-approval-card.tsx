@@ -1,4 +1,4 @@
-import { Button } from '@mui/material';
+import { Button } from '@repo/design-system';
 import { loadable } from '@repo/jotai/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
 import type { MouseEvent } from 'react';
@@ -128,17 +128,19 @@ function SetStateCard(props: { approval: PendingApproval; input: SetAssetStateIn
           ];
   return (
     <ApprovalFrame aria-label={t('desktop.chat.state.title')}>
-      <h3>{t('desktop.chat.state.title')}</h3>
-      <div>{asset ? `${assetTitle(asset)} (#${asset.id})` : `#${input.id}`}</div>
+      <h3 className='m-0 text-md font-semibold text-fg'>{t('desktop.chat.state.title')}</h3>
+      <div className='font-medium text-fg'>
+        {asset ? `${assetTitle(asset)} (#${asset.id})` : `#${input.id}`}
+      </div>
       {asset && (
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
+        <ul className='m-0 pl-4.5 text-sm text-fg-body'>
           {describeChanges(asset, input).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       )}
       {asset && (input.enabled === true || input.scope === 'public') && (
-        <div>
+        <div className='text-xs text-fg-muted'>
           {t(
             'desktop.chat.write.currentPermissions',
             permissionChips(asset)
@@ -149,11 +151,11 @@ function SetStateCard(props: { approval: PendingApproval; input: SetAssetStateIn
       )}
       {asset && <Warnings items={describeGrantChanges(asset, input)} />}
       {asset?.kind === 'js' && (input.enabled === true || input.order !== undefined) && (
-        <div>{t('desktop.chat.write.reloadAfterSave')}</div>
+        <div className='text-xs text-fg-muted'>{t('desktop.chat.write.reloadAfterSave')}</div>
       )}
       <Blockers items={blockers} />
       {asset?.scope === 'private' && input.scope === 'public' && (
-        <div>{t('conversation.publish')}</div>
+        <div className='text-xs text-fg-muted'>{t('conversation.publish')}</div>
       )}
       <ApprovalActions
         approveLabel={t('desktop.chat.state.approve')}
@@ -190,13 +192,16 @@ export function DeleteApprovalCard(props: { approval: PendingApproval }) {
   const { id, reason } = parsed.data;
   return (
     <ApprovalFrame aria-label={t('desktop.chat.delete.title')}>
-      <h3>{t('desktop.chat.delete.title')}</h3>
-      <div>{t('desktop.chat.delete.body', asset ? assetTitle(asset) : '', id)}</div>
-      <div>{t('desktop.chat.delete.reason', reason)}</div>
+      <h3 className='m-0 text-md font-semibold text-fg'>{t('desktop.chat.delete.title')}</h3>
+      <div className='text-sm text-fg'>
+        {t('desktop.chat.delete.body', asset ? assetTitle(asset) : '', id)}
+      </div>
+      <div className='text-xs text-fg-muted'>{t('desktop.chat.delete.reason', reason)}</div>
       <Blockers items={asset === null ? [t('desktop.chat.write.blocker.notFound')] : []} />
       <ApprovalActions
         approveLabel={t('desktop.chat.delete.approve')}
         ready={!!asset?.revision}
+        destructive
         onApprove={() =>
           asset &&
           void decide({
@@ -211,8 +216,8 @@ export function DeleteApprovalCard(props: { approval: PendingApproval }) {
         extra={
           asset?.enabled ? (
             <Button
-              size='small'
-              variant='outlined'
+              size='sm'
+              variant='outline'
               onClick={(event: MouseEvent) => {
                 if (!isTrustedEvent(event)) return;
                 void decide({

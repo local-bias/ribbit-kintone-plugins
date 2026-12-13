@@ -1,4 +1,4 @@
-import { useSnackbar } from 'notistack';
+import { rbToast } from '@repo/design-system';
 import { useCallback, useState } from 'react';
 import { t } from '@/lib/i18n';
 import type { EditOutcome } from '../states/asset-edit';
@@ -14,6 +14,23 @@ import type { EditOutcome } from '../states/asset-edit';
 export const isTrustedEvent = (event: { nativeEvent: Event }): boolean =>
   event.nativeEvent.isTrusted === true;
 
+const notifyOutcome = (outcome: EditOutcome) => {
+  switch (outcome.variant) {
+    case 'success':
+      rbToast.success(outcome.message);
+      break;
+    case 'info':
+      rbToast.info(outcome.message);
+      break;
+    case 'warning':
+      rbToast.warning(outcome.message);
+      break;
+    case 'error':
+      rbToast.error(outcome.message);
+      break;
+  }
+};
+
 /**
  * 編集操作を実行し、結果を通知するフック
  *
@@ -23,28 +40,24 @@ export const useEditAction = (): [
   boolean,
   (action: () => Promise<EditOutcome | null>) => Promise<EditOutcome | null>,
 ] => {
-  const { enqueueSnackbar } = useSnackbar();
   const [busy, setBusy] = useState(false);
-  const run = useCallback(
-    async (action: () => Promise<EditOutcome | null>) => {
-      setBusy(true);
-      try {
-        const outcome = await action();
-        if (outcome !== null) enqueueSnackbar(outcome.message, { variant: outcome.variant });
-        return outcome;
-      } catch (error) {
-        console.error('[ai-customize]', error);
-        const outcome: EditOutcome = {
-          variant: 'error',
-          message: t('desktop.edit.failed', error instanceof Error ? error.message : String(error)),
-        };
-        enqueueSnackbar(outcome.message, { variant: outcome.variant });
-        return outcome;
-      } finally {
-        setBusy(false);
-      }
-    },
-    [enqueueSnackbar]
-  );
+  const run = useCallback(async (action: () => Promise<EditOutcome | null>) => {
+    setBusy(true);
+    try {
+      const outcome = await action();
+      if (outcome !== null) notifyOutcome(outcome);
+      return outcome;
+    } catch (error) {
+      console.error('[ai-customize]', error);
+      const outcome: EditOutcome = {
+        variant: 'error',
+        message: t('desktop.edit.failed', error instanceof Error ? error.message : String(error)),
+      };
+      notifyOutcome(outcome);
+      return outcome;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
   return [busy, run];
 };

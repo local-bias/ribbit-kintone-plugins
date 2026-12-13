@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { cn } from '../../lib/cn';
-import { Button, type ButtonSize, type ButtonVariant } from '../button';
+import { Button, type ButtonSize, type ButtonVariant, IconButton } from '../button';
 
 interface PopoverMenuContextValue {
   close: () => void;
@@ -20,8 +20,10 @@ const supportsNativePopover = (): boolean =>
   typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
 
 export interface PopoverMenuProps {
-  /** トリガーボタンの表示ラベル */
-  triggerLabel: ReactNode;
+  /** トリガーボタンの表示ラベル（`triggerIcon` のみ指定時はアイコン専用ボタンとして描画） */
+  triggerLabel?: ReactNode;
+  /** アイコン専用トリガーにする場合のアイコン（`triggerAriaLabel` と併用する） */
+  triggerIcon?: ReactNode;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
   triggerEndIcon?: ReactNode;
@@ -40,6 +42,7 @@ export interface PopoverMenuProps {
  */
 export function PopoverMenu({
   triggerLabel,
+  triggerIcon,
   triggerVariant = 'ghost',
   triggerSize = 'md',
   triggerEndIcon,
@@ -51,6 +54,7 @@ export function PopoverMenu({
   const menuId = useId();
   const nativePopover = supportsNativePopover();
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerWrapRef = useRef<HTMLSpanElement | null>(null);
 
@@ -84,19 +88,45 @@ export function PopoverMenu({
   const attachMenuRef = useCallback(
     (el: HTMLDivElement | null) => {
       menuRef.current = el;
-      if (!el || !nativePopover) {
+      if (!el) {
         return;
       }
+      const rootNode = el.getRootNode();
+      const keyTarget: EventTarget = rootNode instanceof ShadowRoot ? rootNode : document;
       const onToggle = (event: Event) => {
         const nextOpen = (event as ToggleEvent).newState === 'open';
+        openRef.current = nextOpen;
         setOpen(nextOpen);
         if (nextOpen) {
           positionMenu(el);
         }
       };
-      el.addEventListener('toggle', onToggle);
+      const onKeyDown = (event: Event) => {
+        const keyEvent = event as KeyboardEvent;
+        if (!openRef.current || keyEvent.key !== 'Escape') {
+          return;
+        }
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        if (nativePopover && typeof el.hidePopover === 'function') {
+          try {
+            el.hidePopover();
+          } catch {
+            // すでに閉じている場合は無視
+          }
+        }
+        openRef.current = false;
+        setOpen(false);
+      };
+      if (nativePopover) {
+        el.addEventListener('toggle', onToggle);
+      }
+      keyTarget.addEventListener('keydown', onKeyDown, true);
       return () => {
-        el.removeEventListener('toggle', onToggle);
+        if (nativePopover) {
+          el.removeEventListener('toggle', onToggle);
+        }
+        keyTarget.removeEventListener('keydown', onKeyDown, true);
       };
     },
     [nativePopover, positionMenu]
@@ -111,6 +141,7 @@ export function PopoverMenu({
         // すでに閉じている場合は無視
       }
     }
+    openRef.current = false;
     setOpen(false);
   }, [nativePopover]);
 
@@ -118,33 +149,48 @@ export function PopoverMenu({
     if (disabled || nativePopover) {
       return;
     }
-    setOpen((prev) => {
-      const next = !prev;
-      if (next && menuRef.current) {
-        menuRef.current.hidden = false;
-        positionMenu(menuRef.current);
-      }
-      return next;
-    });
+    const next = !openRef.current;
+    openRef.current = next;
+    if (next && menuRef.current) {
+      menuRef.current.hidden = false;
+      positionMenu(menuRef.current);
+    }
+    setOpen(next);
   };
 
   return (
     <PopoverMenuContext.Provider value={{ close }}>
       <span ref={triggerWrapRef} className='inline-flex'>
-        <Button
-          variant={triggerVariant}
-          size={triggerSize}
-          disabled={disabled}
-          endIcon={triggerEndIcon}
-          popoverTarget={nativePopover ? menuId : undefined}
-          aria-haspopup='menu'
-          aria-expanded={open}
-          aria-controls={menuId}
-          aria-label={triggerAriaLabel}
-          onClick={nativePopover ? undefined : handleFallbackToggle}
-        >
-          {triggerLabel}
-        </Button>
+        {triggerIcon && triggerLabel === undefined ? (
+          <IconButton
+            size={triggerSize === 'sm' ? 'sm' : 'md'}
+            disabled={disabled}
+            popoverTarget={nativePopover ? menuId : undefined}
+            aria-haspopup='menu'
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={triggerAriaLabel ?? 'メニューを開く'}
+            onClick={nativePopover ? undefined : handleFallbackToggle}
+          >
+            {triggerIcon}
+          </IconButton>
+        ) : (
+          <Button
+            variant={triggerVariant}
+            size={triggerSize}
+            disabled={disabled}
+            startIcon={triggerIcon}
+            endIcon={triggerEndIcon}
+            popoverTarget={nativePopover ? menuId : undefined}
+            aria-haspopup='menu'
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={triggerAriaLabel}
+            onClick={nativePopover ? undefined : handleFallbackToggle}
+          >
+            {triggerLabel}
+          </Button>
+        )}
       </span>
       <div
         id={menuId}
@@ -164,7 +210,11 @@ export interface PopoverMenuItemProps {
   icon?: ReactNode;
   tone?: 'default' | 'destructive';
   disabled?: boolean;
-  onSelect: () => void;
+  onSelect?: () => void;
+  /** 指定時はリンク（`<a role="menuitem">`）として描画する */
+  href?: string;
+  target?: string;
+  rel?: string;
   children: ReactNode;
 }
 
@@ -173,14 +223,58 @@ export function PopoverMenuItem({
   tone = 'default',
   disabled = false,
   onSelect,
+  href,
+  target,
+  rel,
   children,
 }: PopoverMenuItemProps) {
   const ctx = useContext(PopoverMenuContext);
 
+  const itemClassName = cn(
+    'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm no-underline',
+    'transition-[background-color,color,border-color] duration-150 ease-[var(--rb-ease)]',
+    'focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+    tone === 'destructive'
+      ? 'text-destructive-fg-soft hover:border-r-destructive hover:bg-destructive-wash focus-visible:bg-destructive-wash'
+      : 'text-fg-body hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:bg-primary-wash focus-visible:text-primary',
+    disabled && 'pointer-events-none opacity-45'
+  );
+
+  const content = (
+    <>
+      {icon && (
+        <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
+          {icon}
+        </span>
+      )}
+      <span className='min-w-0 flex-1'>{children}</span>
+    </>
+  );
+
+  if (href !== undefined) {
+    return (
+      <a
+        href={disabled ? undefined : href}
+        target={target}
+        rel={rel}
+        role='menuitem'
+        aria-disabled={disabled || undefined}
+        onClick={() => {
+          if (disabled) return;
+          ctx?.close();
+          onSelect?.();
+        }}
+        className={itemClassName}
+      >
+        {content}
+      </a>
+    );
+  }
+
   const handleClick = () => {
     if (disabled) return;
     ctx?.close();
-    onSelect();
+    onSelect?.();
   };
 
   return (
@@ -189,21 +283,9 @@ export function PopoverMenuItem({
       role='menuitem'
       disabled={disabled}
       onClick={handleClick}
-      className={cn(
-        'flex w-full cursor-pointer items-center gap-2.5 border-0 border-r-2 border-r-transparent bg-transparent px-4 py-2.75 text-left text-sm',
-        'transition-[background-color,color,border-color] duration-150 ease-[var(--rb-ease)]',
-        'focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
-        tone === 'destructive'
-          ? 'text-destructive-fg-soft hover:enabled:border-r-destructive hover:enabled:bg-destructive-wash focus-visible:bg-destructive-wash'
-          : 'text-fg-body hover:enabled:border-r-primary hover:enabled:bg-primary-wash hover:enabled:text-primary active:enabled:bg-primary-wash-active focus-visible:bg-primary-wash focus-visible:text-primary'
-      )}
+      className={itemClassName}
     >
-      {icon && (
-        <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
-          {icon}
-        </span>
-      )}
-      <span className='min-w-0 flex-1'>{children}</span>
+      {content}
     </button>
   );
 }

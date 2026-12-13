@@ -126,9 +126,17 @@
     --rb-dialog-w-lg: min(820px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-dialog-w-xl: min(1200px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-dialog-h-xl: min(900px, calc(100dvh - var(--rb-viewport-gutter) * 2));
+    --rb-drawer-w-sm: min(380px, 100vw);
+    --rb-drawer-w-md: min(520px, 100vw);
+    --rb-drawer-w-lg: min(720px, 100vw);
+    --rb-drawer-w-wide: min(100vw, max(60svw, 480px));
+    --rb-drawer-h: 100svh;
+    --rb-z-drawer: 1000;
+    --rb-z-fab: 1000;
     --rb-popover-w-sm: min(240px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-popover-w-md: min(300px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-popover-w-lg: min(380px, calc(100vw - var(--rb-viewport-gutter) * 2));
+    --rb-tooltip-max-w: min(320px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-toast-max-w: min(420px, calc(100vw - var(--rb-viewport-gutter) * 2));
     /* kintone の固定ヘッダーの高さ（sticky 要素の上端） */
     --rb-kintone-header-h: 48px;

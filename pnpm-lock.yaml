@@ -497,7 +497,7 @@ importers:
         version: 6.1.7(@types/react@19.3.3)(react@19.3.1)
       react-resizable-panels:
         specifier: ^4.6.0
-        version: 4.27.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 4.27.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       remeda:
         specifier: 'catalog:'
         version: 2.62.4
@@ -595,51 +595,42 @@ importers:
       '@dnd-kit/utilities':
         specifier: 'catalog:'
         version: 3.2.2(react@19.3.1)
-      '@emotion/react':
-        specifier: 'catalog:'
-        version: 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
-      '@emotion/styled':
-        specifier: 'catalog:'
-        version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
       '@konomi-app/ketch':
         specifier: 'catalog:'
         version: 0.4.0
       '@konomi-app/kintone-utilities':
         specifier: 'catalog:'
         version: 6.3.0(@emotion/css@11.13.5(supports-color@11.0.0))(zod@4.6.7)
-      '@mui/material':
-        specifier: 'catalog:'
-        version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@repo/constants':
         specifier: workspace:*
         version: link:../../packages/constants
+      '@repo/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
       '@repo/jotai':
         specifier: workspace:*
         version: link:../../packages/jotai
-      '@repo/kintone-react':
-        specifier: workspace:*
-        version: link:../../packages/kintone-react
       '@repo/plugin':
         specifier: workspace:*
         version: link:../../packages/plugin
-      '@repo/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@repo/utils':
         specifier: workspace:*
         version: link:../../packages/utils
       ai:
         specifier: ^7.0.146
         version: 7.1.5(zod@4.6.7)
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
       jotai:
         specifier: 'catalog:'
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       js-tokens:
         specifier: ^10.0.0
         version: 10.0.2
-      notistack:
+      lucide-react:
         specifier: 'catalog:'
-        version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -680,6 +671,9 @@ importers:
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -698,9 +692,6 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
-      tw-animate-css:
-        specifier: 'catalog:'
-        version: 1.4.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -11735,8 +11726,8 @@ packages:
       react: ^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
       react-dom: ^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
 
-  react-resizable-panels@4.27.2:
-    resolution: {integrity: sha512-WpkTZZsBCbQxi9/gkBoKgb7QmJO6g4AYGyzm0b45DI0/zQmfinejFy7vIbPZmaDLUmcwRCPfPOQ+Lj869SNTng==}
+  react-resizable-panels@4.27.3:
+    resolution: {integrity: sha512-E5iTHa6Ho6eQNT9bxO5cfpYlBrKQwff/4LL+ZWSkuEaeXwCnnMWNnn0LY8vradwuF/0bV/V+NcJIBie4B44vMw==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -18893,7 +18884,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-resizable-panels@4.27.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-resizable-panels@4.27.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

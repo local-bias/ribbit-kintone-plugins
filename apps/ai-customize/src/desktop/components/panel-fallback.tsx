@@ -1,26 +1,16 @@
-import { Alert, Button, CircularProgress } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Button, Loader } from '@repo/design-system';
 import { useSetAtom } from 'jotai';
+import { RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { t } from '@/lib/i18n';
 import { reloadPanelAtom } from '../states/launcher';
 
-const Center = styled('div')({
-  display: 'flex',
-  flex: '1 1 auto',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-  padding: 24,
-});
-
 export function PanelLoading() {
   return (
-    <Center role='status'>
-      <CircularProgress size={20} />
-      <span>{t('desktop.panel.loading')}</span>
-    </Center>
+    <div className='flex flex-1 items-center justify-center p-6'>
+      <Loader label={t('desktop.panel.loading')} />
+    </div>
   );
 }
 
@@ -33,17 +23,23 @@ export function PanelErrorBoundary(props: { children: ReactNode }) {
       // 例外の中身は利用者の画面に出さず、コンソールにだけ出す(docs/05-runtime.md 3章)
       onError={(error) => console.error('[ai-customize]', error)}
       fallbackRender={({ resetErrorBoundary }) => (
-        <Alert
-          severity='error'
-          sx={{ m: 2 }}
-          action={
-            <Button color='inherit' size='small' onClick={resetErrorBoundary}>
-              {t('desktop.panel.retry')}
-            </Button>
-          }
-        >
-          {t('desktop.panel.loadFailed')}
-        </Alert>
+        <div className='p-5'>
+          <Alert
+            tone='destructive'
+            action={
+              <Button
+                variant='outline'
+                size='sm'
+                startIcon={<RefreshCw className='size-3.5' strokeWidth={1.75} />}
+                onClick={resetErrorBoundary}
+              >
+                {t('desktop.panel.retry')}
+              </Button>
+            }
+          >
+            {t('desktop.panel.loadFailed')}
+          </Alert>
+        </div>
       )}
     >
       {props.children}

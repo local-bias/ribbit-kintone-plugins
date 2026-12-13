@@ -1,6 +1,7 @@
-import { Button, Checkbox, FormControlLabel, Radio, RadioGroup } from '@mui/material';
+import { Alert, Button, Checkbox, Radio, RadioGroup } from '@repo/design-system';
 import { loadable } from '@repo/jotai/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { PendingApproval } from '@/lib/ai/chat-session';
 import {
@@ -24,7 +25,7 @@ import { countChanges, diffLines } from '@/lib/line-diff';
 import type { Asset, AssetScope } from '@/schema/asset';
 import { cssPreview } from '../../chat/css-preview';
 import { decideApprovalAtom } from '../../states/chat';
-import { canPublishAtom, panelAssetsAtom } from '../../states/launcher';
+import { canPublishAtom, panelAssetsAtom, reloadPanelAtom } from '../../states/launcher';
 import { formatLines } from '../asset-labels';
 import { CodeView } from '../code-view';
 import { isTrustedEvent } from '../use-edit-action';
@@ -114,11 +115,13 @@ function PermissionChoices(props: {
   onChange: (kept: AiWritePermission[]) => void;
 }) {
   if (props.requested.length === 0) {
-    return <div>{t('desktop.chat.write.noPermissions')}</div>;
+    return <div className='text-xs text-fg-muted'>{t('desktop.chat.write.noPermissions')}</div>;
   }
   return (
-    <fieldset>
-      <legend>{t('desktop.chat.write.permissions')}</legend>
+    <fieldset className='m-0 flex flex-col gap-2 border-0 p-0'>
+      <legend className='mb-1 p-0 text-xs font-semibold text-fg'>
+        {t('desktop.chat.write.permissions')}
+      </legend>
       {props.requested.map((permission) => {
         const checked = props.kept.includes(permission);
         const lines = props.usedLines[permission];
@@ -129,20 +132,15 @@ function PermissionChoices(props: {
               ? t('desktop.chat.write.usedAt', formatLines(lines))
               : t('desktop.chat.write.willBeDenied');
         return (
-          <FormControlLabel
+          <Checkbox
             key={permission}
-            control={
-              <Checkbox
-                size='small'
-                checked={checked}
-                onChange={(event) =>
-                  props.onChange(
-                    event.target.checked
-                      ? props.requested.filter((p) => p === permission || props.kept.includes(p))
-                      : props.kept.filter((p) => p !== permission)
-                  )
-                }
-              />
+            checked={checked}
+            onCheckedChange={(next) =>
+              props.onChange(
+                next
+                  ? props.requested.filter((p) => p === permission || props.kept.includes(p))
+                  : props.kept.filter((p) => p !== permission)
+              )
             }
             label={`${permissionLabel(permission)} — ${note}${newGrantNote(props.granted, permission)}`}
           />
@@ -161,8 +159,10 @@ function ExternalUrlChoices(props: {
 }) {
   if (props.requested.length === 0) return null;
   return (
-    <fieldset>
-      <legend>{t('desktop.chat.write.externalUrls')}</legend>
+    <fieldset className='m-0 flex flex-col gap-2 border-0 p-0'>
+      <legend className='mb-1 p-0 text-xs font-semibold text-fg'>
+        {t('desktop.chat.write.externalUrls')}
+      </legend>
       {props.requested.map((url) => {
         const checked = props.kept.includes(url);
         const note = props.unused.has(url)
@@ -171,20 +171,15 @@ function ExternalUrlChoices(props: {
             ? ''
             : ` — ${t('desktop.chat.write.willBeDenied')}`;
         return (
-          <FormControlLabel
+          <Checkbox
             key={url}
-            control={
-              <Checkbox
-                size='small'
-                checked={checked}
-                onChange={(event) =>
-                  props.onChange(
-                    event.target.checked
-                      ? props.requested.filter((u) => u === url || props.kept.includes(u))
-                      : props.kept.filter((u) => u !== url)
-                  )
-                }
-              />
+            checked={checked}
+            onCheckedChange={(next) =>
+              props.onChange(
+                next
+                  ? props.requested.filter((u) => u === url || props.kept.includes(u))
+                  : props.kept.filter((u) => u !== url)
+              )
             }
             label={`${url}${note}${newGrantNote(props.granted, url)}`}
           />
@@ -202,28 +197,23 @@ function ScopeChoice(props: {
   onChange: (scope: AssetScope) => void;
 }) {
   return (
-    <fieldset>
-      <legend>{t('desktop.chat.write.scope')}</legend>
+    <fieldset className='m-0 flex flex-col gap-1.5 border-0 p-0'>
+      <legend className='mb-1 p-0 text-xs font-semibold text-fg'>
+        {t('desktop.chat.write.scope')}
+      </legend>
       <RadioGroup
-        row
+        orientation='horizontal'
         value={props.value}
-        onChange={(event) => props.onChange(event.target.value as AssetScope)}
+        onValueChange={(value) => props.onChange(value as AssetScope)}
       >
-        <FormControlLabel
-          value='private'
-          control={<Radio size='small' />}
-          label={scopeLabel('private')}
-        />
-        <FormControlLabel
-          value='public'
-          control={<Radio size='small' />}
-          label={scopeLabel('public')}
-          disabled={!props.canPublish}
-        />
+        <Radio value='private' label={scopeLabel('private')} />
+        <Radio value='public' label={scopeLabel('public')} disabled={!props.canPublish} />
       </RadioGroup>
-      {!props.canPublish && <small>{t('desktop.chat.write.noPublish')}</small>}
+      {!props.canPublish && (
+        <span className='text-xs text-fg-muted'>{t('desktop.chat.write.noPublish')}</span>
+      )}
       {props.requested === 'public' && props.value !== 'public' && (
-        <small>{t('desktop.chat.write.requestedPublic')}</small>
+        <span className='text-xs text-fg-muted'>{t('desktop.chat.write.requestedPublic')}</span>
       )}
     </fieldset>
   );
@@ -238,16 +228,16 @@ function CodeSection(props: { input: WriteAssetInput; existing: Asset | null | u
   );
   if (diff === null) {
     return (
-      <div>
-        <strong>{t('desktop.chat.write.code')}</strong>
+      <div className='flex flex-col gap-1.5'>
+        <strong className='text-xs font-semibold text-fg'>{t('desktop.chat.write.code')}</strong>
         <CodeView code={input.code} label={t('desktop.chat.write.code')} />
       </div>
     );
   }
   const { added, removed } = countChanges(diff);
   return (
-    <div>
-      <strong>
+    <div className='flex flex-col gap-1.5'>
+      <strong className='text-xs font-semibold text-fg'>
         {existing?.code === input.code
           ? t('desktop.chat.write.noCodeChange')
           : t('desktop.chat.write.diff', String(added), String(removed))}
@@ -269,9 +259,16 @@ function PreviewButton(props: { code: string }) {
   );
   return (
     <Button
-      size='small'
-      variant='outlined'
+      size='sm'
+      variant={active ? 'primary-outline' : 'outline'}
       aria-pressed={active}
+      startIcon={
+        active ? (
+          <EyeOff className='size-3.5' strokeWidth={1.75} />
+        ) : (
+          <Eye className='size-3.5' strokeWidth={1.75} />
+        )
+      }
       onClick={(event) => {
         if (!isTrustedEvent(event)) return;
         if (active) cssPreview.clear();
@@ -286,6 +283,7 @@ function PreviewButton(props: { code: string }) {
 function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInput }) {
   const { approval, input } = props;
   const decide = useSetAtom(decideApprovalAtom);
+  const reloadPanel = useSetAtom(reloadPanelAtom);
   const assets = useAtomValue(panelAssetsLoadableAtom);
   const publishable = useAtomValue(canPublishLoadableAtom);
   const canPublish = publishable.state === 'hasData' && publishable.data;
@@ -346,17 +344,21 @@ function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInp
     <ApprovalFrame
       aria-label={t(isNew ? 'desktop.chat.write.titleCreate' : 'desktop.chat.write.titleUpdate')}
     >
-      <h3>{t(isNew ? 'desktop.chat.write.titleCreate' : 'desktop.chat.write.titleUpdate')}</h3>
-      <div>
+      <h3 className='m-0 text-md font-semibold text-fg'>
+        {t(isNew ? 'desktop.chat.write.titleCreate' : 'desktop.chat.write.titleUpdate')}
+      </h3>
+      <div className='font-medium text-fg'>
         {isNew
           ? t('desktop.chat.write.subject', kindLabel, input.title)
           : t('desktop.chat.write.subjectUpdate', kindLabel, input.title, input.id ?? '')}
       </div>
       {input.description !== undefined && input.description.trim() !== '' && (
-        <div>{t('desktop.chat.write.description', input.description)}</div>
+        <div className='text-xs text-fg-body'>
+          {t('desktop.chat.write.description', input.description)}
+        </div>
       )}
       {input.screens !== undefined && input.screens.length > 0 && (
-        <div>
+        <div className='text-xs text-fg-muted'>
           {t(
             'desktop.chat.write.screens',
             input.screens.map((screen) => t(SCREEN_KEYS[screen])).join(', ')
@@ -364,6 +366,18 @@ function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInp
         </div>
       )}
       <CodeSection input={input} existing={existing} />
+      {input.id !== undefined && assets.state === 'hasError' && (
+        <Alert
+          tone='destructive'
+          action={
+            <Button variant='outline' size='sm' onClick={() => reloadPanel()}>
+              {t('desktop.panel.retry')}
+            </Button>
+          }
+        >
+          {t('desktop.panel.loadFailed')}
+        </Alert>
+      )}
       <Blockers items={findBlockers(input, validation, existing)} />
       <Warnings items={validation.warnings.map(describeWarning)} />
       <ScopeChoice
@@ -373,20 +387,17 @@ function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInp
         onChange={setScope}
       />
       {isNew && input.kind === 'css' && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              size='small'
-              checked={enableAfterSave}
-              onChange={(event) => setEnableAfterSave(event.target.checked)}
-            />
-          }
+        <Checkbox
+          checked={enableAfterSave}
+          onCheckedChange={setEnableAfterSave}
           label={t('desktop.chat.write.enableAfterSave')}
         />
       )}
-      {isNew && input.kind === 'js' && <div>{t('desktop.chat.write.jsDisabled')}</div>}
+      {isNew && input.kind === 'js' && (
+        <div className='text-xs text-fg-muted'>{t('desktop.chat.write.jsDisabled')}</div>
+      )}
       {!isNew && existing && (
-        <div>
+        <div className='text-xs text-fg-muted'>
           {t(
             'desktop.chat.write.keepsState',
             t(existing.enabled ? 'desktop.chat.state.on' : 'desktop.chat.state.off')
@@ -411,7 +422,7 @@ function WriteAssetCard(props: { approval: PendingApproval; input: WriteAssetInp
         onChange={setKeptUrls}
       />
       {existing?.scope === 'private' && effectiveScope === 'public' && (
-        <div>{t('conversation.publish')}</div>
+        <div className='text-xs text-fg-muted'>{t('conversation.publish')}</div>
       )}
       <ApprovalActions
         approveLabel={t(

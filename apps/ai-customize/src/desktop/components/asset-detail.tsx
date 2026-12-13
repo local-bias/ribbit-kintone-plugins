@@ -1,7 +1,8 @@
-import { Alert, Button } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Badge, Button, Card, Inline, LinkButton, Stack } from '@repo/design-system';
+import { useShadowRootContext } from '@repo/design-system/shadow';
 import { loadable } from '@repo/jotai/utils';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 import { NO_ACCESS } from '@/lib/asset-access';
 import { type AssetUsage, listAssetUsage, listUrlLiterals } from '@/lib/asset-usage';
@@ -20,31 +21,13 @@ import { AssetActions } from './asset-actions';
 import { assetTitle } from './asset-labels';
 import { CodeEditor } from './code-editor';
 import { CodeView } from './code-view';
+import { useConfirm } from './confirm-dialog';
 import { PERMISSIONS_SECTION_ID, PermissionSection } from './permission-section';
 import { ScopeControl } from './scope-control';
 import { isTrustedEvent } from './use-edit-action';
 import { useUnsavedGuard } from './use-unsaved-guard';
 
 const chatAllowedAtom = loadable(chatAvailableAtom);
-const Root = styled('div')({ display: 'grid', gap: 16, padding: 16 });
-
-const Heading = styled('h3')({ margin: 0, fontSize: 15, overflowWrap: 'anywhere' });
-
-const Section = styled('section')(({ theme }) => ({
-  display: 'grid',
-  gap: 6,
-  '& h4': { margin: 0, fontSize: 13, color: theme.palette.text.secondary },
-  '& ul': { margin: 0, paddingLeft: 20 },
-}));
-
-const Fields = styled('dl')(({ theme }) => ({
-  display: 'grid',
-  gridTemplateColumns: 'max-content 1fr',
-  gap: '4px 12px',
-  margin: 0,
-  '& dt': { color: theme.palette.text.secondary },
-  '& dd': { margin: 0, overflowWrap: 'anywhere' },
-}));
 
 const SCREEN_KEYS: Record<AssetScreen, Parameters<typeof t>[0]> = {
   index: 'desktop.detail.screen.index',
@@ -76,6 +59,17 @@ const describeUsage = (usage: AssetUsage): string => {
   }
 };
 
+function DetailSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className='flex flex-col gap-2.5'>
+      <h4 className='m-0 text-xs font-semibold tracking-[0.02em] text-fg-muted uppercase'>
+        {title}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
 /** アセットの定義(説明・影響範囲・実行順・適用画面) */
 function Definition(props: { asset: Asset; scope: ReactNode }) {
   const { asset } = props;
@@ -91,14 +85,16 @@ function Definition(props: { asset: Asset; scope: ReactNode }) {
     ],
   ];
   return (
-    <Fields>
-      {rows.map(([label, value]) => (
-        <div key={label} style={{ display: 'contents' }}>
-          <dt>{label}</dt>
-          <dd style={{ whiteSpace: 'pre-line' }}>{value}</dd>
-        </div>
-      ))}
-    </Fields>
+    <Card padding='sm' elevation={0} subtle>
+      <dl className='m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm'>
+        {rows.map(([label, value]) => (
+          <div key={label} className='contents'>
+            <dt className='font-medium text-fg-muted'>{label}</dt>
+            <dd className='m-0 whitespace-pre-line text-fg wrap-anywhere'>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }
 
@@ -115,24 +111,19 @@ function ConfigurationWarnings(props: { asset: Asset }) {
     ...asset.configurationIssues.map(() => t('desktop.detail.conflictingExternal')),
   ];
   return messages.length === 0 ? null : (
-    <Alert severity='warning'>
-      {messages.map((message) => (
-        <div key={message}>{message}</div>
-      ))}
+    <Alert tone='warning'>
+      <div className='flex flex-col gap-1'>
+        {messages.map((message) => (
+          <div key={message}>{message}</div>
+        ))}
+      </div>
     </Alert>
   );
 }
 
-const focusPermissions = () => {
-  const section = document.getElementById(PERMISSIONS_SECTION_ID);
-  section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  section?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled])')?.focus({
-    preventScroll: true,
-  });
-};
-
 /** このページで起きたこと(止めた操作は同じ内容をまとめて件数にする) */
 function Problems(props: { assetId: string; canEditPermissions: boolean }) {
+  const shadow = useShadowRootContext();
   const view = useAtomValue(runtimeViewAtom);
   const denials = groupDenials(view.diagnostics, props.assetId);
   const others = view.diagnostics
@@ -149,27 +140,36 @@ function Problems(props: { assetId: string; canEditPermissions: boolean }) {
     ),
   ];
   if (messages.length === 0) return null;
+
+  const focusPermissions = () => {
+    const root: Document | ShadowRoot = shadow?.shadowRoot ?? document;
+    const section = root.getElementById(PERMISSIONS_SECTION_ID);
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    section?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled])')?.focus({
+      preventScroll: true,
+    });
+  };
+
   return (
-    <Section>
-      <h4>{t('desktop.detail.problems')}</h4>
+    <DetailSection title={t('desktop.detail.problems')}>
       <Alert
-        severity='error'
+        tone='destructive'
         action={
           // 拒否をきっかけにコードを見ずに許可する流れを作らないよう、その場では付与せず権限の欄へ移るだけ
           props.canEditPermissions && denials.length > 0 ? (
-            <Button color='inherit' size='small' onClick={focusPermissions}>
+            <Button variant='outline' size='sm' onClick={focusPermissions}>
               {t('desktop.detail.checkPermissions')}
             </Button>
           ) : undefined
         }
       >
-        <ul style={{ margin: 0, paddingLeft: 16 }}>
+        <ul className='m-0 pl-4'>
           {messages.map((message) => (
             <li key={message}>{message}</li>
           ))}
         </ul>
       </Alert>
-    </Section>
+    </DetailSection>
   );
 }
 
@@ -188,6 +188,7 @@ export function AssetDetail(props: { assetId: string; onBack: () => void }) {
   const chat = useAtomValue(chatStateAtom);
   const consult = useSetAtom(consultAssetAtom);
   const guardUnsaved = useUnsavedGuard();
+  const [confirm, dialog] = useConfirm();
   const asset = assets.find((item) => item.asset.id === props.assetId)?.asset;
   const usage = useMemo(() => (asset ? listAssetUsage(asset, location.origin) : []), [asset]);
   const urlLiterals = useMemo(() => (asset ? listUrlLiterals(asset) : []), [asset]);
@@ -198,96 +199,139 @@ export function AssetDetail(props: { assetId: string; onBack: () => void }) {
   if (asset === undefined) {
     // 他の人が削除した・見えなくなった
     return (
-      <Root>
-        <span>{t('desktop.detail.notFound')}</span>
-        <Button size='small' onClick={() => guardUnsaved() && props.onBack()}>
-          ← {t('desktop.detail.back')}
-        </Button>
-      </Root>
+      <div className='p-6'>
+        <Stack gap='md'>
+          <Alert tone='warning'>{t('desktop.detail.notFound')}</Alert>
+          <div>
+            <Button
+              variant='outline'
+              size='sm'
+              startIcon={<ArrowLeft className='size-3.5' strokeWidth={1.75} />}
+              onClick={() => guardUnsaved() && props.onBack()}
+            >
+              {t('desktop.detail.back')}
+            </Button>
+          </div>
+        </Stack>
+      </div>
     );
   }
   const access = accessMap.get(asset.id) ?? NO_ACCESS;
+
+  const handleConsult = async () => {
+    if (chat.messages.length > 0) {
+      const ok = await confirm({
+        title: t('conversation.consult'),
+        body: t('conversation.replace'),
+        confirmLabel: t('conversation.consult'),
+      });
+      if (!ok) return;
+    }
+    void consult(asset);
+  };
+
   return (
-    <Root>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <Button size='small' onClick={() => guardUnsaved() && props.onBack()}>
-          ← {t('desktop.detail.back')}
-        </Button>
-        <Button
-          size='small'
-          href={services.recordPath(asset.id)}
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          {t('desktop.detail.openRecord')}
-        </Button>
-      </div>
-      <Heading>
-        {assetTitle(asset)} <small>#{asset.id}</small>
-      </Heading>
-      {allowed.state === 'hasData' && allowed.data && (
-        <Button
-          variant='outlined'
-          disabled={chat.status === 'generating'}
-          onClick={(event) => {
-            if (!isTrustedEvent(event) || !guardUnsaved()) return;
-            if (chat.messages.length && !window.confirm(t('conversation.replace'))) return;
-            void consult(asset);
-          }}
-        >
-          {t('conversation.consult')}
-        </Button>
-      )}
-      <Definition
-        asset={asset}
-        scope={<ScopeControl asset={asset} access={access} usage={usage} />}
-      />
-      <ConfigurationWarnings asset={asset} />
-      <Problems assetId={asset.id} canEditPermissions={access.canEditPermissions} />
-      <Section>
-        <h4>{t('desktop.perm.title')}</h4>
-        <PermissionSection asset={asset} access={access} usage={usage} />
-      </Section>
-      <Section>
-        <h4>{t('desktop.detail.usage')}</h4>
-        {usage.length === 0 ? (
-          <span>{t('desktop.detail.usage.none')}</span>
-        ) : (
-          <ul>
-            {usage.map((item, index) => (
-              // 同じ行に同じ呼び出しが並ぶこともあるため、並び順で識別する(並べ替えない)
-              // biome-ignore lint/suspicious/noArrayIndexKey: 行番号順に並べた一覧で、並びは変わらない
-              <li key={index}>{describeUsage(item)}</li>
-            ))}
-          </ul>
+    <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain p-6'>
+      <Stack gap='lg'>
+        <Inline justify='between' gap='sm'>
+          <Button
+            variant='ghost'
+            size='sm'
+            startIcon={<ArrowLeft className='size-4' strokeWidth={1.75} />}
+            onClick={() => guardUnsaved() && props.onBack()}
+          >
+            {t('desktop.detail.back')}
+          </Button>
+          <Inline gap='xs'>
+            {allowed.state === 'hasData' && allowed.data && (
+              <Button
+                variant='primary-outline'
+                size='sm'
+                disabled={chat.status === 'generating'}
+                startIcon={<Sparkles className='size-3.5' strokeWidth={1.75} />}
+                onClick={(event) => {
+                  if (!isTrustedEvent(event) || !guardUnsaved()) return;
+                  void handleConsult();
+                }}
+              >
+                {t('conversation.consult')}
+              </Button>
+            )}
+            <LinkButton
+              variant='outline'
+              size='sm'
+              href={services.recordPath(asset.id)}
+              target='_blank'
+              rel='noopener noreferrer'
+              endIcon={<ExternalLink className='size-3.5' strokeWidth={1.75} />}
+            >
+              {t('desktop.detail.openRecord')}
+            </LinkButton>
+          </Inline>
+        </Inline>
+
+        <div className='flex flex-wrap items-center gap-2.5'>
+          <h3 className='m-0 text-lg font-semibold text-fg wrap-anywhere'>{assetTitle(asset)}</h3>
+          <Badge tone='neutral' mono>
+            #{asset.id}
+          </Badge>
+        </div>
+
+        <Definition
+          asset={asset}
+          scope={<ScopeControl asset={asset} access={access} usage={usage} />}
+        />
+        <ConfigurationWarnings asset={asset} />
+        <Problems assetId={asset.id} canEditPermissions={access.canEditPermissions} />
+
+        <DetailSection title={t('desktop.perm.title')}>
+          <PermissionSection asset={asset} access={access} usage={usage} />
+        </DetailSection>
+
+        <DetailSection title={t('desktop.detail.usage')}>
+          {usage.length === 0 ? (
+            <p className='m-0 text-sm text-fg-muted'>{t('desktop.detail.usage.none')}</p>
+          ) : (
+            <ul className='m-0 flex flex-col gap-1 pl-5 text-sm text-fg-body'>
+              {usage.map((item, index) => (
+                // 同じ行に同じ呼び出しが並ぶこともあるため、並び順で識別する(並べ替えない)
+                // biome-ignore lint/suspicious/noArrayIndexKey: 行番号順に並べた一覧で、並びは変わらない
+                <li key={index}>{describeUsage(item)}</li>
+              ))}
+            </ul>
+          )}
+        </DetailSection>
+
+        {urlLiterals.length > 0 && (
+          <DetailSection title={t('desktop.detail.urlLiterals')}>
+            <p className='m-0 text-xs text-fg-muted'>{t('desktop.detail.urlLiteralsNote')}</p>
+            <ul className='m-0 flex flex-col gap-1 pl-5 text-sm text-fg-body'>
+              {urlLiterals.map(({ url, line }, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: 行番号順に並べた一覧で、並びは変わらない
+                <li key={index} className='font-mono text-xs wrap-anywhere'>
+                  {t('desktop.detail.urlLiteral', url, String(line))}
+                </li>
+              ))}
+            </ul>
+          </DetailSection>
         )}
-      </Section>
-      {urlLiterals.length > 0 && (
-        <Section>
-          <h4>{t('desktop.detail.urlLiterals')}</h4>
-          <span>{t('desktop.detail.urlLiteralsNote')}</span>
-          <ul>
-            {urlLiterals.map(({ url, line }, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: 行番号順に並べた一覧で、並びは変わらない
-              <li key={index} style={{ overflowWrap: 'anywhere' }}>
-                {t('desktop.detail.urlLiteral', url, String(line))}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      <Section>
-        <h4>{t('desktop.detail.code')}</h4>
-        {access.canEditCode ? (
-          <CodeEditor asset={asset} label={t('desktop.detail.code')} />
-        ) : (
-          <>
-            <CodeView code={asset.code} label={t('desktop.detail.code')} />
-            <span>{t('desktop.detail.readOnly')}</span>
-          </>
-        )}
-      </Section>
-      <AssetActions asset={asset} access={access} />
-    </Root>
+
+        <DetailSection title={t('desktop.detail.code')}>
+          {access.canEditCode ? (
+            <CodeEditor asset={asset} label={t('desktop.detail.code')} />
+          ) : (
+            <Stack gap='xs'>
+              <CodeView code={asset.code} label={t('desktop.detail.code')} />
+              <p className='m-0 text-xs text-fg-muted'>{t('desktop.detail.readOnly')}</p>
+            </Stack>
+          )}
+        </DetailSection>
+
+        <div className='border-t border-hairline pt-4'>
+          <AssetActions asset={asset} access={access} />
+        </div>
+      </Stack>
+      {dialog}
+    </div>
   );
 }

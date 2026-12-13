@@ -1,11 +1,14 @@
-import { useId } from 'react';
+import { type MouseEvent, useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface SwitchProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** クリック時に先に呼ばれるフック。`event.preventDefault()` するとトグルを中止する */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   label?: string;
   description?: string;
+  size?: 'sm' | 'md';
   disabled?: boolean;
   id?: string;
   'aria-label'?: string;
@@ -17,14 +20,17 @@ export interface SwitchProps {
 export function Switch({
   checked,
   onCheckedChange,
+  onClick,
   label,
   description,
+  size = 'md',
   disabled = false,
   id: idProp,
   'aria-label': ariaLabel,
 }: SwitchProps) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
+  const isSmall = size === 'sm';
 
   const button = (
     <button
@@ -34,9 +40,15 @@ export function Switch({
       aria-checked={checked}
       aria-label={!label ? ariaLabel : undefined}
       disabled={disabled}
-      onClick={() => onCheckedChange(!checked)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          onCheckedChange(!checked);
+        }
+      }}
       className={cn(
-        'relative inline-flex h-6.5 w-11.5 shrink-0 cursor-pointer items-center rounded-pill border p-0',
+        'relative inline-flex shrink-0 cursor-pointer items-center rounded-pill border p-0',
+        isSmall ? 'h-5 w-9' : 'h-6.5 w-11.5',
         'motion-safe:transition-[background-color,border-color] duration-150 ease-[var(--rb-ease)]',
         'hover:enabled:border-primary-hover',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
@@ -47,10 +59,17 @@ export function Switch({
       <span
         aria-hidden='true'
         className={cn(
-          'pointer-events-none block size-5 rounded-pill bg-white',
+          'pointer-events-none block rounded-pill bg-white',
+          isSmall ? 'size-3.5' : 'size-5',
           'shadow-elev-thumb',
           'motion-safe:transition-transform duration-150 ease-[var(--rb-ease)]',
-          checked ? 'translate-x-5.5' : 'translate-x-0.5'
+          isSmall
+            ? checked
+              ? 'translate-x-4.5'
+              : 'translate-x-0.5'
+            : checked
+              ? 'translate-x-5.5'
+              : 'translate-x-0.5'
         )}
       />
     </button>

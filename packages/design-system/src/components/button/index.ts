@@ -5,4 +5,11 @@ export {
   type ButtonVariant,
   IconButton,
   type IconButtonProps,
+  LinkButton,
+  type LinkButtonProps,
 } from './button';
+export {
+  FloatingActionButton,
+  type FloatingActionButtonProps,
+  type FloatingActionButtonStatus,
+} from './floating-action-button';

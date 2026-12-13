@@ -1,5 +1,5 @@
-import { Alert, Button, TextField } from '@mui/material';
-import { alpha, styled } from '@mui/material/styles';
+import { Alert, Button, Inline, TextField } from '@repo/design-system';
+import { clsx } from 'clsx';
 import { type MouseEvent, type ReactNode, useState } from 'react';
 import { t } from '@/lib/i18n';
 import type { DiffLine } from '@/lib/line-diff';
@@ -13,19 +13,16 @@ import { isTrustedEvent } from '../use-edit-action';
  */
 
 /** 承認カードの枠。承認待ちであることを色だけに頼らず、見出しで示す */
-export const ApprovalFrame = styled('section')(({ theme }) => ({
-  display: 'grid',
-  gap: 8,
-  padding: 12,
-  border: `1px solid ${theme.palette.warning.main}`,
-  borderRadius: 8,
-  background: alpha(theme.palette.warning.main, 0.06),
-  fontSize: 13,
-  overflowWrap: 'anywhere',
-  '& h3': { margin: 0, fontSize: 14 },
-  '& fieldset': { margin: 0, padding: 0, border: 'none', display: 'grid', gap: 2 },
-  '& legend': { padding: 0, marginBottom: 2, fontWeight: 600 },
-}));
+export function ApprovalFrame(props: { 'aria-label': string; children: ReactNode }) {
+  return (
+    <section
+      aria-label={props['aria-label']}
+      className='flex shrink-0 flex-col gap-3 rounded-surface border border-warning-border border-l-2 border-l-warning bg-warning-wash p-4 text-sm text-fg shadow-elev-1 wrap-anywhere'
+    >
+      {props.children}
+    </section>
+  );
+}
 
 export const scopeLabel = (scope: AssetScope): string =>
   t(scope === 'public' ? 'desktop.row.scope.public' : 'desktop.row.scope.private');
@@ -34,9 +31,8 @@ export const scopeLabel = (scope: AssetScope): string =>
 export function Blockers(props: { items: readonly string[] }) {
   if (props.items.length === 0) return null;
   return (
-    <Alert severity='error'>
-      <strong>{t('desktop.chat.write.blockers')}</strong>
-      <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+    <Alert tone='destructive' title={t('desktop.chat.write.blockers')}>
+      <ul className='m-0 pl-4.5'>
         {props.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -49,9 +45,8 @@ export function Blockers(props: { items: readonly string[] }) {
 export function Warnings(props: { items: readonly string[] }) {
   if (props.items.length === 0) return null;
   return (
-    <Alert severity='warning'>
-      <strong>{t('desktop.chat.write.warnings')}</strong>
-      <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+    <Alert tone='warning' title={t('desktop.chat.write.warnings')}>
+      <ul className='m-0 pl-4.5'>
         {props.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -60,44 +55,39 @@ export function Warnings(props: { items: readonly string[] }) {
   );
 }
 
-const DiffPre = styled('pre')(({ theme }) => ({
-  margin: 0,
-  maxHeight: 360,
-  overflow: 'auto',
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: 6,
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  fontSize: 12,
-  lineHeight: 1.6,
-  tabSize: 2,
-  '& > span': { display: 'block', whiteSpace: 'pre', paddingRight: 12 },
-  '& > span::before': {
-    display: 'inline-block',
-    width: '2em',
-    textAlign: 'center',
-    userSelect: 'none',
-  },
-  '& .added': { background: alpha(theme.palette.success.main, 0.15) },
-  '& .added::before': { content: '"+"' },
-  '& .removed': { background: alpha(theme.palette.error.main, 0.15) },
-  '& .removed::before': { content: '"-"' },
-  '& .same': { color: theme.palette.text.secondary },
-  '& .same::before': { content: '" "' },
-}));
-
 /** 行単位の差分。追加・削除は色に加えて行頭の`+`/`-`で示す */
 export function DiffView(props: { lines: readonly DiffLine[]; label: string }) {
   return (
-    <DiffPre aria-label={props.label} tabIndex={0}>
-      {props.lines.map((line) => (
-        <span
-          key={`${line.type}-${'before' in line ? line.before : ''}-${'after' in line ? line.after : ''}`}
-          className={line.type}
-        >
-          {line.text}
-        </span>
-      ))}
-    </DiffPre>
+    <section
+      aria-label={props.label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: キーボードで長い差分を横・縦スクロールできるようにする
+      tabIndex={0}
+      className='max-h-96 overflow-auto rounded-control border border-hairline bg-surface focus-visible:outline-none focus-visible:shadow-focus'
+    >
+      <pre className='m-0 font-mono text-xs leading-[1.6] [tab-size:2]'>
+        <code className='block min-w-max'>
+          {props.lines.map((line) => (
+            <span
+              key={`${line.type}-${'before' in line ? line.before : ''}-${'after' in line ? line.after : ''}`}
+              className={clsx(
+                'flex pr-3 whitespace-pre',
+                line.type === 'added' && 'bg-success-wash text-success-fg',
+                line.type === 'removed' && 'bg-destructive-wash text-destructive-fg-soft',
+                line.type === 'same' && 'text-fg-muted'
+              )}
+            >
+              <span
+                aria-hidden='true'
+                className='inline-block w-7 shrink-0 text-center select-none'
+              >
+                {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}
+              </span>
+              <span>{line.text}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </section>
   );
 }
 
@@ -113,25 +103,24 @@ export function ApprovalActions(props: {
   onDeny: (reason: string) => void;
   /** 承認と却下のあいだに置く操作(プレビュー・代わりに無効にする など) */
   extra?: ReactNode;
+  /** 削除などの破壊的承認では destructive ボタンを使用 */
+  destructive?: boolean;
 }) {
   const [reason, setReason] = useState('');
   return (
     <>
       <TextField
-        size='small'
-        fullWidth
+        size='sm'
+        width='full'
+        label={t('desktop.chat.write.reason')}
         value={reason}
         onChange={(event) => setReason(event.target.value)}
-        placeholder={t('desktop.chat.write.reason')}
-        slotProps={{
-          htmlInput: { 'aria-label': t('desktop.chat.write.reason'), maxLength: 200 },
-        }}
+        maxLength={200}
       />
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <Inline gap='xs'>
         <Button
-          variant='contained'
-          size='small'
-          color='warning'
+          variant={props.destructive ? 'destructive' : 'primary'}
+          size='sm'
           disabled={!props.ready}
           onClick={(event: MouseEvent) => {
             if (isTrustedEvent(event) && props.ready) props.onApprove();
@@ -140,10 +129,10 @@ export function ApprovalActions(props: {
           {props.approveLabel}
         </Button>
         {props.extra}
-        <Button size='small' color='inherit' onClick={() => props.onDeny(reason)}>
+        <Button variant='outline' size='sm' onClick={() => props.onDeny(reason)}>
           {t('desktop.chat.write.deny')}
         </Button>
-      </div>
+      </Inline>
     </>
   );
 }

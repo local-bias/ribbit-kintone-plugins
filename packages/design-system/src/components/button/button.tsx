@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '../../lib/cn';
 
 const buttonVariants = cva(
@@ -68,6 +68,7 @@ export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']
 
 export interface ButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style'> {
+  ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
@@ -86,6 +87,7 @@ export interface ButtonProps
  * <Button variant="primary" size="lg" onClick={onSave}>設定を保存</Button>
  */
 export function Button({
+  ref,
   variant = 'primary',
   size = 'md',
   fullWidth = false,
@@ -101,6 +103,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
@@ -123,6 +126,50 @@ export function Button({
         </span>
       )}
     </button>
+  );
+}
+
+export interface LinkButtonProps
+  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'style'> {
+  ref?: Ref<HTMLAnchorElement>;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  startIcon?: ReactNode;
+  endIcon?: ReactNode;
+}
+
+/**
+ * `Button` と同一ビジュアルのリンク（`<a>`）。画面遷移や新規タブ展開に使用する。
+ */
+export function LinkButton({
+  ref,
+  variant = 'outline',
+  size = 'md',
+  fullWidth = false,
+  startIcon,
+  endIcon,
+  children,
+  ...rest
+}: LinkButtonProps) {
+  return (
+    <a
+      ref={ref}
+      className={cn(buttonVariants({ variant, size, fullWidth }), 'no-underline')}
+      {...rest}
+    >
+      {startIcon && (
+        <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
+          {startIcon}
+        </span>
+      )}
+      <span>{children}</span>
+      {endIcon && (
+        <span className='inline-flex shrink-0 items-center' aria-hidden='true'>
+          {endIcon}
+        </span>
+      )}
+    </a>
   );
 }
 
@@ -155,6 +202,7 @@ const iconButtonVariants = cva(
 
 export interface IconButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style'> {
+  ref?: Ref<HTMLButtonElement>;
   /** アクセシビリティのため必須 */
   'aria-label': string;
   tone?: 'neutral' | 'destructive';
@@ -165,6 +213,7 @@ export interface IconButtonProps
  * アイコン専用ボタン。必ず `aria-label` を指定する。
  */
 export function IconButton({
+  ref,
   tone = 'neutral',
   size = 'md',
   type = 'button',
@@ -172,7 +221,7 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   return (
-    <button type={type} className={cn(iconButtonVariants({ tone, size }))} {...rest}>
+    <button ref={ref} type={type} className={cn(iconButtonVariants({ tone, size }))} {...rest}>
       {children}
     </button>
   );

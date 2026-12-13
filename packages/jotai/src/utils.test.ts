@@ -68,4 +68,45 @@ describe('loadable', () => {
     expect(store.get(loadableAtom)).toEqual({ state: 'hasError', error: failure });
     unsub();
   });
+
+  it('購読開始（onMount）より前に Promise が解決しても loading のまま固まらず hasData へ遷移する', async () => {
+    const store = createStore();
+    const asyncAtom = atom(async () => 'already-resolved');
+    const loadableAtom = loadable(asyncAtom);
+
+    // React の render フェーズ相当: 購読前に一度読み取る
+    expect(store.get(loadableAtom)).toEqual({ state: 'loading' });
+
+    // useEffect 実行前にマイクロタスクで Promise が解決する状況を再現
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // React の useEffect 相当: 解決後に購読を開始する
+    const notified: string[] = [];
+    const unsub = store.sub(loadableAtom, () => {
+      notified.push(store.get(loadableAtom).state);
+    });
+
+    expect(store.get(loadableAtom)).toEqual({ state: 'hasData', data: 'already-resolved' });
+    expect(notified).toEqual(['hasData']);
+    unsub();
+  });
+
+  it('購読開始（onMount）より前に Promise が reject されても hasError へ遷移する', async () => {
+    const store = createStore();
+    const boom = new Error('early-reject');
+    const asyncAtom = atom(async () => {
+      throw boom;
+    });
+    const loadableAtom = loadable(asyncAtom);
+
+    expect(store.get(loadableAtom)).toEqual({ state: 'loading' });
+
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const unsub = store.sub(loadableAtom, () => {});
+    expect(store.get(loadableAtom)).toEqual({ state: 'hasError', error: boom });
+    unsub();
+  });
 });

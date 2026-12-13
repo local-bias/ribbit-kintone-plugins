@@ -57,17 +57,9 @@ export type ChatRuntimeHooks = {
 /**
  * `query_dom`の探索から外す、本プラグインのUI
  *
- * MUIのメニュー・ツールチップ・ダイアログ・通知はbody直下へ描かれるため、それらも外す
+ * ランチャー・ドロワー・ダイアログ・トースト・通知はすべて各ルート要素の Shadow Root 内に閉じている
  */
-const excludedRootSelector = [
-  `#${LAUNCHER_ROOT_ID}`,
-  `#${NOTICE_ROOT_ID}`,
-  '.MuiPopover-root',
-  '.MuiPopper-root',
-  '.MuiDialog-root',
-  '.MuiModal-root',
-  '.notistack-SnackbarContainer',
-].join(', ');
+const excludedRootSelector = [`#${LAUNCHER_ROOT_ID}`, `#${NOTICE_ROOT_ID}`].join(', ');
 
 /** `get_app_context`で渡すアプリの説明の上限(HTMLのタグを除いた文字数) */
 const MAX_APP_DESCRIPTION = 500;

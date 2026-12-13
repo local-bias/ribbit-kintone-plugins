@@ -198,7 +198,6 @@ export function DialogRoot({
     <DialogContext.Provider
       value={{ titleId, descriptionId, dismissible, onClose, setDescriptionPresent }}
     >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc キーはネイティブ dialog の onCancel/onClose で処理する */}
       <dialog
         ref={dialogRef}
         aria-modal='true'
@@ -206,6 +205,7 @@ export function DialogRoot({
         aria-labelledby={ariaLabel ? undefined : titleId}
         onCancel={handleCancel}
         onClose={handleNativeClose}
+        onKeyDown={(event) => event.stopPropagation()}
         onMouseDown={handleMouseDown}
         onClick={handleBackdropClick}
         className={cn('rb-dialog', DIALOG_WIDTH[size])}
