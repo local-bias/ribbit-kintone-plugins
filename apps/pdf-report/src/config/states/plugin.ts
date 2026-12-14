@@ -1,13 +1,25 @@
 import { createDesignSystemNotifier, rbToast } from '@repo/design-system';
 import { createPluginConfigStoreBase } from '@repo/plugin/store';
-import { atom } from 'jotai';
+import { atom, type SetStateAction, type WritableAtom } from 'jotai';
 import type { ChangeEvent, ReactNode } from 'react';
 import invariant from 'tiny-invariant';
+import { buildProxyEndpoint } from '@/lib/ai/endpoint';
 import { planProxySave } from '@/lib/ai/proxy-save';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
-import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
-import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
+import {
+  createConfig,
+  isTemplateAppConfigured,
+  migrateConfig,
+  restorePluginConfig,
+} from '@/lib/plugin';
+import type {
+  AiCommonConfig,
+  AnyPluginConfig,
+  FontConfig,
+  PluginConfig,
+  TemplateAppConfig,
+} from '@/schema/plugin-config';
 
 /**
  * AI APIキーの一時入力欄（メモリのみ。プラグイン設定JSONには絶対に保存しない）
@@ -189,6 +201,163 @@ invariant(baseStore.getCommonPropertyAtom, 'getCommonPropertyAtom must be initia
 
 export const commonConfigAtom = baseStore.commonConfigAtom;
 export const getCommonPropertyAtom = baseStore.getCommonPropertyAtom;
+
+const createSubPropertyAtom = <Parent extends Record<string, unknown>, K extends keyof Parent>(
+  parentAtom: WritableAtom<Parent, [SetStateAction<Parent>], void>,
+  key: K
+) =>
+  atom(
+    (get) => get(parentAtom)[key],
+    (get, set, next: SetStateAction<Parent[K]>) => {
+      const prevParent = get(parentAtom);
+      const prevValue = prevParent[key];
+      const nextValue =
+        typeof next === 'function' ? (next as (prev: Parent[K]) => Parent[K])(prevValue) : next;
+      if (Object.is(prevValue, nextValue)) {
+        return;
+      }
+      set(parentAtom, { ...prevParent, [key]: nextValue });
+    }
+  );
+
+// ─── 共通設定セクション別・細分化 atom ─────────────────
+
+export const templateAppConfigAtom = getCommonPropertyAtom('templateApp');
+export const fontsConfigAtom = getCommonPropertyAtom('fonts');
+export const aiConfigAtom = getCommonPropertyAtom('ai');
+
+export const templateAppIdRawAtom = atom((get) => get(templateAppConfigAtom).appId);
+export const templateAppIdAtom = atom((get) => get(templateAppConfigAtom).appId.trim());
+export const hasTemplateAppIdAtom = atom((get) => get(templateAppIdAtom) !== '');
+export const hasTemplateBasePdfFieldAtom = atom((get) =>
+  Boolean(get(templateAppConfigAtom).basePdfFieldCode)
+);
+export const isTemplateAppConfiguredAtom = atom((get) =>
+  isTemplateAppConfigured({ templateApp: get(templateAppConfigAtom) })
+);
+
+export const selectTemplateAppAtom = atom(null, (get, set, nextAppId: string) => {
+  const prev = get(templateAppConfigAtom);
+  if (nextAppId === prev.appId) {
+    return;
+  }
+  set(templateAppConfigAtom, {
+    appId: nextAppId,
+    nameFieldCode: '',
+    basePdfFieldCode: '',
+    continuationPdfFieldCode: '',
+    schemaFieldCode: '',
+    fontFieldCode: '',
+  });
+});
+
+export const templateNameFieldCodeAtom = createSubPropertyAtom<TemplateAppConfig, 'nameFieldCode'>(
+  templateAppConfigAtom,
+  'nameFieldCode'
+);
+export const templateSchemaFieldCodeAtom = createSubPropertyAtom<
+  TemplateAppConfig,
+  'schemaFieldCode'
+>(templateAppConfigAtom, 'schemaFieldCode');
+export const templateBasePdfFieldCodeAtom = createSubPropertyAtom<
+  TemplateAppConfig,
+  'basePdfFieldCode'
+>(templateAppConfigAtom, 'basePdfFieldCode');
+export const templateContinuationPdfFieldCodeAtom = createSubPropertyAtom<
+  TemplateAppConfig,
+  'continuationPdfFieldCode'
+>(templateAppConfigAtom, 'continuationPdfFieldCode');
+export const templateFontFieldCodeAtom = createSubPropertyAtom<TemplateAppConfig, 'fontFieldCode'>(
+  templateAppConfigAtom,
+  'fontFieldCode'
+);
+
+export const fontDefaultPresetAtom = createSubPropertyAtom<FontConfig, 'defaultPreset'>(
+  fontsConfigAtom,
+  'defaultPreset'
+);
+export const customFontUrlAtom = createSubPropertyAtom<FontConfig, 'customFontUrl'>(
+  fontsConfigAtom,
+  'customFontUrl'
+);
+
+export const aiProviderTypeAtom = createSubPropertyAtom<AiCommonConfig, 'providerType'>(
+  aiConfigAtom,
+  'providerType'
+);
+export const aiModelAtom = createSubPropertyAtom<AiCommonConfig, 'model'>(aiConfigAtom, 'model');
+export const aiBaseUrlAtom = createSubPropertyAtom<AiCommonConfig, 'baseUrl'>(
+  aiConfigAtom,
+  'baseUrl'
+);
+export const aiAzureResourceNameAtom = createSubPropertyAtom<AiCommonConfig, 'azureResourceName'>(
+  aiConfigAtom,
+  'azureResourceName'
+);
+export const aiAzureDeploymentNameAtom = createSubPropertyAtom<
+  AiCommonConfig,
+  'azureDeploymentName'
+>(aiConfigAtom, 'azureDeploymentName');
+export const aiAzureApiVersionAtom = createSubPropertyAtom<AiCommonConfig, 'azureApiVersion'>(
+  aiConfigAtom,
+  'azureApiVersion'
+);
+export const aiSendPageImagesAtom = createSubPropertyAtom<AiCommonConfig, 'sendPageImages'>(
+  aiConfigAtom,
+  'sendPageImages'
+);
+
+export const isAiApiKeyRegisteredAtom = atom((get) => {
+  const ai = get(aiConfigAtom);
+  if (!ai.registeredProxyEndpoint) {
+    return false;
+  }
+  const currentEndpoint = buildProxyEndpoint(ai);
+  return currentEndpoint.ok && ai.registeredProxyEndpoint === currentEndpoint.endpoint.url;
+});
+
+// ─── 条件設定用 atom ──────────────────────────────────
+
+export const conditionNameAtom = getConditionPropertyAtom('name');
+export const conditionEnabledAtom = getConditionPropertyAtom('enabled');
+export const conditionTemplateRecordIdAtom = getConditionPropertyAtom('templateRecordId');
+export const conditionDetailOutputAtom = getConditionPropertyAtom('detailOutput');
+export const conditionIndexOutputAtom = getConditionPropertyAtom('indexOutput');
+export const conditionFileNameTemplateAtom = getConditionPropertyAtom('fileNameTemplate');
+export const conditionZipFileNameTemplateAtom = getConditionPropertyAtom('zipFileNameTemplate');
+export const conditionMemoAtom = getConditionPropertyAtom('memo');
+
+export const selectTemplateRecordAtom = atom(
+  null,
+  (get, set, payload: { recordId: string; fallbackName?: string; conditionId?: string | null }) => {
+    const targetId =
+      payload.conditionId !== undefined ? payload.conditionId : get(selectedConditionIdAtom);
+    if (!targetId) {
+      return;
+    }
+    const trimmedFallback = payload.fallbackName?.trim() ?? '';
+    set(pluginConditionsAtom, (prev) => {
+      let changed = false;
+      const next = prev.map((condition) => {
+        if (condition.id !== targetId) {
+          return condition;
+        }
+        const nextName =
+          trimmedFallback && !condition.name.trim() ? trimmedFallback : condition.name;
+        if (condition.templateRecordId === payload.recordId && condition.name === nextName) {
+          return condition;
+        }
+        changed = true;
+        return {
+          ...condition,
+          templateRecordId: payload.recordId,
+          name: nextName,
+        };
+      });
+      return changed ? next : prev;
+    });
+  }
+);
 
 /**
  * 保存時の例外を捕捉して rbToast へ通知し、未確定の UI / プロキシ状態をロールバックする。

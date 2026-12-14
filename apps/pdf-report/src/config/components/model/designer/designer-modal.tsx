@@ -1,12 +1,23 @@
 import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import type { Font } from '@pdfme/common';
-import { Alert, Button, Dialog, rbToast } from '@repo/design-system';
+import { Alert, Button, Dialog, Loader, rbToast } from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Download } from 'lucide-react';
-import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { designerModalAtom } from '@/config/states/designer';
+import {
+  Component,
+  type ErrorInfo,
+  type FC,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { designerModalAtom, isDesignerModalOpenAtom } from '@/config/states/designer';
 import { currentAppFieldsAtom, templateListRefreshCountAtom } from '@/config/states/kintone';
-import { commonConfigAtom } from '@/config/states/plugin';
+import { fontsConfigAtom, templateAppConfigAtom } from '@/config/states/plugin';
 import { type KintoneFieldSummary, summarizeKintoneFields } from '@/lib/ai/mapping-types';
 import type { PdfAcroFormField } from '@/lib/ai/pdf-analyzer';
 import {
@@ -75,9 +86,10 @@ const isInteractiveControl = (target: EventTarget | null): boolean => {
   return false;
 };
 
-export const DesignerModal: FC = () => {
+const DesignerModalContent: FC = () => {
   const [modalState, setModalState] = useAtom(designerModalAtom);
-  const common = useAtomValue(commonConfigAtom);
+  const templateApp = useAtomValue(templateAppConfigAtom);
+  const fonts = useAtomValue(fontsConfigAtom);
   const appFields = useAtomValue(currentAppFieldsAtom);
   const setRefreshCount = useSetAtom(templateListRefreshCountAtom);
 
@@ -126,7 +138,7 @@ export const DesignerModal: FC = () => {
     data: LoadedPdfBackdrop | null;
   }>({ loading: false, data: null });
 
-  const defaultPresetFontName = DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset];
+  const defaultPresetFontName = DEFAULT_FONT_DISPLAY_NAMES[fonts.defaultPreset];
   const [fontState, setFontState] = useState<{
     loading: boolean;
     font: Font | null;
@@ -235,6 +247,13 @@ export const DesignerModal: FC = () => {
     };
   }, [previewPdf]);
 
+  // アンマウント時に進行中のテストプレビュー要求を無効化し、Object URL リークや閉鎖後の不要トーストを防ぐ
+  useEffect(() => {
+    return () => {
+      previewRequestIdRef.current += 1;
+    };
+  }, []);
+
   // 下敷き PDF レンダリング＆AcroForm 抽出
   useEffect(() => {
     if (!isOpen || !effectiveBasePdf || effectiveBasePdf.byteLength === 0) {
@@ -317,12 +336,12 @@ export const DesignerModal: FC = () => {
     setFontState({
       loading: true,
       font: null,
-      primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset],
+      primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[fonts.defaultPreset],
       error: null,
     });
 
     resolvePdfmeFonts({
-      fontConfig: common.fonts,
+      fontConfig: fonts,
       customFontBytes: assetCustomFontBytes,
       customFontName: assetCustomFontName,
     })
@@ -336,7 +355,7 @@ export const DesignerModal: FC = () => {
           setFontState({
             loading: false,
             font: null,
-            primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[common.fonts.defaultPreset],
+            primaryFontName: DEFAULT_FONT_DISPLAY_NAMES[fonts.defaultPreset],
             error: error instanceof Error ? error.message : String(error),
           });
         }
@@ -345,7 +364,7 @@ export const DesignerModal: FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [assetRecordId, assetCustomFontBytes, assetCustomFontName, common.fonts]);
+  }, [assetRecordId, assetCustomFontBytes, assetCustomFontName, fonts]);
 
   const doc = history?.present ?? (modalState.open ? modalState.draftDocument : null);
 
@@ -806,7 +825,7 @@ export const DesignerModal: FC = () => {
         !fontState.loading && fontState.font
           ? { font: fontState.font, primaryFontName: fontState.primaryFontName }
           : await resolvePdfmeFonts({
-              fontConfig: common.fonts,
+              fontConfig: fonts,
               customFontBytes: assetCustomFontBytes,
               customFontName: assetCustomFontName,
             });
@@ -862,7 +881,7 @@ export const DesignerModal: FC = () => {
       const latestDoc = historyRef.current?.present ?? doc;
       const cleanedDocument = cleanOrphanedBindings(latestDoc);
       await saveTemplateAsset({
-        templateApp: common.templateApp,
+        templateApp,
         recordId: modalState.asset.recordId,
         document: cleanedDocument,
         newBasePdf: modalState.pendingBasePdf,
@@ -897,7 +916,7 @@ export const DesignerModal: FC = () => {
             templateName={modalState.asset.name}
             recordId={modalState.asset.recordId}
             basePdfName={effectiveBasePdfName}
-            hasBasePdfField={Boolean(common.templateApp.basePdfFieldCode)}
+            hasBasePdfField={Boolean(templateApp.basePdfFieldCode)}
             pageCount={pageCount}
             basePdfPageCount={basePdfPageCount}
             activeTarget={effectiveTarget}
@@ -1052,7 +1071,7 @@ export const DesignerModal: FC = () => {
               pageMetrics={currentPageMetrics}
               basePdfBytes={effectiveBasePdf}
               hasBasePdf={hasBasePdf}
-              hasContinuationPdfField={Boolean(common.templateApp.continuationPdfFieldCode)}
+              hasContinuationPdfField={Boolean(templateApp.continuationPdfFieldCode)}
               continuationPdfName={effectiveContinuationPdfName}
               fields={fields}
               primaryFontName={fontState.primaryFontName}
@@ -1179,5 +1198,85 @@ export const DesignerModal: FC = () => {
         </Dialog.Footer>
       </Dialog.Root>
     </>
+  );
+};
+
+class DesignerModalErrorBoundary extends Component<
+  { onClose: () => void; children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[pdf-report] DesignerModal error:', error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <Dialog.Root
+          open
+          size='sm'
+          onClose={() => {
+            this.setState({ error: null });
+            this.props.onClose();
+          }}
+        >
+          <Dialog.Header closeLabel='閉じる'>
+            <Dialog.Title>帳票マッピングエディタを開けませんでした</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <Alert tone='destructive'>
+              {this.state.error.message || '予期しないエラーが発生しました。'}
+            </Alert>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Button
+              variant='primary'
+              onClick={() => {
+                this.setState({ error: null });
+                this.props.onClose();
+              }}
+            >
+              閉じる
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Root>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export const DesignerModal: FC = () => {
+  const isOpen = useAtomValue(isDesignerModalOpenAtom);
+  const setModalState = useSetAtom(designerModalAtom);
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <DesignerModalErrorBoundary onClose={() => setModalState({ open: false })}>
+      <Suspense
+        fallback={
+          <Dialog.Root
+            open
+            size='full'
+            dismissible={false}
+            aria-label='帳票マッピングエディタ読込中'
+          >
+            <div className='flex h-full w-full items-center justify-center bg-bg'>
+              <Loader label='帳票マッピングエディタを読み込んでいます...' />
+            </div>
+          </Dialog.Root>
+        }
+      >
+        <DesignerModalContent />
+      </Suspense>
+    </DesignerModalErrorBoundary>
   );
 };

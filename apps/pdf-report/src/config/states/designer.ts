@@ -17,6 +17,8 @@ export type DesignerModalState =
 
 export const designerModalAtom = atom<DesignerModalState>({ open: false });
 
+export const isDesignerModalOpenAtom = atom((get) => get(designerModalAtom).open);
+
 export const aiSuggestionStateAtom = atom<{
   loading: boolean;
   error: string | null;

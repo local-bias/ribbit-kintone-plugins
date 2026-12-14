@@ -3,7 +3,7 @@ import { useAtom, useAtomValue } from 'jotai';
 import { AlertTriangle, CheckCircle2, Sparkles, XCircle } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { aiSuggestionStateAtom } from '@/config/states/designer';
-import { commonConfigAtom } from '@/config/states/plugin';
+import { aiConfigAtom } from '@/config/states/plugin';
 import { applyMappingSuggestionsToDocument } from '@/lib/ai/mapping-applier';
 import { createAiMappingProvider } from '@/lib/ai/mapping-provider';
 import type { AiMappingSuggestionItem, KintoneFieldSummary } from '@/lib/ai/mapping-types';
@@ -52,7 +52,7 @@ export const AiPanel: FC<AiPanelProps> = ({
   primaryFontName,
   onApplyDocument,
 }) => {
-  const common = useAtomValue(commonConfigAtom);
+  const aiConfig = useAtomValue(aiConfigAtom);
   const [aiState, setAiState] = useAtom(aiSuggestionStateAtom);
   const [instruction, setInstruction] = useState('');
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -91,7 +91,7 @@ export const AiPanel: FC<AiPanelProps> = ({
     });
 
     try {
-      const provider = createAiMappingProvider(common.ai);
+      const provider = createAiMappingProvider(aiConfig);
       const analyzedPdf = basePdfBytes
         ? await analyzePdfForMapping({
             pdfBytes: basePdfBytes,

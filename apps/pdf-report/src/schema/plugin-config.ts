@@ -68,9 +68,9 @@ export type DetailOutputConfig = z.infer<typeof DetailOutputConfigSchema>;
 
 export const IndexOutputConfigSchema = z.object({
   enabled: z.boolean().default(true),
-  /** 一括出力の既定モード（ZIP / 1本結合PDF） */
+  /** 一括出力の既定モード（ZIP / 結合PDF） */
   defaultMode: z.enum(['zip', 'merged']).default('zip'),
-  /** 1回の一括出力で処理する最大レコード件数（ブラウザメモリ保護） */
+  /** 1ファイル（ZIP / 結合PDF）あたりの最大レコード件数（超過時は複数ファイルへ自動分割） */
   maxRecords: z.number().int().min(1).max(1000).default(200),
 });
 export type IndexOutputConfig = z.infer<typeof IndexOutputConfigSchema>;

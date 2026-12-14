@@ -3,6 +3,7 @@ import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, IconButton, LinkButton } from './button';
 import { FloatingActionButton } from './floating-action-button';
+import { HeaderActionButton } from './header-action-button';
 
 describe('Button (Shadow Root)', () => {
   it('クリックイベントを発火し、loading 時は無効化と aria-busy を設定する', () => {
@@ -98,6 +99,45 @@ describe('Button (Shadow Root)', () => {
     expect(btn?.getAttribute('aria-label')).toBe('カスタマイズを開く');
     expect(btn?.dataset.active).toBe('true');
     expect(btn?.textContent).toContain('3');
+    expect(btn?.textContent).toContain('!');
+
+    act(() => {
+      btn?.click();
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('FloatingActionButton は bottom-left 配置を反映できる', () => {
+    const view = renderInShadow(
+      <FloatingActionButton aria-label='左下を開く' placement='bottom-left'>
+        <span>AI</span>
+      </FloatingActionButton>
+    );
+    const wrapper = view.shadowRoot.querySelector<HTMLElement>('[data-placement="bottom-left"]');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.className).toContain('left-4');
+    view.unmount();
+  });
+
+  it('HeaderActionButton はアイコン専用ボタンとして状態・件数バッジとクリックを扱う', () => {
+    const onClick = vi.fn();
+    const view = renderInShadow(
+      <HeaderActionButton
+        aria-label='ヘッダーから開く'
+        tooltip='ツールチップ'
+        active
+        count={2}
+        status={{ tone: 'warning', icon: '!' }}
+        onClick={onClick}
+      >
+        <span>AI</span>
+      </HeaderActionButton>
+    );
+    const btn = view.shadowRoot.querySelector('button');
+    expect(btn?.getAttribute('aria-label')).toBe('ヘッダーから開く');
+    expect(btn?.dataset.active).toBe('true');
+    expect(btn?.textContent).toContain('2');
     expect(btn?.textContent).toContain('!');
 
     act(() => {

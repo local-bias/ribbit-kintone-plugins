@@ -337,8 +337,18 @@ export const renderFileNameTemplate = (params: {
   templateName: string;
   now?: Date;
   defaultExtension: '.pdf' | '.zip';
+  part?: number;
+  totalParts?: number;
 }): string => {
-  const { template, record, recordId = '', templateName, defaultExtension } = params;
+  const {
+    template,
+    record,
+    recordId = '',
+    templateName,
+    defaultExtension,
+    part,
+    totalParts,
+  } = params;
   const now = params.now ?? new Date();
   const today = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
 
@@ -350,6 +360,10 @@ export const renderFileNameTemplate = (params: {
         return today;
       case '$templateName':
         return templateName;
+      case '$part':
+        return part !== undefined ? String(part) : '';
+      case '$totalParts':
+        return totalParts !== undefined ? String(totalParts) : '';
       default:
         return record ? extractRawFieldString(record[token], '_') : '';
     }
@@ -360,6 +374,35 @@ export const renderFileNameTemplate = (params: {
     `${sanitizeFileName(templateName, 'report')}${defaultExtension}`
   );
   return safe.toLowerCase().endsWith(defaultExtension) ? safe : `${safe}${defaultExtension}`;
+};
+
+/**
+ * 分割出力時（totalParts > 1）に拡張子直前へ `_part1` 等のサフィックスを付与する。
+ * 1 ファイルで収まる場合や、テンプレート側で展開された `{{$part}}` がサニタイズ後も残存している場合はそのまま返す。
+ * 長いファイル名でもサフィックスと拡張子が切り捨てられないようベース名側をトリムする。
+ */
+export const applyPartSuffixToFileName = (params: {
+  fileName: string;
+  template: string;
+  partIndex: number;
+  totalParts: number;
+  hasEffectivePartToken?: boolean;
+}): string => {
+  const { fileName, template, partIndex, totalParts, hasEffectivePartToken } = params;
+  if (totalParts <= 1) {
+    return fileName;
+  }
+  const hasPartToken = hasEffectivePartToken ?? /\{\{\s*\$part\s*\}\}/.test(template);
+  if (hasPartToken) {
+    return fileName;
+  }
+
+  const suffix = `_part${partIndex}`;
+  const dotIdx = fileName.lastIndexOf('.');
+  const stem = dotIdx > 0 ? fileName.slice(0, dotIdx) : fileName;
+  const ext = dotIdx > 0 ? fileName.slice(dotIdx) : '';
+  const maxStemLength = Math.max(1, 180 - suffix.length - ext.length);
+  return `${stem.slice(0, maxStemLength)}${suffix}${ext}`;
 };
 
 /**

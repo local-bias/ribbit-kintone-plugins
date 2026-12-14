@@ -80,11 +80,16 @@ const downloadAsUint8Array = async (
   return new Uint8Array(buffer);
 };
 
+export type TemplateSummaryAppConfig = Pick<
+  TemplateAppConfig,
+  'appId' | 'nameFieldCode' | 'basePdfFieldCode' | 'continuationPdfFieldCode' | 'fontFieldCode'
+>;
+
 /**
  * テンプレート管理アプリからテンプレート一覧を取得する。
  */
 export const fetchTemplateSummaries = async (params: {
-  templateApp: TemplateAppConfig;
+  templateApp: TemplateSummaryAppConfig;
   guestSpaceId?: string;
 }): Promise<TemplateSummary[]> => {
   const { templateApp, guestSpaceId } = params;

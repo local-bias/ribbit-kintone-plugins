@@ -2,6 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '../../lib/cn';
 import { Tooltip } from '../tooltip';
 
+export type FloatingActionButtonPlacement = 'bottom-right' | 'bottom-left';
+
 export interface FloatingActionButtonStatus {
   tone: 'warning' | 'destructive';
   icon: ReactNode;
@@ -12,7 +14,9 @@ export interface FloatingActionButtonProps
   ref?: Ref<HTMLButtonElement>;
   /** アクセシビリティのため必須 */
   'aria-label': string;
-  /** ホバー・フォーカス時に左側に表示するツールチップ（省略時は非表示） */
+  /** 設置位置（既定: 'bottom-right'） */
+  placement?: FloatingActionButtonPlacement;
+  /** ホバー・フォーカス時に画面内側へ表示するツールチップ（省略時は非表示） */
   tooltip?: ReactNode;
   /** 関連パネル／ドロワーが開いている状態 */
   active?: boolean;
@@ -34,6 +38,7 @@ export interface FloatingActionButtonProps
  */
 export function FloatingActionButton({
   ref,
+  placement = 'bottom-right',
   tooltip,
   active = false,
   muted = false,
@@ -45,10 +50,17 @@ export function FloatingActionButton({
   ...rest
 }: FloatingActionButtonProps) {
   const showCount = typeof count === 'number' && count > 0;
+  const isLeft = placement === 'bottom-left';
 
   return (
-    <div className='fixed right-4 bottom-4 z-(--rb-z-fab) sm:right-6 sm:bottom-6'>
-      <Tooltip content={tooltip} placement='left'>
+    <div
+      data-placement={placement}
+      className={cn(
+        'fixed bottom-4 z-(--rb-z-fab) sm:bottom-6',
+        isLeft ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
+      )}
+    >
+      <Tooltip content={tooltip} placement={isLeft ? 'right' : 'left'}>
         <button
           ref={ref}
           type={type}

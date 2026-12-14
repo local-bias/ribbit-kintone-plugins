@@ -6,7 +6,7 @@ Shadow Root 前提の kintone プラグイン共通 UI パッケージ（100% OS
 
 | 区分 | コンポーネント | 用途 |
 | --- | --- | --- |
-| 操作 | `Button`, `IconButton`, `LinkButton`, `FloatingActionButton` | Closed Variant API（位置移動なし、色と影のみ）・リンクボタン・業務画面向け右下フローティング起動ボタン |
+| 操作 | `Button`, `IconButton`, `LinkButton`, `FloatingActionButton`, `HeaderActionButton` | Closed Variant API（位置移動なし、色と影のみ）・リンクボタン・業務画面向け右下/左下フローティング起動ボタン・kintoneヘッダー向け48pxアイコン専用ボタン |
 | 入力 | `TextField`, `NumberField`, `ColorField`, `SearchField`, `TextareaField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル・ステッパー付き数値入力・ツールバー検索入力・検索/チップ付きリッチ選択（Top Layer） |
 | kintone 選択 | `AppCombobox`, `FieldCombobox`, `MultiFieldCombobox`, `FieldConditionInput` | アプリ ID/コード・フィールドコード/型アイコンを 2 段表示するリッチ検索ドロップダウンとフィールド条件入力（`kintoneAPI.App` / `FieldProperty` 構造互換） |
 | 選択 | `Switch`, `SwitchRow`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Radio`, `SegmentedControl`, `PresetPicker`, `Tabs` | 状態切替・一括選択と件数表示・単一選択・少数の候補の見比べ・WAI-ARIA 準拠水平タブ |

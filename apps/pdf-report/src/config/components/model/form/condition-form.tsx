@@ -11,33 +11,42 @@ import {
   SwitchRow,
   TextField,
 } from '@repo/design-system';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { PencilRuler, Plus, RefreshCw, Upload } from 'lucide-react';
 import { type ChangeEvent, type FC, Suspense, useRef, useState } from 'react';
 import { TemplateRecordCombobox } from '@/config/components/ui/kintone-combobox';
 import { aiSuggestionStateAtom, designerModalAtom } from '@/config/states/designer';
-import { templateListRefreshCountAtom, templateSummariesAtom } from '@/config/states/kintone';
-import { commonConfigAtom, getConditionPropertyAtom } from '@/config/states/plugin';
+import {
+  currentAppFieldsAtom,
+  templateListRefreshCountAtom,
+  templateSummariesAtom,
+} from '@/config/states/kintone';
+import {
+  conditionDetailOutputAtom,
+  conditionEnabledAtom,
+  conditionFileNameTemplateAtom,
+  conditionIndexOutputAtom,
+  conditionMemoAtom,
+  conditionNameAtom,
+  conditionTemplateRecordIdAtom,
+  conditionZipFileNameTemplateAtom,
+  hasTemplateBasePdfFieldAtom,
+  isTemplateAppConfiguredAtom,
+  selectedConditionIdAtom,
+  selectTemplateRecordAtom,
+  templateAppConfigAtom,
+} from '@/config/states/plugin';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { isTemplateAppConfigured } from '@/lib/plugin';
 import { createTemplateRecord, loadTemplateAsset } from '@/lib/template-repository';
 import DeleteButton from './condition-delete-button';
 
-const nameAtom = getConditionPropertyAtom('name');
-const enabledAtom = getConditionPropertyAtom('enabled');
-const templateRecordIdAtom = getConditionPropertyAtom('templateRecordId');
-const detailOutputAtom = getConditionPropertyAtom('detailOutput');
-const indexOutputAtom = getConditionPropertyAtom('indexOutput');
-const fileNameTemplateAtom = getConditionPropertyAtom('fileNameTemplate');
-const zipFileNameTemplateAtom = getConditionPropertyAtom('zipFileNameTemplate');
-const memoAtom = getConditionPropertyAtom('memo');
-
-const TemplateRecordSelector: FC = () => {
-  const common = useAtomValue(commonConfigAtom);
+const TemplateRecordSelectorContent: FC = () => {
+  const store = useStore();
   const summaries = useAtomValue(templateSummariesAtom);
-  const [templateRecordId, setTemplateRecordId] = useAtom(templateRecordIdAtom);
-  const [conditionName, setConditionName] = useAtom(nameAtom);
+  const templateRecordId = useAtomValue(conditionTemplateRecordIdAtom);
+  const hasBasePdfField = useAtomValue(hasTemplateBasePdfFieldAtom);
+  const selectTemplateRecord = useSetAtom(selectTemplateRecordAtom);
   const setRefreshCount = useSetAtom(templateListRefreshCountAtom);
   const setDesignerModal = useSetAtom(designerModalAtom);
   const setAiState = useSetAtom(aiSuggestionStateAtom);
@@ -49,23 +58,20 @@ const TemplateRecordSelector: FC = () => {
   const [creating, setCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  if (!isTemplateAppConfigured(common)) {
-    return (
-      <Alert tone='warning'>
-        先に「共通設定」タブでテンプレート管理アプリ（アプリID・テンプレート名・テンプレート定義JSONフィールド）を設定してください。
-      </Alert>
-    );
-  }
-
   const handleOpenDesigner = async () => {
     if (!templateRecordId) return;
+    const templateApp = store.get(templateAppConfigAtom);
     setOpeningDesigner(true);
     try {
-      const asset = await loadTemplateAsset({
-        templateApp: common.templateApp,
-        recordId: templateRecordId,
-        guestSpaceId: GUEST_SPACE_ID,
-      });
+      const [asset] = await Promise.all([
+        loadTemplateAsset({
+          templateApp,
+          recordId: templateRecordId,
+          guestSpaceId: GUEST_SPACE_ID,
+        }),
+        // デザイナー表示時の Suspense 待機や未捕捉エラーを避けるため、現在アプリのフィールド定義もここで解決・検証する
+        Promise.resolve().then(() => store.get(currentAppFieldsAtom)),
+      ]);
       setAiState({
         loading: false,
         error: null,
@@ -92,25 +98,29 @@ const TemplateRecordSelector: FC = () => {
   };
 
   const handleCreateTemplate = async () => {
-    if (!newTemplateName.trim()) {
+    const trimmedName = newTemplateName.trim();
+    if (!trimmedName) {
       rbToast.error('テンプレート名を入力してください');
       return;
     }
+    const templateApp = store.get(templateAppConfigAtom);
+    const targetConditionId = store.get(selectedConditionIdAtom);
     setCreating(true);
     try {
       const basePdf = newPdfFile
         ? { name: newPdfFile.name, bytes: new Uint8Array(await newPdfFile.arrayBuffer()) }
         : null;
       const { recordId } = await createTemplateRecord({
-        templateApp: common.templateApp,
-        name: newTemplateName.trim(),
+        templateApp,
+        name: trimmedName,
         basePdf,
         guestSpaceId: GUEST_SPACE_ID,
       });
-      setTemplateRecordId(recordId);
-      if (!conditionName.trim()) {
-        setConditionName(newTemplateName.trim());
-      }
+      selectTemplateRecord({
+        recordId,
+        fallbackName: trimmedName,
+        conditionId: targetConditionId,
+      });
       setRefreshCount((c) => c + 1);
       setShowCreateForm(false);
       setNewTemplateName('');
@@ -139,10 +149,7 @@ const TemplateRecordSelector: FC = () => {
           summaries={summaries}
           value={templateRecordId}
           onChange={(id, matched) => {
-            setTemplateRecordId(id);
-            if (matched && !conditionName.trim()) {
-              setConditionName(matched.name);
-            }
+            selectTemplateRecord({ recordId: id, fallbackName: matched?.name });
           }}
           width='lg'
         />
@@ -177,7 +184,7 @@ const TemplateRecordSelector: FC = () => {
               onChange={(e) => setNewTemplateName(e.target.value)}
               width='lg'
             />
-            {common.templateApp.basePdfFieldCode && (
+            {hasBasePdfField && (
               <Inline gap='sm' align='center'>
                 <input
                   ref={fileInputRef}
@@ -226,183 +233,245 @@ const TemplateRecordSelector: FC = () => {
   );
 };
 
-export const ConditionForm: FC = () => {
-  const [name, setName] = useAtom(nameAtom);
-  const [enabled, setEnabled] = useAtom(enabledAtom);
-  const [detailOutput, setDetailOutput] = useAtom(detailOutputAtom);
-  const [indexOutput, setIndexOutput] = useAtom(indexOutputAtom);
-  const [fileNameTemplate, setFileNameTemplate] = useAtom(fileNameTemplateAtom);
-  const [zipFileNameTemplate, setZipFileNameTemplate] = useAtom(zipFileNameTemplateAtom);
-  const [memo, setMemo] = useAtom(memoAtom);
+const TemplateRecordSelector: FC = () => {
+  const isConfigured = useAtomValue(isTemplateAppConfiguredAtom);
+
+  if (!isConfigured) {
+    return (
+      <Alert tone='warning'>
+        先に「共通設定」タブでテンプレート管理アプリ（アプリID・テンプレート名・テンプレート定義JSONフィールド）を設定してください。
+      </Alert>
+    );
+  }
 
   return (
-    <Stack gap='lg'>
-      <FormSection
-        title={t('config.form.section.basic')}
-        description={t('config.form.description.basic')}
-      >
-        <SwitchRow
-          checked={enabled}
-          onCheckedChange={setEnabled}
-          label='この帳票設定を有効にする'
-          description='無効にすると詳細・一覧画面の出力メニューから非表示になります。'
-        />
-
-        <Inline gap='md' align='start'>
-          <TextField
-            required
-            label='帳票表示名'
-            placeholder='例: 請求書 / 見積書'
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            width='lg'
-          />
-          <TextField
-            label='メモ（任意）'
-            placeholder='管理用の補足メモ'
-            value={memo}
-            onChange={(e) => setMemo(e.target.value)}
-            width='lg'
-          />
-        </Inline>
-      </FormSection>
-
-      <FormSection
-        title={t('config.form.section.designer')}
-        description={t('config.form.description.designer')}
-      >
-        <Suspense fallback={<Skeleton height='input' width='lg' />}>
-          <TemplateRecordSelector />
-        </Suspense>
-      </FormSection>
-
-      <FormSection
-        title={t('config.form.section.detail')}
-        description={t('config.form.description.detail')}
-      >
-        <SwitchRow
-          checked={detailOutput.enabled}
-          onCheckedChange={(checked) => setDetailOutput({ ...detailOutput, enabled: checked })}
-          label='レコード詳細画面に出力ボタンを表示する'
-        />
-
-        {detailOutput.enabled && (
-          <Inline gap='md' align='start'>
-            <SelectField
-              label='クリック時の動作'
-              value={detailOutput.action}
-              onChange={(e) =>
-                setDetailOutput({
-                  ...detailOutput,
-                  action: e.target.value as 'preview' | 'download',
-                })
-              }
-              width='md'
-              options={[
-                { value: 'preview', label: 'プレビュー確認後にダウンロード' },
-                { value: 'download', label: '即座にPDFダウンロード' },
-              ]}
-            />
-
-            <SelectField
-              label='ボタン配置場所'
-              value={detailOutput.placement}
-              onChange={(e) =>
-                setDetailOutput({
-                  ...detailOutput,
-                  placement: e.target.value as 'header' | 'space',
-                })
-              }
-              width='md'
-              options={[
-                { value: 'header', label: 'ヘッダーメニュースペース' },
-                { value: 'space', label: 'スペースフィールド' },
-              ]}
-            />
-
-            {detailOutput.placement === 'space' && (
-              <TextField
-                label='スペース要素ID'
-                value={detailOutput.spaceFieldId}
-                onChange={(e) => setDetailOutput({ ...detailOutput, spaceFieldId: e.target.value })}
-                width='md'
-                autoComplete='off'
-              />
-            )}
-          </Inline>
-        )}
-      </FormSection>
-
-      <FormSection
-        title={t('config.form.section.index')}
-        description={t('config.form.description.index')}
-      >
-        <SwitchRow
-          checked={indexOutput.enabled}
-          onCheckedChange={(checked) => setIndexOutput({ ...indexOutput, enabled: checked })}
-          label='レコード一覧画面に一括出力ボタンを表示する'
-        />
-
-        {indexOutput.enabled && (
-          <Inline gap='md' align='start'>
-            <SelectField
-              label='既定の一括出力形式'
-              value={indexOutput.defaultMode}
-              onChange={(e) =>
-                setIndexOutput({
-                  ...indexOutput,
-                  defaultMode: e.target.value as 'zip' | 'merged',
-                })
-              }
-              width='lg'
-              options={[
-                { value: 'zip', label: 'ZIP一括（1レコード＝1PDF）' },
-                { value: 'merged', label: '結合PDF（全レコードを1本に結合）' },
-              ]}
-            />
-
-            <TextField
-              type='number'
-              label='1回の最大処理レコード数'
-              value={indexOutput.maxRecords}
-              min={1}
-              max={1000}
-              tabularNums
-              width='md'
-              onChange={(e) => {
-                const parsed = Number.parseInt(e.target.value, 10);
-                const safe = Number.isFinite(parsed) ? Math.min(1000, Math.max(1, parsed)) : 200;
-                setIndexOutput({ ...indexOutput, maxRecords: safe });
-              }}
-              helperText='ブラウザメモリ保護の上限（1〜1000件）'
-            />
-          </Inline>
-        )}
-      </FormSection>
-
-      <FormSection
-        title={t('config.form.section.filename')}
-        description={t('config.form.description.filename')}
-      >
-        <Inline gap='md' align='start'>
-          <TextField
-            label='単一PDFファイル名テンプレート'
-            value={fileNameTemplate}
-            onChange={(e) => setFileNameTemplate(e.target.value)}
-            placeholder='{{$templateName}}_{{$id}}.pdf'
-            width='lg'
-          />
-          <TextField
-            label='一括ZIP/結合PDFファイル名テンプレート'
-            value={zipFileNameTemplate}
-            onChange={(e) => setZipFileNameTemplate(e.target.value)}
-            placeholder='{{$templateName}}_{{$today}}.zip'
-            width='lg'
-          />
-        </Inline>
-      </FormSection>
-
-      <DeleteButton />
-    </Stack>
+    <Suspense fallback={<Skeleton height='input' width='lg' />}>
+      <TemplateRecordSelectorContent />
+    </Suspense>
   );
 };
+
+const ConditionEnabledSwitch: FC = () => {
+  const [enabled, setEnabled] = useAtom(conditionEnabledAtom);
+  return (
+    <SwitchRow
+      checked={enabled}
+      onCheckedChange={setEnabled}
+      label='この帳票設定を有効にする'
+      description='無効にすると詳細・一覧画面の出力メニューから非表示になります。'
+    />
+  );
+};
+
+const ConditionNameInput: FC = () => {
+  const [name, setName] = useAtom(conditionNameAtom);
+  return (
+    <TextField
+      required
+      label='帳票表示名'
+      placeholder='例: 請求書 / 見積書'
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      width='lg'
+    />
+  );
+};
+
+const ConditionMemoInput: FC = () => {
+  const [memo, setMemo] = useAtom(conditionMemoAtom);
+  return (
+    <TextField
+      label='メモ（任意）'
+      placeholder='管理用の補足メモ'
+      value={memo}
+      onChange={(e) => setMemo(e.target.value)}
+      width='lg'
+    />
+  );
+};
+
+const BasicSettingsSection: FC = () => (
+  <FormSection
+    title={t('config.form.section.basic')}
+    description={t('config.form.description.basic')}
+  >
+    <ConditionEnabledSwitch />
+
+    <Inline gap='md' align='start'>
+      <ConditionNameInput />
+      <ConditionMemoInput />
+    </Inline>
+  </FormSection>
+);
+
+const DetailOutputSection: FC = () => {
+  const [detailOutput, setDetailOutput] = useAtom(conditionDetailOutputAtom);
+
+  return (
+    <FormSection
+      title={t('config.form.section.detail')}
+      description={t('config.form.description.detail')}
+    >
+      <SwitchRow
+        checked={detailOutput.enabled}
+        onCheckedChange={(checked) => setDetailOutput({ ...detailOutput, enabled: checked })}
+        label='レコード詳細画面に出力ボタンを表示する'
+      />
+
+      {detailOutput.enabled && (
+        <Inline gap='md' align='start'>
+          <SelectField
+            label='クリック時の動作'
+            value={detailOutput.action}
+            onChange={(e) =>
+              setDetailOutput({
+                ...detailOutput,
+                action: e.target.value as 'preview' | 'download',
+              })
+            }
+            width='md'
+            options={[
+              { value: 'preview', label: 'プレビュー確認後にダウンロード' },
+              { value: 'download', label: '即座にPDFダウンロード' },
+            ]}
+          />
+
+          <SelectField
+            label='ボタン配置場所'
+            value={detailOutput.placement}
+            onChange={(e) =>
+              setDetailOutput({
+                ...detailOutput,
+                placement: e.target.value as 'header' | 'space',
+              })
+            }
+            width='md'
+            options={[
+              { value: 'header', label: 'ヘッダーメニュースペース' },
+              { value: 'space', label: 'スペースフィールド' },
+            ]}
+          />
+
+          {detailOutput.placement === 'space' && (
+            <TextField
+              label='スペース要素ID'
+              value={detailOutput.spaceFieldId}
+              onChange={(e) => setDetailOutput({ ...detailOutput, spaceFieldId: e.target.value })}
+              width='md'
+              autoComplete='off'
+            />
+          )}
+        </Inline>
+      )}
+    </FormSection>
+  );
+};
+
+const IndexOutputSection: FC = () => {
+  const [indexOutput, setIndexOutput] = useAtom(conditionIndexOutputAtom);
+
+  return (
+    <FormSection
+      title={t('config.form.section.index')}
+      description={t('config.form.description.index')}
+    >
+      <SwitchRow
+        checked={indexOutput.enabled}
+        onCheckedChange={(checked) => setIndexOutput({ ...indexOutput, enabled: checked })}
+        label='レコード一覧画面に一括出力ボタンを表示する'
+      />
+
+      {indexOutput.enabled && (
+        <Inline gap='md' align='start'>
+          <SelectField
+            label='既定の一括出力形式'
+            value={indexOutput.defaultMode}
+            onChange={(e) =>
+              setIndexOutput({
+                ...indexOutput,
+                defaultMode: e.target.value as 'zip' | 'merged',
+              })
+            }
+            width='lg'
+            options={[
+              { value: 'zip', label: 'ZIP一括（1レコード＝1PDF）' },
+              { value: 'merged', label: '結合PDF（複数レコードを結合）' },
+            ]}
+          />
+
+          <TextField
+            type='number'
+            label='1ファイルあたりの最大件数（分割単位）'
+            value={indexOutput.maxRecords}
+            min={1}
+            max={1000}
+            tabularNums
+            width='md'
+            onChange={(e) => {
+              const parsed = Number.parseInt(e.target.value, 10);
+              const safe = Number.isFinite(parsed) ? Math.min(1000, Math.max(1, parsed)) : 200;
+              setIndexOutput({ ...indexOutput, maxRecords: safe });
+            }}
+            helperText='上限を超える場合は複数ファイル（_part1, _part2...）に自動分割して出力します（1〜1000件）'
+          />
+        </Inline>
+      )}
+    </FormSection>
+  );
+};
+
+const FileNameTemplateInput: FC = () => {
+  const [fileNameTemplate, setFileNameTemplate] = useAtom(conditionFileNameTemplateAtom);
+  return (
+    <TextField
+      label='単一PDFファイル名テンプレート'
+      value={fileNameTemplate}
+      onChange={(e) => setFileNameTemplate(e.target.value)}
+      placeholder='{{$templateName}}_{{$id}}.pdf'
+      width='lg'
+    />
+  );
+};
+
+const ZipFileNameTemplateInput: FC = () => {
+  const [zipFileNameTemplate, setZipFileNameTemplate] = useAtom(conditionZipFileNameTemplateAtom);
+  return (
+    <TextField
+      label='一括ZIP/結合PDFファイル名テンプレート'
+      value={zipFileNameTemplate}
+      onChange={(e) => setZipFileNameTemplate(e.target.value)}
+      placeholder='{{$templateName}}_{{$today}}.zip'
+      width='lg'
+    />
+  );
+};
+
+const FileNameSection: FC = () => (
+  <FormSection
+    title={t('config.form.section.filename')}
+    description={t('config.form.description.filename')}
+  >
+    <Inline gap='md' align='start'>
+      <FileNameTemplateInput />
+      <ZipFileNameTemplateInput />
+    </Inline>
+  </FormSection>
+);
+
+export const ConditionForm: FC = () => (
+  <Stack gap='lg'>
+    <BasicSettingsSection />
+
+    <FormSection
+      title={t('config.form.section.designer')}
+      description={t('config.form.description.designer')}
+    >
+      <TemplateRecordSelector />
+    </FormSection>
+
+    <DetailOutputSection />
+    <IndexOutputSection />
+    <FileNameSection />
+    <DeleteButton />
+  </Stack>
+);

@@ -24,7 +24,7 @@ const ui = mergeDeep(commonUi, {
       '詳細画面に表示するPDF出力ボタンの動作と配置位置を設定します。',
     'config.form.section.index': 'レコード一覧画面での一括出力設定',
     'config.form.description.index':
-      '一覧画面の絞り込み結果から複数レコードを一括PDF出力（ZIPまたは1本結合PDF）する設定です。',
+      '一覧画面の絞り込み結果から複数レコードを一括PDF出力（ZIPまたは結合PDF）する設定です。1ファイルあたりの最大件数を超える場合は自動で複数ファイルに分割されます。',
     'config.form.section.filename': '出力ファイル名設定',
     'config.form.description.filename':
       '出力するPDF・ZIPのファイル名テンプレートを設定します。{{$templateName}} / {{$id}} / {{$today}} / {{フィールドコード}} が利用できます。',
@@ -34,7 +34,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.preview.download': 'PDFをダウンロード',
     'desktop.bulk.title': '帳票PDF 一括出力',
     'desktop.bulk.mode.zip': 'ZIP一括（1レコード＝1PDF）',
-    'desktop.bulk.mode.merged': '結合PDF（全レコードを1本に結合）',
+    'desktop.bulk.mode.merged': '結合PDF（複数レコードを結合）',
     'desktop.bulk.start': '一括出力を開始',
     'desktop.bulk.cancel': 'キャンセル',
     'desktop.bulk.close': '閉じる',
@@ -60,7 +60,7 @@ const ui = mergeDeep(commonUi, {
       'Configure how the PDF export button behaves on the record detail view.',
     'config.form.section.index': 'Record List Bulk Output',
     'config.form.description.index':
-      'Configure bulk PDF export (ZIP archive or single merged PDF) on the record list view.',
+      'Configure bulk PDF export (ZIP archive or merged PDF) on the record list view. Records exceeding the per-file limit are automatically split into multiple files.',
     'config.form.section.filename': 'Output File Naming',
     'config.form.description.filename':
       'Customize PDF/ZIP file names using {{$templateName}}, {{$id}}, {{$today}}, or {{fieldCode}}.',
@@ -70,7 +70,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.preview.download': 'Download PDF',
     'desktop.bulk.title': 'Bulk PDF Report Export',
     'desktop.bulk.mode.zip': 'ZIP Archive (1 PDF per record)',
-    'desktop.bulk.mode.merged': 'Merged PDF (all records in 1 file)',
+    'desktop.bulk.mode.merged': 'Merged PDF (combined PDF files)',
     'desktop.bulk.start': 'Start Export',
     'desktop.bulk.cancel': 'Cancel',
     'desktop.bulk.close': 'Close',

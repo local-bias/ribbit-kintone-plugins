@@ -25,7 +25,9 @@ export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, Pl
 /**
  * テンプレート管理アプリ接続設定が必須項目を満たしているか判定する。
  */
-export const isTemplateAppConfigured = (common: PluginCommonConfig): boolean => {
+export const isTemplateAppConfigured = (
+  common: Pick<PluginCommonConfig, 'templateApp'>
+): boolean => {
   const { appId, nameFieldCode, schemaFieldCode } = common.templateApp;
   return appId.trim() !== '' && nameFieldCode.trim() !== '' && schemaFieldCode.trim() !== '';
 };

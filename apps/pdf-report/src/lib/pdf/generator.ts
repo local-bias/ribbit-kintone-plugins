@@ -7,7 +7,7 @@ import { type ExternalTableRowsMap, resolveReferenceTablesForRecords } from '@/l
 import type { LoadedTemplateAsset } from '@/lib/template-repository';
 import type { FontConfig } from '@/schema/plugin-config';
 import { resolvePdfmeFonts } from './font-loader';
-import { makeUniqueFileName, renderFileNameTemplate } from './formatter';
+import { applyPartSuffixToFileName, makeUniqueFileName, renderFileNameTemplate } from './formatter';
 import { buildRecordPagePlans, type ImageDataUrlResolver } from './paginator';
 import { pdfmePlugins } from './plugins';
 
@@ -18,6 +18,99 @@ export type BulkProgress = {
   total: number;
   recordId: string;
   phase: 'generating' | 'packaging';
+};
+
+export type BulkRecordPart<T = kintoneAPI.RecordData> = {
+  /** 1始まりのパート番号 */
+  partIndex: number;
+  /** 総パート数 */
+  totalParts: number;
+  /** 全体における開始件目（1始まり） */
+  startNumber: number;
+  /** 全体における終了件目（1始まり） */
+  endNumber: number;
+  /** このパートに含まれるレコード群 */
+  records: T[];
+};
+
+/**
+ * レコード一覧を 1 ファイルあたりの最大件数（chunkSize）ごとに分割する。
+ */
+export const splitRecordsIntoParts = <T>(
+  records: readonly T[],
+  chunkSize: number
+): BulkRecordPart<T>[] => {
+  if (records.length === 0) {
+    return [];
+  }
+  const safeSize = Number.isFinite(chunkSize) ? Math.max(1, Math.floor(chunkSize)) : 1;
+  const totalParts = Math.ceil(records.length / safeSize);
+  const parts: BulkRecordPart<T>[] = [];
+
+  for (let i = 0; i < totalParts; i += 1) {
+    const startIdx = i * safeSize;
+    const endIdx = Math.min(records.length, startIdx + safeSize);
+    parts.push({
+      partIndex: i + 1,
+      totalParts,
+      startNumber: startIdx + 1,
+      endNumber: endIdx,
+      records: records.slice(startIdx, endIdx),
+    });
+  }
+
+  return parts;
+};
+
+/**
+ * 指定パートの出力ファイル名を生成する（単一パート時は連番なし、複数パート時は `_part1` 等を付与）。
+ */
+export const buildBulkOutputFileName = (params: {
+  mode: BulkOutputMode;
+  zipFileNameTemplate: string;
+  templateName: string;
+  now: Date;
+  partIndex?: number;
+  totalParts?: number;
+}): string => {
+  const { mode, zipFileNameTemplate, templateName, now, partIndex = 1, totalParts = 1 } = params;
+  const trimmedTemplate = zipFileNameTemplate.trim();
+  const effectiveTemplate =
+    mode === 'merged'
+      ? trimmedTemplate.replace(/\.zip$/i, '.pdf')
+      : trimmedTemplate.replace(/\.pdf$/i, '.zip');
+  const defaultExtension = mode === 'merged' ? '.pdf' : '.zip';
+
+  const rendered = renderFileNameTemplate({
+    template: effectiveTemplate,
+    templateName,
+    now,
+    defaultExtension,
+    part: partIndex,
+    totalParts,
+  });
+
+  // {{$part}} を含む場合、180文字切り捨て後にパート番号の差異が実際に残っているか検証する
+  const hasEffectivePartToken =
+    totalParts > 1 && /\{\{\s*\$part\s*\}\}/.test(effectiveTemplate)
+      ? rendered !==
+        renderFileNameTemplate({
+          template: effectiveTemplate,
+          templateName,
+          now,
+          defaultExtension,
+          part: partIndex + 1,
+          totalParts,
+        })
+      : false;
+
+  return applyPartSuffixToFileName({
+    fileName: rendered,
+    template: effectiveTemplate,
+    partIndex,
+    totalParts,
+    hasEffectivePartToken,
+  });
 };
 
 const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
@@ -116,7 +209,11 @@ export const createKintoneImageResolver = (guestSpaceId?: string): ImageDataUrlR
 /**
  * 複数の PDF バイナリを 1 本の PDF に結合する。
  */
-export const mergePdfDocuments = async (pdfList: readonly Uint8Array[]): Promise<Uint8Array> => {
+export const mergePdfDocuments = async (
+  pdfList: readonly Uint8Array[],
+  signal?: AbortSignal
+): Promise<Uint8Array> => {
+  signal?.throwIfAborted();
   if (pdfList.length === 0) {
     throw new Error('結合対象のPDFがありません');
   }
@@ -126,6 +223,7 @@ export const mergePdfDocuments = async (pdfList: readonly Uint8Array[]): Promise
 
   const merged = await PDFDocument.create();
   for (const bytes of pdfList) {
+    signal?.throwIfAborted();
     const src = await PDFDocument.load(bytes);
     const indices = src.getPageIndices();
     const copied = await merged.copyPages(src, indices);
@@ -133,6 +231,7 @@ export const mergePdfDocuments = async (pdfList: readonly Uint8Array[]): Promise
       merged.addPage(page);
     }
   }
+  signal?.throwIfAborted();
   return merged.save();
 };
 
@@ -229,6 +328,12 @@ export const generateBulkReport = async (params: {
   guestSpaceId?: string;
   signal?: AbortSignal;
   onProgress?: (progress: BulkProgress) => void;
+  /** 複数パート出力時にフォント解決を使い回すための事前解決済みフォント */
+  resolvedFont?: { font: Font; primaryFontName: string };
+  /** 複数パート間で {{$today}} 等のタイムスタンプを統一するための基準日時 */
+  now?: Date;
+  /** 分割出力時のパート情報（totalParts > 1 のときファイル名へ `_partN` を付与） */
+  partInfo?: { partIndex: number; totalParts: number };
 }): Promise<{ fileName: string; bytes: Uint8Array; mimeType: string; count: number }> => {
   const {
     asset,
@@ -241,6 +346,8 @@ export const generateBulkReport = async (params: {
     guestSpaceId,
     signal,
     onProgress,
+    resolvedFont,
+    partInfo,
   } = params;
 
   if (records.length === 0) {
@@ -249,13 +356,15 @@ export const generateBulkReport = async (params: {
 
   signal?.throwIfAborted();
 
-  const { font, primaryFontName } = await resolvePdfmeFonts({
-    fontConfig,
-    customFontBytes: asset.customFontBytes,
-    customFontName: asset.customFontName,
-  });
+  const { font, primaryFontName } =
+    resolvedFont ??
+    (await resolvePdfmeFonts({
+      fontConfig,
+      customFontBytes: asset.customFontBytes,
+      customFontName: asset.customFontName,
+    }));
 
-  // テンプレート内で参照されている関連レコード一覧があれば、全レコード分をバッチ解決
+  // テンプレート内で参照されている関連レコード一覧があれば、このパートのレコード分をバッチ解決
   const externalTableRowsList = await resolveReferenceTablesForRecords({
     appId,
     document: asset.document,
@@ -265,7 +374,7 @@ export const generateBulkReport = async (params: {
   });
 
   const resolveImage = createKintoneImageResolver(guestSpaceId);
-  const now = new Date();
+  const now = params.now ?? new Date();
   const entries: Array<{ fileName: string; bytes: Uint8Array }> = [];
 
   for (let i = 0; i < records.length; i += 1) {
@@ -317,16 +426,23 @@ export const generateBulkReport = async (params: {
     phase: 'packaging',
   });
 
+  const outputFileName = buildBulkOutputFileName({
+    mode,
+    zipFileNameTemplate,
+    templateName: asset.name,
+    now,
+    partIndex: partInfo?.partIndex,
+    totalParts: partInfo?.totalParts,
+  });
+
   if (mode === 'merged') {
-    const mergedBytes = await mergePdfDocuments(entries.map((e) => e.bytes));
-    const mergedFileName = renderFileNameTemplate({
-      template: zipFileNameTemplate.replace(/\.zip$/i, '.pdf'),
-      templateName: asset.name,
-      now,
-      defaultExtension: '.pdf',
-    });
+    const mergedBytes = await mergePdfDocuments(
+      entries.map((e) => e.bytes),
+      signal
+    );
+    signal?.throwIfAborted();
     return {
-      fileName: mergedFileName,
+      fileName: outputFileName,
       bytes: mergedBytes,
       mimeType: 'application/pdf',
       count: records.length,
@@ -334,14 +450,8 @@ export const generateBulkReport = async (params: {
   }
 
   const zipBytes = buildPdfZip(entries);
-  const zipFileName = renderFileNameTemplate({
-    template: zipFileNameTemplate,
-    templateName: asset.name,
-    now,
-    defaultExtension: '.zip',
-  });
   return {
-    fileName: zipFileName,
+    fileName: outputFileName,
     bytes: zipBytes,
     mimeType: 'application/zip',
     count: records.length,

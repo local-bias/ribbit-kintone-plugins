@@ -10,6 +10,8 @@ export {
 } from './button';
 export {
   FloatingActionButton,
+  type FloatingActionButtonPlacement,
   type FloatingActionButtonProps,
   type FloatingActionButtonStatus,
 } from './floating-action-button';
+export { HeaderActionButton, type HeaderActionButtonProps } from './header-action-button';
