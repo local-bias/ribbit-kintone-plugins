@@ -2,7 +2,7 @@ import { renderInShadow } from '@repo/shadow-dom/testing';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmDialog } from '../dialog';
-import { PopoverMenu, PopoverMenuItem } from '../popover';
+import { Popover, PopoverMenu, PopoverMenuItem } from '../popover';
 import { Drawer } from './drawer';
 
 afterEach(() => {
@@ -190,6 +190,47 @@ describe('Drawer (Shadow Root)', () => {
       );
     });
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    expect(onDrawerClose).not.toHaveBeenCalled();
+
+    view.unmount();
+  });
+
+  it('非モーダル Drawer 内の Popover 展開中に Escape を押すと Popover のみ閉じ、親 Drawer は閉じない', () => {
+    const onDrawerClose = vi.fn();
+    const view = renderInShadow(
+      <Drawer.Root open onClose={onDrawerClose} modal={false}>
+        <Drawer.Header>
+          <Drawer.Title>ドロワー</Drawer.Title>
+        </Drawer.Header>
+        <Drawer.Body>
+          <Popover triggerIcon={<span>i</span>} triggerAriaLabel='情報' panelAriaLabel='情報'>
+            <div>詳細</div>
+          </Popover>
+        </Drawer.Body>
+      </Drawer.Root>
+    );
+
+    const trigger = view.shadowRoot.querySelector<HTMLButtonElement>(
+      'button[aria-haspopup="dialog"]'
+    );
+    const panel = view.shadowRoot.querySelector<HTMLElement>('[role="dialog"][aria-label="情報"]');
+    expect(trigger).not.toBeNull();
+    expect(panel).not.toBeNull();
+    expect(panel?.hidden).toBe(true);
+
+    act(() => {
+      trigger?.click();
+    });
+    expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+    expect(panel?.hidden).toBe(false);
+
+    act(() => {
+      panel?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      );
+    });
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    expect(panel?.hidden).toBe(true);
     expect(onDrawerClose).not.toHaveBeenCalled();
 
     view.unmount();

@@ -76,4 +76,51 @@ describe('Tooltip (Shadow Root)', () => {
     expect(view.shadowRoot.querySelector('button')?.textContent).toBe('ボタン');
     view.unmount();
   });
+
+  it('disabled={true} の間はラッパーを保ったまま tooltip を表示しない', () => {
+    const view = renderInShadow(
+      <Tooltip content='説明' disabled>
+        <button type='button'>対象</button>
+      </Tooltip>
+    );
+
+    const trigger = view.shadowRoot.querySelector('span');
+    expect(trigger).not.toBeNull();
+    act(() => {
+      trigger?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    });
+    expect(view.shadowRoot.querySelector('[role="tooltip"]')).toBeNull();
+
+    view.unmount();
+  });
+
+  it('disabled が false -> true -> false と遷移しても以前のホバー状態を引き継いで再表示されない', () => {
+    const view = renderInShadow(
+      <Tooltip content='説明' disabled={false}>
+        <button type='button'>対象</button>
+      </Tooltip>
+    );
+
+    const trigger = view.shadowRoot.querySelector('span');
+    act(() => {
+      trigger?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    });
+    expect(view.shadowRoot.querySelector('[role="tooltip"]')?.textContent).toBe('説明');
+
+    view.rerender(
+      <Tooltip content='説明' disabled>
+        <button type='button'>対象</button>
+      </Tooltip>
+    );
+    expect(view.shadowRoot.querySelector('[role="tooltip"]')).toBeNull();
+
+    view.rerender(
+      <Tooltip content='説明' disabled={false}>
+        <button type='button'>対象</button>
+      </Tooltip>
+    );
+    expect(view.shadowRoot.querySelector('[role="tooltip"]')).toBeNull();
+
+    view.unmount();
+  });
 });

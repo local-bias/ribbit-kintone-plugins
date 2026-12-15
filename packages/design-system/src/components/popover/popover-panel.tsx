@@ -1,7 +1,8 @@
 import { isEventInside } from '@repo/shadow-dom/runtime';
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
-import { Button, type ButtonSize, type ButtonVariant } from '../button';
+import { Button, type ButtonSize, type ButtonVariant, IconButton } from '../button';
+import { Tooltip, type TooltipPlacement } from '../tooltip';
 
 const POPOVER_WIDTH = {
   sm: 'w-(--rb-popover-w-sm)',
@@ -18,13 +19,18 @@ export interface PopoverControls {
 }
 
 export interface PopoverProps {
-  /** トリガーボタンの表示内容 */
-  triggerLabel: ReactNode;
+  /** トリガーボタンの表示内容（`triggerIcon` のみ指定時はアイコン専用ボタンとして描画） */
+  triggerLabel?: ReactNode;
+  /** アイコン専用トリガーにする場合のアイコン（`triggerLabel` 未指定時は `IconButton` として描画、`triggerAriaLabel` と併用する） */
+  triggerIcon?: ReactNode;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
   triggerStartIcon?: ReactNode;
   triggerEndIcon?: ReactNode;
   triggerAriaLabel?: string;
+  /** トリガーホバー・フォーカス時のツールチップ（パネル展開中は自動で抑止する） */
+  triggerTooltip?: ReactNode;
+  triggerTooltipPlacement?: TooltipPlacement;
   /** フィルタ適用中など、トリガーがアクティブ状態にあることを示す */
   active?: boolean;
   disabled?: boolean;
@@ -42,11 +48,14 @@ export interface PopoverProps {
  */
 export function Popover({
   triggerLabel,
+  triggerIcon,
   triggerVariant,
   triggerSize = 'sm',
   triggerStartIcon,
   triggerEndIcon,
   triggerAriaLabel,
+  triggerTooltip,
+  triggerTooltipPlacement = 'top',
   active = false,
   disabled = false,
   align = 'start',
@@ -111,6 +120,7 @@ export function Popover({
       }
       const rootNode = el.getRootNode();
       const shadowRoot = rootNode instanceof ShadowRoot ? rootNode : null;
+      const keyTarget: EventTarget = shadowRoot ?? document;
       const onViewportChange = () => {
         if (openRef.current) {
           positionPanel(el);
@@ -135,31 +145,62 @@ export function Popover({
           setOpen(false);
         }
       };
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (!nativePopover && openRef.current && event.key === 'Escape') {
-          openRef.current = false;
-          setOpen(false);
+      const onKeyDown = (event: Event) => {
+        const keyEvent = event as KeyboardEvent;
+        if (
+          !openRef.current ||
+          keyEvent.key !== 'Escape' ||
+          keyEvent.isComposing ||
+          keyEvent.keyCode === 229
+        ) {
+          return;
         }
+        // 内側に開いたモーダルダイアログがある場合はそちらへ Escape を譲る
+        if (el.querySelector('dialog[open]') !== null) {
+          return;
+        }
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        if (nativePopover && typeof el.hidePopover === 'function') {
+          try {
+            el.hidePopover();
+          } catch {
+            // すでに閉じている場合は無視
+          }
+        }
+        openRef.current = false;
+        setOpen(false);
       };
+
+      const resizeObserver =
+        typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(() => {
+              if (openRef.current) {
+                positionPanel(el);
+              }
+            })
+          : null;
+      resizeObserver?.observe(el);
 
       window.addEventListener('resize', onViewportChange);
       window.addEventListener('scroll', onViewportChange, true);
       shadowRoot?.addEventListener('scroll', onViewportChange, true);
+      keyTarget.addEventListener('keydown', onKeyDown, true);
       if (nativePopover) {
         el.addEventListener('toggle', onToggle);
       } else {
         document.addEventListener('pointerdown', onOutsidePointerDown, true);
-        document.addEventListener('keydown', onKeyDown);
       }
       return () => {
+        resizeObserver?.disconnect();
         window.removeEventListener('resize', onViewportChange);
         window.removeEventListener('scroll', onViewportChange, true);
         shadowRoot?.removeEventListener('scroll', onViewportChange, true);
+        keyTarget.removeEventListener('keydown', onKeyDown, true);
         if (nativePopover) {
           el.removeEventListener('toggle', onToggle);
         } else {
           document.removeEventListener('pointerdown', onOutsidePointerDown, true);
-          document.removeEventListener('keydown', onKeyDown);
         }
       };
     },
@@ -179,24 +220,48 @@ export function Popover({
     setOpen(next);
   };
 
+  const triggerElement =
+    triggerIcon && triggerLabel === undefined ? (
+      <IconButton
+        size={triggerSize === 'sm' ? 'sm' : 'md'}
+        disabled={disabled}
+        popoverTarget={nativePopover ? panelId : undefined}
+        aria-haspopup='dialog'
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={triggerAriaLabel ?? '開く'}
+        onClick={nativePopover ? undefined : handleFallbackToggle}
+      >
+        {triggerIcon}
+      </IconButton>
+    ) : (
+      <Button
+        variant={resolvedVariant}
+        size={triggerSize}
+        disabled={disabled}
+        startIcon={triggerStartIcon ?? triggerIcon}
+        endIcon={triggerEndIcon}
+        popoverTarget={nativePopover ? panelId : undefined}
+        aria-haspopup='dialog'
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={triggerAriaLabel}
+        onClick={nativePopover ? undefined : handleFallbackToggle}
+      >
+        {triggerLabel}
+      </Button>
+    );
+
   return (
     <>
       <span ref={triggerWrapRef} className='inline-flex'>
-        <Button
-          variant={resolvedVariant}
-          size={triggerSize}
-          disabled={disabled}
-          startIcon={triggerStartIcon}
-          endIcon={triggerEndIcon}
-          popoverTarget={nativePopover ? panelId : undefined}
-          aria-haspopup='dialog'
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={triggerAriaLabel}
-          onClick={nativePopover ? undefined : handleFallbackToggle}
-        >
-          {triggerLabel}
-        </Button>
+        {triggerTooltip !== undefined ? (
+          <Tooltip content={triggerTooltip} placement={triggerTooltipPlacement} disabled={open}>
+            {triggerElement}
+          </Tooltip>
+        ) : (
+          triggerElement
+        )}
       </span>
       <div
         id={panelId}

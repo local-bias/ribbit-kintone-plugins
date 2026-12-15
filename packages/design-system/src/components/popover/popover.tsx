@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { cn } from '../../lib/cn';
 import { Button, type ButtonSize, type ButtonVariant, IconButton } from '../button';
+import { Tooltip, type TooltipPlacement } from '../tooltip';
 
 interface PopoverMenuContextValue {
   close: () => void;
@@ -28,6 +29,9 @@ export interface PopoverMenuProps {
   triggerSize?: ButtonSize;
   triggerEndIcon?: ReactNode;
   triggerAriaLabel?: string;
+  /** トリガーホバー・フォーカス時のツールチップ（メニュー展開中は自動で抑止する） */
+  triggerTooltip?: ReactNode;
+  triggerTooltipPlacement?: TooltipPlacement;
   disabled?: boolean;
   align?: 'start' | 'end';
   children: ReactNode;
@@ -47,6 +51,8 @@ export function PopoverMenu({
   triggerSize = 'md',
   triggerEndIcon,
   triggerAriaLabel,
+  triggerTooltip,
+  triggerTooltipPlacement = 'top',
   disabled = false,
   align = 'end',
   children,
@@ -158,38 +164,47 @@ export function PopoverMenu({
     setOpen(next);
   };
 
+  const triggerElement =
+    triggerIcon && triggerLabel === undefined ? (
+      <IconButton
+        size={triggerSize === 'sm' ? 'sm' : 'md'}
+        disabled={disabled}
+        popoverTarget={nativePopover ? menuId : undefined}
+        aria-haspopup='menu'
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={triggerAriaLabel ?? 'メニューを開く'}
+        onClick={nativePopover ? undefined : handleFallbackToggle}
+      >
+        {triggerIcon}
+      </IconButton>
+    ) : (
+      <Button
+        variant={triggerVariant}
+        size={triggerSize}
+        disabled={disabled}
+        startIcon={triggerIcon}
+        endIcon={triggerEndIcon}
+        popoverTarget={nativePopover ? menuId : undefined}
+        aria-haspopup='menu'
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={triggerAriaLabel}
+        onClick={nativePopover ? undefined : handleFallbackToggle}
+      >
+        {triggerLabel}
+      </Button>
+    );
+
   return (
     <PopoverMenuContext.Provider value={{ close }}>
       <span ref={triggerWrapRef} className='inline-flex'>
-        {triggerIcon && triggerLabel === undefined ? (
-          <IconButton
-            size={triggerSize === 'sm' ? 'sm' : 'md'}
-            disabled={disabled}
-            popoverTarget={nativePopover ? menuId : undefined}
-            aria-haspopup='menu'
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={triggerAriaLabel ?? 'メニューを開く'}
-            onClick={nativePopover ? undefined : handleFallbackToggle}
-          >
-            {triggerIcon}
-          </IconButton>
+        {triggerTooltip !== undefined ? (
+          <Tooltip content={triggerTooltip} placement={triggerTooltipPlacement} disabled={open}>
+            {triggerElement}
+          </Tooltip>
         ) : (
-          <Button
-            variant={triggerVariant}
-            size={triggerSize}
-            disabled={disabled}
-            startIcon={triggerIcon}
-            endIcon={triggerEndIcon}
-            popoverTarget={nativePopover ? menuId : undefined}
-            aria-haspopup='menu'
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={triggerAriaLabel}
-            onClick={nativePopover ? undefined : handleFallbackToggle}
-          >
-            {triggerLabel}
-          </Button>
+          triggerElement
         )}
       </span>
       <div
@@ -198,6 +213,7 @@ export function PopoverMenu({
         popover={nativePopover ? 'auto' : undefined}
         hidden={nativePopover ? undefined : !open}
         role='menu'
+        aria-label={triggerAriaLabel}
         className='rb-popover-menu'
       >
         {children}
@@ -209,6 +225,8 @@ export function PopoverMenu({
 export interface PopoverMenuItemProps {
   icon?: ReactNode;
   tone?: 'default' | 'destructive';
+  /** 選択可能な項目として描画する（指定時は `menuitemradio` / `aria-checked` を付与） */
+  selected?: boolean;
   disabled?: boolean;
   onSelect?: () => void;
   /** 指定時はリンク（`<a role="menuitem">`）として描画する */
@@ -221,6 +239,7 @@ export interface PopoverMenuItemProps {
 export function PopoverMenuItem({
   icon,
   tone = 'default',
+  selected,
   disabled = false,
   onSelect,
   href,
@@ -236,7 +255,9 @@ export function PopoverMenuItem({
     'focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
     tone === 'destructive'
       ? 'text-destructive-fg-soft hover:border-r-destructive hover:bg-destructive-wash focus-visible:bg-destructive-wash'
-      : 'text-fg-body hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:bg-primary-wash focus-visible:text-primary',
+      : selected
+        ? 'font-medium text-primary hover:border-r-primary hover:bg-primary-wash focus-visible:bg-primary-wash'
+        : 'text-fg-body hover:border-r-primary hover:bg-primary-wash hover:text-primary active:bg-primary-wash-active focus-visible:bg-primary-wash focus-visible:text-primary',
     disabled && 'pointer-events-none opacity-45'
   );
 
@@ -276,6 +297,21 @@ export function PopoverMenuItem({
     ctx?.close();
     onSelect?.();
   };
+
+  if (selected !== undefined) {
+    return (
+      <button
+        type='button'
+        role='menuitemradio'
+        aria-checked={selected}
+        disabled={disabled}
+        onClick={handleClick}
+        className={itemClassName}
+      >
+        {content}
+      </button>
+    );
+  }
 
   return (
     <button

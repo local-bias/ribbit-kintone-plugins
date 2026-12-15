@@ -9,6 +9,8 @@ export interface TooltipProps {
   placement?: TooltipPlacement;
   /** トリガーラッパーの追加配置クラス（inline-flex 既定） */
   block?: boolean;
+  /** `true` の間はツールチップを抑止しつつラッパー構造と子要素のフォーカスを維持する */
+  disabled?: boolean;
   children: ReactNode;
 }
 
@@ -71,13 +73,23 @@ function positionTooltip(
  * - ポインターホバーおよびキーボードフォーカスの両方で表示され、`Escape` で閉じる。
  * - `disabled` なボタンを包んでもポインターイベントを受け取れるようラッパー要素を起点に表示する。
  */
-export function Tooltip({ content, placement = 'top', block = false, children }: TooltipProps) {
+export function Tooltip({
+  content,
+  placement = 'top',
+  block = false,
+  disabled = false,
+  children,
+}: TooltipProps) {
   const tooltipId = useId();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const nativePopover = supportsNativePopover();
 
   const isEmpty = content === null || content === undefined || content === '' || content === false;
+  if (disabled && open) {
+    setOpen(false);
+  }
+  const visible = open && !disabled;
 
   const attachTooltipRef = useCallback(
     (el: HTMLDivElement | null) => {
@@ -138,16 +150,26 @@ export function Tooltip({ content, placement = 'top', block = false, children }:
       {/* biome-ignore lint/a11y/noStaticElementInteractions: disabled な子要素も含めてホバー・フォーカスでツールチップを表示するラッパー */}
       <span
         ref={triggerRef}
-        aria-describedby={open ? tooltipId : undefined}
-        onMouseEnter={() => setOpen(true)}
+        aria-describedby={visible ? tooltipId : undefined}
+        onMouseEnter={() => {
+          if (!disabled) setOpen(true);
+        }}
         onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          if (!disabled) setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
+        onPointerDown={() => setOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            setOpen(false);
+          }
+        }}
         className={cn(block ? 'flex' : 'inline-flex')}
       >
         {children}
       </span>
-      {open && (
+      {visible && (
         <div
           id={tooltipId}
           ref={attachTooltipRef}
