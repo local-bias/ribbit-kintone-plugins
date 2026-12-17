@@ -1,7 +1,9 @@
 // @ts-check
-const DEFAULT_HOMEPAGE_URL = 'https://konomi.app';
-const DEFAULT_CDN_BASE_URL = 'https://kintone-plugin.konomi.app';
-const DEFAULT_RELEASE_PAGE_URL = 'https://ribbit.konomi.app/kintone-plugin/';
+import { URL_HOMEPAGE, URL_PLUGIN_CDN, URL_RELEASE_PAGE } from '../../constants/src/url.mjs';
+
+const DEFAULT_HOMEPAGE_URL = URL_HOMEPAGE;
+const DEFAULT_CDN_BASE_URL = URL_PLUGIN_CDN;
+const DEFAULT_RELEASE_PAGE_URL = URL_RELEASE_PAGE;
 const DEFAULT_HOMEPAGE_LOCALES = ['ja', 'en'];
 const NOTO_SANS_JP_CSS = 'common/fonts/noto-sans-jp.css';
 

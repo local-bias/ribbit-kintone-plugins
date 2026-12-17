@@ -33,6 +33,29 @@ export const appFormFieldsAtom = atomFamily(
     )
 );
 
+/**
+ * 現在のアプリのフォームフィールド一覧を取得する atom を生成します。
+ * 既定では設定画面向けに `preview: true` で取得します。
+ */
+export const createCurrentAppFieldsAtom = (params?: {
+  guestSpaceId?: string;
+  preview?: boolean;
+  debug?: boolean;
+}) => {
+  const { guestSpaceId, preview = true, debug } = params ?? {};
+  return atom((get) => {
+    const app = get(currentAppIdAtom);
+    return get(
+      appFormFieldsAtom({
+        app,
+        guestSpaceId,
+        preview,
+        ...(debug !== undefined ? { debug } : {}),
+      })
+    );
+  });
+};
+
 export const appFormLayoutState = atomFamily(
   (params: Parameters<typeof getFormLayout>[0]) =>
     atom<Promise<kintoneAPI.Layout>>(async () => {

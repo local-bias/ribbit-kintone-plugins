@@ -28,6 +28,21 @@ export const aiApiKeyInputAtom = atom('');
 
 export const saveErrorAtom = atom<string | null>(null);
 
+export type CreatedTemplateAppInfo = {
+  appId: string;
+  spaceId: string;
+  name: string;
+};
+
+/** このセッションで API 自動作成したテンプレート管理アプリ（設定画面への導線表示に使う） */
+export const createdTemplateAppAtom = atom<CreatedTemplateAppInfo | null>(null);
+
+/** API によるテンプレート管理アプリ作成の進行中フラグ */
+export const provisioningTemplateAppAtom = atom(false);
+
+/** API によるテンプレート管理アプリ作成の最新エラー */
+export const provisionTemplateAppErrorAtom = atom<string | null>(null);
+
 const PROXY_SAVE_TIMEOUT_MS = 30_000;
 
 const setKintoneProxyConfig = (
@@ -418,12 +433,16 @@ export const importPluginConfigAtom = atom(
     }
     set(aiApiKeyInputAtom, '');
     set(saveErrorAtom, null);
+    set(createdTemplateAppAtom, null);
+    set(provisionTemplateAppErrorAtom, null);
   }
 );
 
-/** リセット直後に入力中APIキーをクリアする */
+/** リセット直後に入力中APIキー・作成状態をクリアする */
 export const handlePluginConfigResetAtom = atom(null, (_, set) => {
   set(baseStore.handlePluginConfigResetAtom);
   set(aiApiKeyInputAtom, '');
   set(saveErrorAtom, null);
+  set(createdTemplateAppAtom, null);
+  set(provisionTemplateAppErrorAtom, null);
 });

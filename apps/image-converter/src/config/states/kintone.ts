@@ -1,18 +1,12 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
+import { appFormLayoutState, createCurrentAppFieldsAtom, currentAppIdAtom } from '@repo/jotai';
 import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
 import { derive } from 'jotai-derive';
 import { GUEST_SPACE_ID } from '@/lib/global';
 
-export const currentAppFormFieldsAtom = atom((get) => {
-  return get(
-    appFormFieldsAtom({
-      app: get(currentAppIdAtom),
-      guestSpaceId: GUEST_SPACE_ID,
-      preview: true,
-    })
-  );
+export const currentAppFormFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
 });
 
 export const currentAppFileFieldsAtom = derive(

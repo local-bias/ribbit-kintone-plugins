@@ -4,27 +4,6 @@ import { LANGUAGE } from './global';
 export const ui = {
   ja: {
     ...commonUi.ja,
-    'common.config.rootIsLoading': '画面の描画を待機しています',
-    'common.config.formIsLoading': '設定情報を取得しています',
-    'common.config.sidebar.tab.common.label': '共通設定',
-    'common.config.sidebar.tab.label': '設定',
-    'common.config.sidebar.tab.defaultLabel': '未設定',
-    'common.config.sidebar.context.onCopy': '設定情報をコピーしました',
-    'common.config.sidebar.context.onPaste': '設定情報を貼り付けました',
-    'common.config.sidebar.context.onPasteFailure': '設定情報の形式が正しくありません',
-    'common.config.button.save': '設定を保存',
-    'common.config.button.return': 'プラグイン一覧へ戻る',
-    'common.config.toast.save': '設定を保存しました',
-    'common.config.toast.onConditionDelete': '設定情報を削除しました',
-    'common.config.toast.reset': '設定をリセットしました',
-    'common.config.toast.import': '設定情報をインポートしました',
-    'common.config.toast.export': 'プラグインの設定情報をエクスポートしました',
-    'common.config.error.rootNotFound':
-      'プラグインのHTMLに、ルート要素が存在しません。プラグイン設定をレンダリングするためには、id="settings"の要素が必要です。',
-    'common.config.error.import':
-      '設定情報のインポートに失敗しました、ファイルに誤りがないか確認してください',
-    'common.config.error.export':
-      'プラグインの設定情報のエクスポートに失敗しました。プラグイン開発者にお問い合わせください。',
     'common.config.plusOnly': 'この機能はアプリ間連携プラグイン プラスでのみご利用いただけます',
 
     'error.config.root':
@@ -233,26 +212,6 @@ export const ui = {
   },
   en: {
     ...commonUi.en,
-    'common.config.rootIsLoading': 'Waiting for the screen to render',
-    'common.config.formIsLoading': 'Loading the configuration',
-    'common.config.sidebar.tab.common.label': 'Common settings',
-    'common.config.sidebar.tab.label': 'Setting',
-    'common.config.sidebar.tab.defaultLabel': 'Not configured',
-    'common.config.sidebar.context.onCopy': 'Copied the configuration',
-    'common.config.sidebar.context.onPaste': 'Pasted the configuration',
-    'common.config.sidebar.context.onPasteFailure': 'The configuration format is invalid',
-    'common.config.button.save': 'Save settings',
-    'common.config.button.return': 'Back to the plugin list',
-    'common.config.toast.save': 'Saved the settings',
-    'common.config.toast.onConditionDelete': 'Deleted the setting',
-    'common.config.toast.reset': 'Reset the settings',
-    'common.config.toast.import': 'Imported the configuration',
-    'common.config.toast.export': 'Exported the plugin configuration',
-    'common.config.error.rootNotFound':
-      'The root element does not exist in the plugin HTML. To render the plugin configuration, an element with id="settings" is required.',
-    'common.config.error.import': 'Failed to import the configuration. Check the file for errors.',
-    'common.config.error.export':
-      'Failed to export the plugin configuration. Please contact the plugin developer.',
     'common.config.plusOnly':
       'This feature is available only in the Update Other App Plugin Plus plugin',
 
@@ -456,27 +415,6 @@ export const ui = {
   },
   es: {
     ...commonUi.es,
-    'common.config.rootIsLoading': 'Esperando a que se renderice la pantalla',
-    'common.config.formIsLoading': 'Cargando la configuración',
-    'common.config.sidebar.tab.common.label': 'Configuración común',
-    'common.config.sidebar.tab.label': 'Configuración',
-    'common.config.sidebar.tab.defaultLabel': 'Sin configurar',
-    'common.config.sidebar.context.onCopy': 'Se copió la configuración',
-    'common.config.sidebar.context.onPaste': 'Se pegó la configuración',
-    'common.config.sidebar.context.onPasteFailure': 'El formato de la configuración no es válido',
-    'common.config.button.save': 'Guardar la configuración',
-    'common.config.button.return': 'Volver a la lista de complementos',
-    'common.config.toast.save': 'Se guardó la configuración',
-    'common.config.toast.onConditionDelete': 'Se eliminó la configuración',
-    'common.config.toast.reset': 'Se restableció la configuración',
-    'common.config.toast.import': 'Se importó la configuración',
-    'common.config.toast.export': 'Se exportó la configuración del complemento',
-    'common.config.error.rootNotFound':
-      'El elemento raíz no existe en el HTML del complemento. Para renderizar la configuración del complemento, se requiere un elemento con id="settings".',
-    'common.config.error.import':
-      'No se pudo importar la configuración. Compruebe si el archivo tiene errores.',
-    'common.config.error.export':
-      'No se pudo exportar la configuración del complemento. Póngase en contacto con el desarrollador.',
     'common.config.plusOnly':
       'Esta función solo está disponible en el complemento «Plugin de actualización de otras aplicaciones Plus»',
 
@@ -685,25 +623,6 @@ export const ui = {
   },
   zh: {
     ...commonUi.zh,
-    'common.config.rootIsLoading': '正在等待画面渲染',
-    'common.config.formIsLoading': '正在获取配置信息',
-    'common.config.sidebar.tab.common.label': '通用设置',
-    'common.config.sidebar.tab.label': '设置',
-    'common.config.sidebar.tab.defaultLabel': '未设置',
-    'common.config.sidebar.context.onCopy': '已复制配置信息',
-    'common.config.sidebar.context.onPaste': '已粘贴配置信息',
-    'common.config.sidebar.context.onPasteFailure': '配置信息的格式不正确',
-    'common.config.button.save': '保存设置',
-    'common.config.button.return': '返回插件列表',
-    'common.config.toast.save': '已保存设置',
-    'common.config.toast.onConditionDelete': '已删除配置信息',
-    'common.config.toast.reset': '已重置设置',
-    'common.config.toast.import': '已导入配置信息',
-    'common.config.toast.export': '已导出插件的配置信息',
-    'common.config.error.rootNotFound':
-      '插件HTML中不存在根元素。要渲染插件配置，需要一个id="settings"的元素。',
-    'common.config.error.import': '配置信息导入失败，请确认文件是否有误。',
-    'common.config.error.export': '插件配置信息导出失败。请联系插件开发者。',
     'common.config.plusOnly': '此功能仅在「更新其他应用程序插件 Plus」中可用',
 
     'error.config.root': '插件HTML中不存在根元素。要渲染插件配置，需要一个id="settings"的元素。',

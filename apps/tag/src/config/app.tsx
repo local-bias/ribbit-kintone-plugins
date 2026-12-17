@@ -1,3 +1,4 @@
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
   Notification,
@@ -11,7 +12,6 @@ import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { type FC, Suspense } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
-import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import config from '../../plugin.config.mjs';
 import Footer from './components/model/footer';
 import Form from './components/model/form';

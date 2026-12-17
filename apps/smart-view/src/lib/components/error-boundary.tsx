@@ -3,13 +3,11 @@ import type { PropsWithChildren } from 'react';
 import config from '@/../plugin.config.mjs';
 import { getKintoneErrorMessage } from '../error';
 import { t } from '../i18n';
-import { URL_INQUIRY } from '../statics';
 
 export function PluginErrorBoundary({ children }: PropsWithChildren) {
   return (
     <ErrorBoundary
       config={config}
-      inquiryUrl={URL_INQUIRY}
       getErrorMessage={(error) =>
         error instanceof Error ? error.message : getKintoneErrorMessage(error)
       }

@@ -5,9 +5,9 @@ import { derive } from 'jotai-derive';
 import { atomFamily } from 'jotai-family';
 import { enqueueSnackbar } from 'notistack';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { restorePluginConfig } from '@/lib/plugin';
+import { pluginConfigAtom } from './public-state';
 
-export const pluginConfigAtom = atom(restorePluginConfig());
+export { pluginConfigAtom };
 
 export const pluginConditionAtom = atomFamily((conditionId: string) =>
   atom((get) => {

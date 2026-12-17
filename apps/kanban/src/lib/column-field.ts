@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { getSortedOptions, sortByIndex } from '@repo/utils';
 
 /**
  * カンバンのカラム（列）1つ分を識別する情報。
@@ -246,9 +247,7 @@ export const getColumnOptionsFromFieldProperty = (
   if (!options) {
     return null;
   }
-  return Object.values(options)
-    .sort((a, b) => Number(a.index) - Number(b.index))
-    .map(({ label }) => ({ key: label, label }));
+  return getSortedOptions(options).map(({ label }) => ({ key: label, label }));
 };
 
 /** 数値として比較できる文字列同士かどうか */
@@ -388,7 +387,5 @@ export const getStatusColumnOptions = (
   if (!appStatus?.enable || !appStatus.states) {
     return [];
   }
-  return Object.values(appStatus.states)
-    .sort((a, b) => Number(a.index) - Number(b.index))
-    .map(({ name }) => ({ key: name, label: name }));
+  return sortByIndex(appStatus.states).map(({ name }) => ({ key: name, label: name }));
 };

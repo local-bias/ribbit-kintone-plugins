@@ -8,6 +8,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./store": "./src/store.ts",
     "./utils": "./src/utils.ts",
     "./components": "./src/components/index.ts",
     "./hooks": "./src/hooks/index.ts"

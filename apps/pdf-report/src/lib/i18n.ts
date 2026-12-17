@@ -7,6 +7,39 @@ const ui = mergeDeep(commonUi, {
     'config.common.section.templateApp': 'テンプレート管理アプリ設定',
     'config.common.description.templateApp':
       '帳票テンプレート（ベースPDF・続紙PDF・レイアウト定義JSON・カスタムフォント）を保管する管理アプリとフィールドを指定します。1レコード＝1テンプレートとして管理されるため、プラグイン設定容量の上限を気にせず複数アプリで共有できます。',
+    'config.common.templateApp.provision.button': 'テンプレート管理アプリを自動作成',
+    'config.common.templateApp.provision.creating': '管理アプリを作成中…',
+    'config.common.templateApp.provision.dialogTitle': 'テンプレート管理アプリを自動作成',
+    'config.common.templateApp.provision.dialogDescription':
+      'テンプレート名・テンプレート定義JSON・ベースPDF・続紙PDF・カスタムフォントの各フィールドを備えた管理アプリを作成し、自動で設定します。',
+    'config.common.templateApp.provision.dialogGuestNote':
+      'このアプリと同じゲストスペース内にテンプレート管理アプリを作成します。',
+    'config.common.templateApp.provision.appNameLabel': '作成するアプリ名',
+    'config.common.templateApp.provision.defaultAppName': '帳票テンプレート管理',
+    'config.common.templateApp.provision.confirm': '作成する',
+    'config.common.templateApp.provision.cancel': 'キャンセル',
+    'config.common.templateApp.provision.close': '閉じる',
+    'config.common.templateApp.provision.created':
+      'テンプレート管理アプリ（ID: {0}）を作成し、フィールドを自動で割り当てました',
+    'config.common.templateApp.provision.createdNotice':
+      'テンプレート管理アプリ「{0}」（ID: {1}）を作成しました。下の「設定を保存」を押して確定してください。作成直後は kintone 既定のアクセス権が適用されているため、一般ユーザーによる編集・削除を防ぐ場合は「管理アプリの設定を開く」からアクセス権を調整してください。',
+    'config.common.templateApp.provision.openSettings': '管理アプリの設定を開く',
+    'config.common.templateApp.provision.autoMapped':
+      '標準フィールド（{0}件）を自動で割り当てました',
+    'config.common.templateApp.provision.error.permission':
+      '権限不足のため実行できませんでした。アプリの作成権限を確認してください。',
+    'config.common.templateApp.provision.error.space':
+      'ゲストスペースの情報を取得できないため自動作成できませんでした。管理アプリを手動で作成して選択してください。',
+    'config.common.templateApp.provision.error.conflict':
+      '別の管理者がアプリを変更したため中止しました。しばらくしてからやり直してください。',
+    'config.common.templateApp.provision.error.deploy':
+      '管理アプリの更新に失敗しました。管理アプリの設定画面を確認してください。',
+    'config.common.templateApp.provision.error.timeout':
+      '管理アプリの更新に時間がかかっています。しばらく待ってから管理アプリを確認してください。',
+    'config.common.templateApp.provision.error.unknown':
+      'テンプレート管理アプリの自動作成に失敗しました。',
+    'config.common.templateApp.provision.error.createdAppNote':
+      '作成途中のアプリ（ID: {0}）が残っている場合は確認してください。',
     'config.common.section.fonts': '日本語フォント設定',
     'config.common.description.fonts':
       'クライアント完結で日本語PDFを生成するための既定フォントを選択します。初回出力時に取得してブラウザ（IndexedDB）へキャッシュされます。管理アプリのレコードにフォントファイル（TTF/OTF）を添付した場合はそちらが優先されます。',
@@ -43,6 +76,39 @@ const ui = mergeDeep(commonUi, {
     'config.common.section.templateApp': 'Template Management App',
     'config.common.description.templateApp':
       'Select the kintone app and fields that store report templates (base PDF, continuation PDF, template JSON, and optional custom fonts). Each record holds one template, avoiding plugin config size limits.',
+    'config.common.templateApp.provision.button': 'Create template management app automatically',
+    'config.common.templateApp.provision.creating': 'Creating management app…',
+    'config.common.templateApp.provision.dialogTitle':
+      'Create template management app automatically',
+    'config.common.templateApp.provision.dialogDescription':
+      'Creates a management app with template name, definition JSON, base PDF, continuation PDF, and custom font fields, and maps them automatically.',
+    'config.common.templateApp.provision.dialogGuestNote':
+      'The template management app will be created inside the same guest space as this app.',
+    'config.common.templateApp.provision.appNameLabel': 'App name',
+    'config.common.templateApp.provision.defaultAppName': 'Report Template Manager',
+    'config.common.templateApp.provision.confirm': 'Create app',
+    'config.common.templateApp.provision.cancel': 'Cancel',
+    'config.common.templateApp.provision.close': 'Close',
+    'config.common.templateApp.provision.created':
+      'Created template management app (ID: {0}) and mapped its fields automatically',
+    'config.common.templateApp.provision.createdNotice':
+      'Created template management app "{0}" (ID: {1}). Click Save Settings below to finish. Default kintone permissions are applied initially; use "Open app settings" to restrict record editing and deletion to administrators if needed.',
+    'config.common.templateApp.provision.openSettings': 'Open app settings',
+    'config.common.templateApp.provision.autoMapped': 'Automatically mapped {0} standard field(s)',
+    'config.common.templateApp.provision.error.permission':
+      'Insufficient permissions. Check your permission to create apps.',
+    'config.common.templateApp.provision.error.space':
+      'Could not read guest space information to create the app automatically. Create the management app manually and select it.',
+    'config.common.templateApp.provision.error.conflict':
+      'Stopped due to a concurrent update. Please try again.',
+    'config.common.templateApp.provision.error.deploy':
+      'Failed to deploy the management app. Check its settings in kintone.',
+    'config.common.templateApp.provision.error.timeout':
+      'Deploying the management app is taking longer than expected. Wait a moment and check the app.',
+    'config.common.templateApp.provision.error.unknown':
+      'Failed to create the template management app automatically.',
+    'config.common.templateApp.provision.error.createdAppNote':
+      'Check if a partially created app (ID: {0}) remains in kintone.',
     'config.common.section.fonts': 'Japanese Font Settings',
     'config.common.description.fonts':
       'Select the default font for browser-side PDF generation. Fonts are cached in IndexedDB after the first load. Custom TTF/OTF attached to a template record takes precedence.',

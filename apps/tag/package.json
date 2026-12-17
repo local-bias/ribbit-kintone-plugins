@@ -32,6 +32,7 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "@radix-ui/react-dialog": "catalog:",
+    "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/ui": "workspace:*",
     "clsx": "catalog:",

@@ -1,4 +1,5 @@
 import { Badge, Button, Popover, SelectField, Stack } from '@repo/design-system';
+import { getSortedOptions } from '@repo/utils';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { type FC, useMemo } from 'react';
@@ -47,9 +48,7 @@ export const KanbanFilterMenu: FC = () => {
     const field = formFields.find((f) => f.code === condition.priorityFieldCode);
     if (field && (field.type === 'DROP_DOWN' || field.type === 'RADIO_BUTTON')) {
       const opts = (field as { options: Record<string, { label: string; index: string }> }).options;
-      return Object.values(opts)
-        .sort((a, b) => Number(a.index) - Number(b.index))
-        .map((o) => o.label);
+      return getSortedOptions(opts).map((o) => o.label);
     }
     const set = new Set<string>();
     for (const record of records) {

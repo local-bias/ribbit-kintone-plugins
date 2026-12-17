@@ -4,10 +4,12 @@ import {
   AppCombobox,
   Badge,
   Button,
+  Dialog,
   FieldCombobox,
   FormSection,
   IconButton,
   Inline,
+  LinkButton,
   SelectField,
   Skeleton,
   Stack,
@@ -15,7 +17,7 @@ import {
   TextField,
 } from '@repo/design-system';
 import { type SetStateAction, useAtom, useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
-import { Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff, RefreshCw, Sparkles } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
 import { AiModelField } from '@/config/components/ui/kintone-combobox';
 import {
@@ -36,7 +38,6 @@ import {
   fontDefaultPresetAtom,
   hasTemplateAppIdAtom,
   isAiApiKeyRegisteredAtom,
-  selectTemplateAppAtom,
   templateAppIdRawAtom,
   templateBasePdfFieldCodeAtom,
   templateContinuationPdfFieldCodeAtom,
@@ -44,8 +45,17 @@ import {
   templateNameFieldCodeAtom,
   templateSchemaFieldCodeAtom,
 } from '@/config/states/plugin';
+import {
+  createdTemplateAppAtom,
+  provisioningTemplateAppAtom,
+  provisionTemplateAppAtom,
+  provisionTemplateAppErrorAtom,
+  selectTemplateAppWithAutoMapAtom,
+} from '@/config/states/template-app-actions';
+import { GUEST_SPACE_ID, LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { validateCustomFontUrl } from '@/lib/pdf/font-loader';
+import { buildTemplateAppSettingsPath } from '@/lib/template-app-schema';
 import type { AiProviderType, FontPreset } from '@/schema/plugin-config';
 
 type StringFieldAtom = WritableAtom<string, [SetStateAction<string>], void>;
@@ -180,7 +190,7 @@ const TemplateAppFieldMapping: FC = () => {
   if (!hasAppId) {
     return (
       <Alert tone='info'>
-        まずテンプレート管理アプリを選択すると、フィールド割り当て欄が表示されます。
+        まずテンプレート管理アプリを選択または自動作成すると、フィールド割り当て欄が表示されます。
       </Alert>
     );
   }
@@ -192,9 +202,143 @@ const TemplateAppFieldMapping: FC = () => {
   );
 };
 
+const CreatedTemplateAppNotice: FC = () => {
+  const appId = useAtomValue(templateAppIdRawAtom);
+  const created = useAtomValue(createdTemplateAppAtom);
+  if (created === null || created.appId !== appId) {
+    return null;
+  }
+  const settingsPath = buildTemplateAppSettingsPath(created.appId, created.spaceId);
+  return (
+    <Alert
+      tone='success'
+      action={
+        <LinkButton
+          variant='outline'
+          size='sm'
+          href={settingsPath}
+          target='_blank'
+          rel='noopener noreferrer'
+          endIcon={<ExternalLink className='size-3.5' strokeWidth={1.75} />}
+        >
+          {t('config.common.templateApp.provision.openSettings')}
+        </LinkButton>
+      }
+    >
+      {t('config.common.templateApp.provision.createdNotice', created.name, created.appId)}
+    </Alert>
+  );
+};
+
+const CreateTemplateAppDialog: FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+  const [appName, setAppName] = useState(() =>
+    t('config.common.templateApp.provision.defaultAppName')
+  );
+  const busy = useAtomValue(provisioningTemplateAppAtom);
+  const provisionError = useAtomValue(provisionTemplateAppErrorAtom);
+  const provision = useSetAtom(provisionTemplateAppAtom);
+
+  const trimmed = appName.trim();
+
+  const handleClose = () => {
+    if (busy) return;
+    onClose();
+  };
+
+  const handleCreate = () => {
+    if (trimmed === '' || busy) return;
+    void provision({ name: trimmed }).then((ok) => {
+      if (ok) {
+        onClose();
+      }
+    });
+  };
+
+  return (
+    <Dialog.Root open={open} onClose={handleClose} size='md' dismissible={!busy}>
+      <Dialog.Header closeLabel={t('config.common.templateApp.provision.close')}>
+        <Dialog.Title>{t('config.common.templateApp.provision.dialogTitle')}</Dialog.Title>
+        <Dialog.Description>
+          {t('config.common.templateApp.provision.dialogDescription')}
+        </Dialog.Description>
+      </Dialog.Header>
+      <Dialog.Body>
+        <Stack gap='md'>
+          <TextField
+            label={t('config.common.templateApp.provision.appNameLabel')}
+            value={appName}
+            onChange={(event) => setAppName(event.target.value)}
+            maxLength={64}
+            disabled={busy}
+            width='full'
+          />
+          {GUEST_SPACE_ID !== undefined && (
+            <Alert tone='info'>{t('config.common.templateApp.provision.dialogGuestNote')}</Alert>
+          )}
+          {provisionError !== null && <Alert tone='destructive'>{provisionError}</Alert>}
+        </Stack>
+      </Dialog.Body>
+      <Dialog.Footer>
+        <Button variant='outline' size='sm' disabled={busy} onClick={handleClose}>
+          {t('config.common.templateApp.provision.cancel')}
+        </Button>
+        <Button
+          variant='primary'
+          size='sm'
+          loading={busy}
+          disabled={trimmed === ''}
+          onClick={handleCreate}
+        >
+          {busy
+            ? t('config.common.templateApp.provision.creating')
+            : t('config.common.templateApp.provision.confirm')}
+        </Button>
+      </Dialog.Footer>
+    </Dialog.Root>
+  );
+};
+
+const TemplateAppProvisionActions: FC = () => {
+  const appId = useAtomValue(templateAppIdRawAtom);
+  const creating = useAtomValue(provisioningTemplateAppAtom);
+  const provisionError = useAtomValue(provisionTemplateAppErrorAtom);
+  const setProvisionError = useSetAtom(provisionTemplateAppErrorAtom);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+
+  return (
+    <>
+      <Inline gap='sm'>
+        <Button
+          variant={appId === '' ? 'primary-outline' : 'outline'}
+          size='sm'
+          loading={creating}
+          disabled={creating}
+          startIcon={<Sparkles className='size-4' strokeWidth={1.75} />}
+          onClick={() => {
+            setProvisionError(null);
+            setCreateDialogOpen(true);
+          }}
+        >
+          {t(
+            creating
+              ? 'config.common.templateApp.provision.creating'
+              : 'config.common.templateApp.provision.button'
+          )}
+        </Button>
+      </Inline>
+      <CreatedTemplateAppNotice />
+      {!createDialogOpen && provisionError !== null && (
+        <Alert tone='destructive'>{provisionError}</Alert>
+      )}
+      <CreateTemplateAppDialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} />
+    </>
+  );
+};
+
 const TemplateAppComboboxField: FC = () => {
   const appId = useAtomValue(templateAppIdRawAtom);
-  const selectTemplateApp = useSetAtom(selectTemplateAppAtom);
+  const creating = useAtomValue(provisioningTemplateAppAtom);
+  const selectTemplateApp = useSetAtom(selectTemplateAppWithAutoMapAtom);
   const apps = useAtomValue(allAppsAtom);
 
   return (
@@ -202,8 +346,10 @@ const TemplateAppComboboxField: FC = () => {
       label='テンプレート管理アプリ'
       apps={apps}
       value={appId}
-      onChange={(nextAppId) => selectTemplateApp(nextAppId)}
+      disabled={creating}
+      onChange={(nextAppId) => void selectTemplateApp(nextAppId)}
       helperText='1レコード＝1帳票テンプレートとして管理するアプリを選択します。'
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
       width='lg'
     />
   );
@@ -214,6 +360,8 @@ const TemplateAppSelector: FC = () => (
     <Suspense fallback={<Skeleton height='input' width='lg' />}>
       <TemplateAppComboboxField />
     </Suspense>
+
+    <TemplateAppProvisionActions />
 
     <TemplateAppFieldMapping />
   </Stack>

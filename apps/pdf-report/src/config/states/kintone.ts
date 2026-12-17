@@ -32,10 +32,14 @@ export const currentAppFieldsAtom = eagerAtom((get) => {
   );
 });
 
+/** 閲覧可能な全アプリ一覧の再取得トリガー（自動作成直後に一覧を更新する） */
+export const allAppsRefreshCountAtom = atom(0);
+
 /**
  * テナント内の閲覧可能な全アプリ一覧（テンプレート管理アプリ選択用）
  */
-export const allAppsAtom = atom(async (): Promise<kintoneAPI.App[]> => {
+export const allAppsAtom = atom(async (get): Promise<kintoneAPI.App[]> => {
+  get(allAppsRefreshCountAtom);
   try {
     return await getAllApps({ guestSpaceId: GUEST_SPACE_ID });
   } catch {

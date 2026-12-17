@@ -3,7 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./url": {
+      "types": "./src/url.d.mts",
+      "default": "./src/url.mjs"
+    }
   },
   "scripts": {
     "check-types": "tsc --noEmit"

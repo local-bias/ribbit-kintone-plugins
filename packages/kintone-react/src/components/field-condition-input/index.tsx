@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, Box, Chip, MenuItem, TextField } from '@mui/material';
+import { getSortedOptions } from '@repo/utils';
 import { type FC, useMemo } from 'react';
 import { type TranslationKey, useTranslations } from './i18n';
 import {
@@ -685,9 +686,10 @@ export const FieldConditionInput: FC<FieldConditionInputProps> = ({
         return (groups ?? []).map((g) => ({ value: g.code, label: g.name }));
       case 'select': {
         if (selectedField?.options) {
-          return Object.values(selectedField.options)
-            .sort((a, b) => Number(a.index) - Number(b.index))
-            .map((opt) => ({ value: opt.label, label: opt.label }));
+          return getSortedOptions(selectedField.options).map((opt) => ({
+            value: opt.label,
+            label: opt.label,
+          }));
         }
         return [];
       }

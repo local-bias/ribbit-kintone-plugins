@@ -1,5 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { Autocomplete, Box, TextField } from '@mui/material';
+import { sortByIndex } from '@repo/utils';
 import { type Atom, useAtomValue } from 'jotai';
 import { type ComponentProps, Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -80,9 +81,7 @@ function JotaiStatusSelectComponent({
 }: ContainerProps) {
   const appStatus = useAtomValue(appStatusAtom);
 
-  const statuses = Object.values(appStatus.states ?? {}).sort(
-    (a, b) => Number(a.index) - Number(b.index)
-  );
+  const statuses = sortByIndex(appStatus.states ?? {});
   const value = statuses.find((s) => s.name === statusName) ?? null;
 
   const onStatusChange = useCallback(

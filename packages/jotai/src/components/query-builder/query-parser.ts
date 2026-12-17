@@ -1,3 +1,4 @@
+import { escapeQueryValue } from '@repo/utils';
 import { nanoid } from 'nanoid';
 
 export type OperatorType =
@@ -143,8 +144,7 @@ export const getValueInputType = (operator: OperatorType): ValueInputType => {
 
 export const isFunctionValue = (value: string): boolean => /^[A-Z_]+\([^()]*\)$/.test(value.trim());
 
-export const escapeQueryString = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+export const escapeQueryString = escapeQueryValue;
 
 export const unescapeQueryString = (value: string): string => value.replace(/\\(["\\])/g, '$1');
 

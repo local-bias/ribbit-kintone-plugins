@@ -1,18 +1,10 @@
 import { getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { createCurrentAppFieldsAtom, currentAppIdAtom } from '@repo/jotai';
 import { type Atom, atom } from 'jotai';
 import { GUEST_SPACE_ID } from '@/lib/global';
 
-export const currentAppFieldsAtom: Atom<Promise<kintoneAPI.FieldProperty[]>> = atom((get) => {
-  const app = get(currentAppIdAtom);
-  return get(
-    appFormFieldsAtom({
-      app,
-      guestSpaceId: GUEST_SPACE_ID,
-      preview: true,
-    })
-  );
-});
+export const currentAppFieldsAtom: Atom<Promise<kintoneAPI.FieldProperty[]>> =
+  createCurrentAppFieldsAtom({ guestSpaceId: GUEST_SPACE_ID });
 
 /** 全ビュー取得 */
 export const allAppViewsAtom = atom(async (get) => {

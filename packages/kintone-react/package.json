@@ -14,11 +14,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "date-fns": "catalog:",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/modifiers": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
+    "@repo/utils": "workspace:*",
     "clsx": "catalog:",
     "lucide-react": "catalog:"
   },

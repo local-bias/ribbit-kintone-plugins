@@ -1,6 +1,6 @@
 import { css } from '@emotion/css';
 import { Alert, AlertTitle, Button } from '@mui/material';
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { URL_BANNER, URL_PROMOTION, URL_RELEASE_PAGE } from '@repo/constants';
 import { store } from '@repo/jotai';
 import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
@@ -40,9 +40,7 @@ export default function App() {
                       <Button
                         variant='contained'
                         color='warning'
-                        href={
-                          config.pluginReleasePageUrl ?? 'https://ribbit.konomi.app/kintone-plugin/'
-                        }
+                        href={config.pluginReleasePageUrl ?? URL_RELEASE_PAGE}
                         target='_blank'
                       >
                         プラグイン公開ページへ

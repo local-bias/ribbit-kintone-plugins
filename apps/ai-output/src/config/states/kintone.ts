@@ -4,23 +4,14 @@ import {
   getFormLayout,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { createCurrentAppFieldsAtom } from '@repo/jotai';
 import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { atomFamily } from 'jotai-family';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 
-export const currentAppFieldsAtom = atom((get) => {
-  const app = get(currentAppIdAtom);
-  return get(
-    appFormFieldsAtom({
-      app,
-      guestSpaceId: GUEST_SPACE_ID,
-      preview: true,
-    })
-  );
-});
+export const currentAppFieldsAtom = createCurrentAppFieldsAtom({ guestSpaceId: GUEST_SPACE_ID });
 
 /**
  * ユーザーがアクセス可能な全てのアプリの情報を取得するAtom

@@ -1,3 +1,4 @@
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
   Notification,
@@ -13,7 +14,6 @@ import { type FC, Suspense } from 'react';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { ThemeProvider } from '@/components/theme-provider';
-import { URL_BANNER, URL_PROMOTION } from '@/lib/constants';
 import Debug from './components/model/debug';
 import Footer from './components/model/footer';
 import Form from './components/model/form';

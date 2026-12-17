@@ -1,9 +1,9 @@
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { Suspense } from 'react';
-import { URL_BANNER, URL_PROMOTION } from '@/common/static';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import Footer from './components/model/footer';
 import Form from './components/model/form';

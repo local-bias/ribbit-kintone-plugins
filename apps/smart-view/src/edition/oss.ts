@@ -1,10 +1,11 @@
+import { URL_BANNER } from '@repo/constants';
 import type { SmartViewEdition } from './contract';
 
 export const smartViewEdition: SmartViewEdition = {
   id: 'oss',
   key: 'smart-view',
   localStorageKey: 'ribbit-smart-view',
-  bannerUrl: 'https://promotion.konomi.app/kintone-plugin/sidebar/',
+  bannerUrl: URL_BANNER,
   defaultPaginationChunk: 20,
   limits: {
     maxExtractedInputs: 1,

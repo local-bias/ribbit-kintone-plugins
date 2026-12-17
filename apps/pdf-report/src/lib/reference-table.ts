@@ -1,4 +1,5 @@
 import { getFormFields, getRecords, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { escapeQueryValue } from '@repo/utils';
 import { type ReportTemplateDocument, SUBTABLE_ROW_NUMBER_COLUMN } from '@/schema/report-template';
 import type { SubtableRow } from './pdf/paginator';
 
@@ -27,8 +28,7 @@ export type ExternalTableRowsMap = Record<string, SubtableRow[]>;
 /**
  * kintone クエリの文字列リテラル用に `\` と `"` をエスケープする。
  */
-export const escapeKintoneQueryString = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+export const escapeKintoneQueryString = escapeQueryValue;
 
 /**
  * 数値・計算フィールドの表記ゆれ（例: "100" vs "100.00", "+0010", "-0"）を

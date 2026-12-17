@@ -36,6 +36,7 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "@radix-ui/react-dialog": "catalog:",
+    "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",
     "@repo/shadow-dom": "workspace:*",

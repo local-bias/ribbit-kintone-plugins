@@ -1,9 +1,9 @@
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { ConfigBanner, ConfigShell, Loader } from '@repo/design-system';
 import { store } from '@repo/jotai';
 import { Provider } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
-import { URL_BANNER, URL_PROMOTION } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import Footer from './components/model/footer';
 import ConditionForm from './components/model/form';

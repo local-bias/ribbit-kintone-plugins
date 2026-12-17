@@ -1,9 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "extends": ["@konomi-app/biome-config"],
+  "extends": [
+    "@konomi-app/biome-config"
+  ],
   "overrides": [
     {
-      "includes": ["turbo.json"],
+      "includes": [
+        "turbo.json"
+      ],
       "json": {
         "parser": {
           "allowComments": true
@@ -11,7 +15,9 @@
       }
     },
     {
-      "includes": ["packages/design-system/src/**/*.{ts,tsx}"],
+      "includes": [
+        "packages/design-system/src/**/*.{ts,tsx}"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -20,7 +26,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@mui/*", "@emotion/*", "@radix-ui/*", "jotai", "jotai/*"],
+                    "group": [
+                      "@mui/*",
+                      "@emotion/*",
+                      "@radix-ui/*",
+                      "jotai",
+                      "jotai/*"
+                    ],
                     "message": "@repo/design-system は MUI/Emotion/Radix/Jotai に依存せず、Shadow Root 前提の自己完結した実装に保ってください。"
                   }
                 ]
@@ -33,6 +45,9 @@
     {
       "includes": [
         "apps/data-archive/src/**/*.{ts,tsx}",
+        "apps/date/src/**/*.{ts,tsx}",
+        "apps/kanban/src/**/*.{ts,tsx}",
+        "apps/pdf-report/src/**/*.{ts,tsx}",
         "apps/secret-proxy/src/**/*.{ts,tsx}",
         "apps/tooltip/src/**/*.{ts,tsx}"
       ],

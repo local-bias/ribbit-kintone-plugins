@@ -37,6 +37,7 @@
     "@radix-ui/react-context-menu": "catalog:",
     "@radix-ui/react-dialog": "catalog:",
     "@radix-ui/react-scroll-area": "catalog:",
+    "@repo/constants": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",
     "@repo/plugin": "workspace:*",

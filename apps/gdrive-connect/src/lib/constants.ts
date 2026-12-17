@@ -1,3 +1,4 @@
+import { URL_PLUGIN_CDN } from '@repo/constants';
 import config from '@/../plugin.config.mjs';
 
 export const PLUGIN_NAME = config.manifest.base.name.ja;
@@ -8,8 +9,7 @@ export const PLUGIN_NAME = config.manifest.base.name.ja;
  * `src/contents/oauth-callback.html`がプラグインのCDN配下へ配信される前提のURL
  * Google Cloud ConsoleのOAuthクライアント設定で、承認済みのリダイレクトURIとして登録する必要がある
  */
-export const OAUTH_CALLBACK_URL =
-  'https://kintone-plugin.konomi.app/gdrive-connect/oauth-callback.html';
+export const OAUTH_CALLBACK_URL = `${URL_PLUGIN_CDN}/gdrive-connect/oauth-callback.html`;
 
 /** Googleドライブへの読み書きに必要なOAuthスコープ */
 export const DRIVE_OAUTH_SCOPE = 'https://www.googleapis.com/auth/drive';

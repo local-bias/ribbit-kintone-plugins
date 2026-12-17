@@ -1,6 +1,5 @@
 import { getAppStatus, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormLayoutState, currentAppIdAtom } from '@repo/jotai';
-import { createCurrentAppFieldsAtom } from '@repo/plugin/react';
+import { appFormLayoutState, createCurrentAppFieldsAtom, currentAppIdAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { buildBulkEditRows } from '@/lib/bulk-edit';
 import {

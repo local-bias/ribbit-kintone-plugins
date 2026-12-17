@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { escapeQueryValue } from '@repo/utils';
 import {
   type RelatedQueryConditionType,
   RelatedQueryConditionTypeSchema,
@@ -26,7 +27,7 @@ const MULTI_VALUE_FIELD_TYPES = new Set<kintoneAPI.FieldPropertyType>([
 
 const UNSAFE_FIELD_CODE_PATTERN = /[\p{C}\s"'`\\(),=<>!;]/u;
 
-const escapeQueryText = (value: string) => value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+const escapeQueryText = escapeQueryValue;
 
 export const quoteFieldCode = (fieldCode: string) => {
   const normalizedFieldCode = fieldCode.trim();

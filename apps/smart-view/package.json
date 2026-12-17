@@ -1,6 +1,8 @@
 {
   "name": "smart-view",
   "version": "9.2.0",
+  "author": "ribbit",
+  "license": "MIT",
   "scripts": {
     "init": "plugin genkey --output ~/.config/kintone-plugin-cert",
     "check-types": "tsc --noEmit",
@@ -30,6 +32,7 @@
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
+    "@repo/constants": "workspace:*",
     "@repo/idb-cache": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",

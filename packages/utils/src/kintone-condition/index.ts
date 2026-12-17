@@ -1,4 +1,11 @@
 export { buildConditionQuery, evaluateCondition } from './actions';
+export {
+  type ConditionLanguage,
+  type ConditionTranslationKey,
+  createConditionTranslator,
+  kintoneConditionUi,
+  resolveConditionLanguage,
+} from './i18n';
 export type {
   ConditionType,
   DateConditionType,

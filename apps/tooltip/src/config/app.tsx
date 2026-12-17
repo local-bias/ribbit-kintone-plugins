@@ -1,10 +1,10 @@
+import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { ConfigBanner, ConfigShell, Loader } from '@repo/design-system';
 import { store } from '@repo/jotai';
 import { Provider } from 'jotai';
 import { Suspense } from 'react';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { t } from '@/lib/i18n';
-import { URL_BANNER, URL_PROMOTION } from '@/lib/static';
 import Footer from './components/footer';
 import Form from './components/form';
 import Sidebar from './components/sidebar';
