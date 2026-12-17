@@ -143,7 +143,8 @@
     --rb-config-min-h: 600px;
     --rb-config-sidebar-w: 296px;
     --rb-config-sidebar-max-h: calc(100vh - 200px);
-    --rb-config-banner-w: 240px;
+    /* バナーコンテンツ幅 240px + 左境界線（border-l: 1px） */
+    --rb-config-banner-w: calc(240px + 1px);
     /* kintone ヘッダー + 固定フッター + 余白（約200px）を差し引き、800px を上限に追従 */
     --rb-config-banner-h: clamp(0px, calc(100dvh - 200px), 800px);
 

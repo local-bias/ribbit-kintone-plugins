@@ -436,8 +436,11 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
       </ConfigShell>
     );
 
+    const PADDING_CLASS_PATTERN = /\bp[xytrblse]?-/;
     const aside = view.shadowRoot.querySelector('aside');
     expect(aside).not.toBeNull();
+    // 余白はバナーコンテンツ側が持つため、コンテナ側には padding を付けない（240px の描画幅を確保する）
+    expect(aside?.className).not.toMatch(PADDING_CLASS_PATTERN);
 
     const stickyContainer = aside?.firstElementChild as HTMLElement | null;
     expect(stickyContainer).not.toBeNull();
@@ -445,11 +448,13 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
     // 具体値（kintone ヘッダー高・ビューポート追従の上限付き高さ）は tokens.css の --rb-* で定義する
     expect(stickyContainer?.className).toContain('top-(--rb-kintone-header-h)');
     expect(stickyContainer?.className).toContain('h-(--rb-config-banner-h)');
+    expect(stickyContainer?.className).not.toMatch(PADDING_CLASS_PATTERN);
 
     const scrollWrapper = stickyContainer?.firstElementChild as HTMLElement | null;
     expect(scrollWrapper).not.toBeNull();
     expect(scrollWrapper?.className).toContain('h-full');
     expect(scrollWrapper?.className).toContain('overflow-y-auto');
+    expect(scrollWrapper?.className).not.toMatch(PADDING_CLASS_PATTERN);
 
     const iframe = view.shadowRoot.querySelector('iframe[title="sidebar-banner"]');
     expect(iframe).not.toBeNull();

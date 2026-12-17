@@ -43,8 +43,8 @@ export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }:
         <main className='min-w-0 p-6 sm:p-8'>{children}</main>
         {banner && (
           <aside className='hidden border-l border-hairline bg-surface 2xl:block'>
-            {/* 高さは --rb-config-banner-h（ビューポートに追従し、上限あり）。sticky の上端は kintone ヘッダー直下 */}
-            <div className='sticky top-(--rb-kintone-header-h) h-(--rb-config-banner-h) p-4'>
+            {/* 高さは --rb-config-banner-h（ビューポートに追従し、上限あり）。sticky の上端は kintone ヘッダー直下。余白はバナー側が持つためコンテナに padding は付けない */}
+            <div className='sticky top-(--rb-kintone-header-h) h-(--rb-config-banner-h)'>
               <div className='h-full overflow-y-auto'>{banner}</div>
             </div>
           </aside>
