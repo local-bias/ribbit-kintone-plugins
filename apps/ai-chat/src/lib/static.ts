@@ -37,8 +37,8 @@ export const PLUGIN_NAME = config.manifest.base.name.ja;
 export const VIEW_ROOT_ID = `ribbit-chatgpt-plugin-root`;
 
 export const URL_INQUIRY = 'https://form.konomi.app';
-export const URL_PROMOTION = 'https://promotion.konomi.app/kintone-plugin';
-export const URL_BANNER = 'https://promotion.konomi.app/kintone-plugin/sidebar';
+export const URL_PROMOTION = 'https://promotion.konomi.app/kintone-plugin/';
+export const URL_BANNER = 'https://promotion.konomi.app/kintone-plugin/sidebar/';
 
 export const OPENAI_MODELS = [
   'gpt-5.2',

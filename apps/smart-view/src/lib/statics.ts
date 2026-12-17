@@ -9,7 +9,7 @@ export const LOCAL_STORAGE_PREFIX = 'ribbit-kintone-plugin-';
 export const LOCAL_STORAGE_KEY = smartViewEdition.localStorageKey;
 
 export const URL_INQUIRY = 'https://form.konomi.app';
-export const URL_PROMOTION = 'https://promotion.konomi.app/kintone-plugin';
+export const URL_PROMOTION = 'https://promotion.konomi.app/kintone-plugin/';
 export const URL_PLUGIN_ZIP = `https://kintone-plugin.konomi.app/${PLUGIN_KEY}/plugin.zip`;
 
 export const VIEW_ROOT_ID = 'ribbit-smart-view-root';
