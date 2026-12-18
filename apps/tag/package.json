@@ -24,7 +24,7 @@
     "path": false
   },
   "dependencies": {
-    "@amcharts/amcharts5": "^5.14.4",
+    "@amcharts/amcharts5": "^5.25.3",
     "@emotion/css": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
@@ -52,7 +52,7 @@
     "@repo/utils": "workspace:*"
   },
   "devDependencies": {
-    "@konomi-app/k2": "catalog:",
+    "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",

@@ -1,10 +1,11 @@
 import { css } from '@emotion/css';
 import {
+  getCurrentRecord,
   getMetaSubtable_UNSTABLE,
   type kintoneAPI,
+  setCurrentRecord,
   sortField,
 } from '@konomi-app/kintone-utilities';
-import { getCurrentRecord, setCurrentRecord } from '@lb-ribbit/kintone-xapp';
 import { listener } from '@/lib/listener';
 import { restorePluginConfig } from '@/lib/plugin';
 

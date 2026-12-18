@@ -22,7 +22,6 @@
     "@dnd-kit/utilities": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
-    "@konomi-app/k2": "catalog:",
     "@mui/material": "catalog:",
     "@radix-ui/react-accordion": "^1.3.1",
     "@radix-ui/react-avatar": "^1.3.1",
@@ -32,6 +31,7 @@
     "@radix-ui/react-scroll-area": "catalog:",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@repo/constants": "workspace:*",
+    "@repo/k2": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
@@ -57,7 +57,6 @@
     "@dnd-kit/utilities": "^3.0.0",
     "@emotion/react": "^11.0.0",
     "@emotion/styled": "^11.0.0",
-    "@konomi-app/k2": ">=5.0.0",
     "@mui/material": "^6.0.0 || ^7.0.0",
     "@radix-ui/react-accordion": "^1.0.0",
     "@radix-ui/react-avatar": "^1.0.0",
@@ -67,6 +66,7 @@
     "@radix-ui/react-scroll-area": "^1.0.0",
     "@radix-ui/react-tooltip": "^1.0.0",
     "@repo/constants": "workspace:*",
+    "@repo/k2": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "dompurify": "^3.0.0",
     "lucide-react": ">=0.300.0",
@@ -89,9 +89,6 @@
       "optional": true
     },
     "@emotion/styled": {
-      "optional": true
-    },
-    "@konomi-app/k2": {
       "optional": true
     },
     "@mui/material": {
@@ -119,6 +116,9 @@
       "optional": true
     },
     "@repo/constants": {
+      "optional": true
+    },
+    "@repo/k2": {
       "optional": true
     },
     "@repo/shadow-dom": {

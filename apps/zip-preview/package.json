@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@kintone/dts-gen": "catalog:",
-    "@konomi-app/k2": "catalog:",
+    "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@repo/vitest-config": "workspace:*",

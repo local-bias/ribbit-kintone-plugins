@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import './kintone-setup.js';
 
-describe.sequential('kintone-setup', () => {
+describe('kintone-setup', () => {
   let firstTestRan = false;
 
   it('TZ・location・kintone・localStorage のベースラインスタブを提供し、ExperimentalWarning を出さない', () => {

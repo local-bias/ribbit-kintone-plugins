@@ -25,10 +25,10 @@
   "devDependencies": {
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
-    "@konomi-app/k2": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
+    "@repo/k2": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@repo/ui": "workspace:*",
     "@types/node": "catalog:",

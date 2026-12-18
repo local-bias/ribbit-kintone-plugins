@@ -10,7 +10,7 @@ const NOTO_SANS_JP_CSS = 'common/fonts/noto-sans-jp.css';
 /**
  * 共通の kintone プラグイン設定オブジェクト（plugin.config.mjs）を生成する。
  *
- * 素の Node.js ESM（`@konomi-app/k2` / `scripts/release/*` / `scripts/oss-sync/*`）と
+ * 素の Node.js ESM（`@repo/k2` / `scripts/release/*` / `scripts/oss-sync/*`）と
  * RSBuild / TypeScript の双方からそのまま import できるよう純粋な ESM として実装している。
  *
  * @template {import('./config.d.ts').LocalizedText} const TName

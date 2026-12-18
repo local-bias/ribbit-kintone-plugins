@@ -1,0 +1,36 @@
+{
+  "name": "@repo/k2",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "kintone プラグイン開発・ビルド用モノレポ内 CLI および型定義",
+  "bin": {
+    "k2": "./bin/k2.mjs",
+    "plugin": "./bin/plugin.mjs"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./bin/k2.mjs": "./bin/k2.mjs",
+    "./bin/plugin.mjs": "./bin/plugin.mjs",
+    "./types.d.ts": "./types.d.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rsbuild/core": "catalog:",
+    "@rsbuild/plugin-react": "catalog:",
+    "deepmerge": "catalog:",
+    "html-minifier-terser": "catalog:",
+    "node-forge": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

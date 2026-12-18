@@ -8,10 +8,7 @@
       "#edition-desktop": ["./src/edition/desktop-oss.ts"]
     }
   },
-  "files": [
-    "./node_modules/@kintone/dts-gen/kintone.d.ts",
-    "./node_modules/@konomi-app/k2/types.d.ts"
-  ],
+  "files": ["./node_modules/@kintone/dts-gen/kintone.d.ts", "./node_modules/@repo/k2/types.d.ts"],
   "include": ["src/**/*.ts", "src/**/*.tsx", "plugin.config.mjs", "vitest.config.ts"],
   "exclude": ["node_modules", "dist", ".plugin"]
 }

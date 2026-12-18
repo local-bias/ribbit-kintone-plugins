@@ -16,7 +16,7 @@
   `packages/typescript-config/src` を指してしまい、アプリの全ソースが
   `rootDir` の外だと判定されて TS6059 で型チェックが停止する。
   `noEmit: true` である以上、各パッケージ側にも `outDir` は不要。
-- **バンドルは rsbuild (`@konomi-app/k2` の `plugin build`) が行うため、`tsc` は型チェック専用**。
+- **バンドルは rsbuild (`@repo/k2` の `plugin build`) が行うため、`tsc` は型チェック専用**。
   したがって `noEmit: true` / `declaration: false` とする。
 - **`types: ["node"]` を明示する。**
   TypeScript 6.0 で `types` 未指定時に `node_modules/@types/*` を自動で読み込む挙動が廃止され、
@@ -47,7 +47,7 @@
   },
   "files": [
     "./node_modules/@kintone/dts-gen/kintone.d.ts",
-    "./node_modules/@konomi-app/k2/types.d.ts"
+    "./node_modules/@repo/k2/types.d.ts"
   ],
   "include": [
     "src/**/*.ts",

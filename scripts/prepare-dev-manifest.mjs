@@ -22,7 +22,7 @@ const dev = {
   },
 };
 
-// 公開済みの k2 が使う .plugin/contents を、開発パッケージ専用の作業ディレクトリに分離する。
+// @repo/k2 が使う .plugin/contents を、開発パッケージ専用の作業ディレクトリに分離する。
 await rm(directory, { recursive: true, force: true });
 await mkdir(resolve(directory, 'src'), { recursive: true });
 await cp('src/contents', resolve(directory, 'src/contents'), { recursive: true });
@@ -34,6 +34,6 @@ await writeFile(
 const requireFromApp = createRequire(resolve('package.json'));
 execFileSync(
   process.execPath,
-  [requireFromApp.resolve('@konomi-app/k2/dist/plugin.js'), 'manifest', '--env', 'dev'],
+  [requireFromApp.resolve('@repo/k2/bin/plugin.mjs'), 'manifest', '--env', 'dev'],
   { cwd: directory, stdio: 'inherit' }
 );
