@@ -90,6 +90,3 @@ catalog:
   xlsx: ^0.18.5
 
 catalogMode: strict
-
-minimumReleaseAgeExclude:
-  - "@tanstack/virtual-core@3.22.1"
