@@ -188,7 +188,7 @@ const extractProxyRejectionDetail = (error: unknown): string => {
  */
 export const buildResponseFromKintoneProxy = (rawResult: unknown): Response => {
   if (!Array.isArray(rawResult) || rawResult.length < 2) {
-    throw new ProxyFetchError('invalid-response', 'kintoneプロキシからの応答形式が不正でした');
+    throw new ProxyFetchError('invalid-response', 'Kintoneプロキシからの応答形式が不正でした');
   }
 
   const [rawBody, rawStatus, rawHeaders] = rawResult;
@@ -274,7 +274,7 @@ export const createKintoneProxyTransport = (params: {
     const api =
       params.kintoneApi ?? (globalThis as unknown as { kintone?: KintoneGlobalLike }).kintone;
     if (!api) {
-      throw new ProxyFetchError('network', 'kintone環境外のためAIプロキシ通信を実行できません');
+      throw new ProxyFetchError('network', 'Kintone環境外のためAIプロキシ通信を実行できません');
     }
 
     const method = (init.method ?? 'POST').toUpperCase();
@@ -312,7 +312,7 @@ export const createKintoneProxyTransport = (params: {
       return buildResponseFromKintoneProxy(rawResult);
     }
 
-    throw new ProxyFetchError('network', 'kintoneプロキシAPIが利用できません');
+    throw new ProxyFetchError('network', 'KintoneプロキシAPIが利用できません');
   };
 };
 
@@ -362,8 +362,8 @@ export const createRestrictedProxyFetch = (params: {
         throw new ProxyFetchError(
           'network',
           detail
-            ? `kintoneプロキシ経由のAI通信に失敗しました (${detail})`
-            : 'kintoneプロキシ経由のAI通信に失敗しました',
+            ? `Kintoneプロキシ経由のAI通信に失敗しました (${detail})`
+            : 'Kintoneプロキシ経由のAI通信に失敗しました',
           { cause: error }
         );
       }

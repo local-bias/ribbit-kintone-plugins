@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'autocomplete',
   port: 35327,
-  version: '2.1.0',
+  version: '2.2.0',
   name: {
     en: 'Input Assistance & Autocomplete Plugin',
     ja: '入力補助・自動補完プラグイン',

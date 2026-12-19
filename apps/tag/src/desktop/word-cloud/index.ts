@@ -9,7 +9,7 @@ import { restorePluginConfig } from '@/lib/plugin';
 import { WORD_CLOUD_ROOT_ID } from '@/lib/static';
 
 manager.add(['app.record.index.show'], async (event) => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
 
   const found = config.conditions?.find(
     (condition) => condition.wordCloudViewId === String(event.viewId)

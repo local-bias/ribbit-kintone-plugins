@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'corporate-number',
   port: 16805,
-  version: '1.0.0',
+  version: '1.1.0',
   includeMobile: false,
   includeNotoSansFont: true,
   name: {

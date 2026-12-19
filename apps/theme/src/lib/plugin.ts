@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { produce } from 'immer';
 import { nanoid } from 'nanoid';
 import {
@@ -63,10 +63,11 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = primitiveRestore(PLUGIN_ID) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+});
 
 export const getUpdatedStorage = <T extends keyof Plugin.Condition>(
   storage: Plugin.Config,

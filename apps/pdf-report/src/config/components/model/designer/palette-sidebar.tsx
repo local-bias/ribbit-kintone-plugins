@@ -223,7 +223,7 @@ export const PaletteSidebar: FC<PaletteSidebarProps> = ({
             <section>
               <div className='mb-1.5 flex items-center justify-between'>
                 <span className='text-2xs font-semibold uppercase tracking-[0.04em] text-fg-muted'>
-                  kintone フィールド ({filteredNormalFields.length})
+                  Kintone フィールド ({filteredNormalFields.length})
                 </span>
               </div>
               {filteredNormalFields.length === 0 ? (
@@ -785,7 +785,7 @@ export const PaletteSidebar: FC<PaletteSidebarProps> = ({
             </div>
             <p className='m-0 text-2xs text-fg-muted leading-[1.5]'>
               下敷き PDF 内の AcroForm 欄に合わせて要素を自動配置できます。配置後、右パネルで
-              kintone フィールドを紐付けてください。
+              Kintone フィールドを紐付けてください。
             </p>
             <Button
               variant='primary'

@@ -1,5 +1,6 @@
-import { createDesignSystemNotifier, rbToast } from '@repo/design-system';
-import { createCustomViewSyncHook, createPluginConfigStoreBase } from '@repo/plugin/store';
+import { rbToast } from '@repo/design-system';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
+import { createCustomViewSyncHook } from '@repo/plugin/store';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -25,12 +26,6 @@ const migrateImportedConfig = (parsed: unknown): PluginConfig => {
   return migrated;
 };
 
-const notifier = createDesignSystemNotifier({
-  saveDescription: t('common.config.toast.save.description'),
-  returnLabel: t('common.config.button.return'),
-  saveWithReturnAction: true,
-});
-
 export const {
   pluginConfigAtom,
   configErrorAtom,
@@ -46,15 +41,13 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createPluginConfigStoreBase<PluginConfig, unknown>({
+} = createDesignSystemPluginConfigStore<PluginConfig, unknown>({
   restorePluginConfig,
   createConfig,
   migrateConfig: migrateImportedConfig,
   t,
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
-  initialSelection: 'first',
-  notifier,
   beforeSave: createCustomViewSyncHook<PluginConfig>({
     getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
     viewRootId: VIEW_ROOT_ID,

@@ -7,7 +7,7 @@ export const ui = mergeDeep(commonUi, {
     // --- 設定画面: 共通設定 ---
     'config.common.csvImport.title': 'CSVインポート（入力チェック付き）',
     'config.common.csvImport.description':
-      '有効にすると、一覧画面にCSVインポートボタンを表示します。kintone標準のCSV形式でファイルを読み込み、すべてのレコードに入力チェックを適用してから登録します。',
+      '有効にすると、一覧画面にCSVインポートボタンを表示します。Kintone標準のCSV形式でファイルを読み込み、すべてのレコードに入力チェックを適用してから登録します。',
     'config.common.csvImport.label': 'CSVインポート機能を有効にする',
     'config.common.csvImport.buttonLabel.title': 'ボタンラベル',
     'config.common.csvImport.buttonLabel.description':
@@ -43,7 +43,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': 'このルールを削除',
     'config.rule.add': 'ルールを追加',
     'config.rule.fileRequiredDisabled':
-      '添付ファイルフィールドはkintoneの仕様上、レコード保存時に新しく添付したファイルの情報を判定できないため、「必須入力」チェックには使用できません。',
+      '添付ファイルフィールドはKintoneの仕様上、レコード保存時に新しく添付したファイルの情報を判定できないため、「必須入力」チェックには使用できません。',
     'config.rule.value.label.length': '文字数',
     'config.rule.value.label.pattern': '正規表現',
     'config.rule.value.label.number': '数値',
@@ -172,7 +172,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': '処理が完了するまでこの画面を閉じないでください。',
     'csv.result.title': '取り込み結果',
     'csv.result.success': 'すべてのレコードを取り込みました。',
-    'csv.result.error.title': 'kintoneアプリ側の検証でエラーが発生しました',
+    'csv.result.error.title': 'Kintoneアプリ側の検証でエラーが発生しました',
     'csv.result.error.partial': '{0} 件は取り込まれましたが、残り {1} 件は取り込まれていません。',
     'csv.result.error.none': 'レコードは取り込まれませんでした。エラー内容を確認してください。',
     'csv.result.error.count': '{0} 件',
@@ -193,7 +193,7 @@ export const ui = mergeDeep(commonUi, {
     // --- Config: common settings ---
     'config.common.csvImport.title': 'CSV import (with validation)',
     'config.common.csvImport.description':
-      'When enabled, an import button is shown on the record list. The file is read in the kintone standard CSV format, and every record is validated before it is registered.',
+      'When enabled, an import button is shown on the record list. The file is read in the Kintone standard CSV format, and every record is validated before it is registered.',
     'config.common.csvImport.label': 'Enable the CSV import feature',
     'config.common.csvImport.buttonLabel.title': 'Button label',
     'config.common.csvImport.buttonLabel.description':
@@ -228,7 +228,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': 'Delete this rule',
     'config.rule.add': 'Add rule',
     'config.rule.fileRequiredDisabled':
-      'Due to a kintone specification, information about newly attached files is not available when the record is saved. Attachment fields therefore cannot be used with the "Required" check.',
+      'Due to a Kintone specification, information about newly attached files is not available when the record is saved. Attachment fields therefore cannot be used with the "Required" check.',
     'config.rule.value.label.length': 'Number of characters',
     'config.rule.value.label.pattern': 'Regular expression',
     'config.rule.value.label.number': 'Number',
@@ -358,7 +358,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': 'Do not close this screen until the process is complete.',
     'csv.result.title': 'Import result',
     'csv.result.success': 'All records have been imported.',
-    'csv.result.error.title': 'An error occurred during validation on the kintone app',
+    'csv.result.error.title': 'An error occurred during validation on the Kintone app',
     'csv.result.error.partial':
       '{0} record(s) were imported, but the remaining {1} record(s) were not.',
     'csv.result.error.none': 'No record was imported. Please check the errors below.',
@@ -380,7 +380,7 @@ export const ui = mergeDeep(commonUi, {
     // --- Configuración: ajustes comunes ---
     'config.common.csvImport.title': 'Importación CSV (con validación)',
     'config.common.csvImport.description':
-      'Si se activa, se muestra un botón de importación en la vista de lista. El archivo se lee en el formato CSV estándar de kintone y todos los registros se validan antes de registrarse.',
+      'Si se activa, se muestra un botón de importación en la vista de lista. El archivo se lee en el formato CSV estándar de Kintone y todos los registros se validan antes de registrarse.',
     'config.common.csvImport.label': 'Activar la función de importación CSV',
     'config.common.csvImport.buttonLabel.title': 'Etiqueta del botón',
     'config.common.csvImport.buttonLabel.description':
@@ -417,7 +417,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': 'Eliminar esta regla',
     'config.rule.add': 'Añadir regla',
     'config.rule.fileRequiredDisabled':
-      'Por una especificación de kintone, la información de los archivos recién adjuntados no está disponible al guardar el registro. Por eso los campos de archivo adjunto no pueden usarse con la comprobación «Obligatorio».',
+      'Por una especificación de Kintone, la información de los archivos recién adjuntados no está disponible al guardar el registro. Por eso los campos de archivo adjunto no pueden usarse con la comprobación «Obligatorio».',
     'config.rule.value.label.length': 'Número de caracteres',
     'config.rule.value.label.pattern': 'Expresión regular',
     'config.rule.value.label.number': 'Número',
@@ -549,7 +549,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': 'No cierre esta pantalla hasta que finalice el proceso.',
     'csv.result.title': 'Resultado de la importación',
     'csv.result.success': 'Se han importado todos los registros.',
-    'csv.result.error.title': 'Se ha producido un error en la validación de la aplicación kintone',
+    'csv.result.error.title': 'Se ha producido un error en la validación de la aplicación Kintone',
     'csv.result.error.partial':
       'Se importaron {0} registros, pero los {1} restantes no se importaron.',
     'csv.result.error.none': 'No se importó ningún registro. Consulte los errores.',
@@ -571,7 +571,7 @@ export const ui = mergeDeep(commonUi, {
     // --- 设置界面：通用设置 ---
     'config.common.csvImport.title': 'CSV导入（含输入检查）',
     'config.common.csvImport.description':
-      '启用后，将在列表界面显示CSV导入按钮。按kintone标准CSV格式读取文件，对所有记录执行输入检查后再登记。',
+      '启用后，将在列表界面显示CSV导入按钮。按Kintone标准CSV格式读取文件，对所有记录执行输入检查后再登记。',
     'config.common.csvImport.label': '启用CSV导入功能',
     'config.common.csvImport.buttonLabel.title': '按钮标签',
     'config.common.csvImport.buttonLabel.description':
@@ -605,7 +605,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': '删除此规则',
     'config.rule.add': '添加规则',
     'config.rule.fileRequiredDisabled':
-      '受kintone规格限制，保存记录时无法判断新附加文件的信息，因此附件字段无法用于「必填」检查。',
+      '受Kintone规格限制，保存记录时无法判断新附加文件的信息，因此附件字段无法用于「必填」检查。',
     'config.rule.value.label.length': '字符数',
     'config.rule.value.label.pattern': '正则表达式',
     'config.rule.value.label.number': '数值',
@@ -733,7 +733,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': '处理完成前请勿关闭此界面。',
     'csv.result.title': '导入结果',
     'csv.result.success': '已导入所有记录。',
-    'csv.result.error.title': 'kintone应用端的验证发生了错误',
+    'csv.result.error.title': 'Kintone应用端的验证发生了错误',
     'csv.result.error.partial': '已导入 {0} 条，剩余 {1} 条未被导入。',
     'csv.result.error.none': '没有导入任何记录。请确认错误内容。',
     'csv.result.error.count': '{0} 条',
@@ -754,7 +754,7 @@ export const ui = mergeDeep(commonUi, {
     // --- 設定畫面：通用設定 ---
     'config.common.csvImport.title': 'CSV匯入（含輸入檢查）',
     'config.common.csvImport.description':
-      '啟用後，會在清單畫面顯示CSV匯入按鈕。以kintone標準CSV格式讀取檔案，對所有記錄執行輸入檢查後再登錄。',
+      '啟用後，會在清單畫面顯示CSV匯入按鈕。以Kintone標準CSV格式讀取檔案，對所有記錄執行輸入檢查後再登錄。',
     'config.common.csvImport.label': '啟用CSV匯入功能',
     'config.common.csvImport.buttonLabel.title': '按鈕標籤',
     'config.common.csvImport.buttonLabel.description':
@@ -788,7 +788,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': '刪除此規則',
     'config.rule.add': '新增規則',
     'config.rule.fileRequiredDisabled':
-      '受kintone規格限制，儲存記錄時無法判斷新附加檔案的資訊，因此附件欄位無法用於「必填」檢查。',
+      '受Kintone規格限制，儲存記錄時無法判斷新附加檔案的資訊，因此附件欄位無法用於「必填」檢查。',
     'config.rule.value.label.length': '字元數',
     'config.rule.value.label.pattern': '正規表示式',
     'config.rule.value.label.number': '數值',
@@ -916,7 +916,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': '處理完成前請勿關閉此畫面。',
     'csv.result.title': '匯入結果',
     'csv.result.success': '已匯入所有記錄。',
-    'csv.result.error.title': 'kintone應用程式端的驗證發生了錯誤',
+    'csv.result.error.title': 'Kintone應用程式端的驗證發生了錯誤',
     'csv.result.error.partial': '已匯入 {0} 筆，剩餘 {1} 筆未被匯入。',
     'csv.result.error.none': '沒有匯入任何記錄。請確認錯誤內容。',
     'csv.result.error.count': '{0} 筆',
@@ -937,7 +937,7 @@ export const ui = mergeDeep(commonUi, {
     // --- Configuração: ajustes comuns ---
     'config.common.csvImport.title': 'Importação de CSV (com validação)',
     'config.common.csvImport.description':
-      'Quando ativado, um botão de importação é exibido na tela de lista. O arquivo é lido no formato CSV padrão do kintone e todos os registros são validados antes de serem registrados.',
+      'Quando ativado, um botão de importação é exibido na tela de lista. O arquivo é lido no formato CSV padrão do Kintone e todos os registros são validados antes de serem registrados.',
     'config.common.csvImport.label': 'Ativar o recurso de importação de CSV',
     'config.common.csvImport.buttonLabel.title': 'Rótulo do botão',
     'config.common.csvImport.buttonLabel.description':
@@ -974,7 +974,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': 'Excluir esta regra',
     'config.rule.add': 'Adicionar regra',
     'config.rule.fileRequiredDisabled':
-      'Por uma especificação do kintone, as informações de arquivos recém-anexados não estão disponíveis ao salvar o registro. Por isso, campos de anexo não podem ser usados com a verificação "Obrigatório".',
+      'Por uma especificação do Kintone, as informações de arquivos recém-anexados não estão disponíveis ao salvar o registro. Por isso, campos de anexo não podem ser usados com a verificação "Obrigatório".',
     'config.rule.value.label.length': 'Número de caracteres',
     'config.rule.value.label.pattern': 'Expressão regular',
     'config.rule.value.label.number': 'Número',
@@ -1106,7 +1106,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': 'Não feche esta tela até que o processo seja concluído.',
     'csv.result.title': 'Resultado da importação',
     'csv.result.success': 'Todos os registros foram importados.',
-    'csv.result.error.title': 'Ocorreu um erro na validação do aplicativo kintone',
+    'csv.result.error.title': 'Ocorreu um erro na validação do aplicativo Kintone',
     'csv.result.error.partial': '{0} registros foram importados, mas os {1} restantes não foram.',
     'csv.result.error.none': 'Nenhum registro foi importado. Verifique os erros.',
     'csv.result.error.count': '{0} registros',
@@ -1127,7 +1127,7 @@ export const ui = mergeDeep(commonUi, {
     // --- หน้าตั้งค่า: การตั้งค่าทั่วไป ---
     'config.common.csvImport.title': 'นำเข้า CSV (พร้อมตรวจสอบข้อมูล)',
     'config.common.csvImport.description':
-      'เมื่อเปิดใช้งาน จะแสดงปุ่มนำเข้า CSV บนหน้ารายการ ระบบจะอ่านไฟล์ในรูปแบบ CSV มาตรฐานของ kintone และตรวจสอบข้อมูลของทุกเรกคอร์ดก่อนบันทึก',
+      'เมื่อเปิดใช้งาน จะแสดงปุ่มนำเข้า CSV บนหน้ารายการ ระบบจะอ่านไฟล์ในรูปแบบ CSV มาตรฐานของ Kintone และตรวจสอบข้อมูลของทุกเรกคอร์ดก่อนบันทึก',
     'config.common.csvImport.label': 'เปิดใช้งานฟังก์ชันนำเข้า CSV',
     'config.common.csvImport.buttonLabel.title': 'ป้ายกำกับปุ่ม',
     'config.common.csvImport.buttonLabel.description':
@@ -1161,7 +1161,7 @@ export const ui = mergeDeep(commonUi, {
     'config.rule.delete': 'ลบกฎนี้',
     'config.rule.add': 'เพิ่มกฎ',
     'config.rule.fileRequiredDisabled':
-      'ตามข้อกำหนดของ kintone ระบบไม่สามารถตรวจสอบข้อมูลของไฟล์ที่แนบใหม่ในขณะบันทึกเรกคอร์ดได้ ฟิลด์ไฟล์แนบจึงไม่สามารถใช้กับการตรวจสอบ "จำเป็นต้องกรอก" ได้',
+      'ตามข้อกำหนดของ Kintone ระบบไม่สามารถตรวจสอบข้อมูลของไฟล์ที่แนบใหม่ในขณะบันทึกเรกคอร์ดได้ ฟิลด์ไฟล์แนบจึงไม่สามารถใช้กับการตรวจสอบ "จำเป็นต้องกรอก" ได้',
     'config.rule.value.label.length': 'จำนวนตัวอักษร',
     'config.rule.value.label.pattern': 'นิพจน์ปกติ',
     'config.rule.value.label.number': 'ตัวเลข',
@@ -1290,7 +1290,7 @@ export const ui = mergeDeep(commonUi, {
     'csv.processing.caution': 'กรุณาอย่าปิดหน้าจอนี้จนกว่าการประมวลผลจะเสร็จสิ้น',
     'csv.result.title': 'ผลการนำเข้า',
     'csv.result.success': 'นำเข้าเรกคอร์ดทั้งหมดเรียบร้อยแล้ว',
-    'csv.result.error.title': 'เกิดข้อผิดพลาดในการตรวจสอบฝั่งแอป kintone',
+    'csv.result.error.title': 'เกิดข้อผิดพลาดในการตรวจสอบฝั่งแอป Kintone',
     'csv.result.error.partial': 'นำเข้าแล้ว {0} รายการ แต่อีก {1} รายการยังไม่ถูกนำเข้า',
     'csv.result.error.none': 'ไม่มีเรกคอร์ดใดถูกนำเข้า กรุณาตรวจสอบรายละเอียดข้อผิดพลาด',
     'csv.result.error.count': '{0} รายการ',

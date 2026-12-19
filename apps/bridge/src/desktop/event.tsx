@@ -5,6 +5,7 @@ import { dialog } from '@repo/ui/web-components';
 import { bridgeEdition } from '#edition';
 import { manager } from '@/lib/event-manager';
 import { isDev } from '@/lib/global';
+import { t } from '@/lib/i18n';
 import { store } from '@/lib/jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import {
@@ -71,6 +72,17 @@ manager.add(allEvents, async (event) => {
 
     if (conditions.length === 0) {
       dialog.hide();
+      return event;
+    }
+
+    const auth = await bridgeEdition.authenticate();
+    if (!auth.authorized) {
+      dialog.hide();
+      await dialog.alert({
+        type: 'error',
+        title: t('desktop.auth.errorTitle'),
+        description: auth.errorMessage,
+      });
       return event;
     }
 

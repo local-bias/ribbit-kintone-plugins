@@ -7,7 +7,7 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
 import { writeFile } from 'xlsx-js-style';
-import { GUEST_SPACE_ID } from '@/common/global';
+import { GUEST_SPACE_ID } from '@/lib/global';
 import type { PluginCondition } from '@/schema/plugin-config';
 import {
   currentAppFormFieldsAtom,

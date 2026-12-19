@@ -5,8 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'concatenation',
   port: 24606,
-  version: '1.3.0',
-  homepageUrl: 'https://konomi.app/',
+  version: '1.4.0',
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'String Concatenation Plugin',

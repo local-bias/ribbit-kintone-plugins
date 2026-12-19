@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'pdf-preview',
   port: 26560,
-  version: '1.1.0',
+  version: '1.2.0',
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'PDF Preview Plugin',

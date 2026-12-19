@@ -7,7 +7,7 @@ import {
 } from '@konomi-app/kintone-utilities';
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { GUEST_SPACE_ID } from '@/common/global';
+import { GUEST_SPACE_ID } from '@/lib/global';
 
 export const currentAppIdAtom = atom(() => {
   const appId = getAppId();

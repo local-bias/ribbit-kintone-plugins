@@ -48,6 +48,8 @@ declare namespace Plugin {
     type Config = {
       /** 一意となるプラグインID */
       id: string;
+      /** 配布キー（CDN パスに使用） */
+      key?: string;
       /**
        * プラグインのバージョン
        * この設定ファイルの互換性の管理に使用されます

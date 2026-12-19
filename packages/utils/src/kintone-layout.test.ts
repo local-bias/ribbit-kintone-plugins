@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { describe, expect, it } from 'vitest';
-import { flatLayout, flatLayoutRow } from './kintone-layout';
+import { extractSpacerElementIds, flatLayout, flatLayoutRow } from './kintone-layout';
 
 const textField = (code: string) =>
   ({ type: 'SINGLE_LINE_TEXT', code, size: { width: '200' } }) as kintoneAPI.LayoutField;
@@ -43,5 +43,34 @@ describe('flatLayout', () => {
     ] as unknown as kintoneAPI.Layout;
 
     expect(flatLayout(layout)).toEqual([f1, f2, f3, f4]);
+  });
+});
+
+describe('extractSpacerElementIds', () => {
+  it('ネストされた GROUP / ROW 内の SPACER 要素 ID を重複なく抽出する', () => {
+    const layout = [
+      {
+        type: 'ROW',
+        fields: [
+          { type: 'SPACER', elementId: 'sp_top' },
+          { type: 'SPACER', elementId: '  ' },
+          { type: 'SPACER', elementId: 'sp_dup' },
+        ],
+      },
+      {
+        type: 'GROUP',
+        layout: [
+          {
+            type: 'ROW',
+            fields: [
+              { type: 'SPACER', elementId: 'sp_group' },
+              { type: 'SPACER', elementId: 'sp_dup' },
+            ],
+          },
+        ],
+      },
+      null,
+    ];
+    expect(extractSpacerElementIds(layout)).toEqual(['sp_top', 'sp_dup', 'sp_group']);
   });
 });

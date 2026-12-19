@@ -57,6 +57,7 @@ export type DefinedPluginConfig<
   THomepageLocale extends LocaleKey = 'ja' | 'en',
 > = {
   readonly id: string;
+  readonly key: string;
   readonly pluginReleasePageUrl: string;
   readonly server: {
     readonly port: number;

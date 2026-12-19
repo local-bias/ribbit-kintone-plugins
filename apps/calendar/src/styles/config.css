@@ -8,8 +8,7 @@
 @source not "../../.plugin";
 
 @layer base {
-  .MuiPopper-root,
-  .MuiAutocomplete-popper[role="presentation"] {
+  .MuiPopper-root {
     ::-webkit-scrollbar {
       @apply w-1 h-1 md:w-2 md:h-2;
     }

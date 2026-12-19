@@ -1,4 +1,4 @@
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
   Notification,
@@ -10,6 +10,7 @@ import {
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { type FC, Suspense } from 'react';
+import { lookupEdition } from '#edition';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { MUIThemeProvider } from '@/lib/components/theme-provider';
@@ -29,7 +30,7 @@ const App: FC = () => {
           <Form />
         </PluginErrorBoundary>
       </PluginContent>
-      <PluginBanner url={URL_BANNER} />
+      <PluginBanner url={lookupEdition.bannerUrl} />
       <Footer />
     </>
   );
@@ -41,7 +42,7 @@ const AppContainer: FC = () => (
       <MUIThemeProvider>
         <PluginErrorBoundary>
           <PluginConfigProvider config={config}>
-            <Notification />
+            {lookupEdition.id === 'oss' && <Notification />}
             <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
               <PluginLayout>
                 <App />

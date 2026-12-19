@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import CasinoIcon from '@mui/icons-material/Casino';
 import { Button, TextField } from '@mui/material';
 import { useAtomValue } from 'jotai';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { selectedConditionAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getId } from '@/lib/utils';
@@ -15,12 +15,10 @@ const PreviewContainer = styled.div`
 
 const Preview: FC = () => {
   const condition = useAtomValue(selectedConditionAtom);
-  const [value, setValue] = useState('');
-  const reroll = () => setValue(getId({ condition, record: {} }));
-
-  useEffect(() => {
-    setValue(getId({ condition, record: {} }));
-  }, [condition]);
+  const [rerollCount, setRerollCount] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerollCount 変更時にプレビュー値を再生成する意図
+  const value = useMemo(() => getId({ condition, record: {} }), [condition, rerollCount]);
+  const reroll = () => setRerollCount((count) => count + 1);
 
   return (
     <PreviewContainer>

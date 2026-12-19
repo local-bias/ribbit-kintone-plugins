@@ -105,7 +105,7 @@ const getInlineCreateCondition = (): PluginCondition | null => {
   if (!conditionId) {
     return null;
   }
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
   return config.conditions.find((condition) => condition.id === conditionId) ?? null;
 };
 

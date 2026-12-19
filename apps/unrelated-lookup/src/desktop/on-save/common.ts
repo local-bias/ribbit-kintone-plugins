@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { extractKintoneErrorMessage } from '@repo/utils';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { store } from '@/lib/store';
@@ -67,23 +68,13 @@ const getErrorTarget = async (params: {
  * 発生したエラーから、ユーザーに提示するメッセージを取得します。
  * メッセージを特定できない場合は`null`を返します。
  */
-const getErrorMessage = (error: unknown): string | null => {
-  if (typeof error === 'string') {
-    return error;
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (
-    error &&
-    typeof error === 'object' &&
-    'message' in error &&
-    typeof error.message === 'string'
-  ) {
-    return error.message;
-  }
-  return null;
-};
+const getErrorMessage = (error: unknown): string | null =>
+  extractKintoneErrorMessage(error, {
+    fallback: '',
+    includeFieldErrors: false,
+    fallbackToCode: false,
+    stringifyPrimitives: false,
+  }) || null;
 
 /**
  * 保存時ルックアップで発生したエラーを、フィールドと保存イベントに反映します。

@@ -2,7 +2,7 @@ import { manager } from '@/lib/event-manager';
 import { restorePluginConfig } from '@/lib/plugin';
 import { applyConditionToEvent, buildRegisteredEvents } from './common-actions';
 
-const storage = restorePluginConfig();
+const { config: storage } = restorePluginConfig();
 
 for (const condition of storage.conditions) {
   const events = buildRegisteredEvents(condition);

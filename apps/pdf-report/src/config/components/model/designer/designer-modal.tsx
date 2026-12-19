@@ -1170,7 +1170,7 @@ const DesignerModalContent: FC = () => {
           </Dialog.Description>
         </Dialog.Header>
         <Dialog.Body>
-          <div className='h-[70vh] w-full overflow-hidden rounded-control border border-hairline bg-surface-subtle'>
+          <div className='h-(--rb-preview-h) w-full overflow-hidden rounded-control border border-hairline bg-surface-subtle'>
             {previewPdf && (
               <iframe
                 title={previewPdf.fileName}

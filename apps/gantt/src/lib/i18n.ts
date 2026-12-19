@@ -74,7 +74,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.description.dependencyFieldCode':
       '先行タスクのレコード番号をカンマ区切りで保存する文字列フィールドを指定します（例: 123,456）。設定するとガントチャート上に依存関係の矢印を表示します。',
     'config.form.description.recordCreateMode':
-      '標準ではkintoneのレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。簡易ではプラグイン内の最小入力フォームから直接レコードを追加します。',
+      '標準ではKintoneのレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。簡易ではプラグイン内の最小入力フォームから直接レコードを追加します。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '週',
     'desktop.scale.month': '月',
@@ -213,7 +213,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.description.dependencyFieldCode':
       'Select a text field that stores predecessor record numbers separated by commas (for example: 123,456). When configured, dependency arrows are displayed on the Gantt chart.',
     'config.form.description.recordCreateMode':
-      "Standard opens the kintone record creation form in a dialog so required fields can be completed. Simple uses the plugin's minimal form and creates the record directly.",
+      "Standard opens the Kintone record creation form in a dialog so required fields can be completed. Simple uses the plugin's minimal form and creates the record directly.",
     'desktop.scale.day': 'Day',
     'desktop.scale.week': 'Week',
     'desktop.scale.month': 'Month',
@@ -286,7 +286,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.recordCreateMode.label': 'Modo de creación',
     'config.form.section.recordCreateMode': 'Configuración de creación',
     'config.form.description.recordCreateMode':
-      'Estándar abre el formulario de creación de registros de kintone en un diálogo. Simple crea el registro directamente desde el formulario mínimo del plugin.',
+      'Estándar abre el formulario de creación de registros de Kintone en un diálogo. Simple crea el registro directamente desde el formulario mínimo del plugin.',
     'desktop.scale.day': 'Día',
     'desktop.scale.week': 'Semana',
     'desktop.scale.month': 'Mes',
@@ -301,7 +301,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.recordCreateMode.label': '新建模式',
     'config.form.section.recordCreateMode': '新建设置',
     'config.form.description.recordCreateMode':
-      '标准模式会在对话框中打开 kintone 记录新建页面，可填写必填字段。简易模式会通过插件内的最小表单直接创建记录。',
+      '标准模式会在对话框中打开 Kintone 记录新建页面，可填写必填字段。简易模式会通过插件内的最小表单直接创建记录。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '周',
     'desktop.scale.month': '月',
@@ -315,7 +315,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.recordCreateMode.label': '新增模式',
     'config.form.section.recordCreateMode': '新增設定',
     'config.form.description.recordCreateMode':
-      '標準模式會在對話框中開啟 kintone 記錄新增頁面，可填寫必填欄位。簡易模式會透過外掛內的最小表單直接建立記錄。',
+      '標準模式會在對話框中開啟 Kintone 記錄新增頁面，可填寫必填欄位。簡易模式會透過外掛內的最小表單直接建立記錄。',
     'desktop.scale.day': '日',
     'desktop.scale.week': '週',
     'desktop.scale.month': '月',

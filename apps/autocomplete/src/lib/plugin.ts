@@ -2,8 +2,8 @@ import {
   getFieldValueAsString,
   getYuruChara,
   type kintoneAPI,
-  restorePluginConfig as primitiveRestorePluginConfig,
 } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { produce } from 'immer';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
@@ -117,10 +117,11 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = primitiveRestorePluginConfig<AnyPluginConfig>(PLUGIN_ID) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+});
 
 export const getUpdatedStorage = <T extends keyof PluginCondition>(
   storage: PluginConfig,

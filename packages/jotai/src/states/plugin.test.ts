@@ -34,6 +34,7 @@ describe('usePluginAtoms', () => {
     expect(store.get(selectedConditionAtom).name).toBe('条件1');
 
     const nameAtom = getConditionPropertyAtom('name');
+    expect(getConditionPropertyAtom('name')).toBe(nameAtom);
     store.set(nameAtom, '更新済み1');
     expect(store.get(configAtom).conditions[0]?.name).toBe('更新済み1');
 
@@ -65,6 +66,7 @@ describe('usePluginAtoms', () => {
     expect(store.get(commonConfigAtom)).toEqual({ apiKey: 'initial' });
 
     const apiKeyAtom = getCommonPropertyAtom('apiKey');
+    expect(getCommonPropertyAtom('apiKey')).toBe(apiKeyAtom);
     store.set(apiKeyAtom, 'updated-key');
     expect(store.get(configAtom).common.apiKey).toBe('updated-key');
 

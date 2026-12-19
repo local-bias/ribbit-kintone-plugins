@@ -129,6 +129,7 @@ export const ui = {
     'desktop.error.title': 'エラーが発生しました',
     'desktop.error.unknown': '不明なエラーが発生しました',
     'desktop.error.omittedFieldErrors': 'ほか{0}件のエラーがあります',
+    'desktop.auth.errorTitle': 'ライセンス認証エラー',
     'desktop.resultDialog.title': '他アプリの更新結果',
 
     'config.condition.triggerEvents.title': 'トリガーイベント',
@@ -233,6 +234,7 @@ export const ui = {
     'desktop.error.title': 'An error occurred',
     'desktop.error.unknown': 'An unknown error occurred',
     'desktop.error.omittedFieldErrors': '...and {0} more error(s)',
+    'desktop.auth.errorTitle': 'License authentication error',
     'desktop.resultDialog.title': 'Update result of other apps',
     'config.condition.dstAppId.title': 'Destination App',
     'config.condition.dstAppId.description':
@@ -447,6 +449,7 @@ export const ui = {
     'desktop.error.title': 'Se produjo un error',
     'desktop.error.unknown': 'Se produjo un error desconocido',
     'desktop.error.omittedFieldErrors': '...y {0} error(es) más',
+    'desktop.auth.errorTitle': 'Error de autenticación de licencia',
     'desktop.resultDialog.title': 'Resultado de la actualización de otras aplicaciones',
     'config.condition.dstAppId.title': 'Aplicación de destino',
     'config.condition.dstAppId.description':
@@ -652,6 +655,7 @@ export const ui = {
     'desktop.error.title': '发生了错误',
     'desktop.error.unknown': '发生了未知错误',
     'desktop.error.omittedFieldErrors': '另有{0}个错误',
+    'desktop.auth.errorTitle': '许可证认证错误',
     'desktop.resultDialog.title': '其他应用的更新结果',
     'config.condition.dstAppId.title': '目标应用',
     'config.condition.dstAppId.description': '选择在更新此应用的记录时要更新的应用。',

@@ -3,6 +3,7 @@ import {
   ARCHIVE_RECOMMENDED_EXTENSION,
   type ArchiveManifest,
 } from '@herita/archive-format';
+import { sanitizeFilename } from '@repo/utils';
 import { atom } from 'jotai';
 import { nanoid } from 'nanoid';
 import pkg from '@/../package.json';
@@ -120,8 +121,8 @@ const buildSuggestedZipName = (appName: string, appId: string): string => {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-  const safeName = appName
-    .replace(/[\\/:*?"<>|\s]+/g, '_')
+  const safeName = sanitizeFilename(appName)
+    .replace(/\s+/g, '_')
     .slice(0, 40)
     .replace(/^_+|_+$/g, '');
   return `kintone-archive-${safeName || `app${appId}`}-${stamp}${ARCHIVE_RECOMMENDED_EXTENSION}`;

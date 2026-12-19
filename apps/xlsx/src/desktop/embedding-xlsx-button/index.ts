@@ -1,6 +1,6 @@
 import { getHeaderSpace } from '@konomi-app/kintone-utilities';
 import { toast } from '@repo/ui/web-components';
-import { listener } from '@/common/listener';
+import { listener } from '@/lib/listener';
 import { restorePluginConfig } from '@/lib/plugin';
 import { getMatchingConditions } from '@/lib/presets';
 import type { PluginCondition } from '@/schema/plugin-config';
@@ -20,7 +20,7 @@ listener.add(['app.record.index.show'], async (event) => {
   activeWidget = null;
   document.querySelector(`#${CONTAINER_ID}`)?.remove();
 
-  const pluginConfig = restorePluginConfig();
+  const { config: pluginConfig } = restorePluginConfig();
   const viewId = String(event.viewId);
   const matchingConditions = getMatchingConditions(pluginConfig.conditions, viewId);
 

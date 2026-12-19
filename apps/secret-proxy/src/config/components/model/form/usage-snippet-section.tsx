@@ -1,13 +1,15 @@
 import { Button, FormSection, rbToast, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { Copy } from 'lucide-react';
-import { selectedConditionAtom } from '@/config/states/plugin';
+import { selectedConditionAtom, selectedSecretDataAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { buildUsageSnippet } from '@/lib/snippet';
 
 export default function UsageSnippetSection() {
   const condition = useAtomValue(selectedConditionAtom);
-  const snippet = buildUsageSnippet(condition);
+  const secretDataDrafts = useAtomValue(selectedSecretDataAtom);
+  const hasSecretData = secretDataDrafts.some((entry) => entry.key.trim().length > 0);
+  const snippet = buildUsageSnippet(condition, { hasSecretData });
 
   const onCopy = async () => {
     try {
@@ -24,7 +26,7 @@ export default function UsageSnippetSection() {
       description={t('config.form.description.snippet')}
     >
       <Stack gap='sm'>
-        <pre className='m-0 overflow-x-auto rounded-surface border border-hairline bg-fg p-5 font-mono text-[12.5px] leading-[1.65] text-bg'>
+        <pre className='m-0 overflow-x-auto rounded-surface border border-hairline bg-fg p-5 font-mono text-xs leading-[1.65] text-bg'>
           <code>{snippet}</code>
         </pre>
 

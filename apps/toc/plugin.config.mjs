@@ -5,8 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'toc',
   port: 57590,
-  version: '2.1.0',
-  homepageUrl: 'https://konomi.app/',
+  version: '2.2.0',
   name: {
     en: 'Table of Contents Plugin',
     ja: '目次プラグイン',

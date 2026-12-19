@@ -93,7 +93,7 @@ export const ui = {
       '検索機能を実装する一覧を選択してください。選択できる一覧は表示形式「カスタマイズ」のみです。この設定を変更するには、システム管理権限が必要です。',
     'config.app.form.view-id.label': '一覧の名前',
     'config.app.form.view-id.error.title':
-      '一覧の取得に失敗しました。kintoneの設定をご確認ください。',
+      '一覧の取得に失敗しました。Kintoneの設定をご確認ください。',
     'config.app.form.view-fields.title': 'テーブルに表示するフィールドの設定',
     'config.app.form.view-fields.description.1':
       '一覧に表示するフィールドを設定します。検索フォームに入力された値が検索対象とするのは、この設定で選択したフィールドのみです。',
@@ -170,7 +170,7 @@ export const ui = {
     'config.app.form.isSortable.label': '項目の並び替えを有効にする',
     'config.app.form.csvExport.title': 'CSVエクスポートの設定',
     'config.app.form.csvExport.description':
-      'この設定を有効にした場合、一覧にCSVエクスポートボタンが表示されます。エクスポートされる一覧は、検索フォームに入力された値によって絞り込まれます。kintone標準のCSVエクスポート機能と互換性がない点に注意してください。',
+      'この設定を有効にした場合、一覧にCSVエクスポートボタンが表示されます。エクスポートされる一覧は、検索フォームに入力された値によって絞り込まれます。Kintone標準のCSVエクスポート機能と互換性がない点に注意してください。',
     'config.app.form.isCsvExportEnabled.label': 'CSVエクスポート機能を有効にする',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'CSVダウンロードの制限',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -182,7 +182,7 @@ export const ui = {
       'CSVダウンロードできるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインのCSVダウンロード機能を利用できます。',
     'config.app.form.recordCreate.title': '新規レコード追加機能の設定',
     'config.app.form.isRecordCreateReplaced.description':
-      'kintone標準の「レコード追加」ボタンを非表示にし、プラグイン独自のボタンに置き換えます。一覧を表示したまま新規追加画面を開き、保存後は即座に一覧に反映されます。また、「連続登録」で直前のレコード値を引き継いだ新規追加が可能になります。',
+      'Kintone標準の「レコード追加」ボタンを非表示にし、プラグイン独自のボタンに置き換えます。一覧を表示したまま新規追加画面を開き、保存後は即座に一覧に反映されます。また、「連続登録」で直前のレコード値を引き継いだ新規追加が可能になります。',
     'config.app.form.isRecordCreateReplaced.label':
       '標準の「レコード追加」ボタンをプラグイン独自のものに置き換える',
     'config.app.form.editFeatures.title': '編集機能の設定',
@@ -194,17 +194,17 @@ export const ui = {
     'config.app.form.isInlineCellEditingEnabled.label': 'セルのダブルクリックで編集を有効にする',
     'config.app.form.editMode.title': '編集モード',
     'config.app.form.editMode.description':
-      '編集ボタン押下時に表示する編集フォームの種類を設定します。「簡易編集」はプラグイン独自のフォームをサイドバーに表示します。「詳細編集」はkintone標準の編集画面を表示します。',
+      '編集ボタン押下時に表示する編集フォームの種類を設定します。「簡易編集」はプラグイン独自のフォームをサイドバーに表示します。「詳細編集」はKintone標準の編集画面を表示します。',
     'config.app.form.editMode.label': '編集モード',
     'config.app.form.editMode.simple': '簡易編集',
     'config.app.form.editMode.detail': '詳細編集',
     'config.app.form.isEditorControlEnabled.title': '編集機能の制限',
     'config.app.form.isEditorControlEnabled.description':
-      'アプリ標準の権限設定に加えて、プラグイン独自の編集権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの編集機能を利用できなくなります。kintone標準の詳細画面での編集には影響ありません。',
+      'アプリ標準の権限設定に加えて、プラグイン独自の編集権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの編集機能を利用できなくなります。Kintone標準の詳細画面での編集には影響ありません。',
     'config.app.form.isEditorControlEnabled.label': '編集できるユーザーを限定する',
     'config.app.form.editors.title': '編集可能なユーザー',
     'config.app.form.editors.description':
-      '編集できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの編集機能を利用できます。kintone標準のレコード編集機能には影響しません。',
+      '編集できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの編集機能を利用できます。Kintone標準のレコード編集機能には影響しません。',
     'config.form.user.type.user': 'ユーザー',
     'config.form.user.type.group': 'グループ',
     'config.form.user.type.organization': '組織',
@@ -218,11 +218,11 @@ export const ui = {
     'config.app.form.isDeletable.label': '一覧での削除を有効にする',
     'config.app.form.isDeleterControlEnabled.title': '削除機能の制限',
     'config.app.form.isDeleterControlEnabled.description':
-      'アプリ標準の権限設定に加えて、プラグイン独自の削除権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの削除機能を利用できなくなります。kintone標準の削除機能には影響ありません。',
+      'アプリ標準の権限設定に加えて、プラグイン独自の削除権限を設定することができます。この設定を有効にすると、指定したユーザー以外はプラグインの削除機能を利用できなくなります。Kintone標準の削除機能には影響ありません。',
     'config.app.form.isDeleterControlEnabled.label': '削除できるユーザーを限定する',
     'config.app.form.deleters.title': '削除可能なユーザー',
     'config.app.form.deleters.description':
-      '削除できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの削除機能を利用できます。kintone標準のレコード削除機能には影響しません。',
+      '削除できるユーザーを設定します。指定されたユーザー・グループ・組織のみがプラグインの削除機能を利用できます。Kintone標準のレコード削除機能には影響しません。',
     'config.app.form.bulkUpdate.title': '一括更新機能の設定',
     'config.app.form.isBulkUpdateEnabled.description':
       'フィルターされたレコードに対して、特定のフィールドを一括で更新できるようになります。更新できるのは、レコードに対して編集権限を持つユーザーのみです。',
@@ -357,7 +357,7 @@ export const ui = {
     'config.app.form.createViewButton.label': '新しい一覧を作成',
     'config.app.toast.createView': '一覧を作成しました',
     'config.app.toast.createViewFailed': '一覧の作成に失敗しました',
-    'config.app.form.importViewFieldsButton.label': 'kintone標準の一覧からインポート',
+    'config.app.form.importViewFieldsButton.label': 'Kintone標準の一覧からインポート',
     'config.app.form.importViewFields.dialog.title': 'フィールド情報をインポートする一覧を選択',
 
     'config.error.appInfoRetrievalFailedError': 'アプリ情報の取得に失敗しました',
@@ -464,7 +464,7 @@ export const ui = {
       '削除済みのユーザー・グループ・組織を条件から取り除くか、別の条件に変更する',
     'desktop.error.invalidFilterEntity.steps.4': '設定を保存し、アプリを更新する',
     'desktop.error.invalidFilterEntity.note':
-      'kintone標準の一覧ではエラーにならないため、条件の不備に気づきにくい点にご注意ください。',
+      'Kintone標準の一覧ではエラーにならないため、条件の不備に気づきにくい点にご注意ください。',
 
     'desktop.bulkUpdate.title': 'レコードの一括更新',
     'desktop.bulkUpdate.targetRecordsCount': '対象レコード数: {0}件',
@@ -574,7 +574,7 @@ export const ui = {
       'Please select the list to implement the search function. Only lists with the display format "Customize" can be selected. System administrator privileges are required to change this setting.',
     'config.app.form.view-id.label': 'List name',
     'config.app.form.view-id.error.title':
-      'Failed to retrieve the list. Please check your kintone settings.',
+      'Failed to retrieve the list. Please check your Kintone settings.',
     'config.app.form.view-fields.title': 'Settings for fields displayed in the table',
     'config.app.form.view-fields.description.1':
       'Set the fields to be displayed in the list. Only the fields selected in this setting will be the target of the search values entered in the search form.',
@@ -638,7 +638,7 @@ export const ui = {
     'config.app.form.isSortable.label': 'Enable item sorting',
     'config.app.form.csvExport.title': 'CSV export settings',
     'config.app.form.csvExport.description':
-      'If this setting is enabled, a CSV export button will be displayed in the list. The exported list will be filtered by the values entered in the search form. Note that it is not compatible with the standard kintone CSV export function.',
+      'If this setting is enabled, a CSV export button will be displayed in the list. The exported list will be filtered by the values entered in the search form. Note that it is not compatible with the standard Kintone CSV export function.',
     'config.app.form.isCsvExportEnabled.label': 'Enable CSV export function',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV download restrictions',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -657,11 +657,11 @@ export const ui = {
       'Enable inline editing by double-clicking a cell',
     'config.app.form.isEditorControlEnabled.title': 'Edit feature restrictions',
     'config.app.form.isEditorControlEnabled.description':
-      "In addition to the standard app permissions, you can set unique edit permissions for the plugin. If this setting is enabled, only specified users can use the plugin's edit function. It does not affect editing in the standard kintone detail screen.",
+      "In addition to the standard app permissions, you can set unique edit permissions for the plugin. If this setting is enabled, only specified users can use the plugin's edit function. It does not affect editing in the standard Kintone detail screen.",
     'config.app.form.isEditorControlEnabled.label': 'Restrict users who can edit',
     'config.app.form.editors.title': 'Users who can edit',
     'config.app.form.editors.description':
-      "Set the users who can edit. Only the specified users, groups, and organizations can use the plugin's edit function. It does not affect the standard kintone record editing function.",
+      "Set the users who can edit. Only the specified users, groups, and organizations can use the plugin's edit function. It does not affect the standard Kintone record editing function.",
     'config.form.user.type.user': 'User',
     'config.form.user.type.group': 'Group',
     'config.form.user.type.organization': 'Organization',
@@ -675,11 +675,11 @@ export const ui = {
     'config.app.form.isDeletable.label': 'Enable deletion in list',
     'config.app.form.isDeleterControlEnabled.title': 'Delete feature restrictions',
     'config.app.form.isDeleterControlEnabled.description':
-      "In addition to the standard app permissions, you can set unique delete permissions for the plugin. If this setting is enabled, only specified users can use the plugin's delete function. It does not affect the standard kintone delete function.",
+      "In addition to the standard app permissions, you can set unique delete permissions for the plugin. If this setting is enabled, only specified users can use the plugin's delete function. It does not affect the standard Kintone delete function.",
     'config.app.form.isDeleterControlEnabled.label': 'Restrict users who can delete',
     'config.app.form.deleters.title': 'Users who can delete',
     'config.app.form.deleters.description':
-      "Set the users who can delete. Only the specified users, groups, and organizations can use the plugin's delete function. It does not affect the standard kintone record delete function.",
+      "Set the users who can delete. Only the specified users, groups, and organizations can use the plugin's delete function. It does not affect the standard Kintone record delete function.",
     'config.app.form.bulkUpdate.title': 'Bulk update feature settings',
     'config.app.form.isBulkUpdateEnabled.description':
       'You can bulk update filtered records. Only users with edit permissions for the records can update them.',
@@ -799,7 +799,7 @@ export const ui = {
     'config.app.form.createViewButton.label': 'Create new list',
     'config.app.toast.createView': 'List created',
     'config.app.toast.createViewFailed': 'Failed to create list',
-    'config.app.form.importViewFieldsButton.label': 'Import from standard kintone list',
+    'config.app.form.importViewFieldsButton.label': 'Import from standard Kintone list',
     'config.app.form.importViewFields.dialog.title':
       'Select the list to import field information from',
 
@@ -905,7 +905,7 @@ export const ui = {
       'Remove the deleted user, group, or organization from the condition, or change the condition',
     'desktop.error.invalidFilterEntity.steps.4': 'Save the settings and update the app',
     'desktop.error.invalidFilterEntity.note':
-      'Standard kintone lists do not raise an error in this case, so the invalid condition can easily go unnoticed.',
+      'Standard Kintone lists do not raise an error in this case, so the invalid condition can easily go unnoticed.',
 
     'desktop.bulkUpdate.title': 'Bulk Update Records',
     'desktop.bulkUpdate.targetRecordsCount': 'Target Records: {0}',
@@ -1037,7 +1037,7 @@ export const ui = {
       'Seleccione la vista para implementar la función de búsqueda. Solo se pueden seleccionar vistas con el formato de visualización "Personalizado". Se requieren permisos de administrador del sistema para cambiar esta configuración.',
     'config.app.form.view-id.label': 'Nombre de la vista',
     'config.app.form.view-id.error.title':
-      'Error al obtener la lista. Por favor, verifique la configuración de kintone.',
+      'Error al obtener la lista. Por favor, verifique la configuración de Kintone.',
     'config.app.form.view-fields.title': 'Configuración de los campos a mostrar en la tabla',
     'config.app.form.view-fields.description.1':
       'Configure los campos a mostrar en la vista. Solo los campos seleccionados en esta configuración serán objeto de búsqueda con los valores ingresados en el formulario de búsqueda.',
@@ -1104,7 +1104,7 @@ export const ui = {
     'config.app.form.isSortable.label': 'Habilitar ordenación de elementos',
     'config.app.form.csvExport.title': 'Configuración de exportación CSV',
     'config.app.form.csvExport.description':
-      'Si habilita esta configuración, se mostrará un botón de exportación CSV en la vista. La vista exportada se filtrará según los valores ingresados en el formulario de búsqueda. Tenga en cuenta que no es compatible con la función de exportación CSV estándar de kintone.',
+      'Si habilita esta configuración, se mostrará un botón de exportación CSV en la vista. La vista exportada se filtrará según los valores ingresados en el formulario de búsqueda. Tenga en cuenta que no es compatible con la función de exportación CSV estándar de Kintone.',
     'config.app.form.isCsvExportEnabled.label': 'Habilitar la función de exportación CSV',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'Restricciones de descarga de CSV',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -1124,11 +1124,11 @@ export const ui = {
       'Habilitar edición inline al hacer doble clic en una celda',
     'config.app.form.isEditorControlEnabled.title': 'Restricción de funciones de edición',
     'config.app.form.isEditorControlEnabled.description':
-      'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de edición específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar las funciones de edición del plugin. No afecta a la edición en la pantalla de detalles estándar de kintone.',
+      'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de edición específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar las funciones de edición del plugin. No afecta a la edición en la pantalla de detalles estándar de Kintone.',
     'config.app.form.isEditorControlEnabled.label': 'Restringir usuarios que pueden editar',
     'config.app.form.editors.title': 'Usuarios que pueden editar',
     'config.app.form.editors.description':
-      'Configure los usuarios que pueden editar. Solo los usuarios, grupos y organizaciones especificados podrán utilizar las funciones de edición del plugin. No afecta a la función de edición de registros estándar de kintone.',
+      'Configure los usuarios que pueden editar. Solo los usuarios, grupos y organizaciones especificados podrán utilizar las funciones de edición del plugin. No afecta a la función de edición de registros estándar de Kintone.',
     'config.form.user.type.user': 'Usuario',
     'config.form.user.type.group': 'Grupo',
     'config.form.user.type.organization': 'Organización',
@@ -1142,11 +1142,11 @@ export const ui = {
     'config.app.form.isDeletable.label': 'Habilitar eliminación en la vista',
     'config.app.form.isDeleterControlEnabled.title': 'Restricción de funciones de eliminación',
     'config.app.form.isDeleterControlEnabled.description':
-      'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de eliminación específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar las funciones de eliminación del plugin. No afecta a la función de eliminación estándar de kintone.',
+      'Además de la configuración de permisos estándar de la aplicación, puede configurar permisos de eliminación específicos del plugin. Si habilita esta configuración, los usuarios no especificados no podrán utilizar las funciones de eliminación del plugin. No afecta a la función de eliminación estándar de Kintone.',
     'config.app.form.isDeleterControlEnabled.label': 'Restringir usuarios que pueden eliminar',
     'config.app.form.deleters.title': 'Usuarios que pueden eliminar',
     'config.app.form.deleters.description':
-      'Configure los usuarios que pueden eliminar. Solo los usuarios, grupos y organizaciones especificados podrán utilizar las funciones de eliminación del plugin. No afecta a la función de eliminación de registros estándar de kintone.',
+      'Configure los usuarios que pueden eliminar. Solo los usuarios, grupos y organizaciones especificados podrán utilizar las funciones de eliminación del plugin. No afecta a la función de eliminación de registros estándar de Kintone.',
     'config.app.form.extractedInputs.title': 'Formulario de búsqueda adicional',
     'config.app.form.extractedInputs.description':
       'Además del formulario de búsqueda estándar del plugin que abarca todos los campos, puede agregar formularios de búsqueda que solo abarquen campos específicos. Los formularios de búsqueda agregados se pueden usar junto con el formulario de búsqueda que abarca todos los campos.',
@@ -1257,7 +1257,7 @@ export const ui = {
     'config.app.form.createViewButton.label': 'Crear nueva vista',
     'config.app.toast.createView': 'Vista creada',
     'config.app.toast.createViewFailed': 'Error al crear la vista',
-    'config.app.form.importViewFieldsButton.label': 'Importar desde la vista estándar de kintone',
+    'config.app.form.importViewFieldsButton.label': 'Importar desde la vista estándar de Kintone',
     'config.app.form.importViewFields.dialog.title':
       'Seleccione la vista para importar la información del campo',
 
@@ -1354,7 +1354,7 @@ export const ui = {
     'desktop.error.invalidFilterEntity.steps.4':
       'Guarde la configuración y actualice la aplicación',
     'desktop.error.invalidFilterEntity.note':
-      'Las listas estándar de kintone no muestran ningún error en este caso, por lo que la condición incorrecta puede pasar desapercibida.',
+      'Las listas estándar de Kintone no muestran ningún error en este caso, por lo que la condición incorrecta puede pasar desapercibida.',
 
     'desktop.bulkUpdate.title': 'Actualización masiva de registros',
     'desktop.bulkUpdate.targetRecordsCount': 'Registros objetivo: {0}',
@@ -1504,7 +1504,7 @@ export const ui = {
     'config.app.form.view-id.description.1':
       '请选择要实现搜索功能的列表。可选择的列表仅限于显示形式为"自定义"的列表。要更改此设置，需要系统管理权限。',
     'config.app.form.view-id.label': '列表名称',
-    'config.app.form.view-id.error.title': '获取列表失败。请检查kintone的设置。',
+    'config.app.form.view-id.error.title': '获取列表失败。请检查Kintone的设置。',
     'config.app.form.view-fields.title': '表格中显示字段的设置',
     'config.app.form.view-fields.description.1':
       '设置在列表中显示的字段。搜索表单中输入的值仅会搜索此设置中选择的字段。',
@@ -1566,7 +1566,7 @@ export const ui = {
     'config.app.form.isSortable.label': '启用项目排序',
     'config.app.form.csvExport.title': 'CSV导出设置',
     'config.app.form.csvExport.description':
-      '如果启用此设置，列表中将显示CSV导出按钮。导出的列表将根据搜索表单中输入的值进行筛选。请注意，与kintone标准的CSV导出功能不兼容。',
+      '如果启用此设置，列表中将显示CSV导出按钮。导出的列表将根据搜索表单中输入的值进行筛选。请注意，与Kintone标准的CSV导出功能不兼容。',
     'config.app.form.isCsvExportEnabled.label': '启用CSV导出功能',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV下载限制',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -1584,11 +1584,11 @@ export const ui = {
     'config.app.form.isInlineCellEditingEnabled.label': '启用双击单元格内联编辑',
     'config.app.form.isEditorControlEnabled.title': '编辑功能限制',
     'config.app.form.isEditorControlEnabled.description':
-      '除了应用标准权限设置外，还可以设置插件独有的编辑权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的编辑功能。不会影响kintone标准的详细页面编辑。',
+      '除了应用标准权限设置外，还可以设置插件独有的编辑权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的编辑功能。不会影响Kintone标准的详细页面编辑。',
     'config.app.form.isEditorControlEnabled.label': '限制可编辑用户',
     'config.app.form.editors.title': '可编辑用户',
     'config.app.form.editors.description':
-      '设置可编辑的用户。只有指定的用户、组和组织才能使用插件的编辑功能。不会影响kintone标准的记录编辑功能。',
+      '设置可编辑的用户。只有指定的用户、组和组织才能使用插件的编辑功能。不会影响Kintone标准的记录编辑功能。',
     'config.form.user.type.user': '用户',
     'config.form.user.type.group': '组',
     'config.form.user.type.organization': '组织',
@@ -1602,11 +1602,11 @@ export const ui = {
     'config.app.form.isDeletable.label': '启用列表删除',
     'config.app.form.isDeleterControlEnabled.title': '删除功能限制',
     'config.app.form.isDeleterControlEnabled.description':
-      '除了应用标准权限设置外，还可以设置插件独有的删除权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的删除功能。不会影响kintone标准的删除功能。',
+      '除了应用标准权限设置外，还可以设置插件独有的删除权限。如果启用此设置，除指定用户外，其他用户将无法使用插件的删除功能。不会影响Kintone标准的删除功能。',
     'config.app.form.isDeleterControlEnabled.label': '限制可删除用户',
     'config.app.form.deleters.title': '可删除用户',
     'config.app.form.deleters.description':
-      '设置可删除的用户。只有指定的用户、组和组织才能使用插件的删除功能。不会影响kintone标准的记录删除功能。',
+      '设置可删除的用户。只有指定的用户、组和组织才能使用插件的删除功能。不会影响Kintone标准的记录删除功能。',
     'config.app.form.extractedInputs.title': '附加搜索表单',
     'config.app.form.extractedInputs.description':
       '除了插件标准的全字段搜索表单外，还可以添加仅针对特定字段的搜索表单。添加的搜索表单可以与全字段搜索表单一起使用。',
@@ -1707,7 +1707,7 @@ export const ui = {
     'config.app.form.createViewButton.label': '创建新列表',
     'config.app.toast.createView': '已创建列表',
     'config.app.toast.createViewFailed': '创建列表失败',
-    'config.app.form.importViewFieldsButton.label': '从kintone标准列表导入',
+    'config.app.form.importViewFieldsButton.label': '从Kintone标准列表导入',
     'config.app.form.importViewFields.dialog.title': '选择要导入字段信息的列表',
 
     'config.error.appInfoRetrievalFailedError': '获取应用信息失败',
@@ -1793,7 +1793,7 @@ export const ui = {
       '将已删除的用户、群组或组织从条件中移除，或更改为其他条件',
     'desktop.error.invalidFilterEntity.steps.4': '保存设置并更新应用',
     'desktop.error.invalidFilterEntity.note':
-      '在 kintone 标准列表中不会出现错误，因此该条件问题不易被察觉，请注意。',
+      '在 Kintone 标准列表中不会出现错误，因此该条件问题不易被察觉，请注意。',
 
     'desktop.bulkUpdate.title': '批量更新记录',
     'desktop.bulkUpdate.targetRecordsCount': '目标记录数: {0}',
@@ -1981,7 +1981,7 @@ export const ui = {
     'config.app.form.isSortable.label': '啟用項目排序',
     'config.app.form.csvExport.title': 'CSV導出設置',
     'config.app.form.csvExport.description':
-      '如果啟用此設置，列表中將顯示CSV導出按鈕。導出的列表將根據搜索表單中輸入的值進行篩選。請注意，與kintone標準的CSV導出功能不兼容。',
+      '如果啟用此設置，列表中將顯示CSV導出按鈕。導出的列表將根據搜索表單中輸入的值進行篩選。請注意，與Kintone標準的CSV導出功能不兼容。',
     'config.app.form.isCsvExportEnabled.label': '啟用CSV導出功能',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'CSV下載限制',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -1999,11 +1999,11 @@ export const ui = {
     'config.app.form.isInlineCellEditingEnabled.label': '啟用雙擊單元格內聯編輯',
     'config.app.form.isEditorControlEnabled.title': '編輯功能限制',
     'config.app.form.isEditorControlEnabled.description':
-      '除了應用的標準權限設置外，還可以設置插件獨有的編輯權限。如果啟用此設置，未指定的用戶將無法使用插件的編輯功能。這不會影響kintone標準的詳細畫面編輯。',
+      '除了應用的標準權限設置外，還可以設置插件獨有的編輯權限。如果啟用此設置，未指定的用戶將無法使用插件的編輯功能。這不會影響Kintone標準的詳細畫面編輯。',
     'config.app.form.isEditorControlEnabled.label': '限制可編輯的用戶',
     'config.app.form.editors.title': '可編輯的用戶',
     'config.app.form.editors.description':
-      '設置可編輯的用戶。只有指定的用戶、組或組織才能使用插件的編輯功能。這不會影響kintone標準的記錄編輯功能。',
+      '設置可編輯的用戶。只有指定的用戶、組或組織才能使用插件的編輯功能。這不會影響Kintone標準的記錄編輯功能。',
     'config.form.user.type.user': '用戶',
     'config.form.user.type.group': '組',
     'config.form.user.type.organization': '組織',
@@ -2017,11 +2017,11 @@ export const ui = {
     'config.app.form.isDeletable.label': '啟用列表刪除',
     'config.app.form.isDeleterControlEnabled.title': '刪除功能限制',
     'config.app.form.isDeleterControlEnabled.description':
-      '除了應用的標準權限設置外，還可以設置插件獨有的刪除權限。如果啟用此設置，未指定的用戶將無法使用插件的刪除功能。這不會影響kintone標準的刪除功能。',
+      '除了應用的標準權限設置外，還可以設置插件獨有的刪除權限。如果啟用此設置，未指定的用戶將無法使用插件的刪除功能。這不會影響Kintone標準的刪除功能。',
     'config.app.form.isDeleterControlEnabled.label': '限制可刪除的用戶',
     'config.app.form.deleters.title': '可刪除的用戶',
     'config.app.form.deleters.description':
-      '設置可刪除的用戶。只有指定的用戶、組或組織才能使用插件的刪除功能。這不會影響kintone標準的記錄刪除功能。',
+      '設置可刪除的用戶。只有指定的用戶、組或組織才能使用插件的刪除功能。這不會影響Kintone標準的記錄刪除功能。',
     'config.app.form.extractedInputs.title': '附加搜索表單',
     'config.app.form.extractedInputs.description':
       '除了插件標準的全字段搜索表單外，還可以添加僅針對特定字段的搜索表單。添加的搜索表單可以與全字段搜索表單一起使用。',
@@ -2122,7 +2122,7 @@ export const ui = {
     'config.app.form.createViewButton.label': '創建新列表',
     'config.app.toast.createView': '已創建列表',
     'config.app.toast.createViewFailed': '創建列表失敗',
-    'config.app.form.importViewFieldsButton.label': '從kintone標準列表導入',
+    'config.app.form.importViewFieldsButton.label': '從Kintone標準列表導入',
     'config.app.form.importViewFields.dialog.title': '選擇要導入字段信息的列表',
 
     'config.error.appInfoRetrievalFailedError': '獲取應用信息失敗',
@@ -2203,7 +2203,7 @@ export const ui = {
       '將已刪除的使用者、群組或組織從條件中移除，或變更為其他條件',
     'desktop.error.invalidFilterEntity.steps.4': '儲存設定並更新應用程式',
     'desktop.error.invalidFilterEntity.note':
-      '在 kintone 標準清單中不會發生錯誤，因此不易察覺條件的問題，請多加留意。',
+      '在 Kintone 標準清單中不會發生錯誤，因此不易察覺條件的問題，請多加留意。',
 
     'desktop.bulkUpdate.title': '批量更新記錄',
     'desktop.bulkUpdate.targetRecordsCount': '目標記錄數: {0}',
@@ -2228,7 +2228,7 @@ export const ui = {
     'common.config.freeEdition.singleInputOnly': '免費版僅可設定 1 個篩選表單',
     'common.config.freeEdition.singleRuleOnly': '免費版僅可設定 1 條格式規則',
     'common.config.freeEdition.singleMinigraphOnly': '免費版僅可為 1 個欄位啟用迷你圖表',
-    'config.app.form.view-id.error.title': '無法獲取列表。請檢查 kintone 的設定。',
+    'config.app.form.view-id.error.title': '無法獲取列表。請檢查 Kintone 的設定。',
     'config.app.form.view-fields.minigraph.title': '迷你圖',
     'config.app.form.view-fields.minigraph.description': '將子表顯示為簡單的圖表而不是表格。',
     'config.app.form.view-fields.minigraph.label': '顯示迷你圖',
@@ -2343,7 +2343,7 @@ export const ui = {
       'Por favor, selecione a lista para implementar a função de pesquisa. Apenas listas com formato de exibição "Personalizado" podem ser selecionadas. Privilégios de administrador do sistema são necessários para alterar esta configuração.',
     'config.app.form.view-id.label': 'Nome da lista',
     'config.app.form.view-id.error.title':
-      'Falha ao obter a lista. Por favor, verifique as configurações do kintone.',
+      'Falha ao obter a lista. Por favor, verifique as configurações do Kintone.',
     'config.app.form.view-fields.title': 'Configurações de campos exibidos na tabela',
     'config.app.form.view-fields.description.1':
       'Configure os campos a serem exibidos na lista. Apenas os campos selecionados nesta configuração serão alvo dos valores de pesquisa inseridos no formulário de pesquisa.',
@@ -2409,7 +2409,7 @@ export const ui = {
     'config.app.form.isSortable.label': 'Habilitar ordenação de itens',
     'config.app.form.csvExport.title': 'Configurações de exportação CSV',
     'config.app.form.csvExport.description':
-      'Se esta configuração estiver habilitada, um botão de exportação CSV será exibido na lista. A lista exportada será filtrada pelos valores inseridos no formulário de pesquisa. Note que não é compatível com a função de exportação CSV padrão do kintone.',
+      'Se esta configuração estiver habilitada, um botão de exportação CSV será exibido na lista. A lista exportada será filtrada pelos valores inseridos no formulário de pesquisa. Note que não é compatível com a função de exportação CSV padrão do Kintone.',
     'config.app.form.isCsvExportEnabled.label': 'Habilitar função de exportação CSV',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'Restrições de download de CSV',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -2429,11 +2429,11 @@ export const ui = {
       'Habilitar edição inline ao clicar duas vezes em uma célula',
     'config.app.form.isEditorControlEnabled.title': 'Restrições de recursos de edição',
     'config.app.form.isEditorControlEnabled.description':
-      'Além das configurações de permissão padrão do app, você pode definir permissões de edição exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar os recursos de edição do plugin. Não afeta a edição na tela de detalhes padrão do kintone.',
+      'Além das configurações de permissão padrão do app, você pode definir permissões de edição exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar os recursos de edição do plugin. Não afeta a edição na tela de detalhes padrão do Kintone.',
     'config.app.form.isEditorControlEnabled.label': 'Restringir usuários que podem editar',
     'config.app.form.editors.title': 'Usuários que podem editar',
     'config.app.form.editors.description':
-      'Configure os usuários que podem editar. Apenas os usuários, grupos e organizações especificados podem usar os recursos de edição do plugin. Não afeta a função de edição de registros padrão do kintone.',
+      'Configure os usuários que podem editar. Apenas os usuários, grupos e organizações especificados podem usar os recursos de edição do plugin. Não afeta a função de edição de registros padrão do Kintone.',
     'config.form.user.type.user': 'Usuário',
     'config.form.user.type.group': 'Grupo',
     'config.form.user.type.organization': 'Organização',
@@ -2447,11 +2447,11 @@ export const ui = {
     'config.app.form.isDeletable.label': 'Habilitar exclusão na lista',
     'config.app.form.isDeleterControlEnabled.title': 'Restrições de recursos de exclusão',
     'config.app.form.isDeleterControlEnabled.description':
-      'Além das configurações de permissão padrão do app, você pode definir permissões de exclusão exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar os recursos de exclusão do plugin. Não afeta a função de exclusão padrão do kintone.',
+      'Além das configurações de permissão padrão do app, você pode definir permissões de exclusão exclusivas do plugin. Se esta configuração estiver habilitada, usuários não especificados não poderão usar os recursos de exclusão do plugin. Não afeta a função de exclusão padrão do Kintone.',
     'config.app.form.isDeleterControlEnabled.label': 'Restringir usuários que podem excluir',
     'config.app.form.deleters.title': 'Usuários que podem excluir',
     'config.app.form.deleters.description':
-      'Configure os usuários que podem excluir. Apenas os usuários, grupos e organizações especificados podem usar os recursos de exclusão do plugin. Não afeta a função de exclusão de registros padrão do kintone.',
+      'Configure os usuários que podem excluir. Apenas os usuários, grupos e organizações especificados podem usar os recursos de exclusão do plugin. Não afeta a função de exclusão de registros padrão do Kintone.',
     'config.app.form.extractedInputs.title': 'Formulário de pesquisa adicional',
     'config.app.form.extractedInputs.description':
       'Além do formulário de pesquisa padrão do plugin que visa todos os campos, você pode adicionar formulários de pesquisa que visam apenas campos específicos. Os formulários de pesquisa adicionados podem ser usados em conjunto com o formulário de pesquisa que visa todos os campos.',
@@ -2560,7 +2560,7 @@ export const ui = {
     'config.app.form.createViewButton.label': 'Criar nova lista',
     'config.app.toast.createView': 'Lista criada',
     'config.app.toast.createViewFailed': 'Falha ao criar lista',
-    'config.app.form.importViewFieldsButton.label': 'Importar da lista padrão do kintone',
+    'config.app.form.importViewFieldsButton.label': 'Importar da lista padrão do Kintone',
     'config.app.form.importViewFields.dialog.title':
       'Selecione a lista para importar informações de campo',
 
@@ -2654,7 +2654,7 @@ export const ui = {
       'Remova da condição o usuário, grupo ou organização excluído, ou altere a condição',
     'desktop.error.invalidFilterEntity.steps.4': 'Salve as configurações e atualize o app',
     'desktop.error.invalidFilterEntity.note':
-      'As listas padrão do kintone não apresentam erro nesse caso, portanto a condição inválida pode passar despercebida.',
+      'As listas padrão do Kintone não apresentam erro nesse caso, portanto a condição inválida pode passar despercebida.',
 
     'desktop.bulkUpdate.title': 'Atualização em massa de registros',
     'desktop.bulkUpdate.targetRecordsCount': 'Registros alvo: {0}',
@@ -2805,7 +2805,7 @@ export const ui = {
     'config.app.form.view-id.description.1':
       'โปรดเลือกรายการเพื่อใช้งานฟังก์ชันการค้นหา สามารถเลือกได้เฉพาะรายการที่มีรูปแบบการแสดงผล "กำหนดเอง" เท่านั้น การเปลี่ยนแปลงการตั้งค่านี้ต้องใช้สิทธิ์ผู้ดูแลระบบ',
     'config.app.form.view-id.label': 'ชื่อรายการ',
-    'config.app.form.view-id.error.title': 'ไม่สามารถดึงรายการได้ โปรดตรวจสอบการตั้งค่า kintone',
+    'config.app.form.view-id.error.title': 'ไม่สามารถดึงรายการได้ โปรดตรวจสอบการตั้งค่า Kintone',
     'config.app.form.view-fields.title': 'การตั้งค่าฟิลด์ที่แสดงในตาราง',
     'config.app.form.view-fields.description.1':
       'ตั้งค่าฟิลด์ที่จะแสดงในรายการ ค่าที่ป้อนในแบบฟอร์มการค้นหาจะค้นหาเฉพาะฟิลด์ที่เลือกในการตั้งค่านี้เท่านั้น',
@@ -2862,7 +2862,7 @@ export const ui = {
     'config.app.form.isSortable.label': 'เปิดใช้งานการเรียงลำดับรายการ',
     'config.app.form.csvExport.title': 'การตั้งค่าการส่งออก CSV',
     'config.app.form.csvExport.description':
-      'หากเปิดใช้งานการตั้งค่านี้ ปุ่มส่งออก CSV จะแสดงในรายการ รายการที่ส่งออกจะถูกกรองตามค่าที่ป้อนในแบบฟอร์มการค้นหา โปรดทราบว่าไม่เข้ากันกับฟังก์ชันการส่งออก CSV มาตรฐานของ kintone',
+      'หากเปิดใช้งานการตั้งค่านี้ ปุ่มส่งออก CSV จะแสดงในรายการ รายการที่ส่งออกจะถูกกรองตามค่าที่ป้อนในแบบฟอร์มการค้นหา โปรดทราบว่าไม่เข้ากันกับฟังก์ชันการส่งออก CSV มาตรฐานของ Kintone',
     'config.app.form.isCsvExportEnabled.label': 'เปิดใช้งานฟังก์ชันการส่งออก CSV',
     'config.app.form.isCsvDownloaderControlEnabled.title': 'ข้อจำกัดการดาวน์โหลด CSV',
     'config.app.form.isCsvDownloaderControlEnabled.description':
@@ -2881,11 +2881,11 @@ export const ui = {
       'เปิดใช้งานการแก้ไข inline ด้วยการดับเบิลคลิกที่เซลล์',
     'config.app.form.isEditorControlEnabled.title': 'ข้อจำกัดฟีเจอร์การแก้ไข',
     'config.app.form.isEditorControlEnabled.description':
-      'นอกเหนือจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณสามารถตั้งค่าสิทธิ์การแก้ไขเฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟีเจอร์การแก้ไขของปลั๊กอินได้ ไม่มีผลต่อการแก้ไขในหน้าจอรายละเอียดมาตรฐานของ kintone',
+      'นอกเหนือจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณสามารถตั้งค่าสิทธิ์การแก้ไขเฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟีเจอร์การแก้ไขของปลั๊กอินได้ ไม่มีผลต่อการแก้ไขในหน้าจอรายละเอียดมาตรฐานของ Kintone',
     'config.app.form.isEditorControlEnabled.label': 'จำกัดผู้ใช้ที่สามารถแก้ไขได้',
     'config.app.form.editors.title': 'ผู้ใช้ที่สามารถแก้ไขได้',
     'config.app.form.editors.description':
-      'ตั้งค่าผู้ใช้ที่สามารถแก้ไขได้ เฉพาะผู้ใช้ กลุ่ม และองค์กรที่ระบุเท่านั้นที่สามารถใช้ฟีเจอร์การแก้ไขของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการแก้ไขเรคคอร์ดมาตรฐานของ kintone',
+      'ตั้งค่าผู้ใช้ที่สามารถแก้ไขได้ เฉพาะผู้ใช้ กลุ่ม และองค์กรที่ระบุเท่านั้นที่สามารถใช้ฟีเจอร์การแก้ไขของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการแก้ไขเรคคอร์ดมาตรฐานของ Kintone',
     'config.form.user.type.user': 'ผู้ใช้',
     'config.form.user.type.group': 'กลุ่ม',
     'config.form.user.type.organization': 'องค์กร',
@@ -2899,11 +2899,11 @@ export const ui = {
     'config.app.form.isDeletable.label': 'เปิดใช้งานการลบในรายการ',
     'config.app.form.isDeleterControlEnabled.title': 'ข้อจำกัดฟีเจอร์การลบ',
     'config.app.form.isDeleterControlEnabled.description':
-      'นอกเหนือจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณสามารถตั้งค่าสิทธิ์การลบเฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟีเจอร์การลบของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการลบมาตรฐานของ kintone',
+      'นอกเหนือจากการตั้งค่าสิทธิ์มาตรฐานของแอป คุณสามารถตั้งค่าสิทธิ์การลบเฉพาะของปลั๊กอินได้ หากเปิดใช้งานการตั้งค่านี้ ผู้ใช้ที่ไม่ได้ระบุจะไม่สามารถใช้ฟีเจอร์การลบของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการลบมาตรฐานของ Kintone',
     'config.app.form.isDeleterControlEnabled.label': 'จำกัดผู้ใช้ที่สามารถลบได้',
     'config.app.form.deleters.title': 'ผู้ใช้ที่สามารถลบได้',
     'config.app.form.deleters.description':
-      'ตั้งค่าผู้ใช้ที่สามารถลบได้ เฉพาะผู้ใช้ กลุ่ม และองค์กรที่ระบุเท่านั้นที่สามารถใช้ฟีเจอร์การลบของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการลบเรคคอร์ดมาตรฐานของ kintone',
+      'ตั้งค่าผู้ใช้ที่สามารถลบได้ เฉพาะผู้ใช้ กลุ่ม และองค์กรที่ระบุเท่านั้นที่สามารถใช้ฟีเจอร์การลบของปลั๊กอินได้ ไม่มีผลต่อฟังก์ชันการลบเรคคอร์ดมาตรฐานของ Kintone',
     'config.app.form.extractedInputs.title': 'แบบฟอร์มการค้นหาเพิ่มเติม',
     'config.app.form.extractedInputs.description':
       'นอกเหนือจากแบบฟอร์มการค้นหามาตรฐานของปลั๊กอินที่เป้าหมายทุกฟิลด์ คุณสามารถเพิ่มแบบฟอร์มการค้นหาที่เป้าหมายเฉพาะฟิลด์ที่กำหนดได้ แบบฟอร์มการค้นหาที่เพิ่มสามารถใช้ร่วมกับแบบฟอร์มการค้นหาที่เป้าหมายทุกฟิลด์ได้',
@@ -3006,7 +3006,7 @@ export const ui = {
     'config.app.form.createViewButton.label': 'สร้างรายการใหม่',
     'config.app.toast.createView': 'สร้างรายการแล้ว',
     'config.app.toast.createViewFailed': 'ไม่สามารถสร้างรายการได้',
-    'config.app.form.importViewFieldsButton.label': 'นำเข้าจากรายการมาตรฐาน kintone',
+    'config.app.form.importViewFieldsButton.label': 'นำเข้าจากรายการมาตรฐาน Kintone',
     'config.app.form.importViewFields.dialog.title': 'เลือกรายการเพื่อนำเข้าข้อมูลฟิลด์',
 
     'config.error.appInfoRetrievalFailedError': 'ไม่สามารถดึงข้อมูลแอปได้',
@@ -3083,7 +3083,7 @@ export const ui = {
       'นำผู้ใช้ กลุ่ม หรือองค์กรที่ถูกลบออกจากเงื่อนไข หรือเปลี่ยนเป็นเงื่อนไขอื่น',
     'desktop.error.invalidFilterEntity.steps.4': 'บันทึกการตั้งค่าและอัปเดตแอป',
     'desktop.error.invalidFilterEntity.note':
-      'รายการมาตรฐานของ kintone จะไม่แสดงข้อผิดพลาดในกรณีนี้ จึงสังเกตเห็นปัญหาของเงื่อนไขได้ยาก',
+      'รายการมาตรฐานของ Kintone จะไม่แสดงข้อผิดพลาดในกรณีนี้ จึงสังเกตเห็นปัญหาของเงื่อนไขได้ยาก',
 
     'desktop.bulkUpdate.title': 'อัปเดตเรคคอร์ดเป็นกลุ่ม',
     'desktop.bulkUpdate.targetRecordsCount': 'เรคคอร์ดเป้าหมาย: {0}',

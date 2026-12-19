@@ -440,7 +440,7 @@ const AiProviderSelect: FC = () => {
         { value: 'azure-openai', label: 'Azure OpenAI' },
         { value: 'openrouter', label: 'OpenRouter' },
         { value: 'custom', label: 'OpenAI互換（カスタムURL）' },
-        { value: 'kintone-ai', label: 'kintone JavaScript AI API（将来対応）' },
+        { value: 'kintone-ai', label: 'Kintone JavaScript AI API（将来対応）' },
       ]}
     />
   );
@@ -534,7 +534,7 @@ const AiApiKeyInput: FC = () => {
       onChange={(e) => setApiKeyInput(e.target.value)}
       autoComplete='new-password'
       width='lg'
-      helperText='「設定を保存」クリック時に kintone プラグインプロキシ設定へ安全に登録されます。'
+      helperText='「設定を保存」クリック時に Kintone プラグインプロキシ設定へ安全に登録されます。'
       endAdornment={
         <IconButton
           aria-label={showApiKey ? 'APIキーを隠す' : 'APIキーを表示'}
@@ -569,7 +569,7 @@ const AiProviderDetails: FC = () => {
   if (providerType === 'kintone-ai') {
     return (
       <Alert tone='info'>
-        将来の kintone JavaScript AI API 向けのプロバイダー枠です。外部 API
+        将来の Kintone JavaScript AI API 向けのプロバイダー枠です。外部 API
         キーの登録は不要で、対応テナントで公式 API
         が利用可能になり次第そのままマッピング補助が動作します。
       </Alert>

@@ -6,6 +6,7 @@ import { OpenrouterAvailableModelsResponseSchema } from '@/schema/ai';
 import { providerTypeAtom } from './plugin';
 
 export const openrouterListAvailableModelsAtom = atom(async () => {
+  // 設定画面では kintone.plugin.app.proxy の利用が保証されないため、認証不要の公開モデル一覧取得は fetch を使用する
   const response = await fetch(OPENROUTER_ENDPOINT_MODELS);
 
   if (!response.ok) {

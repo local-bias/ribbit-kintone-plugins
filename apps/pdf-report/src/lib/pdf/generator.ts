@@ -2,6 +2,7 @@ import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import type { Font } from '@pdfme/common';
 import { generate } from '@pdfme/generator';
 import { PDFDocument } from '@pdfme/pdf-lib';
+import { downloadBlob } from '@repo/utils';
 import { zipSync } from 'fflate';
 import { type ExternalTableRowsMap, resolveReferenceTablesForRecords } from '@/lib/reference-table';
 import type { LoadedTemplateAsset } from '@/lib/template-repository';
@@ -467,15 +468,5 @@ export const triggerBrowserDownload = (
   mimeType: string
 ): void => {
   const blob = new Blob([new Uint8Array(bytes)], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  }
+  downloadBlob(blob, fileName, { revokeDelayMs: 10_000 });
 };

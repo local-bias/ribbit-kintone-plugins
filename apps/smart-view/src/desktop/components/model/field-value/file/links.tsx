@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { downloadFile, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { dispatchPluginIntegrationEvent } from '@repo/plugin';
 import { toast } from '@repo/ui/web-components';
+import { downloadBlob } from '@repo/utils';
 import type { MouseEvent } from 'react';
 
 type Props = { files: kintoneAPI.field.File['value'] };
@@ -147,21 +148,12 @@ function Link({ availablePreviews, file }: LinkProps) {
 
   const onClick = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    let fileUrl: string | null = null;
     try {
-      const link = document.createElement('a');
       const blob = await downloadFile({ fileKey: file.fileKey });
-      fileUrl = URL.createObjectURL(blob);
-      link.download = file.name;
-      link.href = fileUrl;
-      link.click();
+      downloadBlob(blob, file.name);
       toast.success('ファイルをダウンロードしました');
     } catch {
       toast.error('ファイルのダウンロードに失敗しました');
-    } finally {
-      if (fileUrl) {
-        URL.revokeObjectURL(fileUrl);
-      }
     }
   };
 

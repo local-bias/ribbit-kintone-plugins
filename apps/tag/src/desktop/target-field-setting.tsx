@@ -4,7 +4,7 @@ import { restorePluginConfig } from '@/lib/plugin';
 manager.add(
   ['app.record.edit.submit', 'app.record.create.submit', 'app.record.index.edit.submit'],
   (event) => {
-    const config = restorePluginConfig();
+    const { config } = restorePluginConfig();
 
     const validConditions = config.conditions.filter(
       (condition) => !!condition.targetField && !!condition.configField

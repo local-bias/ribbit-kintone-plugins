@@ -13,6 +13,8 @@
     "./react": "./src/react/index.ts",
     "./react/debug": "./src/react/debug.tsx",
     "./react/toast": "./src/react/toast.tsx",
+    "./design-system": "./src/design-system/index.ts",
+    "./design-system/debug": "./src/design-system/debug.tsx",
     "./store": "./src/react/store-base.ts"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/typescript-config": "workspace:*",
@@ -48,6 +51,7 @@
     "@mui/icons-material": "^6.0.0 || ^7.0.0",
     "@mui/material": "^6.0.0 || ^7.0.0",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/ui": "workspace:*",
@@ -64,6 +68,9 @@
       "optional": true
     },
     "@mui/material": {
+      "optional": true
+    },
+    "@repo/design-system": {
       "optional": true
     },
     "@repo/kintone-react": {

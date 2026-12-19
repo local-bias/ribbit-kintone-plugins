@@ -42,7 +42,7 @@ export const TemplateAppProvisionButton: FC = () => {
         <Dialog.Header>
           <Dialog.Title>テンプレート管理アプリを自動作成</Dialog.Title>
           <Dialog.Description>
-            kintone REST API
+            Kintone REST API
             を使用してテンプレート保存用の専用アプリを新規作成し、各フィールドを自動設定します。
           </Dialog.Description>
         </Dialog.Header>

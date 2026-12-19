@@ -1,6 +1,7 @@
 import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
+  Notification,
   PluginBanner,
   PluginConfigProvider,
   PluginContent,
@@ -24,6 +25,7 @@ const Component: FC = () => (
       <ThemeProvider>
         <PluginErrorBoundary>
           <PluginConfigProvider config={config}>
+            <Notification />
             <SnackbarProvider maxSnack={1}>
               <Suspense fallback={<LoaderWithLabel label={t('common.config.formIsLoading')} />}>
                 <PluginLayout>

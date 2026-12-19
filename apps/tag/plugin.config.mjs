@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'tag',
   port: 5821,
-  version: '2.1.0',
+  version: '2.2.0',
   name: {
     en: 'Tagging Plugin',
     ja: 'タグ付けプラグイン',

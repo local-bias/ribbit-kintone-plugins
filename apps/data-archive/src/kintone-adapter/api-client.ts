@@ -1,3 +1,4 @@
+import { extractKintoneErrorMessage } from '@repo/utils';
 import type { RawKintoneRecord } from '../archive-writer';
 import type { AppInspectionResult } from '../relation-engine';
 import { parseRetryAfterMs, RetryableHttpError, type RetryOptions, withRetry } from './retry';
@@ -64,16 +65,12 @@ const callKintoneApi = async <TResponse>(
   );
 };
 
-const extractErrorMessage = (error: unknown): string => {
-  if (error instanceof Error) return error.message;
-  if (error && typeof error === 'object') {
-    const obj = error as { message?: unknown; code?: unknown };
-    if (typeof obj.message === 'string') {
-      return typeof obj.code === 'string' ? `[${obj.code}] ${obj.message}` : obj.message;
-    }
-  }
-  return String(error);
-};
+const extractErrorMessage = (error: unknown): string =>
+  extractKintoneErrorMessage(error, {
+    fallback: String(error),
+    codeFormat: 'bracket-prefix',
+    includeFieldErrors: false,
+  });
 
 /**
  * 1 アプリ分のメタデータ・定義・期待件数・管理者権限を検査する。

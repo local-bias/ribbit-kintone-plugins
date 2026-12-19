@@ -1,6 +1,6 @@
 {
   "name": "gantt",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -29,7 +29,6 @@
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
-    "@emotion/css": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",

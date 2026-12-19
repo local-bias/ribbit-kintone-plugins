@@ -1,4 +1,4 @@
-import { restorePluginConfig as restore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import { IMAGE_FORMAT_LIST } from '@/schema/image';
 import {
@@ -78,7 +78,9 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = restore<AnyPluginConfig>(PLUGIN_ID, { debug: !isProd }) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+  debug: !isProd,
+});

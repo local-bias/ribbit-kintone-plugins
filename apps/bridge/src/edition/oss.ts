@@ -1,8 +1,11 @@
+import { URL_BANNER } from '@repo/constants';
 import { BULK_TRIGGER_EVENT } from '@/lib/plugin';
 import type { BridgeEdition } from './contract';
 
 export const bridgeEdition: BridgeEdition = {
   id: 'oss',
+  bannerUrl: URL_BANNER,
+  authenticate: async () => ({ authorized: true }),
   features: {
     bulkBridge: false,
     deleteRelatedRecords: false,

@@ -465,4 +465,47 @@ describe('Phase 2 テンプレート・フィードバック部品 (Shadow Root)
 
     view.unmount();
   });
+
+  it('ConfigFooter の saveDisabled は保存ボタンのみ無効化し、非同期 onSave 例外は runSafely で捕捉する', async () => {
+    const onSaveDisabled = vi.fn();
+    const disabledView = renderInShadow(
+      <ConfigFooter saveDisabled onSave={onSaveDisabled} onReset={() => {}} />
+    );
+    const saveBtnDisabled = Array.from(disabledView.shadowRoot.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('設定を保存')
+    );
+    expect(saveBtnDisabled?.disabled).toBe(true);
+    act(() => {
+      saveBtnDisabled?.click();
+    });
+    expect(onSaveDisabled).not.toHaveBeenCalled();
+    disabledView.unmount();
+
+    const rejections: unknown[] = [];
+    const onRejection = (event: PromiseRejectionEvent) => {
+      rejections.push(event.reason);
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    try {
+      const rejectView = renderInShadow(
+        <ConfigFooter
+          onSave={async () => {
+            throw new Error('async save failed');
+          }}
+        />
+      );
+      const saveBtn = Array.from(rejectView.shadowRoot.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('設定を保存')
+      );
+      await act(async () => {
+        saveBtn?.click();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(rejections).toEqual([]);
+      rejectView.unmount();
+    } finally {
+      window.removeEventListener('unhandledrejection', onRejection);
+    }
+  });
 });

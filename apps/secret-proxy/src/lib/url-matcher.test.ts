@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  doUrlPrefixesOverlap,
   getCanonicalUrlPrefixKey,
   isUrlAllowedByPrefix,
   isValidHttpHeaderName,
@@ -46,6 +47,60 @@ describe('normalizeUrlPrefix', () => {
       getCanonicalUrlPrefixKey('https://api.example.com/v1/')
     );
     expect(getCanonicalUrlPrefixKey('https://api.example.com/')).toBe('https://api.example.com/');
+  });
+
+  it('既知の秘密 URL（Incoming Webhook・Telegram Bot API 等）の登録を拒否し通常 API は許可する', () => {
+    const secretUrls = [
+      // 判定にはホスト名やパスの接頭辞だけで十分。Push Protection 誤検知を避けるためトークン形式の値は含めない。
+      'https://hooks.slack.com/services/',
+      'https://hooks.slack.com./services/',
+      'https://hooks.slack-gov.com/services/',
+      'https://discord.com/api/webhooks/123456789/secret-token',
+      'https://discord.com./api/webhooks/123456789/secret-token',
+      'https://discordapp.com/api/v10/webhooks/123456789/secret-token',
+      'https://contoso.webhook.office.com/webhookb2/xxx/IncomingWebhook/yyy/zzz',
+      'https://contoso.webhook.office365.com/webhookb2/xxx/IncomingWebhook/yyy/zzz',
+      'https://api.telegram.org/bot123456:ABC-DEF/sendMessage',
+      'https://hooks.zapier.com/hooks/catch/',
+      'https://maker.ifttt.com/trigger/my_event/with/key/my-secret-key',
+    ];
+    for (const url of secretUrls) {
+      expect(() => normalizeUrlPrefix(url)).toThrowError(UrlValidationError);
+      try {
+        normalizeUrlPrefix(url);
+      } catch (error) {
+        expect(error).toBeInstanceOf(UrlValidationError);
+        expect((error as UrlValidationError).code).toBe('SECRET_URL_NOT_ALLOWED');
+      }
+    }
+
+    // ヘッダー認証等を使う通常の API は許可される
+    expect(normalizeUrlPrefix('https://slack.com/api')).toBe('https://slack.com/api');
+    expect(normalizeUrlPrefix('https://discord.com/api/v10/channels')).toBe(
+      'https://discord.com/api/v10/channels'
+    );
+    expect(normalizeUrlPrefix('https://api.openai.com/v1')).toBe('https://api.openai.com/v1');
+  });
+
+  it('doUrlPrefixesOverlap は kintone の文字列前方一致で競合する URL ペアを検知する', () => {
+    expect(doUrlPrefixesOverlap('https://api.example.com/v1', 'https://api.example.com/v1/')).toBe(
+      true
+    );
+    expect(
+      doUrlPrefixesOverlap('https://api.example.com/v1', 'https://api.example.com/v1/reports')
+    ).toBe(true);
+    expect(doUrlPrefixesOverlap('https://api.example.com/v1', 'https://api.example.com/v10')).toBe(
+      true
+    );
+    expect(doUrlPrefixesOverlap('https://api.example.com/', 'https://api.example.com/v1')).toBe(
+      true
+    );
+    expect(doUrlPrefixesOverlap('https://api.example.com/v1', 'https://api.example.com/v2')).toBe(
+      false
+    );
+    expect(
+      doUrlPrefixesOverlap('https://api.example.com/', 'https://api.example.com.evil.com/')
+    ).toBe(false);
   });
 });
 

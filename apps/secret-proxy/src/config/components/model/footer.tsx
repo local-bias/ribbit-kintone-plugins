@@ -1,31 +1,32 @@
-import { ConfigFooter } from '@repo/design-system';
-import { loadingAtom } from '@repo/jotai';
+import { ConfirmDialog } from '@repo/design-system';
+import { DesignSystemConfigFooter } from '@repo/plugin/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import {
+  cancelFullDeleteConfirmationAtom,
+  configErrorAtom,
+  confirmFullDeleteSaveAtom,
   exportPluginConfigAtom,
   handlePluginConfigResetAtom,
   importPluginConfigAtom,
+  pendingFullDeleteConfirmationAtom,
   updatePluginConfig,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
 export default function Footer() {
-  const saving = useAtomValue(loadingAtom);
-  const save = useSetAtom(updatePluginConfig);
-  const reset = useSetAtom(handlePluginConfigResetAtom);
-  const exportConfig = useSetAtom(exportPluginConfigAtom);
-  const importConfig = useSetAtom(importPluginConfigAtom);
+  const pendingFullDelete = useAtomValue(pendingFullDeleteConfirmationAtom);
+  const cancelFullDelete = useSetAtom(cancelFullDeleteConfirmationAtom);
+  const confirmFullDeleteSave = useSetAtom(confirmFullDeleteSaveAtom);
 
   return (
-    <ConfigFooter
-      saving={saving}
-      onSave={save}
-      onExport={exportConfig}
-      onImport={importConfig}
-      onReset={reset}
+    <DesignSystemConfigFooter
+      t={t}
+      resetAtom={handlePluginConfigResetAtom}
+      exportAtom={exportPluginConfigAtom}
+      importAtom={importPluginConfigAtom}
+      updateAtom={updatePluginConfig}
+      configErrorAtom={configErrorAtom}
       labels={{
-        save: t('common.config.button.save'),
-        back: t('common.config.button.return'),
         moreActions: t('config.footer.moreActions'),
         exportConfig: t('config.footer.exportConfig'),
         importConfig: t('config.footer.importConfig'),
@@ -36,6 +37,20 @@ export default function Footer() {
         resetConfirm: t('config.footer.resetConfirm'),
         closeDialog: t('config.dialog.close'),
       }}
-    />
+    >
+      <ConfirmDialog
+        open={pendingFullDelete !== null}
+        onClose={cancelFullDelete}
+        onConfirm={() => {
+          void confirmFullDeleteSave().catch(() => {});
+        }}
+        title={t('config.footer.fullDeleteDialogTitle')}
+        description={t('config.footer.fullDeleteDialogMessage')}
+        confirmLabel={t('config.footer.fullDeleteConfirm')}
+        cancelLabel={t('config.footer.resetCancel')}
+        closeLabel={t('config.dialog.close')}
+        tone='destructive'
+      />
+    </DesignSystemConfigFooter>
   );
 }

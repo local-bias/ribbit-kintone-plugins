@@ -128,7 +128,7 @@ export default function ConfigForm() {
     <Stack gap='lg'>
       {configError && (
         <Alert tone='warning' title='保存済み設定の復元に失敗しました'>
-          初期設定を表示しています。必要に応じて設定を再入力のうえ保存してください。
+          既存設定の上書きを防ぐため保存をロックしています。設定をリセットするか、正常な設定ファイルをインポートしてから保存してください。
         </Alert>
       )}
       {isCommonSelected ? <CommonForm /> : <ConditionForm />}

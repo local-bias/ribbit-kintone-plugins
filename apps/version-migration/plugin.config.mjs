@@ -12,6 +12,6 @@ export default definePluginConfig({
   },
   description: {
     en: 'Reminds users when a plugin update is available.',
-    ja: 'プラグインの説明をここに記載します',
+    ja: 'プラグインの新しいバージョンが公開されていることを利用者に通知します。',
   },
 });

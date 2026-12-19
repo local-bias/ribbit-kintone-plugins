@@ -1,6 +1,6 @@
 {
   "name": "calendar",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -50,7 +50,6 @@
     "@repo/utils": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
-    "date-fns": "catalog:",
     "immer": "catalog:",
     "jotai": "catalog:",
     "jotai-eager": "catalog:",

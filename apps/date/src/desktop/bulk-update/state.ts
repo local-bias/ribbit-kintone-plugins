@@ -7,6 +7,7 @@ import {
   updateAllRecords,
 } from '@konomi-app/kintone-utilities';
 import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { extractKintoneErrorMessage } from '@repo/utils';
 import { atom } from 'jotai';
 import { z } from 'zod';
 import { GUEST_SPACE_ID } from '@/lib/global';
@@ -248,54 +249,43 @@ export function resolveFieldLabel(
 }
 
 export function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
+  const base = extractKintoneErrorMessage(error, {
+    fallback: '',
+    includeFieldErrors: false,
+  });
+  if (base) {
+    return base;
   }
-  if (typeof error === 'string') {
-    return error;
-  }
-  if (typeof error !== 'object' || error === null) {
-    return String(error);
-  }
-  const err = error as Record<string, unknown>;
-  if ('message' in err) {
-    return typeof err.message === 'string' ? err.message : String(err.message);
-  }
-  if ('code' in err) {
-    return String(err.code);
-  }
-  if ('errors' in err) {
-    const errors = err.errors;
-    if (typeof errors !== 'object' || errors === null) {
-      return String(errors);
-    }
-    const errRecord = errors as Record<string, unknown>;
-    if ('app' in errRecord) {
-      const app = errRecord.app;
-      if (typeof app !== 'object' || app === null) {
-        return String(app);
-      }
-      if ('messages' in app && z.array(z.string()).safeParse(app.messages).success) {
-        return (app.messages as string[]).join('\n');
+  if (typeof error === 'object' && error !== null && 'errors' in error) {
+    const errors = (error as { errors?: unknown }).errors;
+    if (typeof errors === 'object' && errors !== null) {
+      const errRecord = errors as Record<string, unknown>;
+      for (const key of ['app', 'query'] as const) {
+        if (key in errRecord) {
+          const entry = errRecord[key];
+          if (typeof entry !== 'object' || entry === null) {
+            return String(entry);
+          }
+          if ('messages' in entry && z.array(z.string()).safeParse(entry.messages).success) {
+            return (entry.messages as string[]).join('\n');
+          }
+        }
       }
     }
-    if ('query' in errRecord) {
-      const q = errRecord.query;
-      if (
-        q &&
-        typeof q === 'object' &&
-        'messages' in q &&
-        z.array(z.string()).safeParse(q.messages).success
-      ) {
-        return (q.messages as string[]).join('\n');
-      }
+    const withFields = extractKintoneErrorMessage(error, { fallback: '' });
+    if (withFields) {
+      return withFields;
+    }
+    return String(errors);
+  }
+  if (typeof error === 'object' && error !== null) {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
     }
   }
-  try {
-    return JSON.stringify(error);
-  } catch {
-    return String(error);
-  }
+  return String(error);
 }
 
 /**

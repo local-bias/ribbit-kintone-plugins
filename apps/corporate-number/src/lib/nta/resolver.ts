@@ -1,3 +1,4 @@
+import { extractKintoneErrorMessage } from '@repo/utils';
 import type { PluginCommonConfig, PluginCondition } from '@/schema/plugin-config';
 import { fetchCorporateByNumber } from './corporate-number';
 import { evaluateInvoiceStatus, fetchInvoiceByNumber, formatDateYmd } from './invoice';
@@ -55,7 +56,7 @@ function buildCacheKey(params: {
 }
 
 function formatErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return extractKintoneErrorMessage(error, { fallback: String(error), includeFieldErrors: false });
 }
 
 /**

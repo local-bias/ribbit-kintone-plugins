@@ -1,26 +1,11 @@
-import { PluginConditionDeleteButton } from '@repo/kintone-react';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { RESET } from 'jotai/utils';
-import { enqueueSnackbar } from 'notistack';
-import { type FC, memo } from 'react';
-import { pluginConditionsAtom, selectedConditionIdAtom } from '../../../states/plugin';
+import { ConfigConditionDeleteButton } from '@repo/plugin/react';
+import { handlePluginConditionDeleteAtom, hasMultipleConditionsAtom } from '../../../states/plugin';
 
-const handleConditionDeleteAtom = atom(null, (get, set) => {
-  const selectedConditionId = get(selectedConditionIdAtom);
-  set(pluginConditionsAtom, (prev) =>
-    prev.filter((condition) => condition.id !== selectedConditionId)
+export default function ConditionDeleteButton() {
+  return (
+    <ConfigConditionDeleteButton
+      hasMultipleConditionsAtom={hasMultipleConditionsAtom}
+      deleteConditionAtom={handlePluginConditionDeleteAtom}
+    />
   );
-  set(selectedConditionIdAtom, RESET);
-  enqueueSnackbar('設定を削除しました', { variant: 'success' });
-});
-
-const Container: FC = () => {
-  const conditions = useAtomValue(pluginConditionsAtom);
-  const onClick = useSetAtom(handleConditionDeleteAtom);
-  if (conditions.length < 2) {
-    return null;
-  }
-  return <PluginConditionDeleteButton {...{ onClick }} />;
-};
-
-export default memo(Container);
+}

@@ -1,6 +1,6 @@
 {
   "name": "update-bridge",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -47,7 +47,7 @@
     "@tiptap/extension-paragraph": "^3.35.0",
     "@tiptap/extension-text": "^3.35.0",
     "@tiptap/pm": "^3.35.0",
-    "@tiptap/react": "^3.35.0",
+    "@tiptap/react": "catalog:",
     "clsx": "catalog:",
     "immer": "catalog:",
     "jotai": "catalog:",

@@ -40,7 +40,7 @@ export default function EndpointSection() {
       title={t('config.form.section.endpoint')}
       description={t('config.form.description.endpoint')}
     >
-      <div className='max-w-[680px]'>
+      <div className='max-w-170'>
         <TextField
           label={t('config.condition.urlPrefix.label')}
           placeholder={t('config.condition.urlPrefix.placeholder')}
@@ -55,21 +55,19 @@ export default function EndpointSection() {
       </div>
 
       <Stack gap='xs'>
-        <div className='text-[13.5px] font-semibold text-fg'>
-          {t('config.condition.methods.label')}
-        </div>
+        <div className='text-sm font-semibold text-fg'>{t('config.condition.methods.label')}</div>
         <Inline gap='md'>
           {PROXY_HTTP_METHODS.map((method) => (
             <Checkbox
               key={method}
               checked={methods.includes(method)}
               onCheckedChange={(checked) => toggleMethod(method, checked)}
-              label={<span className='font-mono text-[13px] font-semibold'>{method}</span>}
+              label={<span className='font-mono text-sm font-semibold'>{method}</span>}
             />
           ))}
         </Inline>
         <p
-          className={`m-0 text-[12px] leading-[1.6] ${
+          className={`m-0 text-xs leading-[1.6] ${
             methods.length === 0 ? 'font-medium text-destructive-fg-soft' : 'text-fg-muted'
           }`}
         >

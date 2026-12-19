@@ -16,9 +16,9 @@ const Component: FC = () => (
     </PluginFormSection>
     <Alert severity='warning' className='mt-4'>
       <PluginFormDescription>
-        一部のフォーマットは、kintoneのプレビュー機能に対応していない場合があります。
+        一部のフォーマットは、Kintoneのプレビュー機能に対応していない場合があります。
         <br />
-        kintoneがプレビューをサポートしているフォーマットについては、以下のリンクを参照してください。
+        Kintoneがプレビューをサポートしているフォーマットについては、以下のリンクを参照してください。
         <br />
         <a
           href='https://jp.cybozu.help/k/ja/id/040481.html#app_othersettings_set_thumbnail_10'

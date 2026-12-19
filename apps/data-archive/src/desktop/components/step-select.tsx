@@ -90,8 +90,8 @@ function AppNodeRow({
         <Checkbox checked={checked} disabled={disabled} onCheckedChange={() => onToggle()} />
         <div className='min-w-0 flex-1'>
           <Inline gap='xs'>
-            <span className='truncate text-[13.5px] font-semibold text-fg'>{node.appName}</span>
-            <span className='font-mono text-[11.5px] text-fg-subtle tabular-nums'>
+            <span className='truncate text-sm font-semibold text-fg'>{node.appName}</span>
+            <span className='font-mono text-2xs text-fg-subtle tabular-nums'>
               ID: {node.sourceAppId}
             </span>
             {node.isRoot && <Badge tone='primary'>起点</Badge>}
@@ -108,7 +108,7 @@ function AppNodeRow({
             ))}
           </Inline>
 
-          <div className='mt-1.5 flex flex-wrap items-center gap-3 text-[12px] text-fg-muted tabular-nums'>
+          <div className='mt-1.5 flex flex-wrap items-center gap-3 text-xs text-fg-muted tabular-nums'>
             {node.accessible ? (
               <>
                 <span className='inline-flex items-center gap-1'>
@@ -171,7 +171,7 @@ export default function StepSelect() {
       <div className='flex flex-col items-center py-6 text-center'>
         <Loader label='起点アプリと関連アプリの定義を探索しています...' />
         {progress && (
-          <p className='m-0 text-[12px] text-fg-muted tabular-nums'>
+          <p className='m-0 text-xs text-fg-muted tabular-nums'>
             検査済み {progress.visitedCount} アプリ / 待機 {progress.queuedCount} アプリ（現在 ID:{' '}
             {progress.currentAppId}）
           </p>
@@ -201,7 +201,7 @@ export default function StepSelect() {
           </Button>
         }
       >
-        <p className='m-0 break-all text-[12.5px]'>
+        <p className='m-0 break-all text-xs'>
           {error ?? '探索が中断されました。再度お試しください。'}
         </p>
       </Alert>
@@ -217,7 +217,7 @@ export default function StepSelect() {
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <Card elevation={1} padding='sm' subtle>
           <Stack gap='sm'>
-            <p className='m-0 text-[12.5px] font-semibold text-fg'>起点アプリのレコード範囲</p>
+            <p className='m-0 text-xs font-semibold text-fg'>起点アプリのレコード範囲</p>
             <RadioGroup
               value={rootScopeMode}
               onValueChange={(value) => void changeRootScopeMode(value as 'all' | 'current-query')}
@@ -248,7 +248,7 @@ export default function StepSelect() {
                 }
               />
             </RadioGroup>
-            <p className='m-0 text-[11.5px] text-fg-muted'>
+            <p className='m-0 text-2xs text-fg-muted'>
               ※ 関連アプリは参照解決のため全件取得されます。
             </p>
           </Stack>
@@ -257,7 +257,7 @@ export default function StepSelect() {
         <Card elevation={1} padding='sm' subtle>
           <Stack gap='md'>
             <Stack gap='sm'>
-              <p className='m-0 text-[12.5px] font-semibold text-fg'>添付ファイル・探索設定</p>
+              <p className='m-0 text-xs font-semibold text-fg'>添付ファイル・探索設定</p>
               <Checkbox
                 checked={includeAttachments}
                 onCheckedChange={setIncludeAttachments}
@@ -325,7 +325,7 @@ export default function StepSelect() {
       <Stack gap='sm'>
         <Inline justify='between' gap='sm'>
           <Inline gap='xs'>
-            <h3 className='m-0 text-[14px] font-semibold text-fg'>収録対象アプリ</h3>
+            <h3 className='m-0 text-sm font-semibold text-fg'>収録対象アプリ</h3>
             <Badge tone='primary' icon={<CheckCircle2 className='h-3 w-3' strokeWidth={2} />}>
               {selectedIds.size} / {accessibleCount} 選択中
             </Badge>
@@ -356,7 +356,7 @@ export default function StepSelect() {
           ))}
         </div>
 
-        <p className='m-0 text-[11.5px] leading-[1.6] text-fg-muted'>
+        <p className='m-0 text-2xs leading-[1.6] text-fg-muted'>
           ※
           収録対象外とした関連アプリも、参照定義（ルックアップ・関連レコード・アプリアクション）自体は
           relations.json に保存されます。JS

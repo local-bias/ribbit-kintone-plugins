@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'record-template',
   port: 16811,
-  version: '1.0.0',
+  version: '1.1.0',
   includeMobile: true,
   includeNotoSansFont: true,
   name: {

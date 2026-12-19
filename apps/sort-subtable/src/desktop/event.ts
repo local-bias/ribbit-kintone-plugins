@@ -12,7 +12,7 @@ import { restorePluginConfig } from '@/lib/plugin';
 const CLASSNAME_TH = 'ribbit-sort-subtable-th';
 
 listener.add(['app.record.create.show', 'app.record.edit.show'], async (event) => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
   const ignoreFields = config?.ignoreFields ?? [];
 
   const metaSubtable = getMetaSubtable_UNSTABLE();

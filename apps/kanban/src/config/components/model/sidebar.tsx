@@ -1,5 +1,6 @@
-import { Badge, ConfigConditionSidebar, rbToast, Skeleton } from '@repo/design-system';
-import { useAtom, useAtomValue } from 'jotai';
+import { Badge, Skeleton } from '@repo/design-system';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
+import { useAtomValue } from 'jotai';
 import { type FC, Suspense, useCallback } from 'react';
 import { customViewsAtom } from '@/config/states/kintone';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
@@ -47,9 +48,6 @@ const SidebarRowLabel: FC<{ condition: PluginCondition; index: number; active: b
 };
 
 const Sidebar: FC = () => {
-  const [conditions, setConditions] = useAtom(pluginConditionsAtom);
-  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
-
   const renderLabel = useCallback(
     (params: { condition: PluginCondition; index: number; active: boolean }) => (
       <SidebarRowLabel {...params} />
@@ -57,70 +55,17 @@ const Sidebar: FC = () => {
     []
   );
 
-  const handleAppend = () => {
-    const next = getNewCondition();
-    setConditions((prev) => [...prev, next]);
-    setSelectedConditionId(next.id);
-  };
-
-  const handleDelete = (deletedId: string) => {
-    if (conditions.length <= 1) {
-      return;
-    }
-    const nextList = conditions.filter((c) => c.id !== deletedId);
-    setConditions(nextList);
-    if (selectedConditionId === deletedId) {
-      setSelectedConditionId(nextList[0]?.id ?? null);
-    }
-    rbToast.success(t('common.config.toast.onConditionDelete'));
-  };
-
-  const handleCopy = async (condition: PluginCondition) => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(condition));
-      rbToast.success(t('common.config.sidebar.context.onCopy'));
-    } catch {
-      rbToast.error(t('config.sidebar.copyFailed'));
-    }
-  };
-
-  const handlePaste = async (targetCondition: PluginCondition) => {
-    try {
-      const copied = await navigator.clipboard.readText();
-      if (!copied) {
-        return;
-      }
-      const parsedJson = JSON.parse(copied);
-      const result = LatestPluginConditionSchema.safeParse(parsedJson);
-      if (!result.success) {
-        rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
-        return;
-      }
-      setConditions((prev) =>
-        prev.map((c) =>
-          c.id === targetCondition.id ? { ...result.data, id: targetCondition.id } : c
-        )
-      );
-      rbToast.success(t('common.config.sidebar.context.onPaste'));
-    } catch {
-      rbToast.error(t('common.config.sidebar.context.onPasteFailure'));
-    }
-  };
-
   return (
-    <ConfigConditionSidebar
-      conditions={conditions}
-      selectedId={selectedConditionId}
-      onSelect={(condition) => {
-        if (condition) {
-          setSelectedConditionId(condition.id);
-        }
+    <DesignSystemConfigSidebar
+      t={t}
+      conditionsAtom={pluginConditionsAtom}
+      selectedConditionIdAtom={selectedConditionIdAtom}
+      getNewCondition={getNewCondition}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
       }}
-      onAppend={handleAppend}
-      onReorder={(nextConditions) => setConditions(nextConditions)}
-      onDelete={handleDelete}
-      onCopy={handleCopy}
-      onPaste={handlePaste}
+      copyErrorMessage={t('config.sidebar.copyFailed')}
       renderLabel={renderLabel}
       showCommonTab={false}
     />

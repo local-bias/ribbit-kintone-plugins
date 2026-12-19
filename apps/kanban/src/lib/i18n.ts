@@ -44,7 +44,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.description.cardFields':
       'カードに追加で表示するフィールドを選択してください。複数のフィールドを追加できます。',
     'config.form.description.recordCreateMode':
-      '標準ではkintoneのレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。簡易ではプラグイン内の最小入力フォームから直接レコードを追加します。',
+      '標準ではKintoneのレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。簡易ではプラグイン内の最小入力フォームから直接レコードを追加します。',
     'config.form.description.titleFieldCode':
       'カードのタイトルとして表示するフィールドを選択してください。',
     'config.form.description.statusFieldCode':
@@ -151,7 +151,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.delete.dialog.cancel': 'キャンセル',
     'config.condition.delete.dialog.confirm': '削除する',
     'config.recordCreateMode.standardDescription':
-      'kintone のレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。',
+      'Kintone のレコード追加画面をダイアログで開き、必須フィールドを含めて入力できます。',
     'config.recordCreateMode.simpleDescription':
       'プラグイン内の最小入力フォーム（タイトル・ステータス）から直接レコードを追加します。',
     'config.permissionDeniedViewSync':
@@ -207,7 +207,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.description.cardFields':
       'Select additional fields to display on cards. Multiple fields can be added.',
     'config.form.description.recordCreateMode':
-      "Standard opens the kintone record creation form in a dialog so required fields can be completed. Simple uses the plugin's minimal form and creates the record directly.",
+      "Standard opens the Kintone record creation form in a dialog so required fields can be completed. Simple uses the plugin's minimal form and creates the record directly.",
     'config.form.description.titleFieldCode': 'Select the field to display as the card title.',
     'config.form.description.statusFieldCode':
       'Select the field to classify Kanban columns. A column will be created for each value of this field. For fields that hold multiple values (check box, multi-select, user select, and so on), the first value determines the column.',
@@ -311,7 +311,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.delete.dialog.cancel': 'Cancel',
     'config.condition.delete.dialog.confirm': 'Delete',
     'config.recordCreateMode.standardDescription':
-      'Opens the kintone record creation screen in a dialog so all required fields can be completed.',
+      'Opens the Kintone record creation screen in a dialog so all required fields can be completed.',
     'config.recordCreateMode.simpleDescription':
       'Creates a record directly using the minimal inline form (title and status).',
     'config.permissionDeniedViewSync':
@@ -332,7 +332,7 @@ const ui = mergeDeep(commonUi, {
     'config.recordCreateMode.simple': '简易',
     'config.form.section.recordCreateMode': '新建设置',
     'config.form.description.recordCreateMode':
-      '标准模式会在对话框中打开 kintone 记录新建页面，可填写必填字段。简易模式会通过插件内的最小表单直接创建记录。',
+      '标准模式会在对话框中打开 Kintone 记录新建页面，可填写必填字段。简易模式会通过插件内的最小表单直接创建记录。',
     'desktop.addCard.loading': '正在加载记录新建页面...',
     'desktop.toast.addCardRefreshError': '新增卡片后重新获取记录失败',
   },
@@ -342,7 +342,7 @@ const ui = mergeDeep(commonUi, {
     'config.recordCreateMode.simple': '簡易',
     'config.form.section.recordCreateMode': '新增設定',
     'config.form.description.recordCreateMode':
-      '標準模式會在對話框中開啟 kintone 記錄新增頁面，可填寫必填欄位。簡易模式會透過外掛內的最小表單直接建立記錄。',
+      '標準模式會在對話框中開啟 Kintone 記錄新增頁面，可填寫必填欄位。簡易模式會透過外掛內的最小表單直接建立記錄。',
     'desktop.addCard.loading': '正在載入記錄新增頁面...',
     'desktop.toast.addCardRefreshError': '新增卡片後重新取得記錄失敗',
   },
@@ -352,7 +352,7 @@ const ui = mergeDeep(commonUi, {
     'config.recordCreateMode.simple': 'Simple',
     'config.form.section.recordCreateMode': 'Configuración de creación',
     'config.form.description.recordCreateMode':
-      'Estándar abre el formulario de creación de registros de kintone en un diálogo. Simple crea el registro directamente desde el formulario mínimo del plugin.',
+      'Estándar abre el formulario de creación de registros de Kintone en un diálogo. Simple crea el registro directamente desde el formulario mínimo del plugin.',
     'desktop.addCard.loading': 'Cargando formulario de creación...',
     'desktop.toast.addCardRefreshError':
       'No se pudieron actualizar los registros tras agregar la tarjeta',

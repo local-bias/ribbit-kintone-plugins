@@ -1,6 +1,6 @@
 {
   "name": "ai-chat",
-  "version": "5.13.0",
+  "version": "5.14.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -53,7 +53,6 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-error-boundary": "catalog:",
-    "react-resizable-panels": "^4.6.0",
     "remeda": "catalog:",
     "tailwind-merge": "catalog:",
     "tiny-invariant": "catalog:",

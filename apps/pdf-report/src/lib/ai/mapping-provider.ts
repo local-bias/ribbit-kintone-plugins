@@ -405,7 +405,7 @@ export class KintoneJsAiMappingProvider implements AiMappingProvider {
     const api = detectKintoneJsAiApi();
     if (!api?.generateText) {
       throw new Error(
-        'この環境では kintone JavaScript AI API がまだ利用できません。共通設定で OpenAI / Anthropic / Gemini 等のプロバイダーを選択してください。'
+        'この環境では Kintone JavaScript AI API がまだ利用できません。共通設定で OpenAI / Anthropic / Gemini 等のプロバイダーを選択してください。'
       );
     }
 

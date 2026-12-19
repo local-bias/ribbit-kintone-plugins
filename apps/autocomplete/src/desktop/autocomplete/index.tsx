@@ -5,7 +5,7 @@ import { restorePluginConfig } from '@/lib/plugin';
 import App from './app';
 
 manager.add(['app.record.create.show', 'app.record.edit.show'], async (event) => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
 
   for (const condition of config.conditions) {
     if (!condition.targetFieldCode || !condition.srcAppId || !condition.srcFieldCode) {

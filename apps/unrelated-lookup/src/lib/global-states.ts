@@ -1,16 +1,6 @@
 import { atom } from 'jotai';
 
-const loadingCountAtom = atom<number>(0);
-
-export const loadingAtom = atom((get) => get(loadingCountAtom) > 0);
-
-export const loadingStartAtom = atom(null, (_, set) => {
-  set(loadingCountAtom, (count) => count + 1);
-});
-
-export const loadingEndAtom = atom(null, (_, set) => {
-  set(loadingCountAtom, (count) => Math.max(count - 1, 0));
-});
+export { handleLoadingEndAtom, handleLoadingStartAtom, loadingAtom } from '@repo/jotai';
 
 export const warningListAtom = atom<string[]>([]);
 

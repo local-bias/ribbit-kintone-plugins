@@ -1,6 +1,7 @@
 @layer properties, theme, reset, tokens, base, components, utilities;
 @import "@repo/design-system/tokens.css";
 @import "./tooltip-shared.css";
+@source not "../../.plugin";
 
 @layer base {
   .rb-root,

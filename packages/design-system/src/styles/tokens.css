@@ -126,6 +126,7 @@
     --rb-dialog-w-lg: min(820px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-dialog-w-xl: min(1200px, calc(100vw - var(--rb-viewport-gutter) * 2));
     --rb-dialog-h-xl: min(900px, calc(100dvh - var(--rb-viewport-gutter) * 2));
+    --rb-preview-h: 70svh;
     --rb-drawer-w-sm: min(380px, 100vw);
     --rb-drawer-w-md: min(520px, 100vw);
     --rb-drawer-w-lg: min(720px, 100vw);

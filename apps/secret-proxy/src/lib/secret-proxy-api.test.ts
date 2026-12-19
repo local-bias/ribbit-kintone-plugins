@@ -132,26 +132,46 @@ describe('createSecretProxyApi', () => {
     );
   });
 
-  it('kintone の単純文字列前方一致で別プロファイルのシークレットが適用される URL を拒否する', async () => {
+  it('kintone の単純文字列前方一致で複数プロファイルが競合する URL を拒否し、競合しない URL や別メソッドは許可する', async () => {
     const transport = createMockTransport();
     const api = createSecretProxyApi({
       conditions: [
+        {
+          id: 'v1',
+          profileKey: 'api-v1',
+          memo: '',
+          enabled: true,
+          urlPrefix: 'https://api.example.com/v1',
+          methods: ['GET'],
+          secretHeaderNames: ['Authorization'],
+          secretDataKeys: [],
+        },
+        {
+          id: 'v1-reports',
+          profileKey: 'api-reports',
+          memo: '',
+          enabled: true,
+          urlPrefix: 'https://api.example.com/v1/reports',
+          methods: ['GET', 'POST'],
+          secretHeaderNames: ['X-API-Key'],
+          secretDataKeys: [],
+        },
         {
           id: 'root',
           profileKey: 'public-root',
           memo: '',
           enabled: true,
-          urlPrefix: 'https://api.example.com/',
+          urlPrefix: 'https://other.example.com/',
           methods: ['GET'],
           secretHeaderNames: [],
           secretDataKeys: [],
         },
         {
-          id: 'v1',
-          profileKey: 'secret-v1',
+          id: 'other-v1',
+          profileKey: 'other-v1',
           memo: '',
           enabled: true,
-          urlPrefix: 'https://api.example.com/v1',
+          urlPrefix: 'https://other.example.com/v1',
           methods: ['GET'],
           secretHeaderNames: ['Authorization'],
           secretDataKeys: [],
@@ -161,20 +181,135 @@ describe('createSecretProxyApi', () => {
       version: '1.0.0',
     });
 
-    // /v10/public は境界判定上 public-root だが kintone では secret-v1 に前方一致するため拒否
-    await expect(api.fetch('https://api.example.com/v10/public')).rejects.toMatchObject({
+    // /v1 と /v1/reports が GET で両方前方一致するため、シークレット混在防止で拒否
+    await expect(api.fetch('https://api.example.com/v1/reports/daily')).rejects.toMatchObject({
+      code: 'FORBIDDEN_ENDPOINT',
+    });
+    await expect(
+      api.request('api-reports', { method: 'GET', path: '/daily' })
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN_ENDPOINT',
+    });
+    await expect(
+      api.proxy('https://api.example.com/v1/reports/daily', 'GET')
+    ).rejects.toMatchObject({
       code: 'FORBIDDEN_ENDPOINT',
     });
 
-    // public-root 明示指定で secret-v1 配下へ越境するリクエストも拒否
+    // /v10/public は境界判定上 public-root だが kintone では other-v1 にも前方一致するため拒否
+    await expect(api.fetch('https://other.example.com/v10/public')).rejects.toMatchObject({
+      code: 'FORBIDDEN_ENDPOINT',
+    });
+
+    // 親プロファイル指定で子プロファイル配下へ越境するリクエストも拒否
     await expect(api.request('public-root', { path: '/v1/admin' })).rejects.toMatchObject({
       code: 'FORBIDDEN_ENDPOINT',
     });
 
-    // 正当な範囲へのリクエストは通過
+    // 競合しないパス（単一ルールのみ前方一致）や別メソッド（POST）は通過
+    await api.request('api-v1', { path: '/items' });
+    await api.request('api-reports', { method: 'POST', path: '/daily', body: { ok: true } });
     await api.request('public-root', { path: '/health' });
-    await api.request('secret-v1', { path: '/items' });
+    expect(transport.proxy).toHaveBeenCalledTimes(3);
+  });
+
+  it('秘匿パラメータ（secretDataKeys）を持つプロファイルの POST/PUT では非オブジェクトボディを明示的に拒否する', async () => {
+    const transport = createMockTransport();
+    const api = createSecretProxyApi({
+      conditions: sampleConditions,
+      transport,
+      version: '1.0.0',
+    });
+
+    // weather プロファイルは secretDataKeys: ['api_key'] を持つ
+    // request() + 文字列 / URLSearchParams は拒否
+    await expect(
+      api.request('weather', { method: 'POST', path: '/report', body: '{"city":"tokyo"}' })
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(
+      api.request('weather', {
+        method: 'PUT',
+        path: '/report',
+        body: new URLSearchParams({ city: 'tokyo' }),
+      })
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+
+    // fetch() + ボディ付き POST / PUT は拒否
+    await expect(
+      api.fetch('https://api.weather.example.com/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ city: 'tokyo' }),
+      })
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(
+      api.fetch(
+        new Request('https://api.weather.example.com/report', {
+          method: 'PUT',
+          body: '{"city":"tokyo"}',
+        })
+      )
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+
+    // proxy() + 文字列ボディは拒否
+    await expect(
+      api.proxy(
+        'https://api.weather.example.com/report',
+        'POST',
+        { 'Content-Type': 'application/json' },
+        '{"city":"tokyo"}'
+      )
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+
+    expect(transport.proxy).not.toHaveBeenCalled();
+
+    // ボディなしの POST やプレーンオブジェクト指定は通過する
+    await api.fetch('https://api.weather.example.com/ping', { method: 'POST' });
+    await api.proxy(
+      'https://api.weather.example.com/report',
+      'POST',
+      { 'Content-Type': 'application/json' },
+      { city: 'tokyo' }
+    );
     expect(transport.proxy).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetch() の Request ボディ非同期読み取り中にキャンセルされた場合、プロキシ通信を開始しない', async () => {
+    const transport = createMockTransport();
+    const api = createSecretProxyApi({
+      conditions: sampleConditions,
+      transport,
+      version: '1.0.0',
+    });
+
+    const controller = new AbortController();
+    const req = new Request('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      body: '{"hello":"world"}',
+    });
+
+    // clone().text() が非同期で解決する途中で abort() される状況を再現
+    const originalClone = req.clone.bind(req);
+    vi.spyOn(req, 'clone').mockImplementation(() => {
+      const cloned = originalClone();
+      vi.spyOn(cloned, 'text').mockImplementation(
+        () =>
+          new Promise<string>((resolve) => {
+            setTimeout(() => {
+              resolve('{"hello":"world"}');
+            }, 10);
+          })
+      );
+      return cloned;
+    });
+
+    const fetchPromise = api.fetch(req, { signal: controller.signal });
+    controller.abort();
+
+    await expect(fetchPromise).rejects.toMatchObject({ code: 'ABORTED' });
+    // タイマー完了後も transport.proxy が一度も呼ばれないことを確認
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(transport.proxy).not.toHaveBeenCalled();
   });
 
   it('fetch() は登録済み URL・メソッドを通過させ未登録先を拒否する', async () => {

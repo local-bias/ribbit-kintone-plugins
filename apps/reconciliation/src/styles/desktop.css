@@ -6,3 +6,4 @@
  * 共通デザイントークン（--🐸*）のみ @layer theme で定義する。
  */
 @import "@repo/tailwindcss/tokens.css";
+@source not "../../.plugin";

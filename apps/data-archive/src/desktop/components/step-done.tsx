@@ -44,7 +44,7 @@ export default function StepDone() {
           </Inline>
         }
       >
-        <p className='m-0 flex items-center gap-1.5 break-all text-[12.5px] text-fg-body'>
+        <p className='m-0 flex items-center gap-1.5 break-all text-xs text-fg-body'>
           <FileArchive className='h-3.5 w-3.5 shrink-0 text-fg-muted' strokeWidth={1.75} />
           <span className='font-mono'>{fileName}</span>
         </p>
@@ -54,10 +54,10 @@ export default function StepDone() {
       <Card elevation={1} padding='sm'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <div className='min-w-0 flex-1'>
-            <p className='m-0 text-[13px] font-semibold text-fg'>
+            <p className='m-0 text-sm font-semibold text-fg'>
               {HERITA_VIEWER_NAME} でこのアーカイブを閲覧する
             </p>
-            <p className='mt-1 mb-0 text-[12px] text-fg-muted'>
+            <p className='mt-1 mb-0 text-xs text-fg-muted'>
               書き出した ZIP ファイルを {HERITA_VIEWER_NAME}{' '}
               にドロップすると、検索・関連レコード参照・添付プレビューができます。データは外部サーバーへ送信されず、ブラウザ内だけで処理されます。
             </p>
@@ -78,33 +78,33 @@ export default function StepDone() {
       {/* 統計タイル */}
       <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
         <Card elevation={1} padding='sm'>
-          <p className='m-0 text-[11px] text-fg-subtle'>収録アプリ</p>
-          <p className='mt-1 mb-0 text-[18px] font-semibold text-fg tabular-nums'>
+          <p className='m-0 text-2xs text-fg-subtle'>収録アプリ</p>
+          <p className='mt-1 mb-0 text-lg font-semibold text-fg tabular-nums'>
             {manifest.collections.length}
           </p>
         </Card>
         <Card elevation={1} padding='sm'>
-          <p className='m-0 text-[11px] text-fg-subtle'>総レコード数</p>
-          <p className='mt-1 mb-0 text-[18px] font-semibold text-fg tabular-nums'>
+          <p className='m-0 text-2xs text-fg-subtle'>総レコード数</p>
+          <p className='mt-1 mb-0 text-lg font-semibold text-fg tabular-nums'>
             {totalRecords.toLocaleString()}
           </p>
         </Card>
         <Card elevation={1} padding='sm'>
-          <p className='m-0 text-[11px] text-fg-subtle'>添付ファイル</p>
-          <p className='mt-1 mb-0 text-[18px] font-semibold text-fg tabular-nums'>
+          <p className='m-0 text-2xs text-fg-subtle'>添付ファイル</p>
+          <p className='mt-1 mb-0 text-lg font-semibold text-fg tabular-nums'>
             {totalSavedAttachments.toLocaleString()}
             {totalFailedAttachments > 0 && (
-              <span className='ml-1 text-[12px] font-medium text-destructive-fg-soft'>
+              <span className='ml-1 text-xs font-medium text-destructive-fg-soft'>
                 (失敗 {totalFailedAttachments})
               </span>
             )}
           </p>
         </Card>
         <Card elevation={1} padding='sm'>
-          <p className='m-0 text-[11px] text-fg-subtle'>総ペイロード / SHA-256</p>
-          <p className='mt-1 mb-0 text-[14.5px] font-semibold text-fg tabular-nums'>
+          <p className='m-0 text-2xs text-fg-subtle'>総ペイロード / SHA-256</p>
+          <p className='mt-1 mb-0 text-md font-semibold text-fg tabular-nums'>
             {formatBytes(totalPayloadBytes)}
-            <span className='mt-0.5 block text-[11px] font-normal text-fg-muted'>
+            <span className='mt-0.5 block text-2xs font-normal text-fg-muted'>
               <ShieldCheck className='mr-0.5 inline h-3 w-3 text-success-fg' strokeWidth={1.75} />
               {checksumCount} ファイル記録済
             </span>
@@ -115,7 +115,7 @@ export default function StepDone() {
       {/* アプリ別結果表 */}
       <Card elevation={1} padding='none'>
         <div className='overflow-x-auto'>
-          <table className='w-full border-collapse text-left text-[12.5px]'>
+          <table className='w-full border-collapse text-left text-xs'>
             <thead className='border-b border-hairline bg-surface-subtle text-fg-muted'>
               <tr>
                 <th className='px-3.5 py-2.5 font-medium'>内部ID</th>
@@ -155,7 +155,7 @@ export default function StepDone() {
       {/* 警告・エラー詳細 */}
       {manifest.warnings.length > 0 && (
         <Alert tone='warning' title={`記録された警告（${manifest.warnings.length} 件）`}>
-          <ul className='m-0 max-h-28 list-disc space-y-0.5 overflow-y-auto pl-4 text-[12px]'>
+          <ul className='m-0 max-h-28 list-disc space-y-0.5 overflow-y-auto pl-4 text-xs'>
             {manifest.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
@@ -165,7 +165,7 @@ export default function StepDone() {
 
       {manifest.errors.length > 0 && (
         <Alert tone='destructive' title={`取得失敗エラー（${manifest.errors.length} 件）`}>
-          <ul className='m-0 max-h-28 list-disc space-y-0.5 overflow-y-auto pl-4 text-[12px]'>
+          <ul className='m-0 max-h-28 list-disc space-y-0.5 overflow-y-auto pl-4 text-xs'>
             {manifest.errors.map((err) => (
               <li
                 key={`${err.scope}-${err.sourceCollectionId ?? ''}-${err.recordId ?? ''}-${err.sourceFileId ?? ''}-${err.message}`}

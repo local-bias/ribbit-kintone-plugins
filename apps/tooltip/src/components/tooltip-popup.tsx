@@ -417,6 +417,7 @@ export function TooltipPopup({
       data-inline={inline ? 'true' : undefined}
       title={title}
     >
+      {/* kintone フィールド見出し内インライン埋め込み用の軽量トリガーのため、Button/IconButton ではなく専用スタイルの button を使用 */}
       <button
         ref={attachTriggerRef}
         type='button'

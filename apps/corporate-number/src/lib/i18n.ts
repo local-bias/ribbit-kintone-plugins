@@ -19,7 +19,7 @@ const ui = mergeDeep(commonUi, {
     'config.common.enableCache.label':
       'セッション内キャッシュを有効にする（同一番号の連続再照会を防止）',
     'config.common.securityNotice':
-      '国税庁 Web-API はアプリケーションIDを URL クエリパラメータで送信する仕様のため、通常のプラグイン設定領域に保存されます（kintone アプリ利用者は技術的に閲覧可能です）。ID を完全に秘匿したい場合は、下記の「上級者向け: カスタムプロキシ設定」で社内中継サーバーをご利用ください。',
+      '国税庁 Web-API はアプリケーションIDを URL クエリパラメータで送信する仕様のため、通常のプラグイン設定領域に保存されます（Kintone アプリ利用者は技術的に閲覧可能です）。ID を完全に秘匿したい場合は、下記の「上級者向け: カスタムプロキシ設定」で社内中継サーバーをご利用ください。',
     'config.common.connectionTest.button': '接続テストを実行',
     'config.common.connectionTest.running': '接続テスト中...',
     'config.common.connectionTest.note':
@@ -182,7 +182,7 @@ const ui = mergeDeep(commonUi, {
 
     'config.condition.section.mappings': 'Field Mappings',
     'config.condition.description.mappings':
-      'Map NTA Web-API fields to kintone fields. Only configure the fields you need.',
+      'Map NTA Web-API fields to Kintone fields. Only configure the fields you need.',
     'config.condition.section.statusLabels': 'Customize Status Labels',
     'config.condition.description.statusLabels':
       'Customize text output for invoice status, corporate status, and entity type to match existing dropdown or radio button options.',

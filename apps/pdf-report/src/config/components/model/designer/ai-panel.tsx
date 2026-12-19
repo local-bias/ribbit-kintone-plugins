@@ -184,7 +184,7 @@ export const AiPanel: FC<AiPanelProps> = ({
   return (
     <Stack gap='md'>
       <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
-        ベース PDF（寸法・AcroForm 欄・ページ画像）とこのアプリの kintone
+        ベース PDF（寸法・AcroForm 欄・ページ画像）とこのアプリの Kintone
         フィールド定義から、配置座標とマッピング案を自動提案します。反映後はキャンバス上でそのまま微調整できます。
       </p>
 

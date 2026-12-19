@@ -111,7 +111,7 @@ manager.add(
     !isProd && console.log({ metaTable, metaSubtable });
 
     if (!metaTable && !metaSubtable) {
-      event.error = `kintoneのアップデートにより、${PLUGIN_NAME}は動作しなくなりました。詳細はホームページをご確認ください`;
+      event.error = `Kintoneのアップデートにより、${PLUGIN_NAME}は動作しなくなりました。詳細はホームページをご確認ください`;
       return event;
     }
 

@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { PLUGIN_ID } from './global';
 
 /**
@@ -8,8 +8,7 @@ export const createConfig = (): kintone.plugin.Storage => ({
   ignoreFields: [''],
 });
 
-export function restorePluginConfig(): kintone.plugin.Storage {
-  const restored = primitiveRestore<Partial<kintone.plugin.Storage>>(PLUGIN_ID);
+const migrateConfig = (restored: Partial<kintone.plugin.Storage>): kintone.plugin.Storage => {
   if (
     !restored ||
     !Array.isArray(restored.ignoreFields) ||
@@ -19,4 +18,13 @@ export function restorePluginConfig(): kintone.plugin.Storage {
     return createConfig();
   }
   return { ignoreFields: restored.ignoreFields };
-}
+};
+
+export const restorePluginConfig = createRestorePluginConfig<
+  Partial<kintone.plugin.Storage>,
+  kintone.plugin.Storage
+>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+});

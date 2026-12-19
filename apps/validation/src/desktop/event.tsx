@@ -8,7 +8,7 @@ import { getFieldLabel, loadFieldLabels } from './field-labels';
 
 type RecordData = kintoneAPI.RecordData;
 
-const pluginConfig = restorePluginConfig();
+const { config: pluginConfig } = restorePluginConfig();
 
 // 有効な条件をフィルタリング
 const validConditions = pluginConfig.conditions.filter(

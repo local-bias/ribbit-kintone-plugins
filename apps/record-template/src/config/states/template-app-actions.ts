@@ -18,7 +18,7 @@ import {
 const formatProvisionError = (error: ProvisionError): string => {
   switch (error.kind) {
     case 'permission':
-      return 'アプリの作成権限が不足しています。kintone 管理者へ確認するか、手動で作成した既存アプリを選択してください。';
+      return 'アプリの作成権限が不足しています。Kintone 管理者へ確認するか、手動で作成した既存アプリを選択してください。';
     case 'space-unavailable':
       return 'ゲストスペース情報の取得に失敗しました。既存アプリを手動で選択してください。';
     case 'conflict':
@@ -26,7 +26,7 @@ const formatProvisionError = (error: ProvisionError): string => {
     case 'deploy-failed':
       return 'アプリの作成後、運用環境への反映に失敗しました。作成されたアプリ設定を確認してください。';
     case 'timeout':
-      return 'アプリの反映完了待ちがタイムアウトしました。kintone のアプリ一覧で作成状況を確認してください。';
+      return 'アプリの反映完了待ちがタイムアウトしました。Kintone のアプリ一覧で作成状況を確認してください。';
     default:
       return `テンプレート管理アプリの作成に失敗しました (${error.detail})`;
   }

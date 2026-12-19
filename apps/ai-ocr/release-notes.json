@@ -1,0 +1,23 @@
+[
+  {
+    "version": "1.1.0",
+    "date": "2026-12-19",
+    "emoji": "✨",
+    "content": [
+      "プラグイン設定画面を開いたときに最新バージョンを確認し、新しいバージョンがある場合はリリースページへの更新案内を表示する機能を追加しました"
+    ],
+    "requiresZipReload": false
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-12-19",
+    "emoji": "🎉",
+    "content": [
+      "初回リリース",
+      "画像（PNG / JPEG / WebP / GIF）および PDF ファイルから AI-OCR で値を抽出し、指定フィールドまたは AI 自動マッピングでレコードへ入力する機能を追加",
+      "作成・編集画面（ドロップゾーン／フローティング起動・保存後自動添付）、詳細画面（添付ファイルから REST 更新）、モバイル画面、サブテーブル明細行、プレビュー確認ダイアログに対応",
+      "OpenAI / Anthropic / Google / Azure OpenAI / OpenRouter / OpenAI 互換カスタム API と Proxy ベースの API キー保護に対応"
+    ],
+    "requiresZipReload": true
+  }
+]

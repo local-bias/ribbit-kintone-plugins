@@ -1,6 +1,6 @@
 {
   "name": "reference-table",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -28,7 +28,6 @@
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
-    "@emotion/css": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",

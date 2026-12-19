@@ -1,4 +1,4 @@
-import { restorePluginConfig as restore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { isProd, PLUGIN_ID } from './global';
@@ -195,10 +195,12 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = restore<AnyPluginConfig>(PLUGIN_ID, { debug: !isProd }) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+  debug: !isProd,
+});
 
 export const getConditionField = <T extends keyof PluginCondition>(
   storage: PluginConfig,

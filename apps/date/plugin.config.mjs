@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'date',
   port: 9365,
-  version: '2.0.0',
+  version: '2.1.0',
   includeNotoSansFont: true,
   name: {
     en: 'Date Control Plugin',

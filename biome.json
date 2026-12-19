@@ -44,10 +44,12 @@
     },
     {
       "includes": [
+        "apps/ai-ocr/src/**/*.{ts,tsx}",
         "apps/data-archive/src/**/*.{ts,tsx}",
         "apps/date/src/**/*.{ts,tsx}",
         "apps/kanban/src/**/*.{ts,tsx}",
         "apps/pdf-report/src/**/*.{ts,tsx}",
+        "apps/record-template/src/**/*.{ts,tsx}",
         "apps/secret-proxy/src/**/*.{ts,tsx}",
         "apps/tooltip/src/**/*.{ts,tsx}"
       ],
@@ -66,11 +68,42 @@
                       "@repo/kintone-react",
                       "@repo/kintone-react/*",
                       "@repo/plugin/react",
-                      "@repo/plugin/react/toast",
+                      "@repo/plugin/react/*",
                       "@repo/ui",
                       "@repo/ui/*"
                     ],
                     "message": "@repo/design-system を採用したアプリでは旧 UI・外部 UI ライブラリを直接 import せず、@repo/design-system 経由で統一してください。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/plugin/src/design-system/**/*.{ts,tsx}"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@mui/*",
+                      "@emotion/*",
+                      "@radix-ui/*",
+                      "@repo/kintone-react",
+                      "@repo/kintone-react/*",
+                      "@repo/ui",
+                      "@repo/ui/*",
+                      "notistack"
+                    ],
+                    "message": "@repo/plugin/design-system は MUI/Emotion/Radix/notistack/@repo/ui/@repo/kintone-react に依存せず、@repo/design-system ベースに保ってください。"
                   }
                 ]
               }

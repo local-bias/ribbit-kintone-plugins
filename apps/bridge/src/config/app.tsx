@@ -1,4 +1,4 @@
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
   Notification,
@@ -10,6 +10,7 @@ import {
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { Suspense } from 'react';
+import { bridgeEdition } from '#edition';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { ThemeProvider } from '@/lib/components/theme-provider';
@@ -26,7 +27,7 @@ function PluginConfigContent() {
           <Form />
         </PluginErrorBoundary>
       </PluginContent>
-      <PluginBanner url={URL_BANNER} />
+      <PluginBanner url={bridgeEdition.bannerUrl} />
       <Footer />
     </>
   );
@@ -39,7 +40,7 @@ export default function PluginConfigApp() {
         <Provider store={store}>
           <PluginErrorBoundary>
             <PluginConfigProvider config={config}>
-              <Notification />
+              {bridgeEdition.id === 'oss' && <Notification />}
               <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
                 <PluginLayout>
                   <PluginConfigContent />

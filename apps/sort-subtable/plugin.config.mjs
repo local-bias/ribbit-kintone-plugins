@@ -5,8 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'sort-subtable',
   port: 11335,
-  version: '1.3.1',
-  homepageUrl: 'https://konomi.app/',
+  version: '1.4.0',
   name: {
     en: 'Sort Subtable Plugin',
     ja: 'サブテーブル並び替えプラグイン',

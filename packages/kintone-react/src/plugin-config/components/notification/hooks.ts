@@ -1,22 +1,28 @@
-import { PluginLocalStorage } from '@konomi-app/kintone-utilities';
-import { useEffect, useState } from 'react';
+import { getPluginUpdateSnapshot, resolvePluginKey, subscribePluginUpdate } from '@repo/utils';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { usePluginConfig } from '../../hooks';
 
 export const useNewVersion = () => {
   const { config } = usePluginConfig();
-  const [hasNewVersion, setHasNewVersion] = useState(false);
+  const pluginKey = resolvePluginKey(config);
+  const currentVersion = config?.manifest?.base?.version;
 
-  useEffect(() => {
-    if (!config || !config.id) {
-      return;
-    }
-    const { id, manifest } = config;
-    const version = manifest.base.version;
+  const checkParams = useMemo(
+    () => (pluginKey ? { pluginKey, currentVersion } : null),
+    [pluginKey, currentVersion]
+  );
 
-    const localStorage = new PluginLocalStorage(id);
-    localStorage.updateVersion(String(version));
-    setHasNewVersion(localStorage.hasNewVersion);
-  }, [config]);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => subscribePluginUpdate(checkParams, onStoreChange),
+    [checkParams]
+  );
+  const getSnapshot = useCallback(() => getPluginUpdateSnapshot(checkParams), [checkParams]);
 
-  return { hasNewVersion };
+  const result = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  return {
+    hasNewVersion: result.hasUpdate,
+    currentVersion: result.currentVersion,
+    latestVersion: result.latestVersion,
+  };
 };

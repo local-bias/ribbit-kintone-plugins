@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'xlsx',
   port: 28304,
-  version: '1.9.0',
+  version: '1.10.0',
   name: {
     en: 'Excel Export Plugin',
     ja: 'Excel出力プラグイン',

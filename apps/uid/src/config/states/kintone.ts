@@ -1,32 +1,13 @@
-import {
-  getAppId,
-  getFormFields,
-  getFormLayout,
-  type kintoneAPI,
-} from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { appFormLayoutState, createCurrentAppFieldsAtom, currentAppIdAtom } from '@repo/jotai';
 import { flatLayout } from '@repo/utils';
 import { atom } from 'jotai';
-import { GUEST_SPACE_ID } from '@/lib/global';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 
-const currentAppIdAtom = atom(() => {
-  const id = getAppId();
-  if (!id) {
-    throw new Error('アプリIDが取得できませんでした');
-  }
-  return id;
-});
-
-export const appFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
-  const app = get(currentAppIdAtom);
-  const { properties } = await getFormFields({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-
-  const values = Object.values(properties);
-  return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+export const appFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  preview: true,
+  debug: isDev,
 });
 
 export const currentAppStringFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
@@ -41,14 +22,14 @@ export const currentAppStringFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[
 
 export const currentAppLayoutAtom = atom<Promise<kintoneAPI.Layout>>(async (get) => {
   const app = get(currentAppIdAtom);
-
-  const { layout } = await getFormLayout({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-  return layout;
+  return get(
+    appFormLayoutState({
+      app,
+      preview: true,
+      guestSpaceId: GUEST_SPACE_ID,
+      debug: isDev,
+    })
+  );
 });
 
 export const flattenedCurrentAppLayoutFieldsAtom = atom<Promise<kintoneAPI.LayoutField[]>>(

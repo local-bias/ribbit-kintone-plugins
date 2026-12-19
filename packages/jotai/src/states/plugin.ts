@@ -209,8 +209,21 @@ export function usePluginAtoms<
     }
   );
 
-  const getConditionPropertyAtom = <F extends keyof Condition>(property: F) =>
-    focusAtom(selectedConditionAtom, (s) => s.prop(property)) as PrimitiveAtom<Condition[F]>;
+  const conditionPropertyAtomCache = new Map<
+    keyof Condition,
+    PrimitiveAtom<Condition[keyof Condition]>
+  >();
+  const getConditionPropertyAtom = <F extends keyof Condition>(property: F) => {
+    const cached = conditionPropertyAtomCache.get(property);
+    if (cached) {
+      return cached as PrimitiveAtom<Condition[F]>;
+    }
+    const created = focusAtom(selectedConditionAtom, (s) => s.prop(property)) as PrimitiveAtom<
+      Condition[F]
+    >;
+    conditionPropertyAtomCache.set(property, created as PrimitiveAtom<Condition[keyof Condition]>);
+    return created;
+  };
 
   if (!enableCommonCondition) {
     return {
@@ -228,8 +241,24 @@ export function usePluginAtoms<
 
   const commonConfigAtom = focusAtom(pluginConfigAtom, (s) => s.prop('common'));
 
-  const getCommonPropertyAtom = <CF extends keyof CommonConfig>(property: CF) =>
-    focusAtom(commonConfigAtom, (s) => s.prop(property)) as PrimitiveAtom<CommonConfig[CF]>;
+  const commonPropertyAtomCache = new Map<
+    keyof CommonConfig,
+    PrimitiveAtom<CommonConfig[keyof CommonConfig]>
+  >();
+  const getCommonPropertyAtom = <CF extends keyof CommonConfig>(property: CF) => {
+    const cached = commonPropertyAtomCache.get(property);
+    if (cached) {
+      return cached as PrimitiveAtom<CommonConfig[CF]>;
+    }
+    const created = focusAtom(commonConfigAtom, (s) => s.prop(property)) as PrimitiveAtom<
+      CommonConfig[CF]
+    >;
+    commonPropertyAtomCache.set(
+      property,
+      created as PrimitiveAtom<CommonConfig[keyof CommonConfig]>
+    );
+    return created;
+  };
 
   return {
     pluginConditionsAtom,

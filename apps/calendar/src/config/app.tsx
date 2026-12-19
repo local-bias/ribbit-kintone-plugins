@@ -1,13 +1,19 @@
 import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
-import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
+import {
+  Notification,
+  PluginBanner,
+  PluginConfigProvider,
+  PluginContent,
+  PluginLayout,
+} from '@repo/kintone-react';
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { SnackbarProvider } from 'notistack';
 import { Suspense } from 'react';
+import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/lib/components/error-boundary';
 import { t } from '@/lib/i18n-plugin';
-import Announcement from './components/announcement';
 import Footer from './components/footer';
 import Form from './components/form';
 import Sidebar from './components/sidebar';
@@ -35,17 +41,21 @@ export default function ConfigApp() {
       <div className='🐸'>
         <Suspense fallback={<LoaderWithLabel label={t('config.loading.waitingForRender')} />}>
           <PluginErrorBoundary>
-            <Announcement />
-            <SnackbarProvider
-              maxSnack={1}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            >
-              <Suspense fallback={<LoaderWithLabel label={t('config.loading.fetchingSettings')} />}>
-                <PluginLayout>
-                  <ConfigForm />
-                </PluginLayout>
-              </Suspense>
-            </SnackbarProvider>
+            <PluginConfigProvider config={config}>
+              <Notification />
+              <SnackbarProvider
+                maxSnack={1}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              >
+                <Suspense
+                  fallback={<LoaderWithLabel label={t('config.loading.fetchingSettings')} />}
+                >
+                  <PluginLayout>
+                    <ConfigForm />
+                  </PluginLayout>
+                </Suspense>
+              </SnackbarProvider>
+            </PluginConfigProvider>
           </PluginErrorBoundary>
           <iframe
             title='promotion'

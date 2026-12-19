@@ -2,6 +2,7 @@
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
   "id": "ribbit-kintone-plugin-unrelated-lookup",
+  "key": "unrelated-lookup",
   "pluginReleasePageUrl": "https://ribbit.konomi.app/kintone-plugin/",
   "server": {
     "port": 8502
@@ -9,7 +10,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "3.1.0",
+      "version": "3.2.0",
       "type": "APP",
       "name": {
         "en": "Unrelated Lookup Plugin",

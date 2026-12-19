@@ -87,7 +87,9 @@ const concatSubtableColumn = (
     .join(item.separator ?? '');
 };
 
-const { conditions } = restorePluginConfig();
+const {
+  config: { conditions },
+} = restorePluginConfig();
 
 for (const condition of conditions) {
   const { targetField, concatenationItems = [] } = condition;

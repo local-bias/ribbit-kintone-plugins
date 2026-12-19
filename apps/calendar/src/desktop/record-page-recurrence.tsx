@@ -80,7 +80,7 @@ const getRecordHeaderSpace = (eventType: string): HTMLElement | null =>
 /** 詳細編集・詳細表示 + 繰り返し有効 + 繰り返しフィールド設定ありのconditionを、
  *  フィールドコードの重複を除いて返す(複数conditionが同じフィールドを共有する場合の対策) */
 const getTargetConditions = (): PluginCondition[] => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
   const seen = new Set<string>();
   return config.conditions.filter((condition) => {
     const fieldCode = condition.calendarEvent.recurrenceField;

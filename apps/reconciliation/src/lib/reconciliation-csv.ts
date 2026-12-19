@@ -1,4 +1,4 @@
-import { downloadBlob } from '@repo/utils';
+import { downloadBlob, escapeCsvCell as escapeCsvCellBase } from '@repo/utils';
 import type { DiscrepancyStatus, ReconciliationRow } from './reconciliation-engine';
 
 const getCsvStatusLabel = (
@@ -22,33 +22,11 @@ const getCsvStatusLabel = (
   }
 };
 
-const PURE_NUMBER_REGEX = /^[+-]?\d+(\.\d+)?$/;
-
 /**
  * CSV セル値を安全にエスケープする（RFC 4180 + 数式インジェクション対策）。
  */
-export const escapeCsvCell = (raw: string | number | null | undefined): string => {
-  if (raw === null || raw === undefined) {
-    return '';
-  }
-  const str = String(raw);
-  const needsFormulaGuard =
-    str.length > 0 &&
-    !PURE_NUMBER_REGEX.test(str) &&
-    (str.startsWith('=') ||
-      str.startsWith('+') ||
-      str.startsWith('-') ||
-      str.startsWith('@') ||
-      str.startsWith('\t') ||
-      str.startsWith('\r') ||
-      str.startsWith('\n'));
-
-  const safe = needsFormulaGuard ? `'${str}` : str;
-  if (/[",\r\n]/.test(safe)) {
-    return `"${safe.replace(/"/g, '""')}"`;
-  }
-  return safe;
-};
+export const escapeCsvCell = (raw: string | number | null | undefined): string =>
+  escapeCsvCellBase(raw);
 
 export interface BuildCsvParams {
   rows: ReconciliationRow[];

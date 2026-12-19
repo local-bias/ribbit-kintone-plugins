@@ -5,6 +5,7 @@ import {
   type kintoneAPI,
   updateRecord,
 } from '@konomi-app/kintone-utilities';
+import { escapeQueryValue } from '@repo/utils';
 import type { TargetScope, TemplateAppConfig } from '@/schema/plugin-config';
 import {
   parseTemplatePayload,
@@ -32,8 +33,7 @@ export type TemplateRecord = TemplateSummary &
 
 const SAFE_QUERY_FIELD_CODE_PATTERN = /^[^\s"()=<>!,]+$/;
 
-export const escapeKintoneQueryString = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+export const escapeKintoneQueryString = (value: string): string => escapeQueryValue(value);
 
 /**
  * テンプレート一覧取得用の安全な kintone REST API クエリを組み立てる。

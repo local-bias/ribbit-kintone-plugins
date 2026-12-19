@@ -13,11 +13,59 @@ function getRsbuildPlugins() {
   return [pluginReact({ swcReactOptions: { runtime: 'automatic' } })];
 }
 
+export function resolveEditionConfig(cwd, envEdition = process.env.PLUGIN_EDITION) {
+  const editionDir = join(cwd, 'src', 'edition');
+  const hasEditionDir = existsSync(editionDir);
+  if (!hasEditionDir) {
+    return null;
+  }
+  const hasPlusFiles =
+    existsSync(join(editionDir, 'plus.ts')) ||
+    existsSync(join(editionDir, 'config-plus.ts')) ||
+    existsSync(join(editionDir, 'desktop-plus.ts'));
+  if (envEdition === 'plus' && !hasPlusFiles) {
+    throw new Error(
+      `PLUGIN_EDITION=plus が指定されましたが、Plus 用エディションファイルが見つかりません: ${editionDir}`
+    );
+  }
+  const edition =
+    envEdition === 'oss' ? 'oss' : envEdition === 'plus' ? 'plus' : hasPlusFiles ? 'plus' : 'oss';
+  const alias = { '@': join(cwd, 'src') };
+  const editionFile = join(editionDir, `${edition}.ts`);
+  const editionConfigFile = join(editionDir, `config-${edition}.ts`);
+  const editionDesktopFile = join(editionDir, `desktop-${edition}.ts`);
+  if (existsSync(editionFile)) {
+    alias['#edition'] = editionFile;
+  }
+  if (existsSync(editionConfigFile)) {
+    alias['#edition-config'] = editionConfigFile;
+  }
+  if (existsSync(editionDesktopFile)) {
+    alias['#edition-desktop'] = editionDesktopFile;
+  }
+  return {
+    edition,
+    define: {
+      'import.meta.env.PLUGIN_EDITION': JSON.stringify(edition),
+      'process.env.PLUGIN_EDITION': JSON.stringify(edition),
+    },
+    resolve: {
+      aliasStrategy: 'prefer-alias',
+      alias,
+    },
+  };
+}
+
 function getBaseRsbuildConfig(params) {
-  const { entries, outDir, minify, sourceMap, injectStyles, cleanDistPath } = params;
+  const { entries, outDir, minify, sourceMap, injectStyles, cleanDistPath, cwd } = params;
+  const editionConfig = cwd ? resolveEditionConfig(cwd) : null;
   return {
     plugins: getRsbuildPlugins(),
-    source: { entry: entries },
+    source: {
+      entry: entries,
+      ...(editionConfig ? { define: editionConfig.define } : {}),
+    },
+    ...(editionConfig ? { resolve: editionConfig.resolve } : {}),
     output: {
       target: 'web',
       distPath: { root: outDir, js: '' },
@@ -105,6 +153,7 @@ export async function buildWithRsbuild(params) {
       sourceMap,
       injectStyles,
       cleanDistPath: true,
+      cwd,
     }),
   });
   await rsbuild.build();
@@ -131,6 +180,7 @@ export async function startRsbuildDevServer(params) {
       sourceMap: 'cheap-module-source-map',
       injectStyles: true,
       cleanDistPath: false,
+      cwd,
     }),
     server: {
       port,

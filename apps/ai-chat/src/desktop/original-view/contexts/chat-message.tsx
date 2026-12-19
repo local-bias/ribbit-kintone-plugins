@@ -27,19 +27,20 @@ type ChatMessageProviderProps = Omit<
 export const ChatMessageProvider: React.FC<ChatMessageProviderProps> = ({ children, message }) => {
   const [isEditing, setIsEditing] = React.useState(false);
   const isCollapsible = shouldCollapseUserMessage(message);
-  const [isCollapsed, setIsCollapsed] = React.useState(isCollapsible);
+  const [collapseState, setCollapseState] = React.useState<{
+    isCollapsible: boolean;
+    value: boolean;
+  }>({ isCollapsible, value: isCollapsible });
+  const isCollapsed =
+    collapseState.isCollapsible === isCollapsible ? collapseState.value : isCollapsible;
 
   const toggleIsEditing = () => {
     setIsEditing((prev) => !prev);
   };
 
   const toggleIsCollapsed = () => {
-    setIsCollapsed((prev) => !prev);
+    setCollapseState({ isCollapsible, value: !isCollapsed });
   };
-
-  React.useEffect(() => {
-    setIsCollapsed(isCollapsible);
-  }, [isCollapsible]);
 
   return (
     <ChatMessageContext.Provider

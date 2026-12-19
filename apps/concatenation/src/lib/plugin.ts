@@ -1,7 +1,5 @@
-import {
-  type kintoneAPI,
-  restorePluginConfig as primitiveRestore,
-} from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import { PLUGIN_ID } from './global';
 
@@ -72,7 +70,8 @@ export const migrateConfig = (anyConfig: Plugin.AnyConfig): Plugin.Config => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): Plugin.Config => {
-  const config = primitiveRestore<Plugin.AnyConfig>(PLUGIN_ID) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<Plugin.AnyConfig, Plugin.Config>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+});

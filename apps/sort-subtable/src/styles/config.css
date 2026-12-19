@@ -4,18 +4,10 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 
-@import "@repo/tailwindcss/theme.css";
+@import "@repo/tailwindcss/config.css";
 @source not "../../.plugin";
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-
-  .MuiAutocomplete-popper[role="presentation"],
   .MuiPaper-root,
   .MuiDialogContent-root {
     ::-webkit-scrollbar {

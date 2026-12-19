@@ -30,7 +30,7 @@ export const PdfPreviewModal: FC<PdfPreviewModalProps> = ({ pdfBytes, fileName, 
       </Dialog.Header>
 
       <Dialog.Body>
-        <div className='h-[70vh] w-full overflow-hidden rounded-control border border-hairline bg-surface-subtle'>
+        <div className='h-(--rb-preview-h) w-full overflow-hidden rounded-control border border-hairline bg-surface-subtle'>
           {blobUrl && <iframe title={fileName} src={blobUrl} className='h-full w-full border-0' />}
         </div>
       </Dialog.Body>

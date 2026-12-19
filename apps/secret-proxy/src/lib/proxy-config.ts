@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
-import type { PluginCondition, ProxyHttpMethod } from '@/schema/plugin-config';
+import type { PluginCondition, PluginConfig, ProxyHttpMethod } from '@/schema/plugin-config';
 import {
-  getCanonicalUrlPrefixKey,
+  doUrlPrefixesOverlap,
   getUrlOrigin,
   isValidHttpHeaderName,
   isValidProfileKey,
@@ -52,6 +52,52 @@ export interface ProxySyncPlan {
   upserts: ProxyUpsertOp[];
   deletions: ProxyDeleteOp[];
   nextPersistedTargets: PersistedProxyTarget[];
+  /** 既存の保存済みプロキシ設定をすべて削除する保存計画かどうか */
+  isFullDeletion: boolean;
+}
+
+export type ProxyConfigReadResult =
+  | { status: 'found'; payload: ProxyConfigPayload }
+  | { status: 'not_found' }
+  | { status: 'error'; error: unknown };
+
+export class ProxySaveTimeoutError extends Error {
+  readonly targetLabel: string;
+
+  constructor(message: string, targetLabel: string) {
+    super(message);
+    this.name = 'ProxySaveTimeoutError';
+    this.targetLabel = targetLabel;
+  }
+}
+
+export type ProxyTransactionErrorCode =
+  | 'SNAPSHOT_READ_FAILED'
+  | 'SAVE_FAILED_ROLLED_BACK'
+  | 'SAVE_FAILED_INCONSISTENT';
+
+export class ProxyTransactionError extends Error {
+  readonly code: ProxyTransactionErrorCode;
+  readonly inconsistent: boolean;
+  readonly unknownResultOps: readonly string[];
+  readonly rollbackFailures: readonly string[];
+
+  constructor(
+    code: ProxyTransactionErrorCode,
+    message: string,
+    options?: {
+      inconsistent?: boolean;
+      unknownResultOps?: readonly string[];
+      rollbackFailures?: readonly string[];
+    }
+  ) {
+    super(message);
+    this.name = 'ProxyTransactionError';
+    this.code = code;
+    this.inconsistent = options?.inconsistent ?? false;
+    this.unknownResultOps = options?.unknownResultOps ?? [];
+    this.rollbackFailures = options?.rollbackFailures ?? [];
+  }
 }
 
 export const DEFAULT_SAVE_PROXY_TIMEOUT_MS = 30_000;
@@ -96,7 +142,12 @@ export function saveProxyConfig(
         return;
       }
       settled = true;
-      reject(new Error('kintone.plugin.app.setProxyConfig がタイムアウトしました。'));
+      reject(
+        new ProxySaveTimeoutError(
+          'kintone.plugin.app.setProxyConfig がタイムアウトしました。',
+          `${method} ${url}`
+        )
+      );
     }, timeoutMs);
 
     try {
@@ -119,33 +170,87 @@ export function saveProxyConfig(
 }
 
 /**
+ * 任意の非同期保存処理（`storePluginConfig` 等）にタイムアウトを付与するラッパー。
+ * コールバック未実行時に保存中のまま永久ハングするのを防ぐ。
+ */
+export async function runWithSaveTimeout<T>(
+  task: () => Promise<T>,
+  targetLabel: string,
+  timeoutMs: number = DEFAULT_SAVE_PROXY_TIMEOUT_MS
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      task(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new ProxySaveTimeoutError(
+              `${targetLabel} の保存処理がタイムアウトしました。`,
+              targetLabel
+            )
+          );
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+/**
+ * kintone プラグインのプロキシ設定を読み取り、「取得成功」「未登録」「読み取り失敗」を明確に区別して返す。
+ */
+export function readProxyConfigDetailed(
+  url: string,
+  method: ProxyHttpMethod
+): ProxyConfigReadResult {
+  if (typeof kintone === 'undefined' || !kintone.plugin?.app?.getProxyConfig) {
+    return {
+      status: 'error',
+      error: new Error('kintone.plugin.app.getProxyConfig が利用できません。'),
+    };
+  }
+  try {
+    const saved = kintone.plugin.app.getProxyConfig(url, method) as
+      | Partial<ProxyConfigPayload>
+      | null
+      | undefined;
+    if (saved === null || saved === undefined) {
+      return { status: 'not_found' };
+    }
+    if (typeof saved !== 'object') {
+      return {
+        status: 'error',
+        error: new Error('kintone.plugin.app.getProxyConfig の戻り値が不正です。'),
+      };
+    }
+    return {
+      status: 'found',
+      payload: {
+        headers:
+          saved.headers && typeof saved.headers === 'object'
+            ? { ...(saved.headers as Record<string, string>) }
+            : {},
+        data:
+          saved.data && typeof saved.data === 'object'
+            ? { ...(saved.data as Record<string, string>) }
+            : {},
+      },
+    };
+  } catch (error) {
+    return { status: 'error', error };
+  }
+}
+
+/**
  * kintone プラグインのプロキシ設定を読み取る。
  */
 export function readProxyConfig(url: string, method: ProxyHttpMethod): ProxyConfigPayload | null {
-  if (typeof kintone === 'undefined' || !kintone.plugin?.app?.getProxyConfig) {
-    return null;
-  }
-  try {
-    const saved = kintone.plugin.app.getProxyConfig(
-      url,
-      method
-    ) as Partial<ProxyConfigPayload> | null;
-    if (!saved || typeof saved !== 'object') {
-      return null;
-    }
-    return {
-      headers:
-        saved.headers && typeof saved.headers === 'object'
-          ? { ...(saved.headers as Record<string, string>) }
-          : {},
-      data:
-        saved.data && typeof saved.data === 'object'
-          ? { ...(saved.data as Record<string, string>) }
-          : {},
-    };
-  } catch {
-    return null;
-  }
+  const result = readProxyConfigDetailed(url, method);
+  return result.status === 'found' ? result.payload : null;
 }
 
 /**
@@ -161,7 +266,10 @@ export function extractPersistedTargets(
       continue;
     }
     try {
-      const normalizedUrl = normalizeUrlPrefix(condition.urlPrefix);
+      // 旧バージョンで登録済みの既知秘密 URL も削除・置換時に確実にクリーンアップ対象へ含める
+      const normalizedUrl = normalizeUrlPrefix(condition.urlPrefix, {
+        allowKnownSecretUrl: true,
+      });
       targets.push({
         conditionId: condition.id,
         urlPrefix: normalizedUrl,
@@ -307,12 +415,14 @@ function needsExistingPayload(draft: ConditionSecretDraft | undefined): boolean 
  * 既存シークレットの読み出し。
  * 別ホスト（異なるオリジン）へのシークレット誤移行を防ぐため、
  * 同一 `conditionId` かつ同一オリジンだった前回保存元からのみ読み出す。
+ * `getProxyConfig` の読み取り失敗（`status: 'error'`）は未登録（`not_found`）と区別し、
+ * `ProxyTransactionError('SNAPSHOT_READ_FAILED')` を送出して安全に中断させる。
  */
 function readExistingPayloadForCondition(
   conditionId: string,
   normalizedUrl: string,
   previousTargets: readonly PersistedProxyTarget[],
-  reader: (url: string, method: ProxyHttpMethod) => ProxyConfigPayload | null
+  readProxy: (url: string, method: ProxyHttpMethod) => ProxyConfigReadResult
 ): ProxyConfigPayload {
   const headers: Record<string, string> = {};
   const data: Record<string, string> = {};
@@ -328,10 +438,17 @@ function readExistingPayloadForCondition(
   }
 
   for (const method of prevTarget.methods) {
-    const saved = reader(prevTarget.urlPrefix, method);
-    if (!saved) {
+    const result = readProxy(prevTarget.urlPrefix, method);
+    if (result.status === 'error') {
+      throw new ProxyTransactionError(
+        'SNAPSHOT_READ_FAILED',
+        '保存前の既存プロキシ設定の読み取りに失敗したため、安全のため保存を中止しました。'
+      );
+    }
+    if (result.status === 'not_found') {
       continue;
     }
+    const saved = result.payload;
     for (const [k, v] of Object.entries(saved.headers)) {
       if (!(k in headers)) {
         headers[k] = v;
@@ -441,9 +558,41 @@ export function buildProxySyncPlan(params: {
   conditions: readonly PluginCondition[];
   secretDrafts: Record<string, ConditionSecretDraft>;
   previousTargets: readonly PersistedProxyTarget[];
+  /** 詳細な読み取り結果を返すリーダー（指定時は `reader` より優先） */
+  readProxy?: (url: string, method: ProxyHttpMethod) => ProxyConfigReadResult;
+  /** 互換用の簡易リーダー（`readProxy` 未指定時のみ使用） */
   reader?: (url: string, method: ProxyHttpMethod) => ProxyConfigPayload | null;
 }): ProxySyncPlan {
-  const { conditions, secretDrafts, previousTargets, reader = readProxyConfig } = params;
+  const { conditions, secretDrafts, previousTargets, readProxy, reader } = params;
+  const resolvedReadProxy: (url: string, method: ProxyHttpMethod) => ProxyConfigReadResult =
+    readProxy ??
+    (reader
+      ? (url, method) => {
+          const payload = reader(url, method);
+          return payload ? { status: 'found', payload } : { status: 'not_found' };
+        }
+      : readProxyConfigDetailed);
+
+  if (conditions.length === 0) {
+    throw new Error('プロファイル設定が1件も存在しません。');
+  }
+
+  // 保存直前の防御的チェック: 空ID・重複IDを拒否（シークレットドラフト共有や分割保存衝突を防止）
+  const seenConditionIds = new Set<string>();
+  for (let i = 0; i < conditions.length; i += 1) {
+    const condition = conditions[i];
+    if (!condition) {
+      continue;
+    }
+    const conditionId = condition.id.trim();
+    if (!conditionId) {
+      throw new Error(`[設定${i + 1}] 設定IDが空のため保存できません。`);
+    }
+    if (seenConditionIds.has(conditionId)) {
+      throw new Error(`[設定${i + 1}] 設定ID "${conditionId}" が重複しているため保存できません。`);
+    }
+    seenConditionIds.add(conditionId);
+  }
 
   // 条件が 1 件のみで完全に未入力の場合は、全プロファイル削除（リセット後保存）として許可する
   if (
@@ -466,6 +615,7 @@ export function buildProxySyncPlan(params: {
       normalizedConditions: [
         {
           ...conditions[0],
+          id: conditions[0].id.trim(),
           profileKey: '',
           memo: '',
           urlPrefix: '',
@@ -476,11 +626,15 @@ export function buildProxySyncPlan(params: {
       upserts: [],
       deletions,
       nextPersistedTargets: [],
+      isFullDeletion: deletions.length > 0,
     };
   }
 
   const seenProfileKeys = new Set<string>();
-  const seenCanonicalUrlMethodPairs = new Map<string, string>();
+  const activeUrlsByMethod = new Map<
+    ProxyHttpMethod,
+    Array<{ urlPrefix: string; profileKey: string }>
+  >();
   const normalizedConditions: PluginCondition[] = [];
   const upserts: ProxyUpsertOp[] = [];
   const nextPersistedTargets: PersistedProxyTarget[] = [];
@@ -491,6 +645,7 @@ export function buildProxySyncPlan(params: {
       continue;
     }
 
+    const conditionId = condition.id.trim();
     const indexLabel = `設定${i + 1}`;
     const profileKey = condition.profileKey.trim();
     const profileLabel = profileKey || indexLabel;
@@ -529,6 +684,7 @@ export function buildProxySyncPlan(params: {
       const dataKeys = draft ? extractDraftKeyNames(draft.data, 'data', profileLabel) : [];
       normalizedConditions.push({
         ...condition,
+        id: conditionId,
         profileKey,
         urlPrefix: normalizedUrl,
         methods,
@@ -538,21 +694,30 @@ export function buildProxySyncPlan(params: {
       continue;
     }
 
-    // 有効ルール間での (正規化URL, メソッド) 重複チェック（末尾スラッシュ差も競合として検知）
-    const canonicalUrl = getCanonicalUrlPrefixKey(normalizedUrl);
+    // 有効ルール間での同一HTTPメソッド・URL文字列前方一致の競合チェック
+    // kintone では前方一致する複数設定の異なるキーが併用され得るため、
+    // /v1 と /v1/reports、/v1 と /v1/、/v1 と /v10 の共存をすべて禁止する。
     for (const method of methods) {
-      const key = pairKey(canonicalUrl, method);
-      const conflictProfile = seenCanonicalUrlMethodPairs.get(key);
-      if (conflictProfile) {
+      const registeredList = activeUrlsByMethod.get(method) ?? [];
+      const conflict = registeredList.find((item) =>
+        doUrlPrefixesOverlap(normalizedUrl, item.urlPrefix)
+      );
+      if (conflict) {
         throw new Error(
-          `[${profileLabel}] URL "${normalizedUrl}" とメソッド "${method}" の組み合わせがプロファイル "${conflictProfile}" と重複しています。`
+          `[${profileLabel}] URL "${normalizedUrl}" とメソッド "${method}" は、プロファイル "${conflict.profileKey}"（"${conflict.urlPrefix}"）とURL前方一致で競合するため併用できません。シークレット混在防止のため、前方一致しないパスまたは別メソッドに分けてください。`
         );
       }
-      seenCanonicalUrlMethodPairs.set(key, profileKey);
+      registeredList.push({ urlPrefix: normalizedUrl, profileKey });
+      activeUrlsByMethod.set(method, registeredList);
     }
 
     const existing = needsExistingPayload(draft)
-      ? readExistingPayloadForCondition(condition.id, normalizedUrl, previousTargets, reader)
+      ? readExistingPayloadForCondition(
+          conditionId,
+          normalizedUrl,
+          previousTargets,
+          resolvedReadProxy
+        )
       : { headers: {}, data: {} };
 
     const resolvedHeaders = draft
@@ -582,13 +747,14 @@ export function buildProxySyncPlan(params: {
     }
 
     nextPersistedTargets.push({
-      conditionId: condition.id,
+      conditionId,
       urlPrefix: normalizedUrl,
       methods,
     });
 
     normalizedConditions.push({
       ...condition,
+      id: conditionId,
       profileKey,
       urlPrefix: normalizedUrl,
       methods,
@@ -617,5 +783,131 @@ export function buildProxySyncPlan(params: {
     upserts,
     deletions,
     nextPersistedTargets,
+    isFullDeletion: upserts.length === 0 && deletions.length > 0,
   };
+}
+
+/**
+ * プロキシ設定（`setProxyConfig`）と通常設定（`storePluginConfig`）の保存トランザクションを実行する。
+ *
+ * 1. 書き込み開始前に全対象ペアの既存値を一括読み取りして復旧用スナップショットを確定する。
+ *    読み取り失敗と未登録を区別し、1件でも読み取り失敗があれば何も変更せず安全に中断する。
+ * 2. `upserts` → `deletions` → `savePluginConfig` を順次実行する。
+ * 3. 途中失敗時は逆順でロールバックを試み、タイムアウトした操作もロールバック対象に含める。
+ * 4. タイムアウトによる結果不明操作やロールバック失敗が発生した場合は不整合エラーを投げる。
+ */
+export async function executeProxySyncTransaction(params: {
+  plan: ProxySyncPlan;
+  nextConfig: PluginConfig;
+  readProxy?: (url: string, method: ProxyHttpMethod) => ProxyConfigReadResult;
+  saveProxy?: (
+    url: string,
+    method: ProxyHttpMethod,
+    headers: Record<string, string>,
+    data: Record<string, string>
+  ) => Promise<void>;
+  savePluginConfig: (config: PluginConfig) => Promise<void>;
+}): Promise<void> {
+  const {
+    plan,
+    nextConfig,
+    readProxy = readProxyConfigDetailed,
+    saveProxy = saveProxyConfig,
+    savePluginConfig,
+  } = params;
+
+  // 1. 書き込み前に全変更対象のスナップショットを確定する
+  const snapshots = new Map<string, ProxyConfigPayload | null>();
+  const allTargets: Array<{ url: string; method: ProxyHttpMethod }> = [
+    ...plan.upserts.map((op) => ({ url: op.url, method: op.method })),
+    ...plan.deletions.map((op) => ({ url: op.url, method: op.method })),
+  ];
+
+  for (const target of allTargets) {
+    const key = pairKey(target.url, target.method);
+    if (snapshots.has(key)) {
+      continue;
+    }
+    const readResult = readProxy(target.url, target.method);
+    if (readResult.status === 'error') {
+      throw new ProxyTransactionError(
+        'SNAPSHOT_READ_FAILED',
+        '保存前の既存プロキシ設定の読み取りに失敗したため、安全のため保存を中止しました。'
+      );
+    }
+    snapshots.set(key, readResult.status === 'found' ? readResult.payload : null);
+  }
+
+  // 2. 書き込み実行
+  const rollbackStack: Array<{ url: string; method: ProxyHttpMethod }> = [];
+  const unknownResultOps: string[] = [];
+
+  try {
+    for (const op of plan.upserts) {
+      try {
+        await saveProxy(op.url, op.method, op.headers, op.data);
+        rollbackStack.push({ url: op.url, method: op.method });
+      } catch (error) {
+        if (error instanceof ProxySaveTimeoutError) {
+          // タイムアウト時はサーバー側へ反映された可能性があるため、ロールバック対象にも含める
+          rollbackStack.push({ url: op.url, method: op.method });
+          unknownResultOps.push(`${op.method} ${op.url}`);
+        }
+        throw error;
+      }
+    }
+
+    for (const op of plan.deletions) {
+      try {
+        await saveProxy(op.url, op.method, {}, {});
+        rollbackStack.push({ url: op.url, method: op.method });
+      } catch (error) {
+        if (error instanceof ProxySaveTimeoutError) {
+          rollbackStack.push({ url: op.url, method: op.method });
+          unknownResultOps.push(`${op.method} ${op.url}`);
+        }
+        throw error;
+      }
+    }
+
+    try {
+      await savePluginConfig(nextConfig);
+    } catch (error) {
+      if (error instanceof ProxySaveTimeoutError) {
+        unknownResultOps.push('pluginConfig');
+      }
+      throw error;
+    }
+  } catch {
+    // 3. 逆順でロールバックを試み、失敗は握りつぶさず記録する
+    const rollbackFailures: string[] = [];
+    for (const item of [...rollbackStack].reverse()) {
+      const previous = snapshots.get(pairKey(item.url, item.method)) ?? null;
+      try {
+        await saveProxy(item.url, item.method, previous?.headers ?? {}, previous?.data ?? {});
+      } catch {
+        rollbackFailures.push(`${item.method} ${item.url}`);
+      }
+    }
+
+    if (rollbackFailures.length > 0 || unknownResultOps.length > 0) {
+      throw new ProxyTransactionError(
+        'SAVE_FAILED_INCONSISTENT',
+        '設定の保存または復旧処理でタイムアウト・エラーが発生し、通常設定とプロキシ設定に不整合が生じている可能性があります。画面を再読み込みして設定内容とシークレットを再確認・再保存してください。',
+        {
+          inconsistent: true,
+          unknownResultOps,
+          rollbackFailures,
+        }
+      );
+    }
+
+    throw new ProxyTransactionError(
+      'SAVE_FAILED_ROLLED_BACK',
+      'プラグイン設定または Kintone プロキシ設定の保存に失敗したため、変更を元に戻しました。URL・権限・登録上限を確認してください。',
+      {
+        inconsistent: false,
+      }
+    );
+  }
 }

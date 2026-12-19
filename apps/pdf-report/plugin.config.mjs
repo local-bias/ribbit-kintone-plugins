@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'pdf-report',
   port: 16810,
-  version: '1.4.0',
+  version: '1.5.0',
   includeMobile: false,
   includeNotoSansFont: true,
   name: {
@@ -20,10 +20,10 @@ export default definePluginConfig({
   },
   description: {
     en: 'Generate PDF reports directly in the browser with bulk ZIP/merged PDF export and AI-assisted field mapping.',
-    ja: 'kintoneのレコードからクライアント完結で帳票PDFを出力し、複数レコードのZIP一括出力やAIマッピング補助を行うプラグインです。',
-    zh: '直接在浏览器中从kintone记录生成报表PDF，支持多条记录批量ZIP/合并PDF导出和AI字段映射辅助。',
+    ja: 'Kintoneのレコードからクライアント完結で帳票PDFを出力し、複数レコードのZIP一括出力やAIマッピング補助を行うプラグインです。',
+    zh: '直接在浏览器中从Kintone记录生成报表PDF，支持多条记录批量ZIP/合并PDF导出和AI字段映射辅助。',
     'zh-TW':
-      '直接在瀏覽器中從kintone記錄產生報表PDF，支援多筆記錄批次ZIP/合併PDF匯出與AI欄位對應輔助。',
+      '直接在瀏覽器中從Kintone記錄產生報表PDF，支援多筆記錄批次ZIP/合併PDF匯出與AI欄位對應輔助。',
     es: 'Genera informes PDF directamente en el navegador con exportación masiva en ZIP o PDF combinado y mapeo asistido por IA.',
     'pt-BR':
       'Gere relatórios PDF diretamente no navegador com exportação em lote em ZIP ou PDF mesclado e mapeamento assistido por IA.',

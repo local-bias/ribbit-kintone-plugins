@@ -1,5 +1,4 @@
 import {
-  getAllApps,
   getAppId,
   getAppStatus,
   getFormFields,
@@ -7,6 +6,7 @@ import {
   type kintoneAPI,
   withSpaceIdFallback,
 } from '@konomi-app/kintone-utilities';
+import { createAllKintoneAppsAtom, createCurrentAppFieldsAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
@@ -20,12 +20,9 @@ const DISALLOWED_FIELD_TYPES: kintoneAPI.FieldPropertyType[] = [
   'FILE',
 ];
 
-export const kintoneAppsState = atom(async () => {
-  const apps = await getAllApps({
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: isDev,
-  });
-  return apps;
+export const kintoneAppsState = createAllKintoneAppsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  debug: isDev,
 });
 
 export const kintoneSpacesState = atom<Promise<kintoneAPI.rest.space.GetSpaceResponse[]>>(
@@ -49,16 +46,10 @@ export const kintoneSpacesState = atom<Promise<kintoneAPI.rest.space.GetSpaceRes
   }
 );
 
-export const currentAppFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async () => {
-  const app = getAppId()!;
-  const { properties } = await getFormFields({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: isDev,
-  });
-
-  return Object.values(properties).sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+export const currentAppFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  preview: true,
+  debug: isDev,
 });
 
 export const currentAppNumberFieldsAtom = eagerAtom((get) => {

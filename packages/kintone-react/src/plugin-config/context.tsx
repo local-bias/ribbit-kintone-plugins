@@ -1,8 +1,10 @@
-import type { PluginConfig } from '@konomi-app/kintone-utilities';
+import type { PluginVersionMeta } from '@repo/utils';
 import { createContext, type FC, type PropsWithChildren } from 'react';
 
+export type PluginConfigWithMeta = PluginVersionMeta;
+
 type Props = {
-  config: PluginConfig | null;
+  config: PluginConfigWithMeta | null;
 };
 
 export const PluginConfigContext = createContext<Props>({ config: null });

@@ -12,6 +12,7 @@ export type LookupAuthResult = {
 
 export type LookupEdition = {
   readonly id: 'oss' | 'plus';
+  readonly bannerUrl: string;
   readonly defaultPaginationChunk: number;
   readonly features: {
     readonly subtable: boolean;

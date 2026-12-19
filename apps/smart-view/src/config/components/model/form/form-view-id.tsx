@@ -1,4 +1,5 @@
 import { MenuItem, Skeleton, TextField } from '@mui/material';
+import { sortByIndex } from '@repo/utils';
 import { useAtom, useAtomValue } from 'jotai';
 import { type ChangeEventHandler, type FC, Suspense } from 'react';
 import { t } from '@/lib/i18n';
@@ -15,13 +16,13 @@ const ViewIdForm: FC = () => {
 
   return (
     <TextField select label={t('config.app.form.view-id.label')} value={viewId} {...{ onChange }}>
-      {Object.entries(views)
-        .sort(([, a], [, b]) => Number(a.index) - Number(b.index))
-        .map(([name, { id }], i) => (
+      {sortByIndex(Object.entries(views).map(([name, view]) => ({ ...view, name }))).map(
+        ({ name, id }, i) => (
           <MenuItem key={i} value={id}>
             {name}
           </MenuItem>
-        ))}
+        )
+      )}
     </TextField>
   );
 };

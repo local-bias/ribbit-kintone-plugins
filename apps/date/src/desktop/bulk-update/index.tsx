@@ -48,7 +48,7 @@ manager.add(['app.record.index.show'], async (event) => {
   resetBulkUpdateOperation();
   store.set(bulkUpdateModalAtom, { status: 'idle' });
 
-  const storage = restorePluginConfig();
+  const { config: storage } = restorePluginConfig();
   const headerElement = getHeaderSpace(event.type);
 
   if (!headerElement) {

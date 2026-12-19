@@ -14,6 +14,7 @@ describe('definePluginConfig', () => {
     const cfg = definePluginConfig(baseOptions);
 
     expect(cfg.id).toBe('ribbit-kintone-plugin-sample-plugin');
+    expect(cfg.key).toBe('sample-plugin');
     expect(cfg.server.port).toBe(16800);
     expect(cfg.manifest.base.manifest_version).toBe(1);
     expect(cfg.manifest.base.version).toBe('1.2.3');

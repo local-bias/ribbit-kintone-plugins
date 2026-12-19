@@ -7,9 +7,13 @@ import {
   Combobox,
   Dialog,
   ProgressBar,
+  Radio,
+  RadioGroup,
   rbToast,
+  SegmentedControl,
   Stack,
 } from '@repo/design-system';
+import { extractKintoneErrorMessage } from '@repo/utils';
 import { Archive, Download, Files, FileText } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { GUEST_SPACE_ID } from '@/lib/global';
@@ -77,31 +81,12 @@ type ActiveExportProgress = {
 
 const MULTI_DOWNLOAD_INTERVAL_MS = 250;
 
-const formatErrorMessage = (error: unknown): string => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (typeof error === 'string') {
-    return error;
-  }
-  if (error && typeof error === 'object') {
-    const msg =
-      'message' in error && typeof (error as { message?: unknown }).message === 'string'
-        ? (error as { message: string }).message
-        : null;
-    const code =
-      'code' in error && typeof (error as { code?: unknown }).code === 'string'
-        ? (error as { code: string }).code
-        : null;
-    if (msg && code) {
-      return `${msg} (${code})`;
-    }
-    if (msg) {
-      return msg;
-    }
-  }
-  return String(error);
-};
+const formatErrorMessage = (error: unknown): string =>
+  extractKintoneErrorMessage(error, {
+    fallback: String(error),
+    codeFormat: 'suffix-parens',
+    includeFieldErrors: false,
+  });
 
 const sleepWithSignal = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -425,7 +410,7 @@ export const BulkExportButton: FC<BulkExportButtonProps> = ({
         targetRecords = fetched.records;
 
         if (fetched.truncatedByOffsetLimit) {
-          truncationWarning = `kintone のカーソル作成上限に達したため通常取得へ切り替えました。仕様上限の先頭 ${KINTONE_OFFSET_MAX_RECORDS.toLocaleString()} 件までを分割出力します（残りは絞り込み条件を分けて出力してください）。`;
+          truncationWarning = `Kintone のカーソル作成上限に達したため通常取得へ切り替えました。仕様上限の先頭 ${KINTONE_OFFSET_MAX_RECORDS.toLocaleString()} 件までを分割出力します（残りは絞り込み条件を分けて出力してください）。`;
         }
       }
 
@@ -684,72 +669,60 @@ export const BulkExportButton: FC<BulkExportButtonProps> = ({
 
                 <div>
                   <div className='mb-1.5 text-xs font-semibold text-fg-muted'>対象レコード範囲</div>
-                  <div className='grid grid-cols-2 gap-2.5'>
-                    <button
-                      type='button'
+                  <RadioGroup
+                    aria-label='対象レコード範囲'
+                    name='bulk-export-scope'
+                    orientation='horizontal'
+                    value={scope}
+                    onValueChange={(value) => setScope(value as 'displayed' | 'query')}
+                  >
+                    <Radio
+                      value='displayed'
                       disabled={isBusy}
-                      onClick={() => setScope('displayed')}
-                      className={`cursor-pointer rounded-control border p-3 text-left transition ${
-                        scope === 'displayed'
-                          ? 'border-primary bg-primary-wash text-primary'
-                          : 'border-hairline bg-surface text-fg hover:bg-surface-subtle'
-                      }`}
-                    >
-                      <div className='text-xs font-semibold'>現在ページの表示分</div>
-                      <div className='mt-0.5 text-2xs text-fg-muted tabular-nums'>
-                        {displayedRecords.length.toLocaleString()} 件
-                        {displayedPartCount >= 2 ? `（${displayedPartCount} ファイルに分割）` : ''}
-                      </div>
-                    </button>
-                    <button
-                      type='button'
+                      label='現在ページの表示分'
+                      description={`${displayedRecords.length.toLocaleString()} 件${displayedPartCount >= 2 ? `（${displayedPartCount} ファイルに分割）` : ''}`}
+                    />
+                    <Radio
+                      value='query'
                       disabled={isBusy}
-                      onClick={() => setScope('query')}
-                      className={`cursor-pointer rounded-control border p-3 text-left transition ${
-                        scope === 'query'
-                          ? 'border-primary bg-primary-wash text-primary'
-                          : 'border-hairline bg-surface text-fg hover:bg-surface-subtle'
-                      }`}
-                    >
-                      <div className='text-xs font-semibold'>現在の絞り込み全件</div>
-                      <div className='mt-0.5 text-2xs text-fg-muted tabular-nums'>
-                        最大 {selectedCondition.indexOutput.maxRecords.toLocaleString()}{' '}
-                        件ごとに自動分割
-                      </div>
-                    </button>
-                  </div>
+                      label='現在の絞り込み全件'
+                      description={`最大 ${selectedCondition.indexOutput.maxRecords.toLocaleString()} 件ごとに自動分割`}
+                    />
+                  </RadioGroup>
                 </div>
 
                 <div>
                   <div className='mb-1.5 text-xs font-semibold text-fg-muted'>出力形式</div>
-                  <div className='grid grid-cols-2 gap-2.5'>
-                    <button
-                      type='button'
-                      disabled={isBusy}
-                      onClick={() => setMode('zip')}
-                      className={`flex cursor-pointer items-center gap-2 rounded-control border p-3 text-left text-xs transition ${
-                        mode === 'zip'
-                          ? 'border-primary bg-primary-wash text-primary'
-                          : 'border-hairline bg-surface text-fg hover:bg-surface-subtle'
-                      }`}
-                    >
-                      <Archive className='h-4 w-4 shrink-0' strokeWidth={1.75} />
-                      <span className='font-semibold'>{t('desktop.bulk.mode.zip')}</span>
-                    </button>
-                    <button
-                      type='button'
-                      disabled={isBusy}
-                      onClick={() => setMode('merged')}
-                      className={`flex cursor-pointer items-center gap-2 rounded-control border p-3 text-left text-xs transition ${
-                        mode === 'merged'
-                          ? 'border-primary bg-primary-wash text-primary'
-                          : 'border-hairline bg-surface text-fg hover:bg-surface-subtle'
-                      }`}
-                    >
-                      <Files className='h-4 w-4 shrink-0' strokeWidth={1.75} />
-                      <span className='font-semibold'>{t('desktop.bulk.mode.merged')}</span>
-                    </button>
-                  </div>
+                  <SegmentedControl
+                    aria-label='出力形式'
+                    fullWidth
+                    value={mode}
+                    onValueChange={(value) => setMode(value)}
+                    options={[
+                      {
+                        value: 'zip',
+                        label: t('desktop.bulk.mode.zip'),
+                        content: (
+                          <span className='inline-flex items-center gap-2'>
+                            <Archive className='h-4 w-4 shrink-0' strokeWidth={1.75} />
+                            <span>{t('desktop.bulk.mode.zip')}</span>
+                          </span>
+                        ),
+                        disabled: isBusy,
+                      },
+                      {
+                        value: 'merged',
+                        label: t('desktop.bulk.mode.merged'),
+                        content: (
+                          <span className='inline-flex items-center gap-2'>
+                            <Files className='h-4 w-4 shrink-0' strokeWidth={1.75} />
+                            <span>{t('desktop.bulk.mode.merged')}</span>
+                          </span>
+                        ),
+                        disabled: isBusy,
+                      },
+                    ]}
+                  />
                 </div>
               </>
             )}

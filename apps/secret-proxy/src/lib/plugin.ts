@@ -6,11 +6,19 @@ import {
   migrateConfig,
   type PluginCondition,
   type PluginConfig,
+  parseImportedPluginConfig,
+  parsePluginConfig,
 } from '@/schema/plugin-config';
 import { PLUGIN_ID } from './global';
 import { isValidProfileKey, normalizeUrlPrefix } from './url-matcher';
 
-export { createConfig, getNewCondition, migrateConfig };
+export {
+  createConfig,
+  getNewCondition,
+  migrateConfig,
+  parseImportedPluginConfig,
+  parsePluginConfig,
+};
 
 /**
  * プラグイン設定を復元する。

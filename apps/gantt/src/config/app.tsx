@@ -1,4 +1,4 @@
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
+import { URL_PROMOTION } from '@repo/constants';
 import { store } from '@repo/jotai';
 import {
   Notification,
@@ -10,6 +10,7 @@ import {
 import { LoaderWithLabel } from '@repo/ui';
 import { Provider } from 'jotai';
 import { Suspense } from 'react';
+import { ganttEdition } from '#edition';
 import config from '@/../plugin.config.mjs';
 import { PluginErrorBoundary } from '@/components/error-boundary';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -24,7 +25,7 @@ export default function App() {
         <ThemeProvider>
           <PluginErrorBoundary>
             <PluginConfigProvider config={config}>
-              <Notification />
+              {ganttEdition.id === 'oss' && <Notification />}
               <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
                 <PluginLayout>
                   <Sidebar />
@@ -33,7 +34,7 @@ export default function App() {
                       <Form />
                     </PluginErrorBoundary>
                   </PluginContent>
-                  <PluginBanner url={URL_BANNER} />
+                  <PluginBanner url={ganttEdition.bannerUrl} />
                   <Footer />
                 </PluginLayout>
               </Suspense>

@@ -28,7 +28,6 @@
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
-    "@emotion/css": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",

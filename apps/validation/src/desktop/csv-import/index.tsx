@@ -15,7 +15,7 @@ componentManager.debug = isDev;
 const MOUNT_ID = `${config.id}-csv-import`;
 
 manager.add(['app.record.index.show'], async (event) => {
-  const pluginConfig = restorePluginConfig();
+  const { config: pluginConfig } = restorePluginConfig();
   const { csvImport } = pluginConfig.common;
 
   if (!csvImport.enabled) {

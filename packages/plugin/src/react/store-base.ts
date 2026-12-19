@@ -113,6 +113,44 @@ export type PluginAtomsWithCommon<Config extends CommonPluginConfigBase> =
     ) => WritableAtom<Config['common'][K], [newValue: SetStateAction<Config['common'][K]>], void>;
   };
 
+const configErrorAtomRegistry = new WeakMap<object, PrimitiveAtom<Error | null>>();
+
+/**
+ * 保存アクション atom と対応する復元エラー atom を紐付けます。
+ * 共通フッターがアプリ側の個別配線なしでも保存ロック・警告表示を行えるようにするためのレジストリです。
+ */
+export function registerConfigErrorAtom(
+  updateAtom: object,
+  configErrorAtom: PrimitiveAtom<Error | null>
+): void {
+  configErrorAtomRegistry.set(updateAtom, configErrorAtom);
+}
+
+/**
+ * `registerConfigErrorAtom` で紐付けられた復元エラー atom を取得します。
+ */
+export function getConfigErrorAtom(updateAtom: object): PrimitiveAtom<Error | null> | undefined {
+  return configErrorAtomRegistry.get(updateAtom);
+}
+
+const DEFAULT_RESTORE_TITLE = '保存済み設定の復元に失敗しました';
+const DEFAULT_RESTORE_SAVE_BLOCKED =
+  '保存済み設定の復元に失敗したため、既存設定の上書きを防ぐ目的で保存をロックしています。設定をリセットするか、正常な設定ファイルをインポートしてから保存してください。';
+
+/**
+ * 共通翻訳関数からメッセージを取得し、アプリ固有辞書等でキーが未定義（空文字／キー自身）の場合は日本語既定文言へフォールバックします。
+ */
+export function resolveCommonConfigMessage(
+  t: ((key: never) => string) | undefined,
+  key: 'common.config.error.restoreTitle' | 'common.config.error.restoreSaveBlocked',
+  fallback = key === 'common.config.error.restoreTitle'
+    ? DEFAULT_RESTORE_TITLE
+    : DEFAULT_RESTORE_SAVE_BLOCKED
+): string {
+  const translated = t?.(key as never);
+  return translated && translated !== key ? translated : fallback;
+}
+
 function isRestorePluginConfigResult<Config extends Record<string, unknown>>(
   value: Config | RestorePluginConfigResult<Config>
 ): value is RestorePluginConfigResult<Config> {
@@ -167,6 +205,10 @@ export function createSinglePluginConfigStoreBase<
   });
 
   const updatePluginConfig = atom(null, async (get, set, actionComponent?: ReactNode) => {
+    if (get(configErrorAtom) !== null) {
+      notifier.error(resolveCommonConfigMessage(t, 'common.config.error.restoreSaveBlocked'));
+      return;
+    }
     try {
       set(handleLoadingStartAtom);
       let skipSuccessNotification = false;
@@ -249,6 +291,8 @@ export function createSinglePluginConfigStoreBase<
       set(handleLoadingEndAtom);
     }
   });
+
+  registerConfigErrorAtom(updatePluginConfig, configErrorAtom);
 
   return {
     pluginConfigAtom,

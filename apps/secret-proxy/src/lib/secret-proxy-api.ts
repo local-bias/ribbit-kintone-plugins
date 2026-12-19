@@ -259,9 +259,12 @@ function createAbortError(): SecretProxyError {
   return new SecretProxyError('ABORTED', 'リクエストがキャンセルされました。');
 }
 
-async function withAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal | null): Promise<T> {
+async function runWithAbortSignal<T>(
+  task: () => Promise<T>,
+  signal?: AbortSignal | null
+): Promise<T> {
   if (!signal) {
-    return promise;
+    return task();
   }
   if (signal.aborted) {
     throw createAbortError();
@@ -272,6 +275,15 @@ async function withAbortSignal<T>(promise: Promise<T>, signal?: AbortSignal | nu
       reject(createAbortError());
     };
     signal.addEventListener('abort', onAbort, { once: true });
+
+    let promise: Promise<T>;
+    try {
+      promise = task();
+    } catch (error) {
+      signal.removeEventListener('abort', onAbort);
+      reject(error);
+      return;
+    }
 
     promise.then(
       (value) => {
@@ -424,28 +436,30 @@ export function createSecretProxyApi(options: {
   );
 
   /**
-   * kintone サーバー側と同じ「単純文字列前方一致＋最長一致」で適用されるルールを特定する。
-   * rules は urlPrefix の長い順にソート済みのため、最初に一致したルールが最長一致となる。
+   * kintone サーバー側と同じ「単純文字列前方一致」で該当し得るすべての有効ルールを取得する。
+   * kintone では前方一致した複数設定の異なるキーが併用され得るため、
+   * 複数一致した場合はシークレット混在を防ぐため通信を拒否する。
    */
-  const findKintoneEffectiveRule = (
+  const findKintoneMatchedRules = (
     normalizedUrl: string,
     method: ProxyHttpMethod
-  ): NormalizedRule | undefined => {
-    return rules.find(
+  ): readonly NormalizedRule[] => {
+    return rules.filter(
       (rule) => rule.methods.includes(method) && normalizedUrl.startsWith(rule.urlPrefix)
     );
   };
 
   /**
-   * 境界安全ホワイトリスト判定に加え、kintone サーバー側で最長前方一致するルールとの一致も検証する。
+   * 境界安全ホワイトリスト判定に加え、kintone サーバー側で単純文字列前方一致するルールが
+   * 期待する単一プロファイルのみであることを検証する。
    * これにより、`/v1` 登録時に `/v10/public` へ `/v1` のシークレットが誤適用される事故や、
-   * 親プロファイル指定で子プロファイルのシークレットが適用される越境事故を防止する。
+   * `/v1` と `/v1/reports` の共存によるシークレット混在・越境事故を防止する。
    */
   const assertAllowedEndpoint = (
     rawUrl: string,
     method: ProxyHttpMethod,
     expectedRule?: NormalizedRule
-  ): string => {
+  ): { normalizedUrl: string; rule: NormalizedRule } => {
     let normalizedUrl: string;
     try {
       normalizedUrl = normalizeRequestUrl(rawUrl);
@@ -471,7 +485,15 @@ export function createSecretProxyApi(options: {
       );
     }
 
-    const kintoneEffectiveRule = findKintoneEffectiveRule(normalizedUrl, method);
+    const kintoneMatchedRules = findKintoneMatchedRules(normalizedUrl, method);
+    if (kintoneMatchedRules.length > 1) {
+      throw new SecretProxyError(
+        'FORBIDDEN_ENDPOINT',
+        `複数プロファイルのURL前方一致が競合しシークレットが混在する恐れがあるためリクエストを拒否しました: ${method} ${normalizedUrl}`
+      );
+    }
+
+    const kintoneEffectiveRule = kintoneMatchedRules[0];
     if (!kintoneEffectiveRule || kintoneEffectiveRule.key !== boundaryMatched.key) {
       throw new SecretProxyError(
         'FORBIDDEN_ENDPOINT',
@@ -479,7 +501,37 @@ export function createSecretProxyApi(options: {
       );
     }
 
-    return normalizedUrl;
+    return { normalizedUrl, rule: boundaryMatched };
+  };
+
+  /**
+   * kintone 公式仕様上、POST / PUT の秘匿パラメータ（setProxyConfig data）は
+   * リクエストボディがオブジェクトの場合のみ付与される。
+   * 秘匿パラメータを持つプロファイルで文字列等の非オブジェクトボディが指定された場合は、
+   * シークレット未付与のまま通信されるのを防ぐため明示的に拒否する。
+   */
+  const assertSecretDataBodySupported = (
+    rule: NormalizedRule,
+    method: ProxyHttpMethod,
+    data: unknown,
+    apiName: 'proxy' | 'fetch' | 'request'
+  ): void => {
+    if (rule.dataKeys.length === 0 || (method !== 'POST' && method !== 'PUT')) {
+      return;
+    }
+    if (isPlainObject(data)) {
+      return;
+    }
+    if (apiName === 'fetch') {
+      throw new SecretProxyError(
+        'INVALID_ARGUMENT',
+        `プロファイル "${rule.key}" には秘匿パラメータが設定されているため、ボディ付きの fetch()（${method}）では秘匿パラメータが付与されません。request() または proxy() でプレーンオブジェクトのボディを指定してください。`
+      );
+    }
+    throw new SecretProxyError(
+      'INVALID_ARGUMENT',
+      `プロファイル "${rule.key}" には秘匿パラメータが設定されているため、${method} リクエストのボディはプレーンオブジェクトのみ指定できます（文字列や URLSearchParams では秘匿パラメータが付与されません）。`
+    );
   };
 
   const api: RibbitSecretProxyApi = {
@@ -501,9 +553,10 @@ export function createSecretProxyApi(options: {
         throw new SecretProxyError('INVALID_ARGUMENT', 'url は文字列で指定してください。');
       }
       const normalizedMethod = normalizeMethod(method, 'GET');
-      const normalizedUrl = assertAllowedEndpoint(url, normalizedMethod);
+      const { normalizedUrl, rule } = assertAllowedEndpoint(url, normalizedMethod);
       const safeHeaders = normalizeHeaders(headers);
       const safeData = data ?? {};
+      assertSecretDataBodySupported(rule, normalizedMethod, safeData, 'proxy');
       return options.transport.proxy(normalizedUrl, normalizedMethod, safeHeaders, safeData);
     },
 
@@ -523,7 +576,7 @@ export function createSecretProxyApi(options: {
           'upload の data は { format: "RAW", value: Blob } 形式で指定してください。'
         );
       }
-      const normalizedUrl = assertAllowedEndpoint(url, normalizedMethod);
+      const { normalizedUrl } = assertAllowedEndpoint(url, normalizedMethod);
       const safeHeaders = normalizeHeaders(headers);
       return options.transport.upload(normalizedUrl, normalizedMethod, safeHeaders, data);
     },
@@ -555,7 +608,7 @@ export function createSecretProxyApi(options: {
 
       // ホワイトリスト検証を Request ボディ読み取りより先に実行する
       const method = normalizeMethod(init?.method ?? baseMethod, 'GET');
-      const normalizedUrl = assertAllowedEndpoint(rawUrl, method);
+      const { normalizedUrl, rule } = assertAllowedEndpoint(rawUrl, method);
 
       // 標準 Fetch 仕様通り、init.headers が指定された場合は Request.headers を置換する
       const resolvedHeaders =
@@ -563,7 +616,12 @@ export function createSecretProxyApi(options: {
 
       let requestBodyFromInput: string | undefined;
       if (input instanceof Request && init?.body === undefined && input.body !== null) {
-        requestBodyFromInput = await input.clone().text();
+        requestBodyFromInput = await runWithAbortSignal(() => input.clone().text(), signal);
+      }
+
+      // 非同期のボディ読み取り中にキャンセルされていた場合、プロキシ通信を開始せずに中断する
+      if (signal?.aborted) {
+        throw createAbortError();
       }
 
       let proxyData: Record<string, unknown> | string = {};
@@ -585,8 +643,10 @@ export function createSecretProxyApi(options: {
         }
       }
 
-      const tuple = await withAbortSignal(
-        options.transport.proxy(normalizedUrl, method, resolvedHeaders, proxyData),
+      assertSecretDataBodySupported(rule, method, proxyData, 'fetch');
+
+      const tuple = await runWithAbortSignal(
+        () => options.transport.proxy(normalizedUrl, method, resolvedHeaders, proxyData),
         signal
       );
       return toFetchResponse(tuple);
@@ -637,8 +697,8 @@ export function createSecretProxyApi(options: {
         throw new SecretProxyError('INVALID_URL', 'URLの解決に失敗しました。');
       }
 
-      // 指定プロファイル自身の許可検証に加え、別プロファイルのシークレットが最長一致しないことを保証する
-      const normalizedUrl = assertAllowedEndpoint(resolvedUrl, method, rule);
+      // 指定プロファイル自身の許可検証に加え、別プロファイルのシークレットが前方一致しないことを保証する
+      const { normalizedUrl } = assertAllowedEndpoint(resolvedUrl, method, rule);
 
       const headers = normalizeHeaders(init?.headers);
       let proxyData: Record<string, unknown> | string = {};
@@ -679,8 +739,10 @@ export function createSecretProxyApi(options: {
         }
       }
 
-      const tuple = await withAbortSignal(
-        options.transport.proxy(normalizedUrl, method, headers, proxyData),
+      assertSecretDataBodySupported(rule, method, proxyData, 'request');
+
+      const tuple = await runWithAbortSignal(
+        () => options.transport.proxy(normalizedUrl, method, headers, proxyData),
         signal
       );
       return toFetchResponse(tuple);

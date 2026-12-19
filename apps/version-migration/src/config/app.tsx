@@ -42,6 +42,7 @@ export default function App() {
                         color='warning'
                         href={config.pluginReleasePageUrl ?? URL_RELEASE_PAGE}
                         target='_blank'
+                        rel='noopener noreferrer'
                       >
                         プラグイン公開ページへ
                       </Button>

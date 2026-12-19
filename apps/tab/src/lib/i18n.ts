@@ -107,11 +107,11 @@ const ui = mergeDeep(commonUi, {
     'config.common.remembersSelectedTab.label': '選択していたタブを記憶する',
     'config.common.notifiesMissingRequiredFields.title': '未入力の必須フィールドの通知',
     'config.common.notifiesMissingRequiredFields.description':
-      '非表示のフィールドもkintoneの必須チェックの対象になるため、未入力のまま保存しようとすると原因の見えないエラーになります。有効にすると、該当するタブに印を付け、保存時にそのタブへ自動で切り替えます。',
+      '非表示のフィールドもKintoneの必須チェックの対象になるため、未入力のまま保存しようとすると原因の見えないエラーになります。有効にすると、該当するタブに印を付け、保存時にそのタブへ自動で切り替えます。',
     'config.common.notifiesMissingRequiredFields.label': '未入力の必須フィールドをタブに表示する',
     'config.common.collapsesEmptyRows.title': '空になった行の余白',
     'config.common.collapsesEmptyRows.description':
-      'kintoneは行内の要素を全て非表示にしても行そのものを残すため、非表示にした分の余白が残ることがあります。有効にすると、表示できる要素が1つも無くなった行を行ごと畳みます。',
+      'Kintoneは行内の要素を全て非表示にしても行そのものを残すため、非表示にした分の余白が残ることがあります。有効にすると、表示できる要素が1つも無くなった行を行ごと畳みます。',
     'config.common.collapsesEmptyRows.label': '空になった行を畳む',
     'config.condition.screens.title': 'タブを表示する画面',
     'config.condition.screens.description':
@@ -132,7 +132,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.viewers.description':
       '指定したユーザー・グループ・組織のいずれかに該当する場合だけ、このタブを表示します。すべて空の場合は全員に表示します。',
     'config.condition.viewers.caution':
-      'これは表示の切り替えであり、アクセス制御ではありません。非表示にしたフィールドの値もブラウザからは取得できるため、権限の制御にはkintoneのアクセス権を使用してください。',
+      'これは表示の切り替えであり、アクセス制御ではありません。非表示にしたフィールドの値もブラウザからは取得できるため、権限の制御にはKintoneのアクセス権を使用してください。',
     'config.condition.viewers.users': '対象のユーザー',
     'config.condition.viewers.groups': '対象のグループ',
     'config.condition.viewers.organizations': '対象の組織',
@@ -273,11 +273,11 @@ const ui = mergeDeep(commonUi, {
     'config.common.remembersSelectedTab.label': 'Remember the selected tab',
     'config.common.notifiesMissingRequiredFields.title': 'Empty required fields',
     'config.common.notifiesMissingRequiredFields.description':
-      'kintone validates required fields even when they are hidden, so saving with an empty one fails without a visible cause. When enabled, tabs containing such fields are marked and the plugin switches to that tab on save.',
+      'Kintone validates required fields even when they are hidden, so saving with an empty one fails without a visible cause. When enabled, tabs containing such fields are marked and the plugin switches to that tab on save.',
     'config.common.notifiesMissingRequiredFields.label': 'Mark tabs with empty required fields',
     'config.common.collapsesEmptyRows.title': 'Blank space left by empty rows',
     'config.common.collapsesEmptyRows.description':
-      'kintone keeps a row even when every element inside it is hidden, which can leave blank space behind. When enabled, rows with no visible elements are collapsed.',
+      'Kintone keeps a row even when every element inside it is hidden, which can leave blank space behind. When enabled, rows with no visible elements are collapsed.',
     'config.common.collapsesEmptyRows.label': 'Collapse rows that became empty',
     'config.condition.screens.title': 'Screens',
     'config.condition.screens.description':
@@ -299,7 +299,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.viewers.description':
       'Shows this tab only to the specified users, groups or organizations. If all are empty, the tab is shown to everyone.',
     'config.condition.viewers.caution':
-      'This only switches what is displayed; it is not access control. Values of hidden fields are still retrievable from the browser, so use kintone permissions to restrict access.',
+      'This only switches what is displayed; it is not access control. Values of hidden fields are still retrievable from the browser, so use Kintone permissions to restrict access.',
     'config.condition.viewers.users': 'Users',
     'config.condition.viewers.groups': 'Groups',
     'config.condition.viewers.organizations': 'Organizations',
@@ -441,12 +441,12 @@ const ui = mergeDeep(commonUi, {
     'config.common.remembersSelectedTab.label': 'Recordar la pestaña seleccionada',
     'config.common.notifiesMissingRequiredFields.title': 'Campos obligatorios vacíos',
     'config.common.notifiesMissingRequiredFields.description':
-      'kintone valida los campos obligatorios aunque estén ocultos, por lo que guardar con uno vacío falla sin causa visible. Al activarlo, se marcan las pestañas que los contienen y se cambia a esa pestaña al guardar.',
+      'Kintone valida los campos obligatorios aunque estén ocultos, por lo que guardar con uno vacío falla sin causa visible. Al activarlo, se marcan las pestañas que los contienen y se cambia a esa pestaña al guardar.',
     'config.common.notifiesMissingRequiredFields.label':
       'Marcar las pestañas con campos obligatorios vacíos',
     'config.common.collapsesEmptyRows.title': 'Espacio en blanco de las filas vacías',
     'config.common.collapsesEmptyRows.description':
-      'kintone conserva la fila aunque se oculten todos los elementos que contiene, por lo que puede quedar espacio en blanco. Al activarlo, las filas sin elementos visibles se contraen.',
+      'Kintone conserva la fila aunque se oculten todos los elementos que contiene, por lo que puede quedar espacio en blanco. Al activarlo, las filas sin elementos visibles se contraen.',
     'config.common.collapsesEmptyRows.label': 'Contraer las filas que quedan vacías',
     'config.condition.screens.title': 'Pantallas',
     'config.condition.screens.description':
@@ -468,7 +468,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.viewers.description':
       'Muestra esta pestaña solo a los usuarios, grupos u organizaciones indicados. Si todo está vacío, se muestra a todos.',
     'config.condition.viewers.caution':
-      'Esto solo cambia lo que se muestra; no es un control de acceso. Los valores de los campos ocultos siguen siendo accesibles desde el navegador, use los permisos de kintone para restringir el acceso.',
+      'Esto solo cambia lo que se muestra; no es un control de acceso. Los valores de los campos ocultos siguen siendo accesibles desde el navegador, use los permisos de Kintone para restringir el acceso.',
     'config.condition.viewers.users': 'Usuarios',
     'config.condition.viewers.groups': 'Grupos',
     'config.condition.viewers.organizations': 'Organizaciones',
@@ -602,11 +602,11 @@ const ui = mergeDeep(commonUi, {
     'config.common.remembersSelectedTab.label': '记住选中的标签',
     'config.common.notifiesMissingRequiredFields.title': '未填写的必填字段提示',
     'config.common.notifiesMissingRequiredFields.description':
-      'kintone对隐藏的必填字段同样进行校验，因此未填写时保存会出现看不到原因的错误。启用后会在相应标签上加标记，并在保存时自动切换到该标签。',
+      'Kintone对隐藏的必填字段同样进行校验，因此未填写时保存会出现看不到原因的错误。启用后会在相应标签上加标记，并在保存时自动切换到该标签。',
     'config.common.notifiesMissingRequiredFields.label': '在标签上提示未填写的必填字段',
     'config.common.collapsesEmptyRows.title': '空行留下的空白',
     'config.common.collapsesEmptyRows.description':
-      'kintone即使隐藏了行内的所有元素也会保留该行，因此可能会残留空白。启用后，将折叠没有任何可显示元素的行。',
+      'Kintone即使隐藏了行内的所有元素也会保留该行，因此可能会残留空白。启用后，将折叠没有任何可显示元素的行。',
     'config.common.collapsesEmptyRows.label': '折叠变空的行',
     'config.condition.screens.title': '显示标签的界面',
     'config.condition.screens.description':
@@ -627,7 +627,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.viewers.description':
       '仅向指定的用户、组或组织显示此标签。全部为空时向所有人显示。',
     'config.condition.viewers.caution':
-      '这只是显示的切换，并非访问控制。隐藏字段的值仍可从浏览器获取，如需限制权限请使用kintone的访问权限设置。',
+      '这只是显示的切换，并非访问控制。隐藏字段的值仍可从浏览器获取，如需限制权限请使用Kintone的访问权限设置。',
     'config.condition.viewers.users': '目标用户',
     'config.condition.viewers.groups': '目标组',
     'config.condition.viewers.organizations': '目标组织',
@@ -757,11 +757,11 @@ const ui = mergeDeep(commonUi, {
     'config.common.remembersSelectedTab.label': '記住選取的分頁',
     'config.common.notifiesMissingRequiredFields.title': '未填寫的必填欄位提示',
     'config.common.notifiesMissingRequiredFields.description':
-      'kintone對隱藏的必填欄位同樣進行驗證，因此未填寫時儲存會出現看不到原因的錯誤。啟用後會在對應分頁上加上標記，並在儲存時自動切換到該分頁。',
+      'Kintone對隱藏的必填欄位同樣進行驗證，因此未填寫時儲存會出現看不到原因的錯誤。啟用後會在對應分頁上加上標記，並在儲存時自動切換到該分頁。',
     'config.common.notifiesMissingRequiredFields.label': '在分頁上提示未填寫的必填欄位',
     'config.common.collapsesEmptyRows.title': '空行留下的空白',
     'config.common.collapsesEmptyRows.description':
-      'kintone即使隱藏了行內的所有元素也會保留該行，因此可能會殘留空白。啟用後，將摺疊沒有任何可顯示元素的行。',
+      'Kintone即使隱藏了行內的所有元素也會保留該行，因此可能會殘留空白。啟用後，將摺疊沒有任何可顯示元素的行。',
     'config.common.collapsesEmptyRows.label': '摺疊變空的行',
     'config.condition.screens.title': '顯示分頁的畫面',
     'config.condition.screens.description':
@@ -782,7 +782,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.viewers.description':
       '僅向指定的使用者、群組或組織顯示此分頁。全部為空時向所有人顯示。',
     'config.condition.viewers.caution':
-      '這只是顯示的切換，並非存取控制。隱藏欄位的值仍可從瀏覽器取得，若需限制權限請使用kintone的存取權設定。',
+      '這只是顯示的切換，並非存取控制。隱藏欄位的值仍可從瀏覽器取得，若需限制權限請使用Kintone的存取權設定。',
     'config.condition.viewers.users': '目標使用者',
     'config.condition.viewers.groups': '目標群組',
     'config.condition.viewers.organizations': '目標組織',

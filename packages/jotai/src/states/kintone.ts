@@ -8,7 +8,8 @@ import {
   type kintoneAPI,
   withSpaceIdFallback,
 } from '@konomi-app/kintone-utilities';
-import { atom } from 'jotai';
+import { sortByIndex } from '@repo/utils';
+import { type Atom, atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { isDeepEqual } from 'remeda';
 import invariant from 'tiny-invariant';
@@ -85,6 +86,52 @@ export const appViewsAtom = atomFamily(
 export const allKintoneAppsAtom = atom<Promise<kintoneAPI.App[]>>(async () => {
   return getAllApps();
 });
+
+/**
+ * ゲストスペース ID や任意の再取得トリガー atom を指定できるアプリ一覧 atom を生成します。
+ */
+export const createAllKintoneAppsAtom = (options?: {
+  guestSpaceId?: string;
+  debug?: boolean;
+  refreshAtom?: Atom<unknown>;
+  sortByAppId?: boolean;
+}): Atom<Promise<kintoneAPI.App[]>> => {
+  const { guestSpaceId, debug, refreshAtom, sortByAppId = false } = options ?? {};
+  return atom<Promise<kintoneAPI.App[]>>(async (get) => {
+    if (refreshAtom) {
+      get(refreshAtom);
+    }
+    const params: Parameters<typeof getAllApps>[0] = {
+      ...(guestSpaceId !== undefined ? { guestSpaceId } : {}),
+      ...(debug !== undefined ? { debug } : {}),
+    };
+    const apps = await getAllApps(Object.keys(params).length > 0 ? params : undefined);
+    return sortByAppId ? [...apps].sort((a, b) => Number(a.appId) - Number(b.appId)) : apps;
+  });
+};
+
+/**
+ * 現在のアプリの一覧設定（views）を取得する atom を生成します。
+ * `sorted: true` を指定すると `index` 昇順でソートして返却します。
+ */
+export const createCurrentAppViewsAtom = (options?: {
+  guestSpaceId?: string;
+  preview?: boolean;
+  debug?: boolean;
+  sorted?: boolean;
+}): Atom<Promise<kintoneAPI.view.Response[]>> => {
+  const { guestSpaceId, preview = true, debug, sorted = false } = options ?? {};
+  return atom<Promise<kintoneAPI.view.Response[]>>(async (get) => {
+    const app = get(currentAppIdAtom);
+    const { views } = await getViews({
+      app,
+      preview,
+      ...(guestSpaceId !== undefined ? { guestSpaceId } : {}),
+      ...(debug !== undefined ? { debug } : {}),
+    });
+    return sorted ? sortByIndex(views) : Object.values(views);
+  });
+};
 
 export const appWithSpaceAtom = atomFamily((appId: string) =>
   atom<Promise<(kintoneAPI.App & { space: kintoneAPI.rest.space.GetSpaceResponse | null }) | null>>(

@@ -22,7 +22,7 @@ const ui = mergeDeep(commonUi, {
     'config.common.templateApp.provision.created':
       'テンプレート管理アプリ（ID: {0}）を作成し、フィールドを自動で割り当てました',
     'config.common.templateApp.provision.createdNotice':
-      'テンプレート管理アプリ「{0}」（ID: {1}）を作成しました。下の「設定を保存」を押して確定してください。作成直後は kintone 既定のアクセス権が適用されているため、一般ユーザーによる編集・削除を防ぐ場合は「管理アプリの設定を開く」からアクセス権を調整してください。',
+      'テンプレート管理アプリ「{0}」（ID: {1}）を作成しました。下の「設定を保存」を押して確定してください。作成直後は Kintone 既定のアクセス権が適用されているため、一般ユーザーによる編集・削除を防ぐ場合は「管理アプリの設定を開く」からアクセス権を調整してください。',
     'config.common.templateApp.provision.openSettings': '管理アプリの設定を開く',
     'config.common.templateApp.provision.autoMapped':
       '標準フィールド（{0}件）を自動で割り当てました',
@@ -45,7 +45,7 @@ const ui = mergeDeep(commonUi, {
       'クライアント完結で日本語PDFを生成するための既定フォントを選択します。初回出力時に取得してブラウザ（IndexedDB）へキャッシュされます。管理アプリのレコードにフォントファイル（TTF/OTF）を添付した場合はそちらが優先されます。',
     'config.common.section.ai': 'AIマッピングサポート設定',
     'config.common.description.ai':
-      'ベースPDFとkintoneフィールド一覧から自動で配置・紐付けを提案するAIプロバイダーを設定します。APIキーはkintoneのプロキシ設定へ安全に保存され、ブラウザ側へは露出しません。',
+      'ベースPDFとKintoneフィールド一覧から自動で配置・紐付けを提案するAIプロバイダーを設定します。APIキーはKintoneのプロキシ設定へ安全に保存され、ブラウザ側へは露出しません。',
     'config.form.section.basic': '帳票基本設定',
     'config.form.description.basic':
       '出力ボタンに表示する帳票名と、テンプレート管理アプリ上の対象テンプレートを指定します。',
@@ -75,7 +75,7 @@ const ui = mergeDeep(commonUi, {
   en: {
     'config.common.section.templateApp': 'Template Management App',
     'config.common.description.templateApp':
-      'Select the kintone app and fields that store report templates (base PDF, continuation PDF, template JSON, and optional custom fonts). Each record holds one template, avoiding plugin config size limits.',
+      'Select the Kintone app and fields that store report templates (base PDF, continuation PDF, template JSON, and optional custom fonts). Each record holds one template, avoiding plugin config size limits.',
     'config.common.templateApp.provision.button': 'Create template management app automatically',
     'config.common.templateApp.provision.creating': 'Creating management app…',
     'config.common.templateApp.provision.dialogTitle':
@@ -92,7 +92,7 @@ const ui = mergeDeep(commonUi, {
     'config.common.templateApp.provision.created':
       'Created template management app (ID: {0}) and mapped its fields automatically',
     'config.common.templateApp.provision.createdNotice':
-      'Created template management app "{0}" (ID: {1}). Click Save Settings below to finish. Default kintone permissions are applied initially; use "Open app settings" to restrict record editing and deletion to administrators if needed.',
+      'Created template management app "{0}" (ID: {1}). Click Save Settings below to finish. Default Kintone permissions are applied initially; use "Open app settings" to restrict record editing and deletion to administrators if needed.',
     'config.common.templateApp.provision.openSettings': 'Open app settings',
     'config.common.templateApp.provision.autoMapped': 'Automatically mapped {0} standard field(s)',
     'config.common.templateApp.provision.error.permission':
@@ -102,19 +102,19 @@ const ui = mergeDeep(commonUi, {
     'config.common.templateApp.provision.error.conflict':
       'Stopped due to a concurrent update. Please try again.',
     'config.common.templateApp.provision.error.deploy':
-      'Failed to deploy the management app. Check its settings in kintone.',
+      'Failed to deploy the management app. Check its settings in Kintone.',
     'config.common.templateApp.provision.error.timeout':
       'Deploying the management app is taking longer than expected. Wait a moment and check the app.',
     'config.common.templateApp.provision.error.unknown':
       'Failed to create the template management app automatically.',
     'config.common.templateApp.provision.error.createdAppNote':
-      'Check if a partially created app (ID: {0}) remains in kintone.',
+      'Check if a partially created app (ID: {0}) remains in Kintone.',
     'config.common.section.fonts': 'Japanese Font Settings',
     'config.common.description.fonts':
       'Select the default font for browser-side PDF generation. Fonts are cached in IndexedDB after the first load. Custom TTF/OTF attached to a template record takes precedence.',
     'config.common.section.ai': 'AI Mapping Support',
     'config.common.description.ai':
-      'Configure an AI provider to suggest field placements from your PDF and kintone fields. API keys are stored securely in kintone plugin proxy settings.',
+      'Configure an AI provider to suggest field placements from your PDF and Kintone fields. API keys are stored securely in Kintone plugin proxy settings.',
     'config.form.section.basic': 'Report Basic Settings',
     'config.form.description.basic':
       'Specify the report display name and the template record in your template management app.',

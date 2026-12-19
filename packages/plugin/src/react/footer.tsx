@@ -1,6 +1,6 @@
 import SaveIcon from '@mui/icons-material/Save';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-import { Button, CircularProgress } from '@mui/material';
+import { Alert, AlertTitle, Button, CircularProgress } from '@mui/material';
 import { loadingAtom } from '@repo/jotai';
 import {
   PluginConfigExportButton,
@@ -9,13 +9,16 @@ import {
   PluginFooter,
 } from '@repo/kintone-react';
 import type { TranslationFunction } from '@repo/utils';
-import { useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
+import { atom, type PrimitiveAtom, useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
 import { type ChangeEvent, type ReactNode, useCallback } from 'react';
+import { getConfigErrorAtom, resolveCommonConfigMessage } from './store-base';
 
 type ResetAtom = WritableAtom<null, [], void>;
 type ExportAtom = WritableAtom<null, [], void>;
 type ImportAtom = WritableAtom<null, [ChangeEvent<HTMLInputElement>], unknown>;
 type UpdateAtom = WritableAtom<null, [ReactNode], unknown>;
+
+const NULL_CONFIG_ERROR_ATOM = atom<Error | null>(null);
 
 type ConfigFooterProps = {
   t: TranslationFunction;
@@ -23,6 +26,8 @@ type ConfigFooterProps = {
   exportAtom: ExportAtom;
   importAtom: ImportAtom;
   updateAtom: UpdateAtom;
+  /** 復元エラー atom（省略時は `create*PluginConfigStore` で紐付いた atom を自動解決する） */
+  configErrorAtom?: PrimitiveAtom<Error | null>;
 };
 
 function ConfigResetButton({ resetAtom }: Pick<ConfigFooterProps, 'resetAtom'>) {
@@ -45,9 +50,10 @@ function ConfigImportButton({ importAtom }: Pick<ConfigFooterProps, 'importAtom'
 function SaveButton(props: {
   t: TranslationFunction;
   updateAtom: UpdateAtom;
+  disabled?: boolean;
   backToPluginList: () => void;
 }) {
-  const { t, updateAtom, backToPluginList } = props;
+  const { t, updateAtom, disabled = false, backToPluginList } = props;
   const loading = useAtomValue(loadingAtom);
   const savePluginConfig = useSetAtom(updateAtom);
 
@@ -55,7 +61,7 @@ function SaveButton(props: {
     <Button
       variant='contained'
       color='primary'
-      disabled={loading}
+      disabled={loading || disabled}
       onClick={() =>
         savePluginConfig(
           <Button color='inherit' size='small' variant='outlined' onClick={backToPluginList}>
@@ -95,19 +101,55 @@ function BackToPluginListButton(props: { t: TranslationFunction; backToPluginLis
  * 操作対象のatomは{@link createPluginConfigStore}が生成したものを渡してください。
  */
 export function ConfigFooter(props: ConfigFooterProps) {
-  const { t, resetAtom, exportAtom, importAtom, updateAtom } = props;
+  const { t, resetAtom, exportAtom, importAtom, updateAtom, configErrorAtom } = props;
   const backToPluginList = useCallback(() => history.back(), []);
+  const resolvedConfigErrorAtom =
+    configErrorAtom ?? getConfigErrorAtom(updateAtom) ?? NULL_CONFIG_ERROR_ATOM;
+  const configError = useAtomValue(resolvedConfigErrorAtom);
 
   return (
-    <PluginFooter style={{ padding: '8px 0' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <SaveButton t={t} updateAtom={updateAtom} backToPluginList={backToPluginList} />
-        <BackToPluginListButton t={t} backToPluginList={backToPluginList} />
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <ConfigExportButton exportAtom={exportAtom} />
-        <ConfigImportButton importAtom={importAtom} />
-        <ConfigResetButton resetAtom={resetAtom} />
+    <PluginFooter
+      style={
+        configError ? { padding: '8px 0', flexDirection: 'column', gap: 8 } : { padding: '8px 0' }
+      }
+    >
+      {configError && (
+        <Alert severity='warning'>
+          <AlertTitle>
+            {resolveCommonConfigMessage(
+              t as ((key: never) => string) | undefined,
+              'common.config.error.restoreTitle'
+            )}
+          </AlertTitle>
+          {resolveCommonConfigMessage(
+            t as ((key: never) => string) | undefined,
+            'common.config.error.restoreSaveBlocked'
+          )}
+          {configError.message ? ` (${configError.message})` : ''}
+        </Alert>
+      )}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <SaveButton
+            t={t}
+            updateAtom={updateAtom}
+            disabled={Boolean(configError)}
+            backToPluginList={backToPluginList}
+          />
+          <BackToPluginListButton t={t} backToPluginList={backToPluginList} />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <ConfigExportButton exportAtom={exportAtom} />
+          <ConfigImportButton importAtom={importAtom} />
+          <ConfigResetButton resetAtom={resetAtom} />
+        </div>
       </div>
     </PluginFooter>
   );

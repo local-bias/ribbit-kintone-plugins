@@ -42,7 +42,7 @@ const Container: FC = () => (
       <ThemeProvider>
         <PluginErrorBoundary>
           <PluginConfigProvider config={config}>
-            <Notification />
+            {smartViewEdition.id === 'oss' && <Notification />}
             <Suspense fallback={<LoaderWithLabel label={t('config.app.config.loading')} />}>
               <PluginLayout>
                 <Component />

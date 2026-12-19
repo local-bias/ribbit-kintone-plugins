@@ -36,7 +36,7 @@ const ui = mergeDeep(commonUi, {
     'config.sidebar.defaultName': 'Space Button',
     'config.common.templateApp.title': 'Template Storage App',
     'config.common.templateApp.description':
-      'Select another kintone app used to store template records and map its fields.',
+      'Select another Kintone app used to store template records and map its fields.',
     'config.common.indexCreate.title': 'Create New Record from Template (List View)',
     'config.common.indexCreate.description':
       'Show a header button on the record list view to open the create form prefilled with a selected template.',

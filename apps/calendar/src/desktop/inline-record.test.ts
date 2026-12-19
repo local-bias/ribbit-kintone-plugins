@@ -63,7 +63,7 @@ const storedConfig: AnyPluginConfig = {
 };
 
 vi.mock('@/lib/plugin', () => ({
-  restorePluginConfig: () => storedConfig,
+  restorePluginConfig: () => ({ config: storedConfig }),
 }));
 
 const setLocation = (href: string) => {

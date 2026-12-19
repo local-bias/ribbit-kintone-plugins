@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'bulk-file-download',
   port: 7734,
-  version: '1.1.0',
+  version: '1.2.0',
   name: {
     en: 'Bulk File Download Plugin',
     ja: '添付ファイル一括ダウンロードプラグイン',

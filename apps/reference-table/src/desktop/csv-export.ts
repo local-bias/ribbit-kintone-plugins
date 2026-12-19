@@ -1,4 +1,4 @@
-import { downloadBlob } from '@repo/utils';
+import { downloadBlob, escapeCsvCell, sanitizeFilename } from '@repo/utils';
 import { type FlatTableRow, getFlatTableRowDisplayValue, type TableFieldColumn } from './table';
 
 const CSV_LINE_BREAK = '\r\n';
@@ -6,16 +6,9 @@ const CSV_LINE_BREAK = '\r\n';
 const UTF8_BOM = '\uFEFF';
 
 /**
- * CSV のフィールド値をエスケープする。
- * カンマ・ダブルクォート・改行を含む場合はダブルクォートで囲み、
- * 内部のダブルクォートは2つ重ねてエスケープする（RFC 4180）。
+ * CSV のフィールド値をエスケープする（RFC 4180 + 数式インジェクション対策）。
  */
-export const escapeCsvField = (value: string): string => {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-};
+export const escapeCsvField = (value: string): string => escapeCsvCell(value);
 
 const buildCsvRow = (values: string[]): string => {
   return values.map(escapeCsvField).join(',');
@@ -35,9 +28,7 @@ export const buildCsvContent = (params: {
   return lines.join(CSV_LINE_BREAK);
 };
 
-const sanitizeFilenamePart = (value: string): string => {
-  return value.replace(/[\\/:*?"<>|]/g, '_').trim();
-};
+const sanitizeFilenamePart = (value: string): string => sanitizeFilename(value);
 
 export const buildCsvFilename = (params: { baseName: string; now?: Date }): string => {
   const now = params.now ?? new Date();

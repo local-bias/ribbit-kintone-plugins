@@ -6,7 +6,7 @@ const ui = mergeDeep(commonUi, {
   ja: {
     'config.notice.title': 'このプラグインについて',
     'config.notice.body':
-      '未設定のままでもすべての一覧画面で動作します。出力されるアーカイブは無圧縮の ZIP 形式（SQLite + 添付ファイル）であり、元の kintone のアクセス権は自動継承されません。また、電子帳簿保存法等の法定保存要件は保証対象外です。',
+      '未設定のままでもすべての一覧画面で動作します。出力されるアーカイブは無圧縮の ZIP 形式（SQLite + 添付ファイル）であり、元の Kintone のアクセス権は自動継承されません。また、電子帳簿保存法等の法定保存要件は保証対象外です。',
     'config.notice.viewerDescription':
       '出力したアーカイブは専用ビューアー「{0}」を使い、ブラウザ内（外部送信なし）で閲覧・検索できます。',
     'config.notice.viewerLink': '{0} を開く',
@@ -23,7 +23,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.viewScope.emptyViews': '表示可能な一覧設定が見つかりませんでした。',
     'config.form.section.access': '表示を許可するユーザー・グループ・組織',
     'config.form.description.access':
-      '指定したユーザー・グループ・組織のいずれかに該当する場合のみ起動ボタンを表示します。未指定の場合は全員に表示されます。※これは UI の表示制御であり、kintone 自体のデータ閲覧権限を制限するものではありません。',
+      '指定したユーザー・グループ・組織のいずれかに該当する場合のみ起動ボタンを表示します。未指定の場合は全員に表示されます。※これは UI の表示制御であり、Kintone 自体のデータ閲覧権限を制限するものではありません。',
     'config.form.access.type': '種別',
     'config.form.access.type.user': 'ユーザー',
     'config.form.access.type.group': 'グループ',
@@ -77,7 +77,7 @@ const ui = mergeDeep(commonUi, {
   en: {
     'config.notice.title': 'About this plugin',
     'config.notice.body':
-      'Works out of the box without configuration. Archives are exported as plain ZIP files (SQLite + attachments) locally in your browser. Original kintone permissions are not inherited, and statutory record-retention compliance is not guaranteed.',
+      'Works out of the box without configuration. Archives are exported as plain ZIP files (SQLite + attachments) locally in your browser. Original Kintone permissions are not inherited, and statutory record-retention compliance is not guaranteed.',
     'config.notice.viewerDescription':
       'Exported archives can be viewed and searched locally in your browser (without external upload) using {0}.',
     'config.notice.viewerLink': 'Open {0}',
@@ -110,7 +110,7 @@ const ui = mergeDeep(commonUi, {
     'config.form.access.empty': 'None configured (visible to all users)',
     'config.form.section.defaults': 'Export & Discovery Defaults',
     'config.form.description.apiCourse':
-      'Select your kintone plan to calculate daily per-app API request warnings (Standard: 10,000/day, Wide: 100,000/day).',
+      'Select your Kintone plan to calculate daily per-app API request warnings (Standard: 10,000/day, Wide: 100,000/day).',
     'config.form.apiCourse.standard': 'Standard (10,000 requests/app/day)',
     'config.form.apiCourse.wide': 'Wide (100,000 requests/app/day)',
     'config.form.description.discovery':

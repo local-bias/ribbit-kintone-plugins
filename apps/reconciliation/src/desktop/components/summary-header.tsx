@@ -1,3 +1,4 @@
+import { sanitizeFilename } from '@repo/utils';
 import clsx from 'clsx';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import {
@@ -83,7 +84,9 @@ export const SummaryHeader: FC = () => {
       targetFieldLabels,
     });
     const timestamp = formatDateValueForField(result.executedAt).replace(/[: ]/g, '-');
-    const safeName = (condition.name || 'reconciliation').replace(/[\\/:*?"<>|]/g, '_');
+    const safeName = sanitizeFilename(condition.name || 'reconciliation', {
+      fallback: 'reconciliation',
+    });
     triggerCsvDownload(csv, `${safeName}_${timestamp}.csv`);
     toast.success(`${filteredRows.length.toLocaleString()}件の照合結果をCSV出力しました。`);
   }, [

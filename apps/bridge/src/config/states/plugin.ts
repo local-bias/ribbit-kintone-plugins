@@ -1,6 +1,4 @@
 import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
-import { atom, type PrimitiveAtom, type WritableAtom } from 'jotai';
-import type { SetStateAction } from 'react';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import { PLUGIN_NAME } from '@/lib/static';
@@ -33,46 +31,7 @@ export const {
   saveWithReturnAction: true,
 });
 
-const commonPropertyStateCache = new Map<string, unknown>();
-
-type CommonPropertyAtom<K extends keyof PluginConfig['common']> = WritableAtom<
-  PluginConfig['common'][K],
-  [SetStateAction<PluginConfig['common'][K]>],
-  void
->;
-
-const commonPropertyState = <K extends keyof PluginConfig['common']>(
-  key: K
-): CommonPropertyAtom<K> => {
-  const cached = commonPropertyStateCache.get(key);
-  if (cached) {
-    return cached as CommonPropertyAtom<K>;
-  }
-  const a = atom(
-    (get) => get(pluginConfigAtom).common[key],
-    (_get, set, newValue: SetStateAction<PluginConfig['common'][K]>) => {
-      set(pluginConfigAtom, (current) => ({
-        ...current,
-        common: {
-          ...current.common,
-          // `PrimitiveAtom` として公開しているため、更新関数を渡された場合は
-          // 現在の値へ適用する(そのまま格納すると値が関数になってしまう)
-          [key]:
-            typeof newValue === 'function'
-              ? (newValue as (prev: PluginConfig['common'][K]) => PluginConfig['common'][K])(
-                  current.common[key]
-                )
-              : newValue,
-        },
-      }));
-    }
-  );
-  commonPropertyStateCache.set(key, a);
-  return a as CommonPropertyAtom<K>;
-};
-
-export const getCommonPropertyState = <T extends keyof PluginConfig['common']>(property: T) =>
-  commonPropertyState(property) as PrimitiveAtom<PluginConfig['common'][T]>;
+export const getCommonPropertyState = getCommonPropertyAtom;
 
 export const isBulkBridgeEnabledAtom = getCommonPropertyState('isBulkBridgeEnabled');
 export const isBulkBridgeUserControlEnabledAtom = getCommonPropertyState(

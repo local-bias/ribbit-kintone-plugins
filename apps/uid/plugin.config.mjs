@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'uid',
   port: 54583,
-  version: '1.2.0',
+  version: '1.3.0',
   name: {
     en: 'unique ID plugin',
     ja: 'ユニークIDプラグイン',

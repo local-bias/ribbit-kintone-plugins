@@ -253,6 +253,62 @@ describe('createPluginConfigStoreBase', () => {
     expect(store.get(actions.configErrorAtom)).toBeNull();
   });
 
+  it('復元エラーが残っている間は保存をブロックし、リセットまたは正常インポート後に保存を許可する', async () => {
+    vi.mocked(storePluginConfig).mockResolvedValue(undefined);
+    const beforeSave = vi.fn();
+    const afterSave = vi.fn();
+    const notifier: PluginConfigNotifier = {
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const restoreError = new Error('破損データ');
+    const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
+      restorePluginConfig: () => ({
+        config: createDefaultConfig(),
+        error: restoreError,
+      }),
+      createConfig: createDefaultConfig,
+      migrateConfig: (raw) => raw,
+      t,
+      pluginName: 'test-plugin',
+      notifier,
+      beforeSave,
+      afterSave,
+    });
+    const store = createStore();
+
+    // 復元エラー中は beforeSave / storePluginConfig / afterSave を実行せずエラー通知する
+    await store.set(actions.updatePluginConfig);
+    expect(beforeSave).not.toHaveBeenCalled();
+    expect(storePluginConfig).not.toHaveBeenCalled();
+    expect(afterSave).not.toHaveBeenCalled();
+    expect(notifier.error).toHaveBeenCalledWith(t('common.config.error.restoreSaveBlocked'));
+
+    // 明示的リセット後は保存できる
+    store.set(actions.handlePluginConfigResetAtom);
+    expect(store.get(actions.configErrorAtom)).toBeNull();
+    await store.set(actions.updatePluginConfig);
+    expect(beforeSave).toHaveBeenCalledTimes(1);
+    expect(storePluginConfig).toHaveBeenCalledTimes(1);
+    expect(afterSave).toHaveBeenCalledTimes(1);
+
+    // 正常インポート後にもエラーが解除され保存できる
+    store.set(actions.configErrorAtom, restoreError);
+    vi.mocked(onFileLoad).mockResolvedValueOnce({
+      target: { result: JSON.stringify(createDefaultConfig()) },
+    } as unknown as ProgressEvent<FileReader>);
+    await store.set(actions.importPluginConfigAtom, {
+      target: {
+        files: [new File([JSON.stringify(createDefaultConfig())], 'ok.json')],
+        value: 'ok.json',
+      },
+    } as unknown as ChangeEvent<HTMLInputElement>);
+    expect(store.get(actions.configErrorAtom)).toBeNull();
+    await store.set(actions.updatePluginConfig);
+    expect(storePluginConfig).toHaveBeenCalledTimes(2);
+  });
+
   it('beforeSave / afterSave が skipSuccessNotification: true を返すと既定の成功通知をスキップする', async () => {
     vi.mocked(storePluginConfig).mockResolvedValue(undefined);
     const notifier: PluginConfigNotifier = {

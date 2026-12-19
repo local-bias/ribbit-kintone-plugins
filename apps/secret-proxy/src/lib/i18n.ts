@@ -5,9 +5,9 @@ import { LANGUAGE } from './global';
 const ui = mergeDeep(commonUi, {
   ja: {
     'config.security.banner':
-      '秘匿ヘッダー・秘匿パラメータの値は kintone.plugin.app.setProxyConfig により kintone サーバー側へ秘匿保存されます。ブラウザの通信や設定エクスポート JSON には含まれません。',
+      '秘匿ヘッダー・秘匿パラメータの値は kintone.plugin.app.setProxyConfig により Kintone サーバー側へ保存され、通常設定（getConfig）や設定エクスポート JSON・listProfiles() には含まれません。一方、ベース URL は公開されるため、Slack Incoming Webhook 等のように URL 自体が秘密情報となるサービスは非対応です。また、アプリ利用者に外部 API 実行権限を与えるため、接続先資格情報は最小権限にしてください。',
     'config.restoreError.banner':
-      '保存済み設定の読み込みでエラーが発生したため、初期設定を表示しています。このまま保存すると既存設定が上書きされるためご注意ください。',
+      '保存済み設定の読み込みでエラーが発生したため、既存設定の上書きを防ぐ目的で保存をロックしています。設定をリセットするか、正常な設定ファイルをインポートしてから保存してください。',
     'config.sidebar.disabledBadge': '無効',
     'config.sidebar.unset': '未設定',
 
@@ -16,9 +16,9 @@ const ui = mergeDeep(commonUi, {
       'カスタマイズ JS から window.ribbitSecretProxy.request(profileKey, ...) で呼び出すための識別情報です。',
     'config.condition.enabled.label': 'このプロファイルを有効にする',
     'config.condition.enabled.helper':
-      '無効にして保存すると window.ribbitSecretProxy からの呼び出しを停止し、kintone サーバー側に保存されたこのプロファイルのシークレットも消去します（再有効化時はシークレットの再入力が必要です）。',
+      '無効にして保存すると window.ribbitSecretProxy からの呼び出しを停止し、Kintone サーバー側に保存されたこのプロファイルのシークレットも消去します（再有効化時はシークレットの再入力が必要です）。',
     'config.condition.profileKey.label': 'プロファイルキー（必須）',
-    'config.condition.profileKey.placeholder': '例: openai, slack-webhook',
+    'config.condition.profileKey.placeholder': '例: openai, stripe',
     'config.condition.profileKey.helper':
       '半角英数字と . _ - のみ使用できます（64文字以内・重複不可）。',
     'config.condition.memo.label': 'メモ（任意）',
@@ -30,7 +30,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.urlPrefix.label': '許可するベース URL（必須・https://）',
     'config.condition.urlPrefix.placeholder': 'https://api.example.com/v1',
     'config.condition.urlPrefix.helper':
-      'https:// のみ対応。クエリ（?）・フラグメント（#）・認証情報（user:pass@）は含められません。ホスト（オリジン）を変更した場合は安全のためシークレットの再入力が必要です。',
+      'https:// のみ対応。クエリ（?）・フラグメント（#）・認証情報（user:pass@）、および URL 自体に秘密情報を含む Webhook URL 等は登録できません。同一 HTTP メソッドで前方一致が重なる URL の併用は不可です。ホスト（オリジン）を変更した場合は安全のためシークレットの再入力が必要です。',
     'config.condition.methods.label': '許可する HTTP メソッド（1つ以上選択）',
     'config.condition.methods.helper':
       '選択したすべてのメソッドに対して同じ秘匿ヘッダー・秘匿パラメータが登録されます。',
@@ -47,7 +47,7 @@ const ui = mergeDeep(commonUi, {
 
     'config.form.section.secretData': '秘匿パラメータ（setProxyConfig data）',
     'config.form.description.secretData':
-      'GET / DELETE 時はクエリパラメータ、POST / PUT 時はリクエストボディへ kintone サーバー側で自動付与されます。',
+      'GET / DELETE 時はクエリパラメータ、POST / PUT 時はリクエストボディへ Kintone サーバー側で自動付与されます。なお Kintone の仕様上、POST / PUT で秘匿パラメータを付与するにはリクエストボディにプレーンオブジェクトを指定する必要があります（fetch() の文字列ボディ等は不可）。',
     'config.form.secretData.add': '秘匿パラメータを追加',
     'config.form.secretData.empty': '秘匿パラメータは未登録です。',
     'config.form.secretData.keyLabel': 'パラメータ名',
@@ -69,7 +69,11 @@ const ui = mergeDeep(commonUi, {
     'config.form.snippet.copyFailed': 'クリップボードへのコピーに失敗しました。',
 
     'config.error.saveProxyFailed':
-      'プラグイン設定または kintone プロキシ設定の保存に失敗しました。URL・権限・登録上限を確認してください。',
+      'プラグイン設定または Kintone プロキシ設定の保存に失敗したため、変更を元に戻しました。URL・権限・登録上限を確認してください。',
+    'config.error.snapshotReadFailed':
+      '保存前の既存プロキシ設定の読み取りに失敗したため、安全のため保存を中止しました。画面を再読み込みして再試行してください。',
+    'config.error.saveProxyInconsistent':
+      '設定の保存または復旧処理でタイムアウト・エラーが発生し、通常設定とプロキシ設定に不整合が生じている可能性があります。画面を再読み込みして設定内容とシークレットを再確認・再保存してください。',
     'config.footer.moreActions': 'その他の操作',
     'config.footer.exportConfig': '設定をエクスポート',
     'config.footer.importConfig': '設定をインポート',
@@ -79,6 +83,10 @@ const ui = mergeDeep(commonUi, {
       '現在のプラグイン設定を初期状態に戻します。この操作は「設定を保存」を押すまで確定されません。',
     'config.footer.resetCancel': 'キャンセル',
     'config.footer.resetConfirm': '初期状態に戻す',
+    'config.footer.fullDeleteDialogTitle': '保存済みのシークレットをすべて削除しますか？',
+    'config.footer.fullDeleteDialogMessage':
+      'このまま保存すると、Kintone サーバーに保存されているすべてのプロキシ設定（シークレット）が削除されます。元に戻すにはシークレット値の再入力が必要です。保存を続行しますか？',
+    'config.footer.fullDeleteConfirm': 'すべて削除して保存',
     'config.sidebar.append': '新しい設定',
     'config.sidebar.contextCopy': 'この設定をコピー',
     'config.sidebar.contextPaste': 'コピーした設定を貼り付け',
@@ -92,9 +100,9 @@ const ui = mergeDeep(commonUi, {
   },
   en: {
     'config.security.banner':
-      'Secret header and parameter values are stored on kintone servers via kintone.plugin.app.setProxyConfig. They are never exposed to the browser or included in exported config JSON.',
+      'Secret header and parameter values are stored on Kintone servers via kintone.plugin.app.setProxyConfig and excluded from getConfig, exported JSON, and listProfiles(). Base URLs are exposed, so services with secret URLs (such as Slack Incoming Webhooks) are not supported. Use least-privilege credentials since app users gain access to invoke configured APIs.',
     'config.restoreError.banner':
-      'Failed to load saved configuration; showing defaults instead. Saving now will overwrite existing settings.',
+      'Failed to load saved configuration. Saving is locked to prevent overwriting existing settings; reset the settings or import a valid configuration file before saving.',
     'config.sidebar.disabledBadge': 'Disabled',
     'config.sidebar.unset': 'Not configured',
 
@@ -103,9 +111,9 @@ const ui = mergeDeep(commonUi, {
       'Identifier used when calling window.ribbitSecretProxy.request(profileKey, ...) from JavaScript customizations.',
     'config.condition.enabled.label': 'Enable this profile',
     'config.condition.enabled.helper':
-      'Disabling and saving blocks requests via window.ribbitSecretProxy and purges this profile’s secrets from kintone servers (re-entering secrets is required when re-enabling).',
+      'Disabling and saving blocks requests via window.ribbitSecretProxy and purges this profile’s secrets from Kintone servers (re-entering secrets is required when re-enabling).',
     'config.condition.profileKey.label': 'Profile Key (required)',
-    'config.condition.profileKey.placeholder': 'e.g. openai, slack-webhook',
+    'config.condition.profileKey.placeholder': 'e.g. openai, stripe',
     'config.condition.profileKey.helper':
       'Alphanumerics and . _ - only (max 64 chars, must be unique).',
     'config.condition.memo.label': 'Memo (optional)',
@@ -117,14 +125,14 @@ const ui = mergeDeep(commonUi, {
     'config.condition.urlPrefix.label': 'Allowed Base URL (required, https://)',
     'config.condition.urlPrefix.placeholder': 'https://api.example.com/v1',
     'config.condition.urlPrefix.helper':
-      'Only https:// is supported. Query strings (?), fragments (#), and userinfo (user:pass@) are not allowed. Changing the host (origin) requires re-entering secrets.',
+      'Only https:// is supported. Query strings (?), fragments (#), userinfo (user:pass@), and secret webhook URLs are not allowed. Overlapping URL prefixes for the same HTTP method cannot coexist. Changing the host (origin) requires re-entering secrets.',
     'config.condition.methods.label': 'Allowed HTTP Methods (select at least one)',
     'config.condition.methods.helper':
       'The same secret headers and parameters are registered for every selected method.',
 
     'config.form.section.secretHeaders': 'Secret Headers (setProxyConfig headers)',
     'config.form.description.secretHeaders':
-      'HTTP headers such as Authorization or X-API-Key stored securely on kintone. Leave the value blank for saved entries to keep the existing secret.',
+      'HTTP headers such as Authorization or X-API-Key stored securely on Kintone. Leave the value blank for saved entries to keep the existing secret.',
     'config.form.secretHeaders.add': 'Add secret header',
     'config.form.secretHeaders.empty': 'No secret headers configured.',
     'config.form.secretHeaders.keyLabel': 'Header name',
@@ -133,7 +141,7 @@ const ui = mergeDeep(commonUi, {
 
     'config.form.section.secretData': 'Secret Parameters (setProxyConfig data)',
     'config.form.description.secretData':
-      'Automatically attached by kintone servers as query params (GET / DELETE) or request body (POST / PUT).',
+      'Automatically attached by Kintone servers as query params (GET / DELETE) or request body (POST / PUT). Per Kintone specifications, POST / PUT requests require a plain object body for secret parameters to be attached (string bodies via fetch() are not supported).',
     'config.form.secretData.add': 'Add secret parameter',
     'config.form.secretData.empty': 'No secret parameters configured.',
     'config.form.secretData.keyLabel': 'Parameter key',
@@ -155,7 +163,11 @@ const ui = mergeDeep(commonUi, {
     'config.form.snippet.copyFailed': 'Failed to copy to clipboard.',
 
     'config.error.saveProxyFailed':
-      'Failed to save plugin or kintone proxy configuration. Please verify URL, permissions, and limits.',
+      'Failed to save plugin or Kintone proxy configuration; previous proxy settings were restored. Please verify URL, permissions, and limits.',
+    'config.error.snapshotReadFailed':
+      'Failed to read existing proxy settings before saving; save was aborted to prevent data loss. Reload the page and try again.',
+    'config.error.saveProxyInconsistent':
+      'A timeout or rollback error occurred while saving, so plugin settings and Kintone proxy settings may be out of sync. Reload the page, verify all profiles and secrets, and save again.',
     'config.footer.moreActions': 'More actions',
     'config.footer.exportConfig': 'Export settings',
     'config.footer.importConfig': 'Import settings',
@@ -165,6 +177,10 @@ const ui = mergeDeep(commonUi, {
       'Restore all plugin settings to their defaults. Changes will not be persisted until you click Save.',
     'config.footer.resetCancel': 'Cancel',
     'config.footer.resetConfirm': 'Reset to defaults',
+    'config.footer.fullDeleteDialogTitle': 'Delete all saved secrets?',
+    'config.footer.fullDeleteDialogMessage':
+      'Saving now will remove all proxy configurations (secrets) stored on Kintone servers. Re-entering secret values will be required to restore them. Continue saving?',
+    'config.footer.fullDeleteConfirm': 'Delete all and save',
     'config.sidebar.append': 'Add profile',
     'config.sidebar.contextCopy': 'Copy this profile',
     'config.sidebar.contextPaste': 'Paste copied profile',

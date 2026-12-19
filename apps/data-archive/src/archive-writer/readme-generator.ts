@@ -25,7 +25,7 @@ const formatAccessScope = (scope: CollectionAccessScope): string => {
 export const generateArchiveReadme = (manifest: ArchiveManifest): string => {
   const executedById = manifest.source.executedBy.code ?? manifest.source.executedBy.id;
   const lines: string[] = [
-    '# kintone データアーカイブ（herita 形式）',
+    '# Kintone データアーカイブ（herita 形式）',
     '',
     `- 形式バージョン: \`${manifest.formatVersion}\``,
     `- アーカイブID: \`${manifest.archiveId}\``,
@@ -77,7 +77,7 @@ export const generateArchiveReadme = (manifest: ArchiveManifest): string => {
     '',
     '## 重要な注意事項',
     '',
-    '- 本アーカイブは実行アカウントの権限で読み取れた範囲のデータのみを収録しています。元の kintone のレコード・フィールド単位のアクセス権はアーカイブへ自動継承されません。',
+    '- 本アーカイブは実行アカウントの権限で読み取れた範囲のデータのみを収録しています。元の Kintone のレコード・フィールド単位のアクセス権はアーカイブへ自動継承されません。',
     '- パッケージは無圧縮の ZIP 形式です。機密データの保管・暗号化・共有範囲の管理は利用者の責任で行ってください。',
     '- `checksums.json` は改変・破損の検出を支援しますが、法的真正性（タイムスタンプ・電子署名）や電子帳簿保存法等の法定保存要件を満たすものではありません。',
     '- 複数アプリにまたがる原子的スナップショットは保証されません。取得中に更新されたレコードがある場合は時点差が生じます。',

@@ -6,7 +6,7 @@ import { getInitialTagData } from '../action';
 import App from './app';
 
 manager.add(['app.record.detail.show'], async (event) => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
 
   const validConditions = config.conditions.filter(
     (condition) => !!condition.targetField && !!condition.configField

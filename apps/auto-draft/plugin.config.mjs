@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'auto-draft',
   port: 16804,
-  version: '1.0.0',
+  version: '1.1.0',
   includeNotoSansFont: true,
   name: {
     en: 'Auto Draft Saver Plugin',

@@ -1,31 +1,21 @@
 import {
   filterFieldProperties,
-  getAllApps,
-  getAppId,
   getFormFields,
   getViews,
   type kintoneAPI,
   withSpaceIdFallback,
 } from '@konomi-app/kintone-utilities';
+import { createAllKintoneAppsAtom, currentAppIdAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { pickBy } from 'remeda';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { logAppIdAtom, logAppSpaceIdAtom, outputAppIdAtom, outputAppSpaceIdAtom } from './plugin';
 
-export const currentAppIdAtom = atom(() => {
-  const app = getAppId();
-  if (!app) {
-    throw new Error('App ID not found');
-  }
-  return app;
-});
+export { currentAppIdAtom };
 
-export const allKintoneAppsState = atom(async () => {
-  const apps = await getAllApps({
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: isDev,
-  });
-  return apps;
+export const allKintoneAppsState = createAllKintoneAppsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  debug: isDev,
 });
 
 export const allAppViewsState = atom<Promise<Record<string, kintoneAPI.view.Response>>>(

@@ -1,6 +1,6 @@
 {
   "name": "smart-view",
-  "version": "9.2.0",
+  "version": "9.3.0",
   "author": "ribbit",
   "license": "MIT",
   "scripts": {
@@ -50,7 +50,7 @@
     "lucide-react": "catalog:",
     "luxon": "catalog:",
     "nanoid": "catalog:",
-    "papaparse": "^5.7.1",
+    "papaparse": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-error-boundary": "catalog:",
@@ -70,7 +70,7 @@
     "@tailwindcss/postcss": "catalog:",
     "@types/luxon": "catalog:",
     "@types/node": "catalog:",
-    "@types/papaparse": "^5.5.2",
+    "@types/papaparse": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "concurrently": "catalog:",

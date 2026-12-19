@@ -1,5 +1,6 @@
-import { getAllApps, getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { appFormFieldsAtom, currentAppIdAtom } from '@repo/jotai';
+import { getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { appFormFieldsAtom, createAllKintoneAppsAtom, currentAppIdAtom } from '@repo/jotai';
+import { sortByIndex } from '@repo/utils';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { GUEST_SPACE_ID } from '@/lib/global';
@@ -63,9 +64,10 @@ export const writebackDateFieldsAtom = eagerAtom((get) => {
 });
 
 /** 全アプリ一覧（ゲストスペース考慮） */
-export const allAppsAtom = atom<Promise<kintoneAPI.App[]>>(async () => {
-  const apps = await getAllApps({ guestSpaceId: GUEST_SPACE_ID, debug: false });
-  return apps.sort((a, b) => Number(a.appId) - Number(b.appId));
+export const allAppsAtom = createAllKintoneAppsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  debug: false,
+  sortByAppId: true,
 });
 
 /** 現在のアプリのカスタムビュー一覧 */
@@ -77,9 +79,11 @@ export const allAppViewsAtom = atom(async (get) => {
 
 export const customViewsAtom = eagerAtom((get) => {
   const allViews = get(allAppViewsAtom);
-  return Object.entries(allViews)
-    .filter(([, view]) => view.type === 'CUSTOM')
-    .sort(([, a], [, b]) => Number(a.index) - Number(b.index));
+  return sortByIndex(
+    Object.entries(allViews)
+      .filter(([, view]) => view.type === 'CUSTOM')
+      .map(([name, view]) => ({ name, view, index: view.index }))
+  ).map(({ name, view }) => [name, view] as const);
 });
 
 const targetAppIdAtom = getConditionPropertyAtom('targetAppId');

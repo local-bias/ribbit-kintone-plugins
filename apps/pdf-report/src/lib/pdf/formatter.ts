@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { sanitizeFilename } from '@repo/utils';
 import type {
   DateFormatPattern,
   FieldBinding,
@@ -318,9 +319,7 @@ export const resolveSystemBindingValue = (
  * OSのファイル名に使えない禁止文字を安全な文字へ置換する。
  */
 export const sanitizeFileName = (raw: string, fallback = 'report'): string => {
-  const withoutControls = Array.from(raw, (ch) => (ch.charCodeAt(0) < 32 ? '_' : ch)).join('');
-  const sanitized = withoutControls
-    .replace(/[\\/:*?"<>|]/g, '_')
+  const sanitized = sanitizeFilename(raw, { stripControlChars: true })
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^\.+/, '');

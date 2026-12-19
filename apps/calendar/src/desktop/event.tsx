@@ -9,7 +9,7 @@ import App from './components';
 import { pluginConditionAtom } from './states/kintone';
 
 listener.add(['app.record.index.show'], (event) => {
-  const config = restorePluginConfig();
+  const { config } = restorePluginConfig();
 
   const root = document.getElementById(VIEW_ROOT_ID);
   if (!root) {

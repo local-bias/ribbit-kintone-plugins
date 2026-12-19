@@ -5,7 +5,7 @@ import { definePluginConfig } from '../../packages/plugin/src/config.mjs';
 export default definePluginConfig({
   key: 'reconciliation',
   port: 16807,
-  version: '1.0.0',
+  version: '1.1.0',
   includeNotoSansFont: true,
   name: {
     en: 'Data Reconciliation Plugin',
@@ -18,14 +18,14 @@ export default definePluginConfig({
     ms: 'Pemalam Penyesuaian Data',
   },
   description: {
-    en: 'Reconcile data across two kintone apps, extract discrepancies with configurable tolerances, and display or save interactive summaries.',
+    en: 'Reconcile data across two Kintone apps, extract discrepancies with configurable tolerances, and display or save interactive summaries.',
     ja: '2つのアプリのデータを照合し、不一致データだけを抽出してサマリー表示・許容誤差設定・結果保存ができるプラグインです。',
     zh: '核对两个应用的数据，按容差提取差异项，并以直观摘要展示及保存核对结果。',
     'zh-TW': '核對兩個應用程式的資料，依容差提取差異項目，並以直覺摘要檢視與儲存核對結果。',
-    es: 'Concilia datos entre dos aplicaciones de kintone, extrae discrepancias con tolerancias configurables y guarda resúmenes.',
+    es: 'Concilia datos entre dos aplicaciones de Kintone, extrae discrepancias con tolerancias configurables y guarda resúmenes.',
     'pt-BR':
-      'Concilie dados entre dois aplicativos kintone, extraia divergências com tolerâncias configuráveis e salve resumos.',
-    th: 'เปรียบเทียบข้อมูลระหว่างสองแอป kintone คัดแยกข้อมูลที่ไม่ตรงกันพร้อมตั้งค่าค่าความคลาดเคลื่อนและบันทึกผลลัพธ์',
-    ms: 'Padankan data antara dua aplikasi kintone, ekstrak percanggahan dengan toleransi boleh laras, dan simpan ringkasan.',
+      'Concilie dados entre dois aplicativos Kintone, extraia divergências com tolerâncias configuráveis e salve resumos.',
+    th: 'เปรียบเทียบข้อมูลระหว่างสองแอป Kintone คัดแยกข้อมูลที่ไม่ตรงกันพร้อมตั้งค่าค่าความคลาดเคลื่อนและบันทึกผลลัพธ์',
+    ms: 'Padankan data antara dua aplikasi Kintone, ekstrak percanggahan dengan toleransi boleh laras, dan simpan ringkasan.',
   },
 });

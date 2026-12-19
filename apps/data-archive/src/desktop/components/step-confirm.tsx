@@ -25,23 +25,23 @@ export default function StepConfirm() {
     <Stack gap='md'>
       {exportError && (
         <Alert tone='destructive' title='前回の実行が完了しませんでした'>
-          <p className='m-0 break-all text-[12.5px]'>{exportError}</p>
+          <p className='m-0 break-all text-xs'>{exportError}</p>
         </Alert>
       )}
 
       {/* 収録対象サマリー表 */}
       <Card elevation={1} padding='none'>
         <div className='flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-bg-subtle px-4 py-2.5'>
-          <span className='text-[12.5px] font-semibold text-fg tabular-nums'>
+          <span className='text-xs font-semibold text-fg tabular-nums'>
             収録対象アプリ（{plan.selectedNodes.length} 件）
           </span>
-          <span className='text-[12px] text-fg-muted'>
+          <span className='text-xs text-fg-muted'>
             添付ファイル:{' '}
             <strong className='text-fg'>{includeAttachments ? '収録する' : '収録しない'}</strong>
           </span>
         </div>
         <div className='overflow-x-auto'>
-          <table className='w-full border-collapse text-left text-[12.5px]'>
+          <table className='w-full border-collapse text-left text-xs'>
             <thead className='border-b border-hairline bg-surface-subtle text-fg-muted'>
               <tr>
                 <th className='px-3.5 py-2.5 font-medium'>内部ID</th>
@@ -60,7 +60,7 @@ export default function StepConfirm() {
                     <td className='px-3.5 py-2.5 font-mono text-fg-muted'>{archiveId}</td>
                     <td className='px-3.5 py-2.5 font-medium text-fg'>
                       <span className='mr-1.5'>{node.appName}</span>
-                      <span className='mr-1.5 text-[11px] font-normal text-fg-subtle tabular-nums'>
+                      <span className='mr-1.5 text-2xs font-normal text-fg-subtle tabular-nums'>
                         (ID:{node.sourceAppId})
                       </span>
                       {node.isRoot && rootScopeMode === 'current-query' && (
@@ -76,7 +76,7 @@ export default function StepConfirm() {
                     <td className='px-3.5 py-2.5 text-right font-mono text-fg-body tabular-nums'>
                       約 {appEst?.estimatedRecordApiCalls.toLocaleString() ?? '-'} 回
                       {appEst?.hasAttachmentFields && (
-                        <span className='text-[10.5px] text-fg-subtle'> +添付</span>
+                        <span className='text-2xs text-fg-subtle'> +添付</span>
                       )}
                     </td>
                     <td className='px-3.5 py-2.5'>

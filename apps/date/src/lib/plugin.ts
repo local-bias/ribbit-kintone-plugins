@@ -1,4 +1,4 @@
-import { restorePluginConfig as primitiveRestore } from '@konomi-app/kintone-utilities';
+import { createRestorePluginConfig } from '@repo/plugin';
 import type { DateTimeUnit } from 'luxon';
 import { nanoid } from 'nanoid';
 import {
@@ -185,7 +185,8 @@ export const migrateConfig = (anyConfig: AnyPluginConfig): PluginConfig => {
 /**
  * プラグインの設定情報を復元します
  */
-export const restorePluginConfig = (): PluginConfig => {
-  const config = primitiveRestore<AnyPluginConfig>(PLUGIN_ID) ?? createConfig();
-  return migrateConfig(config);
-};
+export const restorePluginConfig = createRestorePluginConfig<AnyPluginConfig, PluginConfig>({
+  pluginId: PLUGIN_ID,
+  createConfig,
+  migrateConfig,
+});

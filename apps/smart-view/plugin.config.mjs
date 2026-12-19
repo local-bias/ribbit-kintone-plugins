@@ -2,6 +2,7 @@
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
   "id": "ribbit-kintone-plugin-smart-view",
+  "key": "smart-view",
   "pluginReleasePageUrl": "https://ribbit.konomi.app/kintone-plugin/",
   "server": {
     "port": 4689
@@ -9,7 +10,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "9.2.0",
+      "version": "9.3.0",
       "type": "APP",
       "name": {
         "en": "faster search plugin",

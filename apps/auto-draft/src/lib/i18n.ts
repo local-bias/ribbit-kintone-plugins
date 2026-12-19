@@ -204,7 +204,7 @@ const ui = mergeDeep(commonUi, {
     'desktop.restore.conflictWarning':
       'Warning: This record was updated after the draft was saved (revision {0} → {1}). Restoring may overwrite newer changes.',
     'desktop.restore.fileNote':
-      'Note: Attachment fields cannot be restored automatically due to browser/kintone limitations. Please re-attach files if needed.',
+      'Note: Attachment fields cannot be restored automatically due to browser/Kintone limitations. Please re-attach files if needed.',
     'desktop.restore.button.restore': 'Restore draft',
     'desktop.restore.button.discard': 'Discard draft',
     'desktop.restore.button.toggleDiff': 'Review changes',

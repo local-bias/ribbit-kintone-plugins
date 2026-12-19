@@ -10,6 +10,8 @@ export interface ConfigShellProps {
   sidebar?: ReactNode;
   banner?: ReactNode;
   footer?: ReactNode;
+  /** メインコンテンツ先頭に表示するお知らせ（バージョン更新通知など） */
+  notice?: ReactNode;
   /** フッター下に埋め込むプロモーション iframe URL */
   promotionUrl?: string;
   children: ReactNode;
@@ -21,7 +23,14 @@ export interface ConfigShellProps {
  * - 左: 条件サイドバー（省略可） / 中央: 設定コンテンツ / 右（広幅時）: バナー / 下: 固定アクションフッター
  * - `<ToastViewport />` を内包するため、アプリ側で別途配置する必要はない。
  */
-export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }: ConfigShellProps) {
+export function ConfigShell({
+  sidebar,
+  banner,
+  footer,
+  notice,
+  promotionUrl,
+  children,
+}: ConfigShellProps) {
   return (
     <div className='min-h-(--rb-config-min-h) bg-bg-subtle text-fg-body'>
       <div
@@ -40,7 +49,10 @@ export function ConfigShell({ sidebar, banner, footer, promotionUrl, children }:
         )}
       >
         {sidebar && <div className='border-r border-hairline bg-surface'>{sidebar}</div>}
-        <main className='min-w-0 p-6 sm:p-8'>{children}</main>
+        <main className='min-w-0 p-6 sm:p-8'>
+          {notice && <div className='mb-6 empty:hidden'>{notice}</div>}
+          {children}
+        </main>
         {banner && (
           <aside className='hidden border-l border-hairline bg-surface 2xl:block'>
             {/* 高さは --rb-config-banner-h（ビューポートに追従し、上限あり）。sticky の上端は kintone ヘッダー直下。余白はバナー側が持つためコンテナに padding は付けない */}
@@ -243,6 +255,8 @@ const DEFAULT_FOOTER_LABELS: ConfigFooterLabels = {
 
 export interface ConfigFooterProps {
   saving?: boolean;
+  /** 保存ボタンのみ個別に無効化する（復元エラー時の上書き防止ロック等） */
+  saveDisabled?: boolean;
   onSave: () => void | Promise<void>;
   onBack?: () => void;
   onExport?: () => void | Promise<void>;
@@ -257,6 +271,7 @@ export interface ConfigFooterProps {
  */
 export function ConfigFooter({
   saving = false,
+  saveDisabled = false,
   onSave,
   onBack = () => history.back(),
   onExport,
@@ -287,6 +302,7 @@ export function ConfigFooter({
             variant='primary'
             size='sm'
             loading={saving}
+            disabled={saveDisabled || saving}
             startIcon={<Save className='h-4 w-4' strokeWidth={1.75} />}
             onClick={() => runSafely(onSave)}
           >

@@ -7,6 +7,7 @@ export type KanbanAuthResult = {
 
 export type KanbanEdition = {
   readonly id: 'oss' | 'plus';
+  readonly bannerUrl: string;
   readonly features: {
     readonly search: boolean;
     readonly filters: boolean;

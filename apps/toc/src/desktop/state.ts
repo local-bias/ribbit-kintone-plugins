@@ -5,7 +5,7 @@ import { getSidebarDisplayState, updateSidebarState } from '@/lib/kintone-js-api
 import { restorePluginConfig } from '@/lib/plugin';
 import type { ResolvedTocHeading } from './target-resolver';
 
-export const pluginConfigAtom = atom(restorePluginConfig());
+export const pluginConfigAtom = atom(restorePluginConfig().config);
 
 /** デスクトップ画面上で解決された全ての見出し */
 export const tocHeadingsAtom = atom<ResolvedTocHeading[]>([]);

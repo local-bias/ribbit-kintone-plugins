@@ -1,5 +1,9 @@
-import { getAllApps, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
-import { currentAppIdAtom } from '@repo/jotai';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import {
+  appFormFieldsAtom,
+  createAllKintoneAppsAtom,
+  createCurrentAppFieldsAtom,
+} from '@repo/jotai';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { atomFamily } from 'jotai-family';
@@ -9,8 +13,9 @@ import { getConditionPropertyAtom } from './plugin';
 /**
  * ユーザーがアクセス可能な全てのアプリの情報を取得するAtom
  */
-export const kintoneAppsAtom = atom(() => {
-  return getAllApps({ guestSpaceId: GUEST_SPACE_ID, debug: isDev });
+export const kintoneAppsAtom = createAllKintoneAppsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  debug: isDev,
 });
 
 /**
@@ -36,34 +41,27 @@ const TARGET_FIELD_TYPES: kintoneAPI.FieldPropertyType[] = [
   'LINK',
 ];
 
+const currentAllFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  preview: true,
+  debug: isDev,
+});
+
 export const appFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
-  const app = get(currentAppIdAtom);
-  const { properties } = await getFormFields({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-
-  const values = Object.values(properties);
-
-  return values
-    .filter((field) => TARGET_FIELD_TYPES.includes(field.type))
-    .sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+  const values = await get(currentAllFieldsAtom);
+  return values.filter((field) => TARGET_FIELD_TYPES.includes(field.type));
 });
 
 export const srcAppFieldsState = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
   const appId = get(getConditionPropertyAtom('srcAppId'));
   if (!appId) return [];
 
-  const { properties } = await getFormFields({
-    app: appId,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-
-  const values = Object.values(properties);
-
-  return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+  return get(
+    appFormFieldsAtom({
+      app: appId,
+      preview: true,
+      guestSpaceId: GUEST_SPACE_ID,
+      debug: isDev,
+    })
+  );
 });

@@ -2,6 +2,7 @@
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
   "id": "ribbit-kintone-plugin-update-bridge",
+  "key": "update-bridge",
   "pluginReleasePageUrl": "https://ribbit.konomi.app/kintone-plugin/",
   "server": {
     "port": 26553
@@ -9,7 +10,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "4.2.0",
+      "version": "4.3.0",
       "type": "APP",
       "name": {
         "en": "Update Other App Plugin",

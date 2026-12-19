@@ -1,6 +1,6 @@
 import SearchIcon from '@mui/icons-material/Search';
 import { Box, InputAdornment, Tab, Tabs, TextField, Typography } from '@mui/material';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { EmbeddableCandidate, EmbeddableTab } from './types';
 
 interface CandidateDropdownProps {
@@ -26,14 +26,8 @@ export function CandidateDropdown({ tabs, onSelect }: CandidateDropdownProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [search, setSearch] = useState('');
 
-  // Reset activeTab if it goes out of bounds when tabs change
-  useEffect(() => {
-    if (activeTab >= tabs.length) {
-      setActiveTab(0);
-    }
-  }, [tabs.length, activeTab]);
-
-  const currentTab = tabs[activeTab];
+  const safeActiveTab = activeTab >= tabs.length ? 0 : activeTab;
+  const currentTab = tabs[safeActiveTab];
 
   const filtered = useMemo(() => {
     if (!currentTab) return [];
@@ -106,7 +100,7 @@ export function CandidateDropdown({ tabs, onSelect }: CandidateDropdownProps) {
       {/* Category tabs */}
       {tabs.length > 1 && (
         <Tabs
-          value={activeTab}
+          value={safeActiveTab}
           onChange={handleTabChange}
           variant='fullWidth'
           sx={{

@@ -6,6 +6,7 @@ import {
   updateAllRecords,
 } from '@konomi-app/kintone-utilities';
 import { dialog } from '@repo/ui/web-components';
+import { extractKintoneErrorMessage } from '@repo/utils';
 import { useAtomCallback } from 'jotai/utils';
 import { useCallback } from 'react';
 import z from 'zod';
@@ -125,50 +126,19 @@ export const useBulkRegenerate = () => {
   );
 };
 
-function getErrorMessage(error: any) {
-  if (error instanceof Error) {
-    return error.message;
+function getErrorMessage(error: unknown): string {
+  const extracted = extractKintoneErrorMessage(error, { fallback: '' });
+  if (extracted) {
+    return extracted;
   }
-  if (typeof error === 'string') {
-    return error;
-  }
-  if (typeof error !== 'object' || error === null) {
-    return String(error);
-  }
-  if ('message' in error) {
-    if (typeof error.message === 'string') {
-      return error.message;
-    }
-    return String(error.message);
-  }
-  if ('code' in error) {
-    return String(error.code);
-  }
-  if ('errors' in error) {
-    if (typeof error.errors !== 'object' || error.errors === null) {
-      return String(error.errors);
-    }
-    if ('app' in error.errors) {
-      if (typeof error.errors.app !== 'object' || error.errors.app === null) {
-        return String(error.errors.app);
-      }
-      if (
-        'messages' in error.errors.app &&
-        z.array(z.string()).safeParse(error.errors.app.messages).success
-      ) {
-        return error.errors.app.messages.join('\n');
-      }
-    }
-    if ('query' in error.errors) {
-      if (
-        'messages' in error.errors.query &&
-        z.array(z.string()).safeParse(error.errors.query.messages).success
-      ) {
-        return error.errors.query.messages.join('\n');
-      }
+  if (typeof error === 'object' && error !== null) {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
     }
   }
-  return JSON.stringify(error);
+  return String(error);
 }
 
 /**

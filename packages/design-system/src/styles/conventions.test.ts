@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -82,6 +82,61 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
     );
 
     expect(violations).toEqual([]);
+  });
+
+  it('@repo/plugin/design-system および @repo/design-system 採用全アプリの TSX は単位付きの任意値を書かない', () => {
+    const repoRoot = join(stylesDir, '../../../..');
+    const scanRoots: string[] = [];
+
+    const pluginDsDir = join(repoRoot, 'packages/plugin/src/design-system');
+    if (existsSync(pluginDsDir)) {
+      scanRoots.push(pluginDsDir);
+    }
+
+    const appsDir = join(repoRoot, 'apps');
+    if (existsSync(appsDir)) {
+      for (const entry of readdirSync(appsDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const pkgPath = join(appsDir, entry.name, 'package.json');
+        const appSrcDir = join(appsDir, entry.name, 'src');
+        if (!existsSync(pkgPath) || !existsSync(appSrcDir)) continue;
+        const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+          dependencies?: Record<string, string>;
+          devDependencies?: Record<string, string>;
+        };
+        if (
+          pkg.dependencies?.['@repo/design-system'] ||
+          pkg.devDependencies?.['@repo/design-system']
+        ) {
+          scanRoots.push(appSrcDir);
+        }
+      }
+    }
+
+    const violations = scanRoots.flatMap((root) =>
+      listSourceFiles(root).flatMap((file) =>
+        readFileSync(file, 'utf8')
+          .split('\n')
+          .flatMap((line, index) =>
+            [...line.matchAll(ARBITRARY_LENGTH_PATTERN)].map(
+              ([value]) => `${relative(repoRoot, file)}:${index + 1} ${value}`
+            )
+          )
+      )
+    );
+
+    expect(violations).toEqual([]);
+  });
+
+  it('index.css の @source パスがすべて実在する', () => {
+    const indexCss = readFileSync(join(stylesDir, 'index.css'), 'utf8');
+    const sources = [...stripCssComments(indexCss).matchAll(/@source\s+["']([^"']+)["']/g)].map(
+      ([, target]) => target ?? ''
+    );
+
+    expect(sources.length).toBeGreaterThan(0);
+    const missing = sources.filter((target) => !existsSync(join(stylesDir, target)));
+    expect(missing).toEqual([]);
   });
 
   it('components.css の px は 1px の罫線だけで、余白・寸法は --spacing() かトークンを使う', () => {

@@ -7,21 +7,6 @@
 @source not "../../.plugin";
 
 /* 生成物をTailwindの探索対象から外し、.plugin配下の出力を再スキャンしないようにする。 */
-
-@layer base {
-  .MuiAutocomplete-popper[role="presentation"] {
-    ::-webkit-scrollbar {
-      @apply rad:w-1 rad:h-1 rad:md:w-2 rad:md:h-2;
-    }
-    ::-webkit-scrollbar-thumb {
-      @apply rad:rounded-full rad:bg-foreground/30;
-    }
-    ::-webkit-scrollbar-track {
-      @apply rad:bg-transparent;
-    }
-  }
-}
-
 /*
  * デザインの方針:
  * kintone 標準 UI に合わせた角ばった（ほぼ直角）フォルムをベースに、

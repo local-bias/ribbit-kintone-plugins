@@ -55,7 +55,7 @@ const SecretEntryRow: FC<{
           spellCheck={false}
         />
 
-        <div className='min-w-[240px] flex-1'>
+        <div className='min-w-60 flex-1'>
           <TextField
             size='sm'
             width='full'
@@ -90,7 +90,7 @@ const SecretEntryRow: FC<{
           />
         </div>
 
-        <div className='flex h-[44px] items-center'>
+        <div className='flex h-11 items-center'>
           <Inline gap='xs'>
             <Badge tone={isSaved ? 'success' : 'warning'}>
               {isSaved ? t('config.form.secret.savedBadge') : t('config.form.secret.unsavedBadge')}

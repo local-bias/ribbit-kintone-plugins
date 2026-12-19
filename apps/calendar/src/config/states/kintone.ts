@@ -1,30 +1,14 @@
-import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createCurrentAppFieldsAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
-import { GUEST_SPACE_ID } from '@/lib/global';
-import { t } from '@/lib/i18n-plugin';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { calendarAllDayState, calendarBackgroundEventState } from './plugin';
 
-const currentAppIdAtom = atom<number>(() => {
-  const appId = getAppId();
-  if (!appId) {
-    throw new Error(t('config.error.appIdNotFound'));
-  }
-  return appId;
-});
-
-export const appFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async (get) => {
-  const app = get(currentAppIdAtom);
-  const { properties } = await getFormFields({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-
-  const values = Object.values(properties);
-
-  return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+export const appFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  preview: true,
+  debug: isDev,
 });
 
 export const dateTimeFieldsAtom = eagerAtom((get) => {

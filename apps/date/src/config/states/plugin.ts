@@ -1,5 +1,4 @@
-import { createDesignSystemNotifier } from '@repo/design-system';
-import { createPluginConfigStoreBase } from '@repo/plugin/store';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
@@ -27,12 +26,6 @@ const migrateImportedConfig = (parsed: unknown): PluginConfig => {
   return validated.data;
 };
 
-const notifier = createDesignSystemNotifier({
-  saveDescription: t('common.config.toast.save.description'),
-  returnLabel: t('common.config.button.return'),
-  saveWithReturnAction: true,
-});
-
 export const {
   pluginConfigAtom,
   configErrorAtom,
@@ -48,15 +41,13 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createPluginConfigStoreBase<PluginConfig, unknown>({
+} = createDesignSystemPluginConfigStore<PluginConfig, unknown>({
   restorePluginConfig,
   createConfig,
   migrateConfig: migrateImportedConfig,
   t,
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
-  initialSelection: 'first',
-  notifier,
   beforeSave: async ({ get, set, pluginConfig }) => {
     try {
       const fields = await get(currentAppFormFieldsAtom);

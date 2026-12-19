@@ -1,3 +1,1 @@
-import { createStore } from 'jotai';
-
-export const store = createStore();
+export { store } from '@repo/jotai/store';

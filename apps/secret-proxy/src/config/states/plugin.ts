@@ -1,13 +1,20 @@
-import { storePluginConfig } from '@konomi-app/kintone-utilities';
+import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
 import { createDesignSystemNotifier, rbToast } from '@repo/design-system';
 import { handleLoadingEndAtom, handleLoadingStartAtom } from '@repo/jotai';
 import { createPluginConfigStoreBase } from '@repo/plugin/store';
 import { atom, type SetStateAction } from 'jotai';
+import { RESET } from 'jotai/utils';
 import { nanoid } from 'nanoid';
 import type { ChangeEvent } from 'react';
+import invariant from 'tiny-invariant';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
-import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
+import {
+  createConfig,
+  migrateConfig,
+  parseImportedPluginConfig,
+  restorePluginConfig,
+} from '@/lib/plugin';
 import {
   buildInitialSecretDrafts,
   buildProxySyncPlan,
@@ -15,23 +22,26 @@ import {
   type ConditionSecretDraft,
   createEmptyConditionSecretDraft,
   createEmptySecretEntry,
+  executeProxySyncTransaction,
   extractPersistedTargets,
   type PersistedProxyTarget,
-  type ProxyConfigPayload,
-  readProxyConfig,
+  ProxyTransactionError,
+  readProxyConfigDetailed,
+  runWithSaveTimeout,
   type SecretEntryDraft,
   saveProxyConfig,
 } from '@/lib/proxy-config';
-import type {
-  AnyPluginConfig,
-  PluginCondition,
-  PluginConfig,
-  ProxyHttpMethod,
-} from '@/schema/plugin-config';
+import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
 const restored = restorePluginConfig();
 
 export const saveErrorAtom = atom<string | null>(null);
+
+/**
+ * 既存の保存済みプロキシ設定をすべて削除する保存操作の確認待ち状態。
+ * `null` でないとき、Footer 側で明示的な確認ダイアログを表示する。
+ */
+export const pendingFullDeleteConfirmationAtom = atom<{ deletionCount: number } | null>(null);
 
 /**
  * kintone の setProxyConfig に現在保存されている (conditionId, urlPrefix, methods) の記録。
@@ -78,105 +88,133 @@ export const {
   isConditionIdUnselectedAtom,
 } = storeBundle;
 
+export interface UpdatePluginConfigOptions {
+  confirmedFullDeletion?: boolean;
+}
+
 /**
  * プロキシ設定（`setProxyConfig`）と通常設定（`storePluginConfig`）を単一のトランザクション境界で保存する。
- * `setProxyConfig` と `storePluginConfig` のいずれが失敗した場合でも、適用済みの `setProxyConfig` をロールバックし、
- * 通常設定・ドラフト・保存済みターゲットの状態は両方成功した後にのみ確定する。
+ * - 保存前に全対象ペアの復旧用スナップショットを確定する。
+ * - 既存の全シークレットを削除する計画の場合は、明示的な確認を得るまで保存を実行しない。
+ * - `setProxyConfig` と `storePluginConfig` のいずれが失敗した場合でもロールバックを試み、
+ *   結果不明や復旧失敗がある場合は管理者へ再確認を促すエラーを通知する。
  */
-export const updatePluginConfig = atom(null, async (get, set) => {
-  set(handleLoadingStartAtom);
-  set(saveErrorAtom, null);
-
-  try {
-    const pluginConfig = get(pluginConfigAtom);
-
-    let plan: ReturnType<typeof buildProxySyncPlan>;
-    try {
-      plan = buildProxySyncPlan({
-        conditions: pluginConfig.conditions,
-        secretDrafts: get(secretDraftsAtom),
-        previousTargets: get(persistedProxyTargetsAtom),
-        reader: readProxyConfig,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('config.error.saveProxyFailed');
+export const updatePluginConfig = atom(
+  null,
+  async (get, set, options?: UpdatePluginConfigOptions) => {
+    if (get(configErrorAtom) !== null) {
+      const message = t('common.config.error.restoreSaveBlocked');
       set(saveErrorAtom, message);
       rbToast.error(message);
-      throw error;
+      return;
     }
 
-    const nextConfig: PluginConfig = {
-      ...pluginConfig,
-      conditions: plan.normalizedConditions,
-    };
-
-    const rollbackStack: Array<{
-      url: string;
-      method: ProxyHttpMethod;
-      previous: ProxyConfigPayload | null;
-    }> = [];
+    set(handleLoadingStartAtom);
+    set(saveErrorAtom, null);
 
     try {
-      for (const op of plan.upserts) {
-        const previous = readProxyConfig(op.url, op.method);
-        await saveProxyConfig(op.url, op.method, op.headers, op.data);
-        rollbackStack.push({ url: op.url, method: op.method, previous });
-      }
-      for (const op of plan.deletions) {
-        const previous = readProxyConfig(op.url, op.method);
-        await saveProxyConfig(op.url, op.method, {}, {});
-        rollbackStack.push({ url: op.url, method: op.method, previous });
-      }
-      await storePluginConfig(nextConfig, {
-        flatProperties: ['conditions'],
-        debug: false,
-      });
-    } catch {
-      // `setProxyConfig` / `storePluginConfig` のどちらで失敗してもプロキシ設定をロールバックし、
-      // シークレットを含まない汎用エラーを通知する
-      for (const item of rollbackStack.reverse()) {
-        await saveProxyConfig(
-          item.url,
-          item.method,
-          item.previous?.headers ?? {},
-          item.previous?.data ?? {}
-        ).catch(() => {});
-      }
-      const message = t('config.error.saveProxyFailed');
-      set(saveErrorAtom, message);
-      rbToast.error(message);
-      throw new Error(message);
-    }
+      const pluginConfig = get(pluginConfigAtom);
 
-    // 両方の保存が成功した後にのみ画面状態・ドラフトを更新する
-    set(pluginConfigAtom, nextConfig);
-    set(persistedProxyTargetsAtom, plan.nextPersistedTargets);
+      let plan: ReturnType<typeof buildProxySyncPlan>;
+      try {
+        plan = buildProxySyncPlan({
+          conditions: pluginConfig.conditions,
+          secretDrafts: get(secretDraftsAtom),
+          previousTargets: get(persistedProxyTargetsAtom),
+          readProxy: readProxyConfigDetailed,
+        });
+      } catch (error) {
+        const message =
+          error instanceof ProxyTransactionError && error.code === 'SNAPSHOT_READ_FAILED'
+            ? t('config.error.snapshotReadFailed')
+            : error instanceof Error
+              ? error.message
+              : t('config.error.saveProxyFailed');
+        set(saveErrorAtom, message);
+        rbToast.error(message);
+        throw error;
+      }
 
-    const nextDrafts: Record<string, ConditionSecretDraft> = {};
-    for (const condition of plan.normalizedConditions) {
-      nextDrafts[condition.id] = {
-        headers: condition.secretHeaderNames.map((key) => ({
-          id: nanoid(),
-          key,
-          value: '',
-          persistedKey: condition.enabled ? key : null,
-        })),
-        data: condition.secretDataKeys.map((key) => ({
-          id: nanoid(),
-          key,
-          value: '',
-          persistedKey: condition.enabled ? key : null,
-        })),
+      if (plan.isFullDeletion && !options?.confirmedFullDeletion) {
+        set(pendingFullDeleteConfirmationAtom, { deletionCount: plan.deletions.length });
+        return;
+      }
+
+      const nextConfig: PluginConfig = {
+        ...pluginConfig,
+        conditions: plan.normalizedConditions,
       };
-    }
-    set(secretDraftsAtom, nextDrafts);
 
-    saveNotifier.success(t('common.config.toast.save'), {
-      isSave: true,
-    });
-  } finally {
-    set(handleLoadingEndAtom);
+      try {
+        await executeProxySyncTransaction({
+          plan,
+          nextConfig,
+          readProxy: readProxyConfigDetailed,
+          saveProxy: saveProxyConfig,
+          savePluginConfig: (configToSave) =>
+            runWithSaveTimeout(
+              () =>
+                storePluginConfig(configToSave, {
+                  flatProperties: ['conditions'],
+                  debug: false,
+                }),
+              'pluginConfig'
+            ),
+        });
+      } catch (error) {
+        const message =
+          error instanceof ProxyTransactionError
+            ? error.code === 'SNAPSHOT_READ_FAILED'
+              ? t('config.error.snapshotReadFailed')
+              : error.code === 'SAVE_FAILED_INCONSISTENT'
+                ? t('config.error.saveProxyInconsistent')
+                : t('config.error.saveProxyFailed')
+            : t('config.error.saveProxyFailed');
+        set(saveErrorAtom, message);
+        rbToast.error(message);
+        throw new Error(message);
+      }
+
+      // 両方の保存が成功した後にのみ画面状態・ドラフトを更新する
+      set(pluginConfigAtom, nextConfig);
+      set(persistedProxyTargetsAtom, plan.nextPersistedTargets);
+      set(configErrorAtom, null);
+
+      const nextDrafts: Record<string, ConditionSecretDraft> = {};
+      for (const condition of plan.normalizedConditions) {
+        nextDrafts[condition.id] = {
+          headers: condition.secretHeaderNames.map((key) => ({
+            id: nanoid(),
+            key,
+            value: '',
+            persistedKey: condition.enabled ? key : null,
+          })),
+          data: condition.secretDataKeys.map((key) => ({
+            id: nanoid(),
+            key,
+            value: '',
+            persistedKey: condition.enabled ? key : null,
+          })),
+        };
+      }
+      set(secretDraftsAtom, nextDrafts);
+
+      saveNotifier.success(t('common.config.toast.save'), {
+        isSave: true,
+      });
+    } finally {
+      set(handleLoadingEndAtom);
+    }
   }
+);
+
+export const cancelFullDeleteConfirmationAtom = atom(null, (_, set) => {
+  set(pendingFullDeleteConfirmationAtom, null);
+});
+
+export const confirmFullDeleteSaveAtom = atom(null, async (_, set) => {
+  set(pendingFullDeleteConfirmationAtom, null);
+  await set(updatePluginConfig, { confirmedFullDeletion: true });
 });
 
 /**
@@ -186,6 +224,7 @@ export const handlePluginConfigResetAtom = atom(null, (_, set) => {
   set(storeBundle.handlePluginConfigResetAtom);
   set(secretDraftsAtom, {});
   set(saveErrorAtom, null);
+  set(pendingFullDeleteConfirmationAtom, null);
 });
 
 /**
@@ -261,23 +300,53 @@ export const sidebarConditionsAtom = atom(
 );
 
 /**
- * 設定インポート時は、JSON 内のキー名メタデータから「未入力（要入力）」行としてドラフトを復元する。
- * ファイル未選択（キャンセル）時は既存ドラフトを破壊しない。
+ * JSON 文字列を厳格検証し、有効な場合のみ ID を再発行して設定と未保存ドラフトを適用する。
+ * 不正な JSON・別プラグインの設定・空配列・重複ID 等では既存の設定とドラフトを一切変更しない。
+ */
+export const importPluginConfigFromTextAtom = atom(null, (_, set, rawText: string) => {
+  const parsedJson: unknown = JSON.parse(rawText);
+  const imported = parseImportedPluginConfig(parsedJson);
+
+  const nextDrafts: Record<string, ConditionSecretDraft> = {};
+  for (const condition of imported.conditions) {
+    nextDrafts[condition.id] = buildUnpersistedDraftFromCondition(condition);
+  }
+
+  set(pluginConfigAtom, imported);
+  set(secretDraftsAtom, nextDrafts);
+  set(selectedConditionIdAtom, RESET);
+  set(configErrorAtom, null);
+  set(saveErrorAtom, null);
+  set(pendingFullDeleteConfirmationAtom, null);
+});
+
+/**
+ * 設定インポート時は、JSON を厳格検証し全条件の ID を再発行した上で、
+ * キー名メタデータから「未入力（要入力）」行としてドラフトを復元する。
+ * ファイル未選択（キャンセル）時・検証失敗時は既存設定および既存ドラフトを維持する。
  */
 export const importPluginConfigAtom = atom(
   null,
-  async (get, set, event: ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files?.length) {
+  async (_, set, event: ChangeEvent<HTMLInputElement>) => {
+    const { files } = event.target;
+    if (!files?.length) {
       return;
     }
-    await set(storeBundle.importPluginConfigAtom, event);
-    const imported = get(pluginConfigAtom);
-    const nextDrafts: Record<string, ConditionSecretDraft> = {};
-    for (const condition of imported.conditions) {
-      nextDrafts[condition.id] = buildUnpersistedDraftFromCondition(condition);
+    try {
+      set(handleLoadingStartAtom);
+      const [file] = Array.from(files);
+      invariant(file, 'ファイルが見つかりませんでした');
+      const fileEvent = await onFileLoad(file);
+      const text = (fileEvent.target?.result ?? '') as string;
+      set(importPluginConfigFromTextAtom, text);
+      saveNotifier.success(t('common.config.toast.import'));
+    } catch (error) {
+      saveNotifier.error(t('common.config.error.import'));
+      throw error;
+    } finally {
+      event.target.value = '';
+      set(handleLoadingEndAtom);
     }
-    set(secretDraftsAtom, nextDrafts);
-    set(saveErrorAtom, null);
   }
 );
 

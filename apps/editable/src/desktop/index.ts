@@ -30,7 +30,7 @@ class C {
   }
 }
 
-const pluginConfig = restorePluginConfig();
+const { config: pluginConfig } = restorePluginConfig();
 
 for (const { targetField, rules } of pluginConfig.conditions) {
   for (const rule of rules) {

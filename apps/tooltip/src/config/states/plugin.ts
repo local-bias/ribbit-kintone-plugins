@@ -1,5 +1,4 @@
-import { createDesignSystemNotifier } from '@repo/design-system';
-import { createPluginConfigStoreBase } from '@repo/plugin/store';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
@@ -41,13 +40,7 @@ const migrateImportedConfig = (parsed: unknown): PluginConfig => {
   return validated.data;
 };
 
-const notifier = createDesignSystemNotifier({
-  saveDescription: t('common.config.toast.save.description'),
-  returnLabel: t('common.config.button.return'),
-  saveWithReturnAction: true,
-});
-
-const storeBundle = createPluginConfigStoreBase<PluginConfig, unknown>({
+const storeBundle = createDesignSystemPluginConfigStore<PluginConfig, unknown>({
   restorePluginConfig: restorePluginConfigResult,
   createConfig,
   migrateConfig: migrateImportedConfig,
@@ -55,12 +48,8 @@ const storeBundle = createPluginConfigStoreBase<PluginConfig, unknown>({
   pluginName: PLUGIN_NAME,
   enableCommonCondition: true,
   initialSelection: 'first',
-  notifier,
   beforeSave: ({ set, pluginConfig }) => {
     set(pluginConfigAtom, sanitizePluginConfig(pluginConfig));
-  },
-  afterSave: ({ set }) => {
-    set(configErrorAtom, null);
   },
   beforeExport: sanitizePluginConfig,
 });

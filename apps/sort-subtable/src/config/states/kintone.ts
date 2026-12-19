@@ -1,22 +1,12 @@
-import { getAppId, getFormFields, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { createCurrentAppFieldsAtom } from '@repo/jotai';
 import { atom } from 'jotai';
-import { GUEST_SPACE_ID } from '@/lib/global';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 
-export const appFieldsAtom = atom<Promise<kintoneAPI.FieldProperty[]>>(async () => {
-  const app = getAppId();
-  if (!app) {
-    return [];
-  }
-  const { properties } = await getFormFields({
-    app,
-    preview: true,
-    guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
-  });
-
-  const values = Object.values(properties);
-
-  return values.sort((a, b) => a.label.localeCompare(b.label, 'ja'));
+export const appFieldsAtom = createCurrentAppFieldsAtom({
+  guestSpaceId: GUEST_SPACE_ID,
+  preview: true,
+  debug: isDev,
 });
 
 export const subtableFieldsAtom = atom<Promise<kintoneAPI.property.Subtable[]>>(async (get) => {

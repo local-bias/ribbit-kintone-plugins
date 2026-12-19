@@ -19,6 +19,7 @@ export type UrlValidationErrorCode =
   | 'USERINFO_NOT_ALLOWED'
   | 'QUERY_NOT_ALLOWED'
   | 'HASH_NOT_ALLOWED'
+  | 'SECRET_URL_NOT_ALLOWED'
   | 'PROTOCOL_RELATIVE_NOT_ALLOWED'
   | 'PREFIX_MISMATCH';
 
@@ -57,13 +58,78 @@ function assertSafePathname(rawUrl: string, pathname: string, contextLabel: stri
 }
 
 /**
+ * URL パス自体に認証トークン等の秘密情報を含む既知のサービス（Incoming Webhook 等）を検出する。
+ * ベース URL は通常設定・listProfiles()・設定エクスポート JSON に公開されるため、
+ * URL 自体が秘密情報となるエンドポイントの登録を拒否する。
+ */
+export function isKnownSecretUrl(parsed: URL): boolean {
+  const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+  const path = parsed.pathname.toLowerCase();
+
+  // Slack Incoming Webhook / Workflow Webhook
+  if (host === 'hooks.slack.com' || host === 'hooks.slack-gov.com') {
+    return true;
+  }
+
+  // Discord Webhook
+  if (
+    (host === 'discord.com' ||
+      host === 'discordapp.com' ||
+      host.endsWith('.discord.com') ||
+      host.endsWith('.discordapp.com')) &&
+    /^\/api(?:\/v\d+)?\/webhooks(?:\/|$)/.test(path)
+  ) {
+    return true;
+  }
+
+  // Microsoft Teams / Power Automate Office Incoming Webhook
+  if (host.endsWith('.webhook.office.com') || host.endsWith('.webhook.office365.com')) {
+    return true;
+  }
+
+  // Telegram Bot API (パスに bot<token> を直接含む)
+  if (host === 'api.telegram.org' && /^\/(?:file\/)?bot[^/]+(?:\/|$)/.test(path)) {
+    return true;
+  }
+
+  // Zapier Catch Hook
+  if (host === 'hooks.zapier.com' && path.startsWith('/hooks/catch/')) {
+    return true;
+  }
+
+  // IFTTT Webhooks (パスに /with/key/<key> を含む)
+  if (host === 'maker.ifttt.com' && path.includes('/with/key/')) {
+    return true;
+  }
+
+  return false;
+}
+
+function assertNoSecretUrlPattern(parsed: URL): void {
+  if (isKnownSecretUrl(parsed)) {
+    throw new UrlValidationError(
+      'SECRET_URL_NOT_ALLOWED',
+      'URL自体に認証トークンが含まれる Webhook URL 等は、通常設定や listProfiles() に公開されるため登録できません。ヘッダーやパラメータで認証する API を利用してください。'
+    );
+  }
+}
+
+export interface NormalizeUrlPrefixOptions {
+  /**
+   * 旧バージョンで登録済みの既知秘密 URL をクリーンアップ対象として抽出する際のみ true を指定する。
+   * 新規登録・更新・実行時検証では常に false（既定）で拒否する。
+   */
+  allowKnownSecretUrl?: boolean;
+}
+
+/**
  * 設定画面で登録するベース URL（前方一致プレフィックス）を検証・正規化する。
  * - `https://` のみ許可
  * - 認証情報（user:pass@）・クエリ（?）・フラグメント（#）は禁止
  * - エンコード済みトラバーサル文字（%2e / %2f / %5c）は禁止
  * - `new URL()` によりオリジンとパスを正規化する
  */
-export function normalizeUrlPrefix(rawUrl: string): string {
+export function normalizeUrlPrefix(rawUrl: string, options?: NormalizeUrlPrefixOptions): string {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
     throw new UrlValidationError('EMPTY_URL', 'URLを入力してください。');
@@ -95,6 +161,9 @@ export function normalizeUrlPrefix(rawUrl: string): string {
     throw new UrlValidationError('HASH_NOT_ALLOWED', 'URLにフラグメント（#）は含められません。');
   }
   assertSafePathname(trimmed, parsed.pathname, 'ベースURL');
+  if (!options?.allowKnownSecretUrl) {
+    assertNoSecretUrlPattern(parsed);
+  }
 
   return `${parsed.origin}${parsed.pathname}`;
 }
@@ -154,6 +223,15 @@ export function getCanonicalUrlPrefixKey(normalizedUrl: string): string {
   const trimmedPath =
     parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, '') : parsed.pathname;
   return `${parsed.origin}${trimmedPath}`;
+}
+
+/**
+ * kintone サーバー側の単純文字列前方一致において、2つの正規化済みベース URL が
+ * 競合（一方が他方の文字列前方一致となる関係）するかを判定する。
+ * 例: `/v1` と `/v1/`、`/v1` と `/v1/reports`、`/v1` と `/v10` はいずれも true。
+ */
+export function doUrlPrefixesOverlap(normalizedUrlA: string, normalizedUrlB: string): boolean {
+  return normalizedUrlA.startsWith(normalizedUrlB) || normalizedUrlB.startsWith(normalizedUrlA);
 }
 
 /**

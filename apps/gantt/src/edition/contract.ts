@@ -35,6 +35,7 @@ export interface SearchableTask {
 
 export type GanttEdition = {
   readonly id: 'oss' | 'plus';
+  readonly bannerUrl: string;
   readonly limits: {
     readonly maxCategories: number | null;
     readonly maxTooltipFields: number | null;

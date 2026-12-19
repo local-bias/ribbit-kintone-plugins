@@ -364,7 +364,7 @@ function RelatedQueryConditionsFormComponent() {
       })}
       {hasSubtableCondition && (
         <Alert severity='info' sx={{ maxWidth: 720 }}>
-          関連先アプリのサブテーブル内フィールドは、kintoneクエリの制約に合わせて一致または不一致で検索します。
+          関連先アプリのサブテーブル内フィールドは、Kintoneクエリの制約に合わせて一致または不一致で検索します。
         </Alert>
       )}
       {duplicatedRelatedFieldCodes.length > 0 && (

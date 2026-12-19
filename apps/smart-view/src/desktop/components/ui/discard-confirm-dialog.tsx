@@ -6,7 +6,7 @@ import {
   DialogContentText,
   DialogTitle,
 } from '@mui/material';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { t } from '@/lib/i18n';
 
 type DiscardConfirmDialogProps = {
@@ -58,13 +58,15 @@ export const useDiscardGuard = (
 ): { requestClose: () => void; confirmDialog: ReactNode } => {
   const { open, onClose, shouldConfirm, isBusy } = params;
   const [confirming, setConfirming] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
 
   // 確認中に保存完了などの別の経路で編集画面が閉じた場合、次に開いたときに確認が残らないようにする
-  useEffect(() => {
-    if (!open) {
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open && confirming) {
       setConfirming(false);
     }
-  }, [open]);
+  }
 
   const requestClose = () => {
     if (isBusy?.()) {

@@ -86,6 +86,7 @@ export function definePluginConfig(options) {
 
   return {
     id,
+    key,
     pluginReleasePageUrl,
     server: {
       port,

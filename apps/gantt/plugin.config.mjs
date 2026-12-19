@@ -2,6 +2,7 @@
 /** @satisfies { Plugin.Meta.Config } */
 export default /** @type { const } */ ({
   "id": "ribbit-kintone-plugin-gantt",
+  "key": "gantt",
   "pluginReleasePageUrl": "https://ribbit.konomi.app/kintone-plugin/",
   "server": {
     "port": 16801
@@ -9,7 +10,7 @@ export default /** @type { const } */ ({
   "manifest": {
     "base": {
       "manifest_version": 1,
-      "version": "1.7.0",
+      "version": "1.8.0",
       "type": "APP",
       "name": {
         "en": "Gantt Chart Plugin",

@@ -23,6 +23,13 @@ export const commonUi = {
       '設定情報のインポートに失敗しました、ファイルに誤りがないか確認してください',
     'common.config.error.export':
       'プラグインの設定情報のエクスポートに失敗しました。プラグイン開発者にお問い合わせください。',
+    'common.config.error.restoreTitle': '保存済み設定の復元に失敗しました',
+    'common.config.error.restoreSaveBlocked':
+      '保存済み設定の復元に失敗したため、既存設定の上書きを防ぐ目的で保存をロックしています。設定をリセットするか、正常な設定ファイルをインポートしてから保存してください。',
+    'common.config.newVersion.title': '新しいバージョンのプラグインが利用可能です',
+    'common.config.newVersion.description':
+      '最新バージョン（v{0}）が公開されています。リリースページから最新版のプラグインをダウンロードし、インストールしてください。（現在: v{1}）',
+    'common.config.newVersion.button': 'リリースページを開く',
   },
   en: {
     'common.config.rootIsLoading': 'Waiting for the screen to render',
@@ -47,6 +54,13 @@ export const commonUi = {
     'common.config.error.import': 'Failed to import settings, please check for errors in the file.',
     'common.config.error.export':
       "Failed to export plugin's settings. Please contact the plugin developer.",
+    'common.config.error.restoreTitle': 'Failed to restore saved settings',
+    'common.config.error.restoreSaveBlocked':
+      'Saving is locked to prevent overwriting existing settings because restoring saved settings failed. Reset the settings or import a valid settings file before saving.',
+    'common.config.newVersion.title': 'A new version of the plugin is available',
+    'common.config.newVersion.description':
+      'The latest version (v{0}) is available. Please download and install the latest plugin from the release page. (Current: v{1})',
+    'common.config.newVersion.button': 'Open Release Page',
   },
   es: {
     'common.config.rootIsLoading': 'Esperando a que se renderice la pantalla',
@@ -72,6 +86,13 @@ export const commonUi = {
       'Error al importar la configuración, verifique si hay errores en el archivo.',
     'common.config.error.export':
       'Error al exportar la configuración del complemento. Comuníquese con el desarrollador del complemento.',
+    'common.config.error.restoreTitle': 'No se pudo restaurar la configuración guardada',
+    'common.config.error.restoreSaveBlocked':
+      'El guardado está bloqueado para evitar sobrescribir la configuración existente porque falló la restauración. Restablezca la configuración o importe un archivo válido antes de guardar.',
+    'common.config.newVersion.title': 'Hay una nueva versión del complemento disponible',
+    'common.config.newVersion.description':
+      'La última versión (v{0}) está disponible. Descargue e instale la última versión del complemento desde la página de lanzamientos. (Actual: v{1})',
+    'common.config.newVersion.button': 'Abrir página de lanzamientos',
   },
   zh: {
     'common.config.rootIsLoading': '等待屏幕渲染',
@@ -94,6 +115,13 @@ export const commonUi = {
       '插件HTML中不存在根元素。需要一个id="settings"的元素来渲染插件设置。',
     'common.config.error.import': '导入设置失败，请检查文件中是否有错误。',
     'common.config.error.export': '插件设置导出失败。请联系插件开发者。',
+    'common.config.error.restoreTitle': '无法还原已保存的设置',
+    'common.config.error.restoreSaveBlocked':
+      '由于还原已保存的设置失败，为防止覆盖现有设置已锁定保存。请重置设置或导入有效的配置文件后再保存。',
+    'common.config.newVersion.title': '已有新版本的插件可用',
+    'common.config.newVersion.description':
+      '最新版本（v{0}）已发布。请从发布页面下载并安装最新版插件。（当前：v{1}）',
+    'common.config.newVersion.button': '打开发布页面',
   },
   'zh-TW': {
     'common.config.rootIsLoading': '等待畫面渲染',
@@ -117,6 +145,13 @@ export const commonUi = {
       '插件HTML中不存在根元素。需要一個id="settings"的元素來渲染插件設置。',
     'common.config.error.import': '導入設置失敗，請檢查文件中是否有錯誤。',
     'common.config.error.export': '插件設置匯出失敗。請聯繫插件開發者。',
+    'common.config.error.restoreTitle': '無法還原已儲存的設定',
+    'common.config.error.restoreSaveBlocked':
+      '由於還原已儲存的設定失敗，為防止覆蓋現有設定已鎖定儲存。請重設設定或匯入有效的設定檔後再儲存。',
+    'common.config.newVersion.title': '已有新版本的外掛可供使用',
+    'common.config.newVersion.description':
+      '最新版本（v{0}）已發布。請從發布頁面下載並安裝最新版外掛。（目前：v{1}）',
+    'common.config.newVersion.button': '開啟發布頁面',
   },
   'pt-BR': {
     'common.config.rootIsLoading': 'Aguardando a renderização da tela',
@@ -142,6 +177,13 @@ export const commonUi = {
       'Falha ao importar configurações, verifique se há erros no arquivo.',
     'common.config.error.export':
       'Falha ao exportar as configurações do plugin. Entre em contato com o desenvolvedor do plugin.',
+    'common.config.error.restoreTitle': 'Falha ao restaurar as configurações salvas',
+    'common.config.error.restoreSaveBlocked':
+      'O salvamento está bloqueado para evitar sobrescrever as configurações existentes porque a restauração falhou. Redefina as configurações ou importe um arquivo válido antes de salvar.',
+    'common.config.newVersion.title': 'Uma nova versão do plugin está disponível',
+    'common.config.newVersion.description':
+      'A versão mais recente (v{0}) está disponível. Baixe e instale a versão mais recente do plugin na página de lançamentos. (Atual: v{1})',
+    'common.config.newVersion.button': 'Abrir página de lançamentos',
   },
   th: {
     'common.config.rootIsLoading': 'กำลังรอการแสดงผลหน้าจอ',
@@ -164,6 +206,13 @@ export const commonUi = {
       "ไม่มีองค์ประกอบรากใน HTML ของปลั๊กอิน ต้องมีองค์ประกอบที่มี id='settings' เพื่อเรนเดอร์การตั้งค่าปลั๊กอิน",
     'common.config.error.import': 'นำเข้าการตั้งค่าล้มเหลว โปรดตรวจสอบข้อผิดพลาดในไฟล์',
     'common.config.error.export': 'ส่งออกการตั้งค่าปลั๊กอินล้มเหลว โปรดติดต่อผู้พัฒนาปลั๊กอิน',
+    'common.config.error.restoreTitle': 'ไม่สามารถกู้คืนการตั้งค่าที่บันทึกไว้ได้',
+    'common.config.error.restoreSaveBlocked':
+      'ล็อกการบันทึกไว้เพื่อป้องกันการเขียนทับการตั้งค่าเดิมเนื่องจากกู้คืนการตั้งค่าไม่สำเร็จ กรุณารีเซ็ตการตั้งค่าหรือนำเข้าไฟล์การตั้งค่าที่ถูกต้องก่อนบันทึก',
+    'common.config.newVersion.title': 'มีปลั๊กอินเวอร์ชันใหม่พร้อมใช้งาน',
+    'common.config.newVersion.description':
+      'เวอร์ชันล่าสุด (v{0}) พร้อมใช้งานแล้ว โปรดดาวน์โหลดและติดตั้งปลั๊กอินเวอร์ชันล่าสุดจากหน้าเผยแพร่ (ปัจจุบัน: v{1})',
+    'common.config.newVersion.button': 'เปิดหน้าเผยแพร่',
   },
 } as const;
 

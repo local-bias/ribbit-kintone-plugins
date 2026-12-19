@@ -1,3 +1,4 @@
+import { sanitizeFilename } from '@repo/utils';
 import type { BackgroundMode, ImageFormat } from '@/schema/image';
 
 export type SignaturePoint = {
@@ -218,12 +219,7 @@ export const buildSignatureFileName = (
   extension: string,
   date: Date = new Date()
 ): string => {
-  const withoutControls = Array.from(prefix.trim())
-    .map((ch) => (ch.charCodeAt(0) < 32 ? '_' : ch))
-    .join('');
-
-  const sanitizedPrefix = withoutControls
-    .replace(/[\\/:*?"<>|]/g, '_')
+  const sanitizedPrefix = sanitizeFilename(prefix.trim(), { stripControlChars: true })
     .replace(/\s+/g, '_')
     .replace(/_+/g, '_')
     .replace(/^[._]+/, '')

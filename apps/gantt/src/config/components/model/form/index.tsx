@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
 import { JotaiFieldSelect } from '@repo/jotai';
 import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { sortByIndex } from '@repo/utils';
 import { produce } from 'immer';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type ChangeEventHandler, type FC, Suspense, useCallback } from 'react';
@@ -80,13 +81,13 @@ const ViewIdSelect: FC = () => {
       onChange={onChange}
       sx={{ width: 250 }}
     >
-      {Object.entries(views)
-        .sort(([, a], [, b]) => Number(a.index) - Number(b.index))
-        .map(([name, { id }], i) => (
+      {sortByIndex(Object.entries(views).map(([name, view]) => ({ ...view, name }))).map(
+        ({ name, id }, i) => (
           <MenuItem key={i} value={id}>
             {name}
           </MenuItem>
-        ))}
+        )
+      )}
     </TextField>
   );
 };

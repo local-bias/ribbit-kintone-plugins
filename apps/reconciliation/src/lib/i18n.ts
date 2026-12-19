@@ -21,7 +21,7 @@ const ui = mergeDeep(commonUi, {
       'ONにすると、画面を開いたときに差異・片側のみのレコードだけが抽出表示されます（画面上でいつでも全件表示に切り替え可能）。',
 
     'config.section.target.title': '照合先アプリ設定',
-    'config.section.target.desc': '突合対象となるもう一方のkintoneアプリを指定します。',
+    'config.section.target.desc': '突合対象となるもう一方のKintoneアプリを指定します。',
     'config.condition.targetAppId.label': '照合先アプリ',
     'config.condition.targetAppId.placeholder': '照合先のアプリを選択',
     'config.condition.targetLabel.label': '照合先アプリの表示名（任意）',
@@ -29,7 +29,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.targetQuery.label': '照合先アプリの絞り込みクエリ（任意）',
     'config.condition.targetQuery.placeholder': '例：ステータス not in ("取消")',
     'config.condition.targetQuery.helper':
-      'kintone のクエリ構文で照合先レコードを絞り込めます（order by / limit / offset は不要）。',
+      'Kintone のクエリ構文で照合先レコードを絞り込めます（order by / limit / offset は不要）。',
 
     'config.section.keys.title': '照合キー設定',
     'config.section.keys.desc':
@@ -152,7 +152,7 @@ const ui = mergeDeep(commonUi, {
       'When enabled, only mismatched or unmatched records are shown initially. You can toggle to show all records at any time.',
 
     'config.section.target.title': 'Target App Settings',
-    'config.section.target.desc': 'Select the second kintone app to reconcile against.',
+    'config.section.target.desc': 'Select the second Kintone app to reconcile against.',
     'config.condition.targetAppId.label': 'Target App',
     'config.condition.targetAppId.placeholder': 'Select target app',
     'config.condition.targetLabel.label': 'Target App Display Label (Optional)',
@@ -160,7 +160,7 @@ const ui = mergeDeep(commonUi, {
     'config.condition.targetQuery.label': 'Target App Filter Query (Optional)',
     'config.condition.targetQuery.placeholder': 'e.g., Status not in ("Cancelled")',
     'config.condition.targetQuery.helper':
-      'Filter target records using kintone query syntax (omit order by / limit / offset).',
+      'Filter target records using Kintone query syntax (omit order by / limit / offset).',
 
     'config.section.keys.title': 'Matching Keys',
     'config.section.keys.desc':

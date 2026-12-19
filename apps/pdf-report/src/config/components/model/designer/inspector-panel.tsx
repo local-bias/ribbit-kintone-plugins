@@ -339,7 +339,7 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                 <div>
                   <div className='text-xs font-semibold text-fg'>テンプレート・用紙設定</div>
                   <p className='mt-1 mb-0 text-2xs text-fg-muted leading-[1.5]'>
-                    キャンバス上の要素をクリックすると、位置・スタイル・kintone
+                    キャンバス上の要素をクリックすると、位置・スタイル・Kintone
                     フィールド紐付けをここで編集できます。
                   </p>
                 </div>
@@ -959,7 +959,7 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                   <Stack gap='sm'>
                     <div className='flex items-center justify-between border-t border-hairline pt-3'>
                       <span className='text-2xs font-semibold text-fg-muted'>
-                        kintone データ紐付け・書式
+                        Kintone データ紐付け・書式
                       </span>
                       {singleBinding.sourceType !== 'static' && (
                         <Button
@@ -994,7 +994,7 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                       }}
                       options={[
                         { value: 'static', label: '固定値（そのまま出力）' },
-                        { value: 'field', label: 'kintone 通常フィールド' },
+                        { value: 'field', label: 'Kintone 通常フィールド' },
                         {
                           value: 'subtable-column',
                           label: 'サブテーブル / 関連レコード列（明細行）',

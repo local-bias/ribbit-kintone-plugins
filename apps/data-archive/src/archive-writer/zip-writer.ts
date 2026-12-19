@@ -1,3 +1,4 @@
+import { downloadBlob } from '@repo/utils';
 import { makeZip } from 'client-zip';
 
 export type ZipStreamEntry = {
@@ -108,18 +109,7 @@ export const openArchiveSaveTarget = async (
       if (aborted) return;
       const blob = new Blob(chunks, { type: 'application/zip' });
       chunks.length = 0;
-      const url = URL.createObjectURL(blob);
-      try {
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = suggestedFileName;
-        anchor.style.display = 'none';
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-      } finally {
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      }
+      downloadBlob(blob, suggestedFileName, { revokeDelayMs: 10_000 });
     },
     abort: async () => {
       aborted = true;

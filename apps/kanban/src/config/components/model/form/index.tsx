@@ -11,6 +11,7 @@ import {
   Skeleton,
   Stack,
 } from '@repo/design-system';
+import { sortByIndex } from '@repo/utils';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense, useMemo } from 'react';
 import {
@@ -68,13 +69,13 @@ const ViewIdSelect: FC = () => {
 
   const options = useMemo(
     () =>
-      Object.entries(views)
-        .sort(([, a], [, b]) => Number(a.index) - Number(b.index))
-        .map(([name, { id }]) => ({
+      sortByIndex(Object.entries(views).map(([name, view]) => ({ ...view, name }))).map(
+        ({ name, id }) => ({
           value: id,
           label: name,
           meta: `ID: ${id}`,
-        })),
+        })
+      ),
     [views]
   );
 
