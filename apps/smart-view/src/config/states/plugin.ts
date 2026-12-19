@@ -1,5 +1,7 @@
-import { createCustomViewSyncHook, createToastPluginConfigStore } from '@repo/plugin/react/toast';
-import { toast } from '@repo/ui/web-components';
+import {
+  createDesignSystemCustomViewSyncHook,
+  createDesignSystemPluginConfigStore,
+} from '@repo/plugin/design-system';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import { smartViewEdition } from '#edition';
@@ -25,7 +27,7 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,
@@ -33,36 +35,23 @@ export const {
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
   saveWithReturnAction: true,
-  afterSave: async (ctx) => {
-    let permissionDenied = false;
-    const syncViews = createCustomViewSyncHook<PluginConfig>({
-      getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
-      viewRootId: VIEW_ROOT_ID,
-      guestSpaceId: GUEST_SPACE_ID,
-      debug: isDev,
-      onPermissionDenied: (error) => {
-        console.error(error);
-        permissionDenied = true;
-      },
-      onError: (error) => {
-        console.error(error);
-      },
-    });
-    await syncViews(ctx);
-    if (permissionDenied) {
-      toast.warning(
-        '設定を更新しましたが、システム管理権限がないため、一覧の更新がスキップされました。',
-        {
-          action: {
-            label: t('common.config.button.return'),
-            onClick: () => history.back(),
-          },
-        }
-      );
-      return { skipSuccessNotification: true };
-    }
-    return undefined;
-  },
+  afterSave: createDesignSystemCustomViewSyncHook<PluginConfig>({
+    getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
+    viewRootId: VIEW_ROOT_ID,
+    guestSpaceId: GUEST_SPACE_ID,
+    debug: isDev,
+    permissionDeniedMessage:
+      '設定を更新しましたが、システム管理権限がないため、一覧の更新がスキップされました。',
+    returnLabel: t('common.config.button.return'),
+    withReturnAction: true,
+    onReturn: () => history.back(),
+    onPermissionDenied: (error) => {
+      console.error(error);
+    },
+    onError: (error) => {
+      console.error(error);
+    },
+  }),
 });
 
 export const viewIdAtom = getConditionPropertyAtom('viewId');

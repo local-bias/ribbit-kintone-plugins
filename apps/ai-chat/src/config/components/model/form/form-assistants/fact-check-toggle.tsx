@@ -1,5 +1,4 @@
-import { Switch } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, Stack, SwitchRow } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import {
   conditionEnableFactCheckAtom,
@@ -12,21 +11,22 @@ export default function FactCheckToggle() {
   const [enableFactCheckLog, setEnableFactCheckLog] = useAtom(conditionEnableFactCheckLogAtom);
 
   return (
-    <>
-      <PluginFormTitle>{t('factCheck.label')}</PluginFormTitle>
-      <PluginFormDescription>{t('factCheck.enable.custom')}</PluginFormDescription>
-      <Switch checked={enableFactCheck} onChange={(e) => setEnableFactCheck(e.target.checked)} />
-
-      {enableFactCheck && (
-        <PluginFormSection>
-          <PluginFormTitle>{t('factCheck.enableLog')}</PluginFormTitle>
-          <PluginFormDescription>{t('factCheck.enableLog.description')}</PluginFormDescription>
-          <Switch
+    <FormSection title={t('factCheck.label')} description={t('factCheck.enable.custom')}>
+      <Stack gap='sm'>
+        <SwitchRow
+          label={t('factCheck.label')}
+          checked={enableFactCheck}
+          onCheckedChange={setEnableFactCheck}
+        />
+        {enableFactCheck && (
+          <SwitchRow
+            label={t('factCheck.enableLog')}
+            description={t('factCheck.enableLog.description')}
             checked={enableFactCheckLog}
-            onChange={(e) => setEnableFactCheckLog(e.target.checked)}
+            onCheckedChange={setEnableFactCheckLog}
           />
-        </PluginFormSection>
-      )}
-    </>
+        )}
+      </Stack>
+    </FormSection>
   );
 }

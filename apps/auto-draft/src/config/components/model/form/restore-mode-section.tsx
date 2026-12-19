@@ -1,28 +1,31 @@
-import { JotaiRadio } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, Radio, RadioGroup } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import type { RestoreMode } from '@/schema/plugin-config';
 
 const restoreModeAtom = getConditionPropertyAtom('restoreMode');
 
-const restoreOptions: { label: string; value: RestoreMode }[] = [
-  { value: 'banner', label: t('config.field.restoreMode.banner') },
-  { value: 'dialog', label: t('config.field.restoreMode.dialog') },
-  { value: 'auto', label: t('config.field.restoreMode.auto') },
-];
-
 export default function RestoreModeSection() {
+  const [restoreMode, setRestoreMode] = useAtom(restoreModeAtom);
+
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.restore.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.restore.description')}</PluginFormDescription>
-      <JotaiRadio<RestoreMode>
-        atom={restoreModeAtom}
-        label={t('config.field.restoreMode.label')}
-        options={restoreOptions}
-        width={560}
-      />
-    </PluginFormSection>
+    <FormSection
+      title={t('config.section.restore.title')}
+      description={t('config.section.restore.description')}
+    >
+      <div className='flex flex-col gap-2'>
+        <span className='text-sm font-medium text-fg'>{t('config.field.restoreMode.label')}</span>
+        <RadioGroup
+          value={restoreMode}
+          onValueChange={(value) => setRestoreMode(value as RestoreMode)}
+          aria-label={t('config.field.restoreMode.label')}
+        >
+          <Radio value='banner' label={t('config.field.restoreMode.banner')} />
+          <Radio value='dialog' label={t('config.field.restoreMode.dialog')} />
+          <Radio value='auto' label={t('config.field.restoreMode.auto')} />
+        </RadioGroup>
+      </div>
+    </FormSection>
   );
 }

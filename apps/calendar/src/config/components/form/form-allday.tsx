@@ -1,80 +1,46 @@
-import { MenuItem, Skeleton, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type React from 'react';
+import { SelectField, Skeleton, Stack } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
-import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { alldayOptionsAtom, checkboxFieldsAtom } from '@/config/states/kintone';
 import { alldayOptionState, calendarAllDayState, enablesAllDayState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-
-const handleAllDayFieldChangeAtom = atom(null, (_, set, code: string) => {
-  set(calendarAllDayState, code);
-});
-
-const handleAllDayOptionChangeAtom = atom(
-  null,
-  (_, set, event: React.ChangeEvent<HTMLInputElement>) => {
-    set(alldayOptionState, event.target.value);
-  }
-);
+import { ConfigFieldSelect } from './field-select';
 
 const AllDayOptionForm: FC = () => {
-  const alldayOption = useAtomValue(alldayOptionState);
+  const [alldayOption, setAlldayOption] = useAtom(alldayOptionState);
   const alldayOptions = useAtomValue(alldayOptionsAtom);
-  const onAllDayOptionChange = useSetAtom(handleAllDayOptionChangeAtom);
 
   return (
-    <TextField
+    <SelectField
       label={t('config.form.allDayValue')}
-      select
-      variant='outlined'
-      color='primary'
-      onChange={onAllDayOptionChange}
-      sx={{ width: '350px' }}
       value={alldayOption}
-    >
-      {alldayOptions.map((code) => (
-        <MenuItem key={`allDayOptions-${code}`} value={code}>
-          {code}
-        </MenuItem>
-      ))}
-    </TextField>
+      width='lg'
+      options={alldayOptions.map((code) => ({ value: code, label: code }))}
+      onChange={(event) => setAlldayOption(event.currentTarget.value)}
+    />
   );
 };
 
-const AllDayOptionFormPlaceholder: FC = () => {
-  return <Skeleton variant='rounded' width={350} height={56} />;
-};
-
-const Component: FC = () => {
+const AllDayForm: FC = () => {
   const enablesAllday = useAtomValue(enablesAllDayState);
-  const alldayField = useAtomValue(calendarAllDayState);
-  const onFieldChange = useSetAtom(handleAllDayFieldChangeAtom);
+  const [alldayField, setAlldayField] = useAtom(calendarAllDayState);
 
   if (!enablesAllday) {
     return null;
   }
 
   return (
-    <div className='mt-4 grid gap-4'>
-      <JotaiFieldSelect
+    <Stack gap='md'>
+      <ConfigFieldSelect
         fieldPropertiesAtom={checkboxFieldsAtom}
-        onChange={onFieldChange}
+        onChange={setAlldayField}
         fieldCode={alldayField}
         placeholder={t('config.form.selectField')}
       />
-      <Suspense fallback={<AllDayOptionFormPlaceholder />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <AllDayOptionForm />
       </Suspense>
-    </div>
-  );
-};
-
-const AllDayForm: FC = () => {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <Component />
-    </Suspense>
+    </Stack>
   );
 };
 

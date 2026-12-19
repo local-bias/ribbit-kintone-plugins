@@ -1,10 +1,11 @@
-import { createRoot } from 'react-dom/client';
-import invariant from 'tiny-invariant';
+import { renderShadowConfig } from '@repo/design-system/shadow';
+import { PLUGIN_ID } from '@/lib/global';
+import { t } from '@/lib/i18n';
+import configCss from '../styles/config.css?inline';
 import App from './app';
 
-const root = document.getElementById('settings');
-invariant(
-  root,
-  'プラグインのHTMLに、ルート要素が存在しません。プラグイン設定をレンダリングするためには、id="settings"の要素が必要です。'
-);
-createRoot(root).render(<App />);
+renderShadowConfig(<App />, {
+  key: PLUGIN_ID,
+  css: configCss,
+  errorMessage: t('common.config.error.rootNotFound'),
+});

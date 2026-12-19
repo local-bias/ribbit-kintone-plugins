@@ -8,7 +8,7 @@ import {
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
-import { buildConditionQuery } from '@repo/kintone-react';
+import { buildConditionQuery } from '@repo/utils/kintone-condition';
 import { manager } from '@/lib/event-manager';
 import { isDev } from '@/lib/global';
 import { createRelatedRecordsQueryFromConditions, extractComparableValues } from '@/lib/kintone';

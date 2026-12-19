@@ -1,15 +1,6 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Button,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { Button, CollapsibleCard, FormSection, Stack, TextField } from '@repo/design-system';
 import { atom, useAtom, useSetAtom } from 'jotai';
+import { RotateCcw } from 'lucide-react';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -69,8 +60,8 @@ const StatusLabelInput: FC<{ itemKey: keyof StatusLabels; label: string }> = ({
       label={label}
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      size='small'
-      fullWidth
+      size='sm'
+      width='full'
     />
   );
 };
@@ -83,36 +74,31 @@ export const StatusLabelsSection: FC = () => {
   };
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.section.statusLabels')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.condition.description.statusLabels')}
-      </PluginFormDescription>
-
-      <Accordion variant='outlined' sx={{ maxWidth: 896 }}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography fontWeight={600} variant='body2'>
-            出力ラベル一覧を編集する（全 {STATUS_LABEL_ITEMS.length} 項目）
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-            {STATUS_LABEL_ITEMS.map((item) => (
-              <StatusLabelInput key={item.key} itemKey={item.key} label={item.label} />
-            ))}
-          </div>
-          <div className='mt-4'>
-            <Button
-              variant='text'
-              size='small'
-              startIcon={<RestartAltIcon />}
-              onClick={handleReset}
-            >
-              {t('config.condition.statusLabels.reset')}
-            </Button>
-          </div>
-        </AccordionDetails>
-      </Accordion>
-    </PluginFormSection>
+    <FormSection
+      title={t('config.condition.section.statusLabels')}
+      description={t('config.condition.description.statusLabels')}
+    >
+      <div className='max-w-4xl'>
+        <CollapsibleCard title={`出力ラベル一覧を編集する（全 ${STATUS_LABEL_ITEMS.length} 項目）`}>
+          <Stack gap='md'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              {STATUS_LABEL_ITEMS.map((item) => (
+                <StatusLabelInput key={item.key} itemKey={item.key} label={item.label} />
+              ))}
+            </div>
+            <div>
+              <Button
+                variant='ghost'
+                size='sm'
+                startIcon={<RotateCcw className='size-4' aria-hidden='true' />}
+                onClick={handleReset}
+              >
+                {t('config.condition.statusLabels.reset')}
+              </Button>
+            </div>
+          </Stack>
+        </CollapsibleCard>
+      </div>
+    </FormSection>
   );
 };

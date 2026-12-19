@@ -1,20 +1,20 @@
-import { JotaiText } from '@repo/jotai';
-import { useAtomValue } from 'jotai';
+import { TextField } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { openaiApiKeyAtom, openrouterApiKeyAtom, providerTypeAtom } from '@/config/states/plugin';
 
 export default function ApiKeyForm() {
   const providerType = useAtomValue(providerTypeAtom);
-
-  const atom = providerType === 'openai' ? openaiApiKeyAtom : openrouterApiKeyAtom;
+  const apiKeyAtom = providerType === 'openai' ? openaiApiKeyAtom : openrouterApiKeyAtom;
+  const [apiKey, setApiKey] = useAtom(apiKeyAtom);
 
   return (
-    <JotaiText
-      atom={atom}
+    <TextField
       type='password'
-      variant='outlined'
       label='APIキー'
       placeholder='sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
-      width={510}
+      value={apiKey}
+      width='lg'
+      onChange={(event) => setApiKey(event.currentTarget.value)}
     />
   );
 }

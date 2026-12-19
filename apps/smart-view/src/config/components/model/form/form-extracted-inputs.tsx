@@ -1,19 +1,24 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
-  Autocomplete,
-  Box,
+  Badge,
+  Card,
+  Combobox,
+  type ComboboxOption,
+  getKintoneFieldTypeIcon,
   IconButton,
-  MenuItem,
+  Inline,
+  NumberField,
+  SelectField,
   Skeleton,
+  Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
+} from '@repo/design-system';
 import { useArray } from '@repo/jotai';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
-import { type FC, Suspense, useCallback } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { type FC, Suspense, useCallback, useMemo } from 'react';
 import { smartViewEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import { getNewExtractedInput } from '@/lib/plugin';
@@ -21,19 +26,13 @@ import type { PluginExtractedInput, PluginExtractedInputType } from '@/schema/pl
 import { extractedInputFieldsAtom, type ViewFieldProperty } from '../../../states/app-fields';
 import { extractedInputsAtom } from '../../../states/plugin';
 
-const INPUT_TYPES: { type: PluginExtractedInputType; label: string }[] = [
-  { type: 'text', label: t('config.app.form.extractedInputs.type.text') },
-  {
-    type: 'autocomplete',
-    label: t('config.app.form.extractedInputs.type.dropdown'),
-  },
-  {
-    type: 'multi-select',
-    label: t('config.app.form.extractedInputs.type.multiSelect'),
-  },
-  { type: 'date', label: t('config.app.form.extractedInputs.type.date') },
-  { type: 'month', label: t('config.app.form.extractedInputs.type.month') },
-  { type: 'year', label: t('config.app.form.extractedInputs.type.year') },
+const INPUT_TYPES: { value: PluginExtractedInputType; label: string }[] = [
+  { value: 'text', label: t('config.app.form.extractedInputs.type.text') },
+  { value: 'autocomplete', label: t('config.app.form.extractedInputs.type.dropdown') },
+  { value: 'multi-select', label: t('config.app.form.extractedInputs.type.multiSelect') },
+  { value: 'date', label: t('config.app.form.extractedInputs.type.date') },
+  { value: 'month', label: t('config.app.form.extractedInputs.type.month') },
+  { value: 'year', label: t('config.app.form.extractedInputs.type.year') },
 ];
 
 /** date/month/year のみ相対値の初期値を指定できる */
@@ -43,11 +42,14 @@ const RELATIVE_SUPPORTED_TYPES: ReadonlySet<PluginExtractedInputType> = new Set(
   'year',
 ]);
 
-const RELATIVE_UNITS: { unit: PluginExtractedInput['defaultRelativeUnit']; label: string }[] = [
-  { unit: 'day', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.day') },
-  { unit: 'month', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.month') },
-  { unit: 'year', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.year') },
+const RELATIVE_UNITS: { value: PluginExtractedInput['defaultRelativeUnit']; label: string }[] = [
+  { value: 'day', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.day') },
+  { value: 'month', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.month') },
+  { value: 'year', label: t('config.app.form.extractedInputs.defaultValue.relativeUnit.year') },
 ];
+
+const toCompositeFieldKey = (joinConditionId: string | null, code: string): string =>
+  `${joinConditionId ?? ''}::${code}`;
 
 /** 入力タイプに対応する固定値入力欄の HTML type を返す */
 function getStaticInputType(type: PluginExtractedInputType): string {
@@ -83,56 +85,48 @@ function FieldSelect({ fieldCode, joinConditionId, i }: FieldSelectProps) {
       );
     }, [])
   );
+
+  const fieldMap = useMemo(() => {
+    const map = new Map<string, ViewFieldProperty>();
+    for (const field of fields) {
+      map.set(toCompositeFieldKey(field.joinConditionId, field.code), field);
+    }
+    return map;
+  }, [fields]);
+
+  const options = useMemo<ComboboxOption[]>(
+    () =>
+      fields.map((field) => {
+        const codeMeta = t('common.autocomplete.options.fieldCode', field.code);
+        return {
+          value: toCompositeFieldKey(field.joinConditionId, field.code),
+          label: field.label,
+          meta: field.appName
+            ? `${t('common.autocomplete.options.appName', field.appName)} · ${codeMeta}`
+            : codeMeta,
+          icon: getKintoneFieldTypeIcon(field.type, 16),
+          keywords: [field.code, field.appName ?? '', field.type],
+        };
+      }),
+    [fields]
+  );
+
+  const selectedKey = fieldCode ? toCompositeFieldKey(joinConditionId, fieldCode) : '';
+
   return (
-    <Autocomplete
-      value={
-        fields.find(
-          (field) => field.code === fieldCode && field.joinConditionId === joinConditionId
-        ) ?? null
-      }
-      sx={{ width: '350px' }}
-      options={fields}
-      isOptionEqualToValue={(option, v) =>
-        option.code === v.code && option.joinConditionId === v.joinConditionId
-      }
-      getOptionLabel={(option) =>
-        `${option.appName ? `【${option.appName}】` : ''}${option.label}(${option.code})`
-      }
-      onChange={(_, field) => onFieldChange(i, field)}
-      renderOption={(props, option) => {
-        const { key, ...optionProps } = props;
-        return (
-          <Box key={key} component='li' {...optionProps}>
-            <div className='grid'>
-              {option.appName && (
-                <div className='text-xs text-blue-400'>
-                  {t('common.autocomplete.options.appName', option.appName)}
-                </div>
-              )}
-              <div className='text-xs text-gray-400'>
-                {t('common.autocomplete.options.fieldCode', option.code)}
-              </div>
-              {option.label}
-            </div>
-          </Box>
-        );
-      }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t('config.app.form.extractedInputs.fieldCode.label')}
-          slotProps={{ inputLabel: { shrink: true } }}
-          variant='outlined'
-          color='primary'
-        />
-      )}
+    <Combobox
+      label={t('config.app.form.extractedInputs.fieldCode.label')}
+      value={selectedKey}
+      options={options}
+      width='lg'
+      onChange={(nextKey) => onFieldChange(i, fieldMap.get(nextKey) ?? null)}
     />
   );
 }
 
 function FieldSelectContainer(props: FieldSelectProps) {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <FieldSelect {...props} />
     </Suspense>
   );
@@ -192,15 +186,14 @@ function DefaultValueEditor({ input, index }: DefaultValueEditorProps) {
   );
 
   const onRelativeAmountChange = useAtomCallback(
-    useCallback((_, set, i: number, value: string) => {
-      const amount = Number.parseInt(value, 10);
+    useCallback((_, set, i: number, value: number) => {
       set(extractedInputsAtom, (current) =>
         produce(current, (draft) => {
           const draftItem = draft[i];
           if (!draftItem) {
             return;
           }
-          draftItem.defaultRelativeAmount = Number.isNaN(amount) ? 0 : amount;
+          draftItem.defaultRelativeAmount = Math.trunc(value);
         })
       );
     }, [])
@@ -220,102 +213,89 @@ function DefaultValueEditor({ input, index }: DefaultValueEditorProps) {
     }, [])
   );
 
+  const defaultValueTypeOptions = useMemo(() => {
+    const base = [
+      { value: 'none', label: t('config.app.form.extractedInputs.defaultValue.type.none') },
+      { value: 'static', label: t('config.app.form.extractedInputs.defaultValue.type.static') },
+    ];
+    if (supportsRelative) {
+      base.push({
+        value: 'relative',
+        label: t('config.app.form.extractedInputs.defaultValue.type.relative'),
+      });
+    }
+    return base;
+  }, [supportsRelative]);
+
   return (
-    <div className='flex flex-wrap items-start gap-3'>
-      <TextField
-        select
+    <Inline gap='sm' align='start'>
+      <SelectField
         label={t('config.app.form.extractedInputs.defaultValue.label')}
-        color='primary'
-        size='small'
+        size='sm'
+        width='md'
         value={input.defaultValueType}
-        sx={{ width: '200px' }}
+        options={defaultValueTypeOptions}
         onChange={(e) =>
           onDefaultValueTypeChange(
             index,
             e.target.value as PluginExtractedInput['defaultValueType']
           )
         }
-      >
-        <MenuItem value='none'>
-          {t('config.app.form.extractedInputs.defaultValue.type.none')}
-        </MenuItem>
-        <MenuItem value='static'>
-          {t('config.app.form.extractedInputs.defaultValue.type.static')}
-        </MenuItem>
-        {supportsRelative && (
-          <MenuItem value='relative'>
-            {t('config.app.form.extractedInputs.defaultValue.type.relative')}
-          </MenuItem>
-        )}
-      </TextField>
+      />
 
       {input.defaultValueType === 'static' && !isMultiSelect && (
         <TextField
-          variant='outlined'
-          color='primary'
-          size='small'
+          size='sm'
+          width='md'
           type={getStaticInputType(input.type)}
           label={t('config.app.form.extractedInputs.defaultValue.staticValue.label')}
           value={input.defaultStaticValue}
+          shrinkLabel
           onChange={(e) => onStaticValueChange(index, e.target.value)}
-          InputLabelProps={{ shrink: true }}
-          sx={{ width: '220px' }}
         />
       )}
 
       {input.defaultValueType === 'static' && isMultiSelect && (
         <TextField
-          variant='outlined'
-          color='primary'
-          size='small'
+          size='sm'
+          width='lg'
           label={t('config.app.form.extractedInputs.defaultValue.staticValues.label')}
           value={input.defaultStaticValues.join(', ')}
+          shrinkLabel
           onChange={(e) => onStaticValuesChange(index, e.target.value)}
-          InputLabelProps={{ shrink: true }}
-          sx={{ width: '320px' }}
         />
       )}
 
       {input.defaultValueType === 'relative' && supportsRelative && (
-        <div className='flex flex-col gap-1'>
-          <div className='flex items-center gap-2'>
-            <TextField
-              variant='outlined'
-              color='primary'
-              size='small'
-              type='number'
+        <Stack gap='xs'>
+          <Inline gap='xs' align='center'>
+            <NumberField
+              size='sm'
+              width='xs'
               label={t('config.app.form.extractedInputs.defaultValue.relativeAmount.label')}
-              value={String(input.defaultRelativeAmount)}
-              onChange={(e) => onRelativeAmountChange(index, e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: '120px' }}
+              value={input.defaultRelativeAmount}
+              onValueChange={(value) => onRelativeAmountChange(index, value)}
             />
-            <TextField
-              select
-              color='primary'
-              size='small'
+            <SelectField
+              size='sm'
+              width='xs'
+              label={t('config.app.form.extractedInputs.defaultValue.label')}
               value={input.defaultRelativeUnit}
-              sx={{ width: '110px' }}
+              options={RELATIVE_UNITS}
               onChange={(e) =>
                 onRelativeUnitChange(
                   index,
                   e.target.value as PluginExtractedInput['defaultRelativeUnit']
                 )
               }
-            >
-              {RELATIVE_UNITS.map(({ unit, label }) => (
-                <MenuItem key={unit} value={unit}>
-                  {label}
-                </MenuItem>
-              ))}
-            </TextField>
-          </div>
-          <span className='text-xs text-gray-400'>
+            />
+          </Inline>
+          <span className='text-xs text-fg-subtle'>
             {t('config.app.form.extractedInputs.defaultValue.relative.help')}
           </span>
-        </div>
+        </Stack>
       )}
-    </div>
+    </Inline>
   );
 }
 
@@ -345,105 +325,100 @@ const Component: FC = () => {
   const canAddInput = maxExtractedInputs === null || extractedInputs.length < maxExtractedInputs;
 
   return (
-    <div className='grid gap-3'>
+    <Stack gap='sm'>
       {extractedInputs.map((input, i) => (
-        <div
-          key={i}
-          className='rounded-lg border border-gray-200 bg-white shadow-sm transition-colors hover:border-gray-300'
-        >
-          <div className='flex flex-wrap items-center gap-3 p-4'>
-            <span className='grid h-7 w-7 place-items-center rounded-full bg-gray-100 text-xs font-bold text-gray-500'>
-              {i + 1}
-            </span>
-            <TextField
-              select
-              label={t('config.app.form.extractedInputs.type.label')}
-              color='primary'
-              value={input.type}
-              sx={{ width: '200px' }}
-              onChange={(e) => onTypeChange(i, e.target.value as PluginExtractedInputType)}
-            >
-              {INPUT_TYPES.map(({ type, label }) => (
-                <MenuItem key={type} value={type}>
-                  {label}
-                </MenuItem>
-              ))}
-            </TextField>
-            <FieldSelectContainer
-              fieldCode={input.fieldCode}
-              joinConditionId={smartViewEdition.features.join ? input.joinConditionId : null}
-              i={i}
-            />
-            <div className='ml-auto flex items-center gap-1'>
-              {canAddInput ? (
-                <Tooltip title={t('config.app.form.extractedInputs.tooltip.addField')}>
-                  <IconButton
-                    size='small'
-                    onClick={() =>
-                      addItem({
-                        index: i + 1,
-                        newItem: getNewExtractedInput(),
-                      })
-                    }
-                  >
-                    <AddIcon fontSize='small' />
-                  </IconButton>
-                </Tooltip>
-              ) : (
-                <Tooltip title={t('common.config.freeEdition.singleInputOnly')}>
-                  <div>
-                    <IconButton size='small' disabled>
-                      <AddIcon fontSize='small' />
+        <Card key={i} elevation={0} padding='none'>
+          <div className='p-4'>
+            <Inline gap='sm' align='center' justify='between'>
+              <Inline gap='sm' align='center'>
+                <Badge tone='neutral'>{i + 1}</Badge>
+                <SelectField
+                  label={t('config.app.form.extractedInputs.type.label')}
+                  value={input.type}
+                  options={INPUT_TYPES}
+                  width='md'
+                  onChange={(e) => onTypeChange(i, e.target.value as PluginExtractedInputType)}
+                />
+                <FieldSelectContainer
+                  fieldCode={input.fieldCode}
+                  joinConditionId={smartViewEdition.features.join ? input.joinConditionId : null}
+                  i={i}
+                />
+              </Inline>
+              <Inline gap='xs' align='center' wrap={false}>
+                {canAddInput ? (
+                  <Tooltip content={t('config.app.form.extractedInputs.tooltip.addField')}>
+                    <IconButton
+                      size='sm'
+                      aria-label={t('config.app.form.extractedInputs.tooltip.addField')}
+                      onClick={() =>
+                        addItem({
+                          index: i + 1,
+                          newItem: getNewExtractedInput(),
+                        })
+                      }
+                    >
+                      <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
                     </IconButton>
-                  </div>
-                </Tooltip>
-              )}
-              {extractedInputs.length > 1 && (
-                <Tooltip title={t('config.app.form.extractedInputs.tooltip.deleteField')}>
-                  <IconButton size='small' onClick={() => deleteItem(i)}>
-                    <DeleteIcon fontSize='small' />
-                  </IconButton>
-                </Tooltip>
-              )}
-            </div>
+                  </Tooltip>
+                ) : (
+                  <Tooltip content={t('common.config.freeEdition.singleInputOnly')}>
+                    <span>
+                      <IconButton
+                        size='sm'
+                        aria-label={t('config.app.form.extractedInputs.tooltip.addField')}
+                        disabled
+                      >
+                        <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                )}
+                {extractedInputs.length > 1 && (
+                  <Tooltip content={t('config.app.form.extractedInputs.tooltip.deleteField')}>
+                    <IconButton
+                      size='sm'
+                      aria-label={t('config.app.form.extractedInputs.tooltip.deleteField')}
+                      onClick={() => deleteItem(i)}
+                    >
+                      <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Inline>
+            </Inline>
           </div>
           {input.fieldCode && (
-            <div className='border-t border-gray-100 bg-gray-50/60 px-4 py-3'>
-              <p className='mb-2 text-xs font-bold tracking-wide text-gray-500'>
+            <div className='border-t border-hairline bg-bg-subtle px-4 py-3'>
+              <p className='m-0 mb-2 text-xs font-semibold tracking-wide text-fg-muted'>
                 {t('config.app.form.extractedInputs.sectionTitle.defaultValue')}
               </p>
               <DefaultValueEditor input={input} index={i} />
             </div>
           )}
-        </div>
+        </Card>
       ))}
-    </div>
+    </Stack>
   );
 };
 
-const Container: FC = () => {
-  // React 19 optimized: Use Array.from with predictable pattern instead of Array.fill
-  const skeletonCards = Array.from({ length: 3 }, (_, i) => (
-    <div key={i} className='rounded-lg border border-gray-200 bg-white shadow-sm'>
-      <div className='flex items-center gap-3 p-4'>
-        <Skeleton variant='circular' width={28} height={28} />
-        <Skeleton variant='rounded' width={200} height={56} />
-        <Skeleton variant='rounded' width={350} height={56} />
-        <div className='ml-auto flex gap-1'>
-          <Skeleton variant='circular' width={24} height={24} />
-          <Skeleton variant='circular' width={24} height={24} />
-        </div>
-      </div>
-    </div>
-  ));
-
-  return (
-    <div className='grid gap-3'>
-      <Suspense fallback={<div className='grid gap-3'>{skeletonCards}</div>}>
-        <Component />
-      </Suspense>
-    </div>
-  );
-};
+const Container: FC = () => (
+  <Suspense
+    fallback={
+      <Stack gap='sm'>
+        {Array.from({ length: 3 }, (_, i) => (
+          <Card key={i} elevation={0} padding='sm'>
+            <Inline gap='sm' align='center'>
+              <Skeleton width='md' height='input' />
+              <Skeleton width='lg' height='input' />
+            </Inline>
+          </Card>
+        ))}
+      </Stack>
+    }
+  >
+    <Component />
+  </Suspense>
+);
 
 export default Container;

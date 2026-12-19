@@ -1,4 +1,4 @@
-import { TextField } from '@mui/material';
+import { TextField } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { type FC, memo, useMemo } from 'react';
 import { getConditionLabelAtom } from '@/config/states/plugin';
@@ -11,12 +11,10 @@ const Component: FC<Props> = ({ index }) => {
 
   return (
     <TextField
-      size='small'
-      sx={{ width: '240px' }}
+      size='sm'
+      width='md'
       label='目次ラベル'
       placeholder='空欄時は元の名前を使用'
-      variant='outlined'
-      color='primary'
       value={label}
       onChange={(e) => setLabel(e.target.value)}
     />

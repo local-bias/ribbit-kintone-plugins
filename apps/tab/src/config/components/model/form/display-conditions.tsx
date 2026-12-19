@@ -1,9 +1,7 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
+import { FieldConditionInput, IconButton, SelectField, Stack, Tooltip } from '@repo/design-system';
 import { useArray } from '@repo/jotai';
-import { FieldConditionInput } from '@repo/kintone-react';
 import { useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import {
   currentAppFieldsAtom,
   cybozuGroupsAtom,
@@ -16,21 +14,23 @@ import { t } from '@/lib/i18n';
 import { getNewDisplayCondition } from '@/lib/plugin';
 import type { ConditionLogic } from '@/schema/plugin-config';
 
+const LOGIC_OPTIONS: { value: ConditionLogic; label: string }[] = [
+  { value: 'and', label: t('config.condition.displayConditions.logic.and') },
+  { value: 'or', label: t('config.condition.displayConditions.logic.or') },
+];
+
 /** 複数条件の結合方法を選択します */
 export function DisplayConditionLogicSelect() {
   const [logic, setLogic] = useAtom(displayConditionLogicAtom);
 
   return (
-    <TextField
-      select
+    <SelectField
       label={t('config.condition.displayConditions.logic')}
       value={logic}
-      sx={{ width: 320, maxWidth: '100%' }}
-      onChange={(event) => setLogic(event.target.value as ConditionLogic)}
-    >
-      <MenuItem value='and'>{t('config.condition.displayConditions.logic.and')}</MenuItem>
-      <MenuItem value='or'>{t('config.condition.displayConditions.logic.or')}</MenuItem>
-    </TextField>
+      options={LOGIC_OPTIONS}
+      width='md'
+      onChange={(event) => setLogic(event.currentTarget.value as ConditionLogic)}
+    />
   );
 }
 
@@ -45,49 +45,56 @@ export function DisplayConditionsInput() {
 
   if (conditions.length === 0) {
     return (
-      <Tooltip title={t('config.condition.displayConditions.add')}>
+      <Tooltip content={t('config.condition.displayConditions.add')}>
         <IconButton
-          size='small'
+          size='sm'
           aria-label={t('config.condition.displayConditions.add')}
           onClick={() => addItem({ index: 0, newItem: getNewDisplayCondition() })}
         >
-          <AddIcon fontSize='small' />
+          <Plus className='size-4' />
         </IconButton>
       </Tooltip>
     );
   }
 
   return (
-    <div className='flex flex-col gap-3'>
+    <Stack gap='sm'>
       {conditions.map((condition, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 条件は並び替えを行わず、インデックスで更新・削除するため
         <div key={i} className='flex flex-wrap items-start gap-3'>
-          <FieldConditionInput
-            fields={fields}
-            value={condition}
-            lang={LANGUAGE}
-            users={users}
-            groups={groups}
-            organizations={organizations}
-            onChange={(newCondition) => updateItem({ index: i, newItem: newCondition })}
-          />
-          <div className='flex items-center gap-1 pt-1'>
-            <Tooltip title={t('config.condition.displayConditions.add')}>
+          <div className='min-w-0 flex-1'>
+            <FieldConditionInput
+              fields={fields}
+              value={condition}
+              lang={LANGUAGE}
+              users={users}
+              groups={groups}
+              organizations={organizations}
+              onChange={(newCondition) => updateItem({ index: i, newItem: newCondition })}
+            />
+          </div>
+          <div className='flex items-center gap-1 pt-0.5'>
+            <Tooltip content={t('config.condition.displayConditions.add')}>
               <IconButton
-                size='small'
+                size='sm'
+                aria-label={t('config.condition.displayConditions.add')}
                 onClick={() => addItem({ index: i + 1, newItem: getNewDisplayCondition() })}
               >
-                <AddIcon fontSize='small' />
+                <Plus className='size-4' />
               </IconButton>
             </Tooltip>
-            <Tooltip title={t('config.condition.displayConditions.delete')}>
-              <IconButton size='small' onClick={() => deleteItem(i)}>
-                <DeleteIcon fontSize='small' />
+            <Tooltip content={t('config.condition.displayConditions.delete')}>
+              <IconButton
+                size='sm'
+                aria-label={t('config.condition.displayConditions.delete')}
+                onClick={() => deleteItem(i)}
+              >
+                <Trash2 className='size-4' />
               </IconButton>
             </Tooltip>
           </div>
         </div>
       ))}
-    </div>
+    </Stack>
   );
 }

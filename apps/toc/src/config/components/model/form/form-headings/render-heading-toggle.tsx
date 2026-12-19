@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel } from '@mui/material';
+import { Checkbox } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, memo, useMemo } from 'react';
 import { getConditionRenderHeadingAtom, getConditionTargetTypeAtom } from '@/config/states/plugin';
@@ -19,16 +19,10 @@ const Component: FC<Props> = ({ index }) => {
   }
 
   return (
-    <FormControlLabel
-      sx={{ ml: 0 }}
-      control={
-        <Checkbox
-          size='small'
-          checked={renderHeading}
-          onChange={(_, checked) => setRenderHeading(checked)}
-        />
-      }
-      label={<span className='text-xs text-foreground/80'>スペースに見出しを表示</span>}
+    <Checkbox
+      checked={renderHeading}
+      onCheckedChange={setRenderHeading}
+      label={<span className='text-xs text-fg-muted'>スペースに見出しを表示</span>}
     />
   );
 };

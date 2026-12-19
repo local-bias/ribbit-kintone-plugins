@@ -1,6 +1,6 @@
-import { MenuItem, TextField } from '@mui/material';
+import { SelectField } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import type { ChangeEventHandler, FC } from 'react';
+import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import type { PluginViewType } from '@/schema/plugin-config';
@@ -15,28 +15,14 @@ const state = getConditionPropertyAtom('viewType');
 const ViewTypeForm: FC = () => {
   const [viewType, setViewType] = useAtom(state);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setViewType(e.target.value as PluginViewType);
-  };
-
   return (
-    <div style={{ marginTop: '12px' }}>
-      <TextField
-        label={t('config.app.form.view-type.label')}
-        select
-        variant='outlined'
-        color='primary'
-        value={viewType}
-        onChange={onChange}
-        sx={{ width: '170px' }}
-      >
-        {VIEW_TYPES.map(({ value, label }) => (
-          <MenuItem key={value} value={value}>
-            {label}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+    <SelectField
+      label={t('config.app.form.view-type.label')}
+      value={viewType}
+      options={VIEW_TYPES}
+      width='sm'
+      onChange={(e) => setViewType(e.target.value as PluginViewType)}
+    />
   );
 };
 

@@ -1,4 +1,4 @@
-import { Alert, Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { Alert, Checkbox, Inline, Stack } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { targetScreensAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -14,33 +14,35 @@ const SCREEN_OPTIONS = [
 export function ScreensSelect() {
   const [targetScreens, setTargetScreens] = useAtom(targetScreensAtom);
 
-  const toggle = (value: TargetScreen) => {
+  const toggle = (value: TargetScreen, checked: boolean) => {
     setTargetScreens((prev) =>
-      prev.includes(value) ? prev.filter((screen) => screen !== value) : [...prev, value]
+      checked
+        ? prev.includes(value)
+          ? prev
+          : [...prev, value]
+        : prev.filter((screen) => screen !== value)
     );
   };
 
   return (
-    <div className='grid gap-2'>
-      <FormGroup row>
+    <Stack gap='sm'>
+      <Inline gap='md' wrap>
         {SCREEN_OPTIONS.map((option) => (
-          <FormControlLabel
+          <Checkbox
             key={option.value}
-            control={
-              <Checkbox
-                checked={targetScreens.includes(option.value)}
-                onChange={() => toggle(option.value)}
-              />
-            }
             label={t(option.labelKey)}
+            checked={targetScreens.includes(option.value)}
+            onCheckedChange={(checked) => toggle(option.value, checked)}
           />
         ))}
-      </FormGroup>
+      </Inline>
       {targetScreens.length === 0 && (
-        <Alert severity='warning' sx={{ width: 'fit-content' }}>
-          {t('config.condition.screens.empty')}
-        </Alert>
+        <div className='w-fit'>
+          <Alert tone='warning' compact>
+            {t('config.condition.screens.empty')}
+          </Alert>
+        </div>
       )}
-    </div>
+    </Stack>
   );
 }

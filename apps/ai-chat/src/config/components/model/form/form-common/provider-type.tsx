@@ -1,49 +1,28 @@
-import { FormControlLabel, Radio, RadioGroup } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { SegmentedControl, Stack } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { providerTypeAtom } from '@/config/states/plugin';
 import type { AiProviderType } from '@/schema/plugin-config';
 
-const AiProviderTypeOptions: {
+const AI_PROVIDER_TYPE_OPTIONS: {
   value: AiProviderType;
   label: string;
 }[] = [
-  {
-    value: 'openrouter',
-    label: 'OpenRouter',
-  },
-  {
-    value: 'openai',
-    label: 'OpenAI',
-  },
+  { value: 'openrouter', label: 'OpenRouter' },
+  { value: 'openai', label: 'OpenAI' },
 ];
 
-const handleValueChangeAtom = atom(null, (_, set, _event: unknown, newValue: string) => {
-  set(providerTypeAtom, newValue as AiProviderType);
-});
-
-function AiProviderTypeFormComponent() {
-  const providerType = useAtomValue(providerTypeAtom);
-  const onChange = useSetAtom(handleValueChangeAtom);
-
-  return (
-    <RadioGroup row value={providerType} onChange={onChange}>
-      {AiProviderTypeOptions.map((option) => (
-        <FormControlLabel
-          key={option.value}
-          value={option.value}
-          control={<Radio />}
-          label={option.label}
-        />
-      ))}
-    </RadioGroup>
-  );
-}
-
 export default function AiProviderTypeForm() {
+  const [providerType, setProviderType] = useAtom(providerTypeAtom);
+
   return (
-    <div className='mb-4'>
-      <div className='mb-2 text-sm font-bold'>使用するAIプロバイダー</div>
-      <AiProviderTypeFormComponent />
-    </div>
+    <Stack gap='xs'>
+      <div className='text-sm font-semibold text-fg'>使用するAIプロバイダー</div>
+      <SegmentedControl
+        aria-label='使用するAIプロバイダー'
+        value={providerType}
+        options={AI_PROVIDER_TYPE_OPTIONS}
+        onValueChange={setProviderType}
+      />
+    </Stack>
   );
 }

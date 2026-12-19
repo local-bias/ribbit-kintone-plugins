@@ -1,5 +1,4 @@
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
-import { JotaiSwitch } from '@repo/jotai';
+import { Checkbox, Inline, Stack, Switch } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -17,6 +16,7 @@ const EVENT_LABEL_MAP: Record<TargetEvent, Parameters<typeof t>[0]> = {
 
 const TargetEventsForm: FC = () => {
   const [targetEvents, setTargetEvents] = useAtom(targetEventsAtom);
+  const [enableOnMobile, setEnableOnMobile] = useAtom(enableOnMobileAtom);
 
   const toggleEvent = (eventType: TargetEvent, checked: boolean) => {
     if (checked) {
@@ -29,25 +29,23 @@ const TargetEventsForm: FC = () => {
   };
 
   return (
-    <div className='flex flex-col gap-3'>
-      <FormGroup row>
+    <Stack gap='sm'>
+      <Inline gap='md'>
         {TARGET_EVENT_LIST.map((eventType) => (
-          <FormControlLabel
+          <Checkbox
             key={eventType}
-            control={
-              <Checkbox
-                checked={targetEvents.includes(eventType)}
-                onChange={(e) => toggleEvent(eventType, e.target.checked)}
-              />
-            }
+            checked={targetEvents.includes(eventType)}
             label={t(EVENT_LABEL_MAP[eventType])}
+            onCheckedChange={(checked) => toggleEvent(eventType, checked)}
           />
         ))}
-      </FormGroup>
-      <div>
-        <JotaiSwitch atom={enableOnMobileAtom} label={t('config.form.enableOnMobile.label')} />
-      </div>
-    </div>
+      </Inline>
+      <Switch
+        checked={Boolean(enableOnMobile)}
+        onCheckedChange={setEnableOnMobile}
+        label={t('config.form.enableOnMobile.label')}
+      />
+    </Stack>
   );
 };
 

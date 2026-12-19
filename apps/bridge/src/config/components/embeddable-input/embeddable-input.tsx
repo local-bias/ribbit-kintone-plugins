@@ -1,9 +1,8 @@
-import { Box, FormControl, InputLabel } from '@mui/material';
 import Document from '@tiptap/extension-document';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type FocusEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CandidateDropdown } from './candidate-dropdown';
 import { EmbeddedItemNode, SingleLine } from './embedded-node';
 import {
@@ -12,7 +11,6 @@ import {
   parseToEditorContent,
   serializeEditorToString,
 } from './parser';
-import { TiptapRoot } from './tiptap-root';
 import type {
   AppCandidate,
   EmbeddableCandidate,
@@ -49,7 +47,6 @@ export function EmbeddableInput({
   placeholder,
   disabled = false,
   size = 'medium',
-  sx,
 }: EmbeddableInputProps) {
   const [focused, setFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,7 +62,7 @@ export function EmbeddableInput({
   );
 
   const editor = useEditor({
-    // 基本スタイルを document.head に入れない（Shadow Root の中では当たらないため、TiptapRoot が持つ）
+    // 基本スタイルを document.head に入れない（Shadow Root の中では当たらないため、config.css に定義）
     injectCSS: false,
     extensions: [Document, Paragraph, Text, EmbeddedItemNode, SingleLine],
     content: parseToEditorContent(value, resolveLabel),
@@ -133,88 +130,43 @@ export function EmbeddableInput({
     [editor]
   );
 
-  // Focus/blur handling at container level (FormControl)
   const handleContainerFocus = useCallback(() => {
     if (!disabled) setFocused(true);
   }, [disabled]);
 
-  const handleContainerBlur = useCallback((e: React.FocusEvent) => {
+  const handleContainerBlur = useCallback((e: FocusEvent) => {
     // Don't close dropdown if focus moves to another element inside the container
     if (containerRef.current?.contains(e.relatedTarget as Node)) return;
     setFocused(false);
   }, []);
 
+  const isEmpty = !value;
+
   return (
-    <FormControl
+    <div
       ref={containerRef}
-      variant='outlined'
-      focused={focused}
-      disabled={disabled}
-      sx={{ position: 'relative', width: 400, ...sx }}
+      className='rb-embeddable-input'
+      data-focused={focused ? 'true' : undefined}
+      data-disabled={disabled ? 'true' : undefined}
+      data-size={size}
       onFocus={handleContainerFocus}
       onBlur={handleContainerBlur}
     >
-      {label && (
-        <InputLabel
-          shrink
-          focused={focused}
-          sx={{
-            bgcolor: 'background.paper',
-            px: 0.5,
-            transform: 'translate(14px, -9px) scale(0.75)',
-            pointerEvents: 'none',
-          }}
-        >
-          {label}
-        </InputLabel>
-      )}
+      {label && <span className='rb-embeddable-input-label'>{label}</span>}
 
-      {/* Tiptap editor area */}
-      <Box
-        sx={{
-          '& .tiptap': {
-            minHeight: size === 'small' ? 40 : 56,
-            py: size === 'small' ? '8.5px' : '16.5px',
-            px: '14px',
-            border: 1,
-            borderStyle: 'solid',
-            borderColor: focused ? 'primary.main' : 'divider',
-            borderRadius: 1,
-            outline: focused ? '1px solid' : 'none',
-            outlineColor: 'primary.main',
-            outlineOffset: '-1px',
-            cursor: disabled ? 'default' : 'text',
-            bgcolor: disabled ? 'action.disabledBackground' : 'transparent',
-            // rem を直接書くと外側の html の font-size に左右されるため、テーマの pxToRem を通す
-            // （Shadow Root の中では px になる。@repo/ui の withShadowDomMuiThemeOptions）
-            fontSize: (theme) => theme.typography.pxToRem(16),
-            lineHeight: 1.5,
-            fontFamily: 'inherit',
-            wordBreak: 'break-all',
-            transition: (theme) =>
-              theme.transitions.create(['border-color'], {
-                duration: theme.transitions.duration.shorter,
-              }),
-          },
-          '& .tiptap p': {
-            m: 0,
-          },
-          '& .tiptap p.is-editor-empty:first-of-type::before': {
-            content: placeholder ? `"${placeholder}"` : undefined,
-            color: 'text.disabled',
-            pointerEvents: 'none',
-            float: 'left',
-            height: 0,
-          },
-        }}
-      >
-        <TiptapRoot>
-          <EditorContent editor={editor} />
-        </TiptapRoot>
-      </Box>
+      <div className='rb-embeddable-input-area relative'>
+        {isEmpty && placeholder && !focused && (
+          <span
+            aria-hidden='true'
+            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-md text-fg-subtle'
+          >
+            {placeholder}
+          </span>
+        )}
+        <EditorContent editor={editor} />
+      </div>
 
-      {/* Dropdown */}
       {focused && tabs.length > 0 && <CandidateDropdown tabs={tabs} onSelect={handleSelect} />}
-    </FormControl>
+    </div>
   );
 }

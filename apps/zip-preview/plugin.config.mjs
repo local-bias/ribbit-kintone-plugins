@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'zip-preview',
   port: 55381,
   version: '1.1.0',
+  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'ZIP File Preview Plugin',

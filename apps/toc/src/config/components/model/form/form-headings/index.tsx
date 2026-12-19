@@ -1,9 +1,6 @@
-import AddIcon from '@mui/icons-material/Add';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Button, IconButton, Tooltip } from '@mui/material';
+import { Button, Card, EmptyState, IconButton, Stack, Tooltip } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { type FC, memo } from 'react';
 import {
   addConditionAtAtom,
@@ -28,75 +25,88 @@ const Component: FC = () => {
   const length = conditionIds.length;
 
   return (
-    <div className='flex flex-col'>
+    <Stack gap='md'>
       <BulkImportBar />
       {length === 0 ? (
-        <div className='rounded-md border border-dashed border-border p-6 flex flex-col items-center gap-3 max-w-[640px]'>
-          <div className='text-sm text-foreground/70'>
-            見出しがまだ設定されていません。上のボタンからフォーム要素を一括取り込みするか、手動で追加してください。
-          </div>
-          <Button
-            variant='outlined'
-            size='small'
-            startIcon={<AddIcon />}
-            onClick={() => initFirstCondition()}
-          >
-            見出しを追加する
-          </Button>
+        <div className='max-w-160'>
+          <EmptyState
+            title='見出しがまだ設定されていません'
+            description='上のボタンからフォーム要素を一括取り込みするか、手動で追加してください。'
+            action={
+              <Button
+                variant='outline'
+                size='sm'
+                startIcon={<Plus className='size-4' aria-hidden='true' />}
+                onClick={() => initFirstCondition()}
+              >
+                見出しを追加する
+              </Button>
+            }
+          />
         </div>
       ) : (
-        <div className='flex flex-col gap-3'>
+        <Stack gap='sm'>
           {conditionIds.map((conditionId, i) => (
-            <div
-              key={conditionId}
-              className='flex flex-col gap-2 p-3 rounded-md border border-border bg-background'
-            >
-              <div className='flex flex-wrap items-center gap-2'>
-                <TargetTypeSelect index={i} />
-                <TargetSelect index={i} />
-                <LabelForm index={i} />
-                <ColorForm index={i} />
-                <div className='flex items-center'>
-                  <Tooltip title='上へ移動'>
-                    <span>
+            <Card key={conditionId} padding='sm'>
+              <Stack gap='xs'>
+                <div className='flex flex-wrap items-start gap-2'>
+                  <TargetTypeSelect index={i} />
+                  <TargetSelect index={i} />
+                  <LabelForm index={i} />
+                  <ColorForm index={i} />
+                  <div className='flex items-center gap-0.5 pt-1'>
+                    <Tooltip content='上へ移動' placement='top'>
+                      <span className='inline-flex'>
+                        <IconButton
+                          size='sm'
+                          aria-label='上へ移動'
+                          disabled={i === 0}
+                          onClick={() => moveField({ rowIndex: i, direction: -1 })}
+                        >
+                          <ArrowUp className='size-4' aria-hidden='true' />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                    <Tooltip content='下へ移動' placement='top'>
+                      <span className='inline-flex'>
+                        <IconButton
+                          size='sm'
+                          aria-label='下へ移動'
+                          disabled={i === length - 1}
+                          onClick={() => moveField({ rowIndex: i, direction: 1 })}
+                        >
+                          <ArrowDown className='size-4' aria-hidden='true' />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                    <Tooltip content='下に見出しを追加する' placement='top'>
                       <IconButton
-                        size='small'
-                        disabled={i === 0}
-                        onClick={() => moveField({ rowIndex: i, direction: -1 })}
+                        size='sm'
+                        aria-label='下に見出しを追加する'
+                        onClick={() => addField(i)}
                       >
-                        <ArrowUpwardIcon fontSize='small' />
+                        <Plus className='size-4' aria-hidden='true' />
                       </IconButton>
-                    </span>
-                  </Tooltip>
-                  <Tooltip title='下へ移動'>
-                    <span>
+                    </Tooltip>
+                    <Tooltip content='この見出しを削除する' placement='top'>
                       <IconButton
-                        size='small'
-                        disabled={i === length - 1}
-                        onClick={() => moveField({ rowIndex: i, direction: 1 })}
+                        size='sm'
+                        tone='destructive'
+                        aria-label='この見出しを削除する'
+                        onClick={() => removeField(i)}
                       >
-                        <ArrowDownwardIcon fontSize='small' />
+                        <Trash2 className='size-4' aria-hidden='true' />
                       </IconButton>
-                    </span>
-                  </Tooltip>
-                  <Tooltip title='下に見出しを追加する'>
-                    <IconButton size='small' onClick={() => addField(i)}>
-                      <AddIcon fontSize='small' />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title='この見出しを削除する'>
-                    <IconButton size='small' onClick={() => removeField(i)}>
-                      <DeleteIcon fontSize='small' />
-                    </IconButton>
-                  </Tooltip>
+                    </Tooltip>
+                  </div>
                 </div>
-              </div>
-              <RenderHeadingToggle index={i} />
-            </div>
+                <RenderHeadingToggle index={i} />
+              </Stack>
+            </Card>
           ))}
-        </div>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 };
 

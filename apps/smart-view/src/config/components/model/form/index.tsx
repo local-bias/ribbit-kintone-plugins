@@ -1,3 +1,4 @@
+import { Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { activeFormCategoryAtom } from '@/config/states/plugin';
@@ -9,17 +10,15 @@ const Component: FC = () => {
   const active = useAtomValue(activeFormCategoryAtom);
 
   return (
-    <div className='p-4'>
+    <Stack gap='lg'>
       <CategoryTabs />
       {formCategories.map(({ id, Component: Panel }) => (
         <div key={id} role='tabpanel' hidden={active !== id}>
           <Panel />
         </div>
       ))}
-      <div>
-        <DeletionButton />
-      </div>
-    </div>
+      <DeletionButton />
+    </Stack>
   );
 };
 

@@ -1,4 +1,4 @@
-import { Skeleton } from '@mui/material';
+import { Skeleton } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { customViewsAtom } from '../../states/kintone';
@@ -19,7 +19,7 @@ const Component: FC = () => {
 
 const Container: FC = () => {
   return (
-    <Suspense fallback={<Skeleton variant='text' />}>
+    <Suspense fallback={<Skeleton width='sm' height='sm' />}>
       <Component />
     </Suspense>
   );

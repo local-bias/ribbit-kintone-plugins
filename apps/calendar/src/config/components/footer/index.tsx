@@ -1,4 +1,4 @@
-import { ConfigFooter } from '@repo/plugin/react';
+import { DesignSystemConfigFooter } from '@repo/plugin/design-system';
 import {
   exportPluginConfigAtom,
   handlePluginConfigResetAtom,
@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n-plugin';
 
 export default function Footer() {
   return (
-    <ConfigFooter
+    <DesignSystemConfigFooter
       t={t}
       resetAtom={handlePluginConfigResetAtom}
       exportAtom={exportPluginConfigAtom}

@@ -1,9 +1,9 @@
-import { ConfigConditionDeleteButton } from '@repo/plugin/react';
+import { DesignSystemConditionDeleteButton } from '@repo/plugin/design-system';
 import { handlePluginConditionDeleteAtom, hasMultipleConditionsAtom } from '../../../states/plugin';
 
 export default function ConditionDeleteButton() {
   return (
-    <ConfigConditionDeleteButton
+    <DesignSystemConditionDeleteButton
       hasMultipleConditionsAtom={hasMultipleConditionsAtom}
       deleteConditionAtom={handlePluginConditionDeleteAtom}
     />

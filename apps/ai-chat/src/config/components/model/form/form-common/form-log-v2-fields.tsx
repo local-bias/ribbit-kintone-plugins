@@ -1,5 +1,4 @@
-import { Skeleton } from '@mui/material';
-import { PluginFormDescription } from '@repo/kintone-react';
+import { FormDescription, Skeleton, Stack } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { logAppTextPropertiesState } from '@/config/states/kintone';
@@ -20,15 +19,17 @@ function LogV2FieldsFormComponent() {
   const [contentFieldCode, setContentFieldCode] = useAtom(logAppContentFieldCodeAtom);
 
   return (
-    <>
-      <PluginFormDescription>
-        ログを保存するために必要なフィールドを指定してください。レコードの追加操作のみ行うため、すべてのフィールドが任意となります。
-      </PluginFormDescription>
-      <PluginFormDescription last>
-        各フィールドは文字列型(1行テキストまたは複数行テキスト)を選択してください。
-      </PluginFormDescription>
+    <Stack gap='md'>
+      <FormDescription>
+        <Stack gap='xs'>
+          <span>
+            ログを保存するために必要なフィールドを指定してください。レコードの追加操作のみ行うため、すべてのフィールドが任意となります。
+          </span>
+          <span>各フィールドは文字列型(1行テキストまたは複数行テキスト)を選択してください。</span>
+        </Stack>
+      </FormDescription>
 
-      <div className='grid gap-4'>
+      <Stack gap='md'>
         <AutocompleteFieldInput
           fields={fields}
           fieldCode={sessionIdFieldCode ?? ''}
@@ -56,17 +57,15 @@ function LogV2FieldsFormComponent() {
           onChange={setContentFieldCode}
           label='メッセージ内容フィールド'
         />
-      </div>
-    </>
+      </Stack>
+    </Stack>
   );
 }
 
 export default function LogV2FieldsForm() {
   return (
-    <div className='mb-4'>
-      <Suspense fallback={<Skeleton variant='rectangular' width={210} height={118} />}>
-        <LogV2FieldsFormComponent />
-      </Suspense>
-    </div>
+    <Suspense fallback={<Skeleton width='lg' height='lg' />}>
+      <LogV2FieldsFormComponent />
+    </Suspense>
   );
 }

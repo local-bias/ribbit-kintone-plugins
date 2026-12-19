@@ -1,14 +1,11 @@
 import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  type SelectChangeEvent,
+  FormSection,
+  SelectField,
   Skeleton,
+  SpaceCombobox,
+  Stack,
   TextField,
-} from '@mui/material';
-import { JotaiText } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { appSpacesAtom } from '@/config/states/kintone';
@@ -19,23 +16,38 @@ import type { ButtonLocation } from '@/schema/plugin-config';
 import DeleteButton from './condition-delete-button';
 import FieldCodesForm from './form-fields';
 
+const buttonLabelAtom = getConditionPropertyAtom('buttonLabel');
 const buttonLocationAtom = getConditionPropertyAtom('buttonLocation');
 const spaceFieldIdAtom = getConditionPropertyAtom('spaceFieldId');
+const zipFileNameAtom = getConditionPropertyAtom('zipFileName');
+
+function ButtonLabelField() {
+  const [value, setValue] = useAtom(buttonLabelAtom);
+  return (
+    <TextField
+      label={t('config.buttonLabel.label')}
+      placeholder={t('config.buttonLabel.placeholder')}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      width='md'
+    />
+  );
+}
 
 function ButtonLocationSelect() {
   const [location, setLocation] = useAtom(buttonLocationAtom);
-  const handleChange = (e: SelectChangeEvent) => {
-    setLocation(e.target.value as ButtonLocation);
-  };
   return (
-    <FormControl sx={{ minWidth: 300 }}>
-      <InputLabel>{t('config.buttonLocation.label')}</InputLabel>
-      <Select value={location} label={t('config.buttonLocation.label')} onChange={handleChange}>
-        <MenuItem value='list-header'>{t('config.buttonLocation.listHeader')}</MenuItem>
-        <MenuItem value='detail-header'>{t('config.buttonLocation.detailHeader')}</MenuItem>
-        <MenuItem value='space'>{t('config.buttonLocation.space')}</MenuItem>
-      </Select>
-    </FormControl>
+    <SelectField
+      label={t('config.buttonLocation.label')}
+      value={location}
+      onChange={(e) => setLocation(e.target.value as ButtonLocation)}
+      options={[
+        { value: 'list-header', label: t('config.buttonLocation.listHeader') },
+        { value: 'detail-header', label: t('config.buttonLocation.detailHeader') },
+        { value: 'space', label: t('config.buttonLocation.space') },
+      ]}
+      width='md'
+    />
   );
 }
 
@@ -49,79 +61,79 @@ function SpaceFieldSelect() {
   }
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.spaceField.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.spaceField.description')}</PluginFormDescription>
-      <TextField
-        select
-        value={spaceFieldId}
-        onChange={(e) => setSpaceFieldId(e.target.value)}
+    <FormSection
+      title={t('config.spaceField.title')}
+      description={t('config.spaceField.description')}
+    >
+      <SpaceCombobox
         label={t('config.spaceField.label')}
-        variant='outlined'
-        sx={{ width: 300 }}
-      >
-        {spaces.map((space) => (
-          <MenuItem key={space.elementId} value={space.elementId}>
-            {space.elementId}
-          </MenuItem>
-        ))}
-      </TextField>
-    </PluginFormSection>
+        spaceIds={spaces.map((space) => space.elementId)}
+        value={spaceFieldId}
+        onChange={setSpaceFieldId}
+        width='md'
+      />
+    </FormSection>
+  );
+}
+
+function ZipFileNameField() {
+  const [value, setValue] = useAtom(zipFileNameAtom);
+  return (
+    <TextField
+      label={t('config.zipFileName.label')}
+      placeholder='{{appName}}_{{date:yyyy-MM-dd}}'
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      width='md'
+    />
   );
 }
 
 function FormContent() {
   return (
-    <div style={{ padding: 16 }}>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.buttonLabel.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.buttonLabel.description')}</PluginFormDescription>
-        <JotaiText
-          atom={getConditionPropertyAtom('buttonLabel')}
-          label={t('config.buttonLabel.label')}
-          placeholder={t('config.buttonLabel.placeholder')}
-        />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.fieldCodes.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.fieldCodes.description')}</PluginFormDescription>
+    <Stack gap='lg'>
+      <FormSection
+        title={t('config.buttonLabel.title')}
+        description={t('config.buttonLabel.description')}
+      >
+        <ButtonLabelField />
+      </FormSection>
+      <FormSection
+        title={t('config.fieldCodes.title')}
+        description={t('config.fieldCodes.description')}
+      >
         <FieldCodesForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.buttonLocation.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.buttonLocation.description')}</PluginFormDescription>
+      </FormSection>
+      <FormSection
+        title={t('config.buttonLocation.title')}
+        description={t('config.buttonLocation.description')}
+      >
         <ButtonLocationSelect />
-      </PluginFormSection>
-      <Suspense fallback={<Skeleton variant='rounded' width={300} height={56} />}>
+      </FormSection>
+      <Suspense fallback={<Skeleton width='md' height='input' />}>
         <SpaceFieldSelect />
       </Suspense>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.zipFileName.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.zipFileName.description')}
-          <br />
-          {`{{date:yyyy-MM-dd}}`} … {t('config.zipFileName.templateDateDesc')}、
-          <br />
-          {`{{appName}}`} … {t('config.zipFileName.templateAppNameDesc')}、
-          <br />
-          {`{{appId}}`} … {t('config.zipFileName.templateAppIdDesc')}
-          <br />
-        </PluginFormDescription>
-        <JotaiText
-          atom={getConditionPropertyAtom('zipFileName')}
-          label={t('config.zipFileName.label')}
-          placeholder='{{appName}}_{{date:yyyy-MM-dd}}'
-        />
-      </PluginFormSection>
+      <FormSection
+        title={t('config.zipFileName.title')}
+        description={
+          <>
+            {t('config.zipFileName.description')}
+            <br />
+            {`{{date:yyyy-MM-dd}}`} … {t('config.zipFileName.templateDateDesc')}、
+            <br />
+            {`{{appName}}`} … {t('config.zipFileName.templateAppNameDesc')}、
+            <br />
+            {`{{appId}}`} … {t('config.zipFileName.templateAppIdDesc')}
+          </>
+        }
+      >
+        <ZipFileNameField />
+      </FormSection>
       <DeleteButton />
-    </div>
+    </Stack>
   );
 }
 
-function PluginForm() {
+export default function PluginForm() {
   return <FormContent />;
-  // const commonSettingsShown = useAtomValue(isConditionIdUnselectedAtom);
-  // return commonSettingsShown ? <CommonSettings /> : <FormContent />;
 }
-
-export default PluginForm;

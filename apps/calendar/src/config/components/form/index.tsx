@@ -1,5 +1,5 @@
-import { JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { CollapsibleCard, FormSection, Inline, Stack, SwitchRow } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import {
   enablesAllDayState,
@@ -34,191 +34,295 @@ import FormSort from './form-sort';
 import FormView from './form-view';
 import FormVisibleViews from './form-visible-views';
 
-const Component: FC = () => (
-  <div className='p-4'>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.viewSettings.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.section.viewSettings.description')}
-      </PluginFormDescription>
-      <div className='flex items-center gap-8'>
-        <FormView />
-        <CreateNewView />
-      </div>
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.editMode.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.editMode.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.editMode.description2')}
-      </PluginFormDescription>
-      <FormEditMode />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.scheduleTitle.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.scheduleTitle.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.scheduleTitle.description2')}
-      </PluginFormDescription>
-      <FormScheduleTitle />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.displayTitle.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.displayTitle.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.displayTitle.description2')}
-      </PluginFormDescription>
-      <FormDisplayTitle />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.scheduleStart.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.scheduleStart.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.scheduleStart.description2')}
-      </PluginFormDescription>
-      <FormScheduleStart />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.scheduleEnd.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.scheduleEnd.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.scheduleEnd.description2')}
-      </PluginFormDescription>
-      <FormScheduleEnd />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.allDay.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.allDay.description')}</PluginFormDescription>
-      <JotaiSwitch atom={enablesAllDayState} label={t('config.section.allDay.enableLabel')} />
-      <FormAllday />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.note.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.note.description')}</PluginFormDescription>
-      <PluginFormDescription last>{t('config.section.note.description2')}</PluginFormDescription>
-      <JotaiSwitch atom={enablesNoteState} label={t('config.section.note.enableLabel')} />
-      <FormNote />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.recurrence.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.recurrence.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.recurrence.description2')}
-      </PluginFormDescription>
-      <JotaiSwitch
-        atom={enablesRecurrenceState}
-        label={t('config.section.recurrence.enableLabel')}
-      />
-      <FormRecurrence />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.interaction.title')}</PluginFormTitle>
-      <PluginFormDescription>{t('config.section.interaction.description')}</PluginFormDescription>
-      <PluginFormDescription last>
-        {t('config.section.interaction.description2')}
-      </PluginFormDescription>
-      <FormInteraction />
-    </PluginFormSection>
-    <details className='mt-8'>
-      <summary className='font-bold text-lg mb-4 cursor-pointer'>
-        {t('config.section.advanced')}
-      </summary>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.initialView.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.section.initialView.description')}
-        </PluginFormDescription>
-        <FormInitialView />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.visibleViews.title')}</PluginFormTitle>
-        <PluginFormDescription>
-          {t('config.section.visibleViews.description')}
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.visibleViews.description2')}
-        </PluginFormDescription>
-        <FormVisibleViews />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.slotMinmax.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.slotMinmax.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.slotMinmax.description2')}
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <FormSlotMinmax />
-          <FormSlotDuration />
-          <JotaiSwitch atom={scrollsToNowState} label={t('config.form.scrollsToNow')} />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.businessDays.title')}</PluginFormTitle>
-        <PluginFormDescription>
-          {t('config.section.businessDays.description')}
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.businessDays.description2')}
-        </PluginFormDescription>
-        <DaysOfWeekForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.firstDay.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.firstDay.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.firstDay.description2')}
-        </PluginFormDescription>
-        <FirstDayForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.category.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.category.description')}</PluginFormDescription>
-        <PluginFormDescription>{t('config.section.category.description2')}</PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.category.description3')}
-        </PluginFormDescription>
-        <FormCategory />
-        <JotaiSwitch atom={showsLegendState} label={t('config.form.showsLegend')} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.assignee.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.assignee.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.assignee.description2')}
-        </PluginFormDescription>
-        <FormAssignee />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.colors.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.colors.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.colors.description2')}
-        </PluginFormDescription>
-        <FormColors />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.backgroundEvent.title')}</PluginFormTitle>
-        <PluginFormDescription>
-          {t('config.section.backgroundEvent.description')}
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          {t('config.section.backgroundEvent.description2')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={enablesBackgroundEventState}
-          label={t('config.section.backgroundEvent.enableLabel')}
-        />
-        <FormBackgroundEvent />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.sort.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.section.sort.description')}</PluginFormDescription>
-        <PluginFormDescription last>{t('config.section.sort.description2')}</PluginFormDescription>
-        <FormSort />
-      </PluginFormSection>
-    </details>
-    <DeleteButton />
-  </div>
-);
+const Component: FC = () => {
+  const [enablesAllDay, setEnablesAllDay] = useAtom(enablesAllDayState);
+  const [enablesNote, setEnablesNote] = useAtom(enablesNoteState);
+  const [enablesRecurrence, setEnablesRecurrence] = useAtom(enablesRecurrenceState);
+  const [scrollsToNow, setScrollsToNow] = useAtom(scrollsToNowState);
+  const [showsLegend, setShowsLegend] = useAtom(showsLegendState);
+  const [enablesBackgroundEvent, setEnablesBackgroundEvent] = useAtom(enablesBackgroundEventState);
+
+  return (
+    <Stack gap='lg'>
+      <FormSection
+        title={t('config.section.viewSettings.title')}
+        description={t('config.section.viewSettings.description')}
+      >
+        <Inline gap='md' wrap align='center'>
+          <FormView />
+          <CreateNewView />
+        </Inline>
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.editMode.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.editMode.description')}</span>
+            <span>{t('config.section.editMode.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormEditMode />
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.scheduleTitle.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.scheduleTitle.description')}</span>
+            <span>{t('config.section.scheduleTitle.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormScheduleTitle />
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.displayTitle.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.displayTitle.description')}</span>
+            <span>{t('config.section.displayTitle.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormDisplayTitle />
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.scheduleStart.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.scheduleStart.description')}</span>
+            <span>{t('config.section.scheduleStart.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormScheduleStart />
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.scheduleEnd.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.scheduleEnd.description')}</span>
+            <span>{t('config.section.scheduleEnd.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormScheduleEnd />
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.allDay.title')}
+        description={t('config.section.allDay.description')}
+      >
+        <Stack gap='md'>
+          <SwitchRow
+            label={t('config.section.allDay.enableLabel')}
+            checked={enablesAllDay}
+            onCheckedChange={setEnablesAllDay}
+          />
+          <FormAllday />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.note.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.note.description')}</span>
+            <span>{t('config.section.note.description2')}</span>
+          </Stack>
+        }
+      >
+        <Stack gap='md'>
+          <SwitchRow
+            label={t('config.section.note.enableLabel')}
+            checked={enablesNote}
+            onCheckedChange={setEnablesNote}
+          />
+          <FormNote />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.recurrence.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.recurrence.description')}</span>
+            <span>{t('config.section.recurrence.description2')}</span>
+          </Stack>
+        }
+      >
+        <Stack gap='md'>
+          <SwitchRow
+            label={t('config.section.recurrence.enableLabel')}
+            checked={enablesRecurrence}
+            onCheckedChange={setEnablesRecurrence}
+          />
+          <FormRecurrence />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.section.interaction.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.section.interaction.description')}</span>
+            <span>{t('config.section.interaction.description2')}</span>
+          </Stack>
+        }
+      >
+        <FormInteraction />
+      </FormSection>
+
+      <CollapsibleCard title={t('config.section.advanced')}>
+        <Stack gap='lg'>
+          <FormSection
+            title={t('config.section.initialView.title')}
+            description={t('config.section.initialView.description')}
+          >
+            <FormInitialView />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.visibleViews.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.visibleViews.description')}</span>
+                <span>{t('config.section.visibleViews.description2')}</span>
+              </Stack>
+            }
+          >
+            <FormVisibleViews />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.slotMinmax.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.slotMinmax.description')}</span>
+                <span>{t('config.section.slotMinmax.description2')}</span>
+              </Stack>
+            }
+          >
+            <Stack gap='md'>
+              <FormSlotMinmax />
+              <FormSlotDuration />
+              <SwitchRow
+                label={t('config.form.scrollsToNow')}
+                checked={scrollsToNow}
+                onCheckedChange={setScrollsToNow}
+              />
+            </Stack>
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.businessDays.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.businessDays.description')}</span>
+                <span>{t('config.section.businessDays.description2')}</span>
+              </Stack>
+            }
+          >
+            <DaysOfWeekForm />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.firstDay.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.firstDay.description')}</span>
+                <span>{t('config.section.firstDay.description2')}</span>
+              </Stack>
+            }
+          >
+            <FirstDayForm />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.category.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.category.description')}</span>
+                <span>{t('config.section.category.description2')}</span>
+                <span>{t('config.section.category.description3')}</span>
+              </Stack>
+            }
+          >
+            <Stack gap='md'>
+              <FormCategory />
+              <SwitchRow
+                label={t('config.form.showsLegend')}
+                checked={showsLegend}
+                onCheckedChange={setShowsLegend}
+              />
+            </Stack>
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.assignee.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.assignee.description')}</span>
+                <span>{t('config.section.assignee.description2')}</span>
+              </Stack>
+            }
+          >
+            <FormAssignee />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.colors.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.colors.description')}</span>
+                <span>{t('config.section.colors.description2')}</span>
+              </Stack>
+            }
+          >
+            <FormColors />
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.backgroundEvent.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.backgroundEvent.description')}</span>
+                <span>{t('config.section.backgroundEvent.description2')}</span>
+              </Stack>
+            }
+          >
+            <Stack gap='md'>
+              <SwitchRow
+                label={t('config.section.backgroundEvent.enableLabel')}
+                checked={enablesBackgroundEvent}
+                onCheckedChange={setEnablesBackgroundEvent}
+              />
+              <FormBackgroundEvent />
+            </Stack>
+          </FormSection>
+
+          <FormSection
+            title={t('config.section.sort.title')}
+            description={
+              <Stack gap='xs'>
+                <span>{t('config.section.sort.description')}</span>
+                <span>{t('config.section.sort.description2')}</span>
+              </Stack>
+            }
+          >
+            <FormSort />
+          </FormSection>
+        </Stack>
+      </CollapsibleCard>
+
+      <DeleteButton />
+    </Stack>
+  );
+};
 
 export default Component;

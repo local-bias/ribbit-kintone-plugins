@@ -1,45 +1,40 @@
-import { Autocomplete, Skeleton, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { Suspense } from 'react';
+import { Combobox, type ComboboxOption, Skeleton } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
+import { Suspense, useMemo } from 'react';
 import { selectableModelsAtom } from '@/config/states/ai';
 import { aiModelAtom } from '@/config/states/plugin';
 
-const handleModelChangeAtom = atom(null, (_, set, __: unknown, value: string | null) => {
-  if (!value) {
-    return;
-  }
-  set(aiModelAtom, value);
-});
-
 function AiModelFormComponent() {
   const models = useAtomValue(selectableModelsAtom);
-  const aiModel = useAtomValue(aiModelAtom);
-  const onModelChange = useSetAtom(handleModelChangeAtom);
+  const [aiModel, setAiModel] = useAtom(aiModelAtom);
+
+  const options = useMemo<ComboboxOption[]>(() => {
+    const list: ComboboxOption[] = models.map((model) => ({ value: model, label: model }));
+    if (aiModel && !models.includes(aiModel)) {
+      list.unshift({ value: aiModel, label: aiModel });
+    }
+    return list;
+  }, [models, aiModel]);
 
   return (
-    <Autocomplete
+    <Combobox
+      label='モデル名'
+      options={options}
       value={aiModel}
       freeSolo
-      sx={{ width: '350px' }}
-      options={models}
-      getOptionLabel={(option) => option}
-      onChange={onModelChange}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label='モデル名'
-          onChange={(e) => onModelChange(null, e.target.value)}
-          variant='outlined'
-          color='primary'
-        />
-      )}
+      width='lg'
+      onChange={(nextValue) => {
+        if (nextValue) {
+          setAiModel(nextValue);
+        }
+      }}
     />
   );
 }
 
 export default function AiModelForm() {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' height={56} width={350} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <AiModelFormComponent />
     </Suspense>
   );

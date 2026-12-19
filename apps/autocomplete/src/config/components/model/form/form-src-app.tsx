@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Skeleton, TextField } from '@mui/material';
+import { AppCombobox, Skeleton, TextField } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -12,35 +12,14 @@ function SrcAppFormComponent() {
   const onAppChange = useSetAtom(handleSrcAppChangeAtom);
 
   return (
-    <Autocomplete
-      value={allApps.find((app) => app.appId === srcAppId) ?? null}
-      sx={{ width: '350px' }}
-      options={allApps}
-      isOptionEqualToValue={(option, v) => option.appId === v.appId}
-      getOptionLabel={(app) => `${app.name}(id: ${app.appId})`}
-      onChange={(_, app) => onAppChange(app?.appId ?? '')}
-      renderOption={(props, app) => {
-        const { key, ...optionProps } = props;
-        return (
-          <Box key={key} component='li' {...optionProps}>
-            <div className='grid'>
-              <div className='text-xs text-gray-400'>
-                id: {app.code}
-                {app.appId}
-              </div>
-              {app.name}
-            </div>
-          </Box>
-        );
+    <AppCombobox
+      apps={allApps}
+      value={srcAppId}
+      label={t('config.condition.srcAppId.label')}
+      width='lg'
+      onChange={(appId) => {
+        void onAppChange(appId);
       }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t('config.condition.srcAppId.label')}
-          variant='outlined'
-          color='primary'
-        />
-      )}
     />
   );
 }
@@ -50,15 +29,15 @@ function SrcAppForm() {
     <ErrorBoundary
       FallbackComponent={({ error }) => (
         <TextField
-          error
           label={t('config.condition.srcAppId.label')}
-          variant='outlined'
-          color='primary'
-          helperText={`アプリ情報の取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`}
+          value=''
+          readOnly
+          width='lg'
+          error={`アプリ情報の取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`}
         />
       )}
     >
-      <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <SrcAppFormComponent />
       </Suspense>
     </ErrorBoundary>

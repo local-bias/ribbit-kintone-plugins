@@ -1,8 +1,11 @@
-import { createCustomViewSyncHook, createPluginConfigStore } from '@repo/plugin/react';
+import {
+  createDesignSystemCustomViewSyncHook,
+  createDesignSystemPluginConfigStore,
+} from '@repo/plugin/design-system';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
-import { GUEST_SPACE_ID } from '@/lib/global';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/static';
@@ -22,19 +25,19 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
-  beforeSave: createCustomViewSyncHook<PluginConfig>({
+  beforeSave: createDesignSystemCustomViewSyncHook<PluginConfig>({
     getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
     viewRootId: VIEW_ROOT_ID,
     viewRootClassName: '🐸',
     guestSpaceId: GUEST_SPACE_ID,
-    debug: process.env.NODE_ENV === 'development',
+    debug: isDev,
   }),
 });
 

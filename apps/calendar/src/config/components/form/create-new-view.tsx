@@ -1,19 +1,22 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
-import { Button } from '@mui/material';
+import { Button, rbToast } from '@repo/design-system';
 import { handleLoadingEndAtom, handleLoadingStartAtom, loadingAtom } from '@repo/jotai';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { enqueueSnackbar } from 'notistack';
 import type { FC } from 'react';
 import { allAppViewsAtom } from '@/config/states/kintone';
 import { viewIdState } from '@/config/states/plugin';
-import { GUEST_SPACE_ID } from '@/lib/global';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { VIEW_ROOT_ID } from '@/lib/static';
 
 const handleCreateNewViewAtom = atom(null, async (get, set) => {
   try {
     set(handleLoadingStartAtom);
-    const allViews = get(allAppViewsAtom);
+    const app = getAppId();
+    if (!app) {
+      throw new Error(t('config.error.appIdNotFound'));
+    }
+    const allViews = await get(allAppViewsAtom);
 
     const views = Object.entries(allViews);
 
@@ -37,27 +40,27 @@ const handleCreateNewViewAtom = atom(null, async (get, set) => {
     };
 
     await updateViews({
-      app: getAppId()!,
+      app,
       views: newViews,
-      debug: process.env.NODE_ENV === 'development',
+      debug: isDev,
       guestSpaceId: GUEST_SPACE_ID,
     });
 
     const latestViews = await getViews({
-      app: getAppId()!,
+      app,
       preview: true,
       guestSpaceId: GUEST_SPACE_ID,
-      debug: process.env.NODE_ENV === 'development',
+      debug: isDev,
     });
 
     const viewId = latestViews.views[viewName]?.id ?? '';
 
     set(allAppViewsAtom, latestViews.views);
     set(viewIdState, viewId);
-    enqueueSnackbar(t('config.toast.viewCreated'), { variant: 'success' });
+    rbToast.success(t('config.toast.viewCreated'));
   } catch (error) {
-    process.env.NODE_ENV === 'development' && console.error(error);
-    enqueueSnackbar(t('config.toast.viewCreationFailed'), { variant: 'error' });
+    isDev && console.error(error);
+    rbToast.error(t('config.toast.viewCreationFailed'));
   } finally {
     set(handleLoadingEndAtom);
   }
@@ -68,7 +71,7 @@ const Component: FC = () => {
   const onClick = useSetAtom(handleCreateNewViewAtom);
 
   return (
-    <Button variant='outlined' color='primary' size='large' onClick={onClick} loading={loading}>
+    <Button variant='outline' size='lg' onClick={onClick} loading={loading}>
       {t('config.form.createNewView')}
     </Button>
   );

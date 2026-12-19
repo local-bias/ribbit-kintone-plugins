@@ -1,20 +1,22 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import {
   Alert,
   Button,
+  Card,
   Checkbox,
-  FormControlLabel,
+  FieldCombobox,
+  FormSection,
   IconButton,
-  MenuItem,
+  Inline,
+  SelectField,
   Skeleton,
+  Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { produce } from 'immer';
-import { useAtom, useAtomValue } from 'jotai';
+import { type Atom, useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { sourceSelectableFieldsAtom, targetAppFieldsAtom } from '@/config/states/kintone';
@@ -27,7 +29,31 @@ const keyMappingsAtom = getConditionPropertyAtom('keyMappings');
 const keyNormalizationAtom = getConditionPropertyAtom('keyNormalization');
 const duplicateKeyModeAtom = getConditionPropertyAtom('duplicateKeyMode');
 
-const FieldFallback: FC = () => <Skeleton variant='rounded' width={260} height={56} />;
+const FieldFallback: FC = () => <Skeleton width='md' height='input' />;
+
+const DUPLICATE_MODE_OPTIONS = [
+  { value: 'aggregate', label: t('config.keys.duplicateMode.aggregate') },
+  { value: 'detect_duplicate', label: t('config.keys.duplicateMode.detect') },
+];
+
+const AsyncKeyFieldSelect: FC<{
+  fieldsAtom: Atom<kintoneAPI.FieldProperty[] | Promise<kintoneAPI.FieldProperty[]>>;
+  value: string;
+  label: string;
+  onChange: (code: string) => void;
+}> = ({ fieldsAtom, value, label, onChange }) => {
+  const fields = useAtomValue(fieldsAtom);
+  return (
+    <FieldCombobox
+      label={label}
+      placeholder={t('config.fieldPlaceholder')}
+      fields={fields}
+      value={value}
+      onChange={(nextCode) => onChange(nextCode)}
+      width='md'
+    />
+  );
+};
 
 interface KeyRowProps {
   mapping: KeyMapping;
@@ -57,65 +83,67 @@ const KeyMappingRow: FC<KeyRowProps> = ({
   const handleRemove = useCallback(() => onRemove(mapping.id), [mapping.id, onRemove]);
 
   return (
-    <div className='flex flex-wrap items-center gap-3 p-3 rounded-lg border border-border bg-card'>
-      <Suspense fallback={<FieldFallback />}>
-        <JotaiFieldSelect
-          fieldPropertiesAtom={sourceSelectableFieldsAtom}
-          fieldCode={mapping.sourceFieldCode}
-          onChange={handleSource}
-          label={t('config.keys.sourceField')}
-          placeholder={t('config.fieldPlaceholder')}
-          sx={{ width: 260 }}
-        />
-      </Suspense>
+    <Card>
+      <Inline gap='sm' wrap align='center'>
+        <Suspense fallback={<FieldFallback />}>
+          <AsyncKeyFieldSelect
+            fieldsAtom={sourceSelectableFieldsAtom}
+            value={mapping.sourceFieldCode}
+            onChange={handleSource}
+            label={t('config.keys.sourceField')}
+          />
+        </Suspense>
 
-      <span className='text-sm font-medium text-muted-foreground px-1' aria-hidden='true'>
-        ⇄
-      </span>
+        <span className='px-1 text-sm font-medium text-fg-muted' aria-hidden='true'>
+          ⇄
+        </span>
 
-      {targetAppId ? (
-        <ErrorBoundary
-          key={targetAppId}
-          FallbackComponent={() => (
-            <TextField
-              disabled
-              label={t('config.keys.targetField')}
-              value=''
-              error
-              helperText='照合先アプリのフィールド取得に失敗'
-              sx={{ width: 260 }}
-            />
-          )}
-        >
-          <Suspense fallback={<FieldFallback />}>
-            <JotaiFieldSelect
-              fieldPropertiesAtom={targetAppFieldsAtom}
-              fieldCode={mapping.targetFieldCode}
-              onChange={handleTarget}
-              label={t('config.keys.targetField')}
-              placeholder={t('config.fieldPlaceholder')}
-              sx={{ width: 260 }}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      ) : (
-        <TextField
-          disabled
-          label={t('config.keys.targetField')}
-          placeholder={t('config.selectTargetAppFirst')}
-          value=''
-          sx={{ width: 260 }}
-        />
-      )}
+        {targetAppId ? (
+          <ErrorBoundary
+            key={targetAppId}
+            FallbackComponent={() => (
+              <TextField
+                disabled
+                label={t('config.keys.targetField')}
+                value=''
+                error='照合先アプリのフィールド取得に失敗'
+                width='md'
+              />
+            )}
+          >
+            <Suspense fallback={<FieldFallback />}>
+              <AsyncKeyFieldSelect
+                fieldsAtom={targetAppFieldsAtom}
+                value={mapping.targetFieldCode}
+                onChange={handleTarget}
+                label={t('config.keys.targetField')}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <TextField
+            disabled
+            label={t('config.keys.targetField')}
+            placeholder={t('config.selectTargetAppFirst')}
+            value=''
+            width='md'
+          />
+        )}
 
-      {canDelete && (
-        <Tooltip title='削除' placement='top'>
-          <IconButton onClick={handleRemove} size='small' color='error' aria-label='照合キーを削除'>
-            <DeleteOutlineIcon fontSize='small' />
-          </IconButton>
-        </Tooltip>
-      )}
-    </div>
+        {canDelete && (
+          <Tooltip content='削除' placement='top'>
+            <IconButton
+              onClick={handleRemove}
+              size='sm'
+              tone='destructive'
+              aria-label='照合キーを削除'
+            >
+              <Trash2 className='size-4' />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Inline>
+    </Card>
   );
 };
 
@@ -161,17 +189,16 @@ export const KeyMappingsSection: FC = () => {
   );
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.keys.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.keys.desc')}</PluginFormDescription>
+    <FormSection title={t('config.section.keys.title')} description={t('config.section.keys.desc')}>
+      <Stack gap='sm'>
+        {!targetAppId && (
+          <div className='max-w-xl'>
+            <Alert tone='info' compact>
+              {t('config.selectTargetAppFirst')}
+            </Alert>
+          </div>
+        )}
 
-      {!targetAppId && (
-        <Alert severity='info' sx={{ mb: 2, maxWidth: 560 }}>
-          {t('config.selectTargetAppFirst')}
-        </Alert>
-      )}
-
-      <div className='flex flex-col gap-3'>
         {keyMappings.map((mapping) => (
           <KeyMappingRow
             key={mapping.id}
@@ -185,57 +212,42 @@ export const KeyMappingsSection: FC = () => {
         ))}
 
         <div>
-          <Button variant='outlined' size='small' startIcon={<AddIcon />} onClick={handleAdd}>
+          <Button
+            variant='outline'
+            size='sm'
+            startIcon={<Plus className='size-4' />}
+            onClick={handleAdd}
+          >
             {t('config.keys.add')}
           </Button>
         </div>
 
-        <div className='flex flex-wrap gap-x-4 gap-y-1 pt-2'>
-          <FormControlLabel
-            control={
-              <Checkbox
-                size='small'
-                checked={keyNorm.trim}
-                onChange={(_, checked) => setKeyNorm({ ...keyNorm, trim: checked })}
-              />
-            }
+        <Inline gap='md' wrap>
+          <Checkbox
             label={t('config.keys.norm.trim')}
+            checked={keyNorm.trim}
+            onCheckedChange={(checked) => setKeyNorm({ ...keyNorm, trim: checked })}
           />
-          <FormControlLabel
-            control={
-              <Checkbox
-                size='small'
-                checked={keyNorm.ignoreCase}
-                onChange={(_, checked) => setKeyNorm({ ...keyNorm, ignoreCase: checked })}
-              />
-            }
+          <Checkbox
             label={t('config.keys.norm.ignoreCase')}
+            checked={keyNorm.ignoreCase}
+            onCheckedChange={(checked) => setKeyNorm({ ...keyNorm, ignoreCase: checked })}
           />
-          <FormControlLabel
-            control={
-              <Checkbox
-                size='small'
-                checked={keyNorm.normalizeWidth}
-                onChange={(_, checked) => setKeyNorm({ ...keyNorm, normalizeWidth: checked })}
-              />
-            }
+          <Checkbox
             label={t('config.keys.norm.normalizeWidth')}
+            checked={keyNorm.normalizeWidth}
+            onCheckedChange={(checked) => setKeyNorm({ ...keyNorm, normalizeWidth: checked })}
           />
-        </div>
+        </Inline>
 
-        <div className='pt-2'>
-          <TextField
-            select
-            label={t('config.keys.duplicateMode.label')}
-            value={duplicateKeyMode}
-            onChange={(e) => setDuplicateKeyMode(e.target.value as DuplicateKeyMode)}
-            sx={{ width: 520, maxWidth: '100%' }}
-          >
-            <MenuItem value='aggregate'>{t('config.keys.duplicateMode.aggregate')}</MenuItem>
-            <MenuItem value='detect_duplicate'>{t('config.keys.duplicateMode.detect')}</MenuItem>
-          </TextField>
-        </div>
-      </div>
-    </PluginFormSection>
+        <SelectField
+          label={t('config.keys.duplicateMode.label')}
+          value={duplicateKeyMode}
+          options={DUPLICATE_MODE_OPTIONS}
+          onChange={(e) => setDuplicateKeyMode(e.currentTarget.value as DuplicateKeyMode)}
+          width='lg'
+        />
+      </Stack>
+    </FormSection>
   );
 };

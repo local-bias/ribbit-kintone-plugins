@@ -1,6 +1,6 @@
-import { MenuItem, TextField } from '@mui/material';
+import { SelectField } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
-import type { ChangeEventHandler, FC } from 'react';
+import type { FC } from 'react';
 import { getConditionPropertyAtom, viewFieldsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
@@ -10,29 +10,22 @@ const FrozenFieldCountForm: FC = () => {
   const [frozenFieldCount, setFrozenFieldCount] = useAtom(frozenFieldCountAtom);
   const viewFields = useAtomValue(viewFieldsAtom);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setFrozenFieldCount(Number(e.target.value));
-  };
+  const options = [
+    { value: '0', label: t('config.app.form.frozenFieldCount.none') },
+    ...viewFields.map((field, index) => ({
+      value: String(index + 1),
+      label: `${index + 1} - ${field.displayName || field.fieldCode}`,
+    })),
+  ];
 
   return (
-    <div style={{ marginTop: '12px' }}>
-      <TextField
-        label={t('config.app.form.frozenFieldCount.label')}
-        select
-        variant='outlined'
-        color='primary'
-        value={frozenFieldCount}
-        onChange={onChange}
-        sx={{ width: '220px' }}
-      >
-        <MenuItem value={0}>{t('config.app.form.frozenFieldCount.none')}</MenuItem>
-        {viewFields.map((field, index) => (
-          <MenuItem key={field.id} value={index + 1}>
-            {index + 1} - {field.displayName || field.fieldCode}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+    <SelectField
+      label={t('config.app.form.frozenFieldCount.label')}
+      value={String(frozenFieldCount)}
+      options={options}
+      width='md'
+      onChange={(e) => setFrozenFieldCount(Number(e.target.value))}
+    />
   );
 };
 

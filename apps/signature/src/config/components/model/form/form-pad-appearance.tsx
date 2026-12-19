@@ -1,4 +1,4 @@
-import { MenuItem, Slider, TextField, Typography } from '@mui/material';
+import { PresetPicker, SliderField, Stack, TextField } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -16,72 +16,55 @@ const PadAppearanceForm: FC = () => {
   const [canvasHeight, setCanvasHeight] = useAtom(canvasHeightAtom);
   const [placeholderText, setPlaceholderText] = useAtom(placeholderTextAtom);
 
+  const colorOptions = PEN_COLOR_PRESETS.map((preset) => ({
+    id: preset.id,
+    label: t(preset.i18nKey),
+    value: preset.value,
+  }));
+  const selectedColorId = colorOptions.find((opt) => opt.value === penColor)?.id ?? null;
+
   return (
-    <div className='flex flex-col gap-5'>
-      <TextField
-        select
-        label={t('config.form.defaultPenColor.label')}
-        value={penColor}
-        onChange={(e) => setPenColor(e.target.value)}
-        sx={{ width: 200 }}
-      >
-        {PEN_COLOR_PRESETS.map((preset) => (
-          <MenuItem key={preset.id} value={preset.value}>
-            <span className='inline-flex items-center gap-2'>
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: 14,
-                  height: 14,
-                  borderRadius: '9999px',
-                  backgroundColor: preset.value,
-                  border: '1px solid rgba(0,0,0,0.15)',
-                }}
-              />
-              {t(preset.i18nKey)}
-            </span>
-          </MenuItem>
-        ))}
-      </TextField>
+    <Stack gap='md'>
+      <Stack gap='xs'>
+        <span className='text-sm font-medium text-fg'>
+          {t('config.form.defaultPenColor.label')}
+        </span>
+        <PresetPicker
+          aria-label={t('config.form.defaultPenColor.label')}
+          options={colorOptions}
+          selectedId={selectedColorId}
+          onSelect={(preset) => setPenColor(preset.value)}
+          renderPreview={(preset) => (
+            <span
+              className='block size-3.5 rounded-pill border border-border'
+              style={{ backgroundColor: preset.value }}
+            />
+          )}
+        />
+      </Stack>
 
       <div className='grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2'>
-        <div>
-          <Typography variant='body2' color='text.secondary' gutterBottom>
-            {t('config.form.defaultPenWidth.label')}: {penWidth}px
-          </Typography>
-          <Slider
-            value={penWidth}
-            min={1}
-            max={12}
-            step={0.5}
-            valueLabelDisplay='auto'
-            valueLabelFormat={(v) => `${v}px`}
-            onChange={(_, value) => {
-              if (typeof value === 'number') {
-                setPenWidth(value);
-              }
-            }}
-          />
-        </div>
+        <SliderField
+          label={t('config.form.defaultPenWidth.label')}
+          value={penWidth}
+          min={1}
+          max={12}
+          step={0.5}
+          formatValue={(v) => `${v}px`}
+          width='full'
+          onValueChange={setPenWidth}
+        />
 
-        <div>
-          <Typography variant='body2' color='text.secondary' gutterBottom>
-            {t('config.form.canvasHeight.label')}: {canvasHeight}px
-          </Typography>
-          <Slider
-            value={canvasHeight}
-            min={120}
-            max={600}
-            step={10}
-            valueLabelDisplay='auto'
-            valueLabelFormat={(v) => `${v}px`}
-            onChange={(_, value) => {
-              if (typeof value === 'number') {
-                setCanvasHeight(value);
-              }
-            }}
-          />
-        </div>
+        <SliderField
+          label={t('config.form.canvasHeight.label')}
+          value={canvasHeight}
+          min={120}
+          max={600}
+          step={10}
+          formatValue={(v) => `${v}px`}
+          width='full'
+          onValueChange={setCanvasHeight}
+        />
       </div>
 
       <TextField
@@ -89,9 +72,9 @@ const PadAppearanceForm: FC = () => {
         placeholder={t('config.form.placeholderText.placeholder')}
         value={placeholderText}
         onChange={(e) => setPlaceholderText(e.target.value)}
-        sx={{ width: 380, maxWidth: '100%' }}
+        width='lg'
       />
-    </div>
+    </Stack>
   );
 };
 

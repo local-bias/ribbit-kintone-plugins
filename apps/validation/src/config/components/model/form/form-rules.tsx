@@ -1,21 +1,16 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Alert,
   Card,
-  CardContent,
-  FormControl,
-  FormHelperText,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
+  SelectField,
   Skeleton,
+  Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
+} from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense, useCallback, useMemo } from 'react';
 import { getConditionPropertyAtom, selectedFieldPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -97,6 +92,12 @@ function ValidationRuleItem({
   const typeOption = VALIDATION_TYPE_OPTIONS.find((opt) => opt.value === rule.type);
   const requiresValue = typeOption?.requiresValue ?? false;
 
+  const typeSelectOptions = VALIDATION_TYPE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: getValidationTypeLabel(option.value),
+    disabled: Boolean(disabledTypes[option.value]),
+  }));
+
   const handleTypeChange = (newType: ValidationType) => {
     onUpdate(index, {
       ...rule,
@@ -115,55 +116,48 @@ function ValidationRuleItem({
   };
 
   return (
-    <Card variant='outlined'>
-      <CardContent className='flex flex-col gap-4'>
-        <div className='flex items-center gap-4'>
-          <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel>{t('config.rule.type.label')}</InputLabel>
-            <Select
-              value={rule.type}
-              label={t('config.rule.type.label')}
-              onChange={(e) => handleTypeChange(e.target.value as ValidationType)}
-            >
-              {VALIDATION_TYPE_OPTIONS.map((option) => (
-                <MenuItem
-                  key={option.value}
-                  value={option.value}
-                  disabled={!!disabledTypes[option.value]}
-                >
-                  {getValidationTypeLabel(option.value)}
-                </MenuItem>
-              ))}
-            </Select>
-            {disabledTypes[rule.type] && (
-              <FormHelperText error>{disabledTypes[rule.type]}</FormHelperText>
-            )}
-          </FormControl>
+    <Card padding='md'>
+      <Stack gap='md'>
+        <div className='flex flex-wrap items-start gap-3'>
+          <SelectField
+            label={t('config.rule.type.label')}
+            value={rule.type}
+            options={typeSelectOptions}
+            error={disabledTypes[rule.type]}
+            width='sm'
+            onChange={(e) => handleTypeChange(e.target.value as ValidationType)}
+          />
           {requiresValue && (
             <TextField
               label={getValueLabel(rule.type)}
               value={rule.value}
               onChange={(e) => handleValueChange(e.target.value)}
               placeholder={getValuePlaceholder(rule.type)}
-              sx={{ minWidth: 200 }}
+              width='sm'
             />
           )}
           {canDelete && (
-            <Tooltip title={t('config.rule.delete')}>
-              <IconButton onClick={() => onDelete(index)} color='error'>
-                <DeleteIcon />
-              </IconButton>
-            </Tooltip>
+            <div className='ml-auto pt-1'>
+              <Tooltip content={t('config.rule.delete')}>
+                <IconButton
+                  tone='destructive'
+                  aria-label={t('config.rule.delete')}
+                  onClick={() => onDelete(index)}
+                >
+                  <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                </IconButton>
+              </Tooltip>
+            </div>
           )}
         </div>
         <TextField
           label={t('config.rule.errorMessage.label')}
           value={rule.errorMessage}
           onChange={(e) => handleErrorMessageChange(e.target.value)}
-          fullWidth
+          width='full'
           placeholder={t('config.rule.errorMessage.placeholder')}
         />
-      </CardContent>
+      </Stack>
     </Card>
   );
 }
@@ -249,8 +243,8 @@ function ValidationRulesFormContent() {
   );
 
   return (
-    <div className='flex flex-col gap-4'>
-      {isFileField && <Alert severity='info'>{t('config.rule.fileRequiredDisabled')}</Alert>}
+    <Stack gap='md'>
+      {isFileField && <Alert tone='info'>{t('config.rule.fileRequiredDisabled')}</Alert>}
       {rules.map((rule, index) => (
         <ValidationRuleItem
           key={rule.id}
@@ -263,18 +257,18 @@ function ValidationRulesFormContent() {
         />
       ))}
       <div>
-        <Tooltip title={t('config.rule.add')}>
-          <IconButton onClick={handleAdd} color='primary'>
-            <AddIcon />
+        <Tooltip content={t('config.rule.add')}>
+          <IconButton aria-label={t('config.rule.add')} onClick={handleAdd}>
+            <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
           </IconButton>
         </Tooltip>
       </div>
-    </div>
+    </Stack>
   );
 }
 
 function ValidationRulesFormPlaceholder() {
-  return <Skeleton variant='rounded' width='100%' height={120} />;
+  return <Skeleton width='full' height='lg' />;
 }
 
 export default function ValidationRulesForm() {

@@ -1,33 +1,33 @@
-import { ConfigSidebar } from '@repo/plugin/react';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getNewCondition } from '@/lib/plugin';
 import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const isPluginConditionMet = (condition: PluginCondition): boolean =>
-  LatestPluginConditionSchema.safeParse(condition).success;
-
 const Sidebar: FC = () => {
-  const label = useCallback(
+  const renderLabel = useCallback(
     ({ condition, index }: { condition: PluginCondition; index: number }) => (
-      <div>
-        <div className='text-[11px] text-gray-400'>{`設定${index + 1}`}</div>
-        <div>{condition.targetField || '未設定'}</div>
+      <div className='min-w-0'>
+        <div className='text-2xs leading-4 text-fg-muted'>{`設定${index + 1}`}</div>
+        <div className='truncate'>{condition.targetField || '未設定'}</div>
       </div>
     ),
     []
   );
 
   return (
-    <ConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      showCommonTab={false}
+      renderLabel={renderLabel}
     />
   );
 };

@@ -1,6 +1,5 @@
-import { JotaiText } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { useAtomValue } from 'jotai';
+import { FormSection, Stack, TextField } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { getConditionPropertyAtom, isConditionIdUnselectedAtom } from '@/config/states/plugin';
 
 import CommonSettings from './common';
@@ -14,51 +13,56 @@ import {
   TriggerTimingForm,
 } from './trigger-form';
 
+const memoAtom = getConditionPropertyAtom('memo');
+
 function FormContent() {
+  const [memo, setMemo] = useAtom(memoAtom);
+
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>設定名</PluginFormTitle>
-        <PluginFormDescription last>この設定の名前を入力してください。</PluginFormDescription>
-        <JotaiText atom={getConditionPropertyAtom('memo')} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>対象の画面</PluginFormTitle>
-        <PluginFormDescription last>処理を適用する画面を選択してください。</PluginFormDescription>
-        <TargetEventForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>実行タイミング</PluginFormTitle>
-        <PluginFormDescription last>
-          処理を発火させるタイミングを選択してください。
-        </PluginFormDescription>
-        <TriggerTimingForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>発火条件</PluginFormTitle>
-        <PluginFormDescription last>
-          指定した条件を満たす場合にアクションを実行します。条件を指定しない場合は常に実行されます。
-        </PluginFormDescription>
-        <div className='flex flex-col gap-3'>
-          <ConditionLogicForm />
-          <ConditionsForm />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>フィールドへの自動入力</PluginFormTitle>
-        <PluginFormDescription last>
-          条件成立時に、指定したフィールドへ値を自動入力します。
-        </PluginFormDescription>
-        <FieldActionForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>テーブルの行操作</PluginFormTitle>
-        <PluginFormDescription last>
-          条件成立時に、テーブルへの行追加・行削除を行います。
-        </PluginFormDescription>
-        <RowActionForm />
-      </PluginFormSection>
-      <DeleteButton />
+    <div className='p-4 sm:p-6'>
+      <Stack gap='none'>
+        <FormSection title='設定名' description='この設定の名前を入力してください。'>
+          <TextField
+            label='設定名'
+            value={memo}
+            width='md'
+            onChange={(e) => setMemo(e.target.value)}
+          />
+        </FormSection>
+        <FormSection title='対象の画面' description='処理を適用する画面を選択してください。'>
+          <TargetEventForm />
+        </FormSection>
+        <FormSection
+          title='実行タイミング'
+          description='処理を発火させるタイミングを選択してください。'
+        >
+          <TriggerTimingForm />
+        </FormSection>
+        <FormSection
+          title='発火条件'
+          description='指定した条件を満たす場合にアクションを実行します。条件を指定しない場合は常に実行されます。'
+        >
+          <Stack gap='sm'>
+            <ConditionLogicForm />
+            <ConditionsForm />
+          </Stack>
+        </FormSection>
+        <FormSection
+          title='フィールドへの自動入力'
+          description='条件成立時に、指定したフィールドへ値を自動入力します。'
+        >
+          <FieldActionForm />
+        </FormSection>
+        <FormSection
+          title='テーブルの行操作'
+          description='条件成立時に、テーブルへの行追加・行削除を行います。'
+        >
+          <RowActionForm />
+        </FormSection>
+      </Stack>
+      <div className='mt-6'>
+        <DeleteButton />
+      </div>
     </div>
   );
 }

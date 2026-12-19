@@ -1,9 +1,11 @@
-import { Skeleton } from '@mui/material';
-import { JotaiAppSelect } from '@repo/jotai';
+import { AppCombobox, Skeleton } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { dstAppIdAtom, dstSpaceIdAtom, isDstAppGuestSpaceAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { kintoneAppsState, kintoneSpacesState } from '../../../states/kintone';
+
+const appLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 const Component: FC = () => {
   const allApps = useAtomValue(kintoneAppsState);
@@ -29,12 +31,21 @@ const Component: FC = () => {
     setIsDstAppGuestSpace(dstSpace.isGuest);
   };
 
-  return <JotaiAppSelect appId={dstAppId} appsAtom={kintoneAppsState} onChange={onAppChange} />;
+  return (
+    <AppCombobox
+      apps={allApps}
+      value={dstAppId}
+      label='連携先アプリ'
+      lang={appLang}
+      width='lg'
+      onChange={(appId) => onAppChange(appId)}
+    />
+  );
 };
 
 const Container: FC = () => {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <Component />
     </Suspense>
   );

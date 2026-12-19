@@ -1,54 +1,47 @@
-import { ConfigSidebar } from '@repo/plugin/react';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { useAtomValue } from 'jotai';
-import { type FC, useCallback } from 'react';
+import { type FC, Suspense, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
-import { isProd } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
-import { getNewCondition, validateCondition } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { getNewCondition } from '@/lib/plugin';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 import { allAppViewsAtom } from '../states/kintone';
 
 const SidebarLabel: FC<{ viewId: string }> = ({ viewId }) => {
   const allViews = useAtomValue(allAppViewsAtom);
-  const view = Object.values(allViews).find((view) => view.id === viewId);
+  const view = Object.values(allViews).find((v) => v.id === viewId);
   return <>{view?.name ?? t('config.sidebar.notSet')}</>;
 };
 
-const isPluginConditionMet = (condition: PluginCondition): boolean => {
-  try {
-    validateCondition(condition);
-    return true;
-  } catch (error) {
-    !isProd && console.error(error);
-    return false;
-  }
-};
-
 const Sidebar: FC = () => {
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
+  const renderLabel = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
 
     return (
-      <div>
-        <div className='text-[11px] text-gray-400'>
+      <div className='min-w-0'>
+        <div className='text-2xs leading-4 text-fg-subtle'>
           {t('config.sidebar.settingLabel', String(index + 1))}
         </div>
-        <div>
-          <SidebarLabel viewId={condition.viewId} />
+        <div className='truncate'>
+          <Suspense fallback={<span>{t('config.sidebar.notSet')}</span>}>
+            <SidebarLabel viewId={condition.viewId} />
+          </Suspense>
         </div>
       </div>
     );
   }, []);
 
   return (
-    <ConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      renderLabel={renderLabel}
     />
   );
 };

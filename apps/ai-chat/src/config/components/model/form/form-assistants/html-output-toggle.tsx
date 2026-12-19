@@ -1,5 +1,4 @@
-import { Switch } from '@mui/material';
-import { PluginFormDescription, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, SwitchRow } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { conditionAllowHtmlOutputAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -8,10 +7,12 @@ export default function HtmlOutputToggle() {
   const [allowHtmlOutput, setAllowHtmlOutput] = useAtom(conditionAllowHtmlOutputAtom);
 
   return (
-    <>
-      <PluginFormTitle>{t('htmlOutput.label')}</PluginFormTitle>
-      <PluginFormDescription>{t('htmlOutput.enable.description')}</PluginFormDescription>
-      <Switch checked={allowHtmlOutput} onChange={(e) => setAllowHtmlOutput(e.target.checked)} />
-    </>
+    <FormSection title={t('htmlOutput.label')} description={t('htmlOutput.enable.description')}>
+      <SwitchRow
+        label={t('htmlOutput.label')}
+        checked={allowHtmlOutput}
+        onCheckedChange={setAllowHtmlOutput}
+      />
+    </FormSection>
   );
 }

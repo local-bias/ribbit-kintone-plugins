@@ -1,10 +1,17 @@
-import Tab from '@mui/material/Tab';
-import Tabs from '@mui/material/Tabs';
-import Tooltip from '@mui/material/Tooltip';
-import { JotaiSwitch, QueryBuilder } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { useAtomValue } from 'jotai';
-import { type FC, useState } from 'react';
+import {
+  Alert,
+  FormDescription,
+  FormSection,
+  QueryBuilder,
+  Skeleton,
+  Stack,
+  Switch,
+  Tabs,
+  Tooltip,
+} from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
+import { type FC, Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { bridgeEdition } from '#edition';
 import { bindableAppFieldsAtom, dstAppFieldsState } from '@/config/states/kintone';
 import {
@@ -24,108 +31,141 @@ import FormKeyFieldCode from './form-key-field-code';
 import FormSrcConditions from './form-src-conditions';
 import FormTriggerEvents from './form-trigger-events';
 
+function SrcQueryBuilderInner() {
+  const [query, setQuery] = useAtom(srcQueryAtom);
+  const fields = useAtomValue(bindableAppFieldsAtom);
+  return <QueryBuilder value={query} onChange={setQuery} fields={fields} locale={LANGUAGE} />;
+}
+
+function DstQueryBuilderInner() {
+  const [query, setQuery] = useAtom(dstQueryAtom);
+  const fields = useAtomValue(dstAppFieldsState);
+  return <QueryBuilder value={query} onChange={setQuery} fields={fields} locale={LANGUAGE} />;
+}
+
 const SrcConditionSection: FC = () => {
-  const [tab, setTab] = useState<0 | 1>(0);
+  const [tab, setTab] = useState<'modern' | 'legacy'>('modern');
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.srcQuery.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.condition.srcConditions.priorityDescription')}
-      </PluginFormDescription>
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setTab(v)}
-        sx={{ mb: 1, borderBottom: 1, borderColor: 'divider' }}
-      >
-        <Tab label={t('config.condition.srcConditions.tab.modern')} value={0} />
-        <Tab label={t('config.condition.srcConditions.tab.legacy')} value={1} />
-      </Tabs>
-      {tab === 0 && (
-        <>
-          <PluginFormDescription last>
-            {t('config.condition.srcConditions.modernDescription')}
-          </PluginFormDescription>
-          <FormSrcConditions />
-        </>
-      )}
-      {tab === 1 && (
-        <>
-          <PluginFormDescription last>
-            {t('config.condition.srcConditions.legacyDescription')}
-          </PluginFormDescription>
-          <QueryBuilder
-            queryAtom={srcQueryAtom}
-            fieldsAtom={bindableAppFieldsAtom}
-            locale={LANGUAGE}
-          />
-        </>
-      )}
-    </PluginFormSection>
+    <FormSection
+      title={t('config.condition.srcQuery.title')}
+      description={t('config.condition.srcConditions.priorityDescription')}
+    >
+      <Stack gap='sm'>
+        <Tabs
+          value={tab}
+          onValueChange={setTab}
+          items={[
+            { value: 'modern', label: t('config.condition.srcConditions.tab.modern') },
+            { value: 'legacy', label: t('config.condition.srcConditions.tab.legacy') },
+          ]}
+        />
+        {tab === 'modern' && (
+          <Stack gap='sm'>
+            <FormDescription>
+              {t('config.condition.srcConditions.modernDescription')}
+            </FormDescription>
+            <FormSrcConditions />
+          </Stack>
+        )}
+        {tab === 'legacy' && (
+          <Stack gap='sm'>
+            <FormDescription>
+              {t('config.condition.srcConditions.legacyDescription')}
+            </FormDescription>
+            <ErrorBoundary
+              FallbackComponent={({ error }) => (
+                <Alert tone='destructive'>
+                  {error instanceof Error ? error.message : String(error)}
+                </Alert>
+              )}
+            >
+              <Suspense fallback={<Skeleton width='full' height='input' />}>
+                <SrcQueryBuilderInner />
+              </Suspense>
+            </ErrorBoundary>
+          </Stack>
+        )}
+      </Stack>
+    </FormSection>
   );
 };
 
 const Component: FC = () => {
-  const deleteRelatedRecords = useAtomValue(deleteRelatedRecordsAtom);
+  const [deleteRelatedRecords, setDeleteRelatedRecords] = useAtom(deleteRelatedRecordsAtom);
 
   return (
-    <div className='p-4'>
+    <Stack gap='lg'>
       <FormTriggerEvents />
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.dstAppId.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.dstAppId.description')}
-        </PluginFormDescription>
+      <FormSection
+        title={t('config.condition.dstAppId.title')}
+        description={t('config.condition.dstAppId.description')}
+      >
         <FormDstApp />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.keyFieldCode.title')}</PluginFormTitle>
-        <PluginFormDescription>
-          {t('config.condition.keyFieldCode.description1')}
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          <span className='text-red-500'>{t('config.condition.keyFieldCode.description2')}</span>
-        </PluginFormDescription>
-        <FormKeyFieldCode />
-        <FormCreateIfNotExists />
-        <div className='mt-4'>
-          {bridgeEdition.features.deleteRelatedRecords ? (
-            <JotaiSwitch
-              label={t('config.condition.deleteRelatedRecords.label')}
-              atom={deleteRelatedRecordsAtom}
-            />
-          ) : (
-            <Tooltip title={t('common.config.plusOnly')}>
-              <span>
-                <JotaiSwitch
-                  label={t('config.condition.deleteRelatedRecords.label')}
-                  atom={deleteRelatedRecordsAtom}
-                  disabled
-                />
-              </span>
-            </Tooltip>
-          )}
-        </div>
-      </PluginFormSection>
+      </FormSection>
+      <FormSection
+        title={t('config.condition.keyFieldCode.title')}
+        description={
+          <>
+            <span className='block'>{t('config.condition.keyFieldCode.description1')}</span>
+            <span className='block text-destructive-fg-soft'>
+              {t('config.condition.keyFieldCode.description2')}
+            </span>
+          </>
+        }
+      >
+        <Stack gap='sm'>
+          <FormKeyFieldCode />
+          <FormCreateIfNotExists />
+          <div>
+            {bridgeEdition.features.deleteRelatedRecords ? (
+              <Switch
+                label={t('config.condition.deleteRelatedRecords.label')}
+                checked={deleteRelatedRecords}
+                onCheckedChange={setDeleteRelatedRecords}
+              />
+            ) : (
+              <Tooltip content={t('common.config.plusOnly')}>
+                <span className='inline-flex'>
+                  <Switch
+                    label={t('config.condition.deleteRelatedRecords.label')}
+                    checked={false}
+                    onCheckedChange={() => undefined}
+                    disabled
+                  />
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        </Stack>
+      </FormSection>
       {!deleteRelatedRecords && (
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.condition.bindings.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.condition.bindings.description')}
-          </PluginFormDescription>
+        <FormSection
+          title={t('config.condition.bindings.title')}
+          description={t('config.condition.bindings.description')}
+        >
           <FormBindings />
-        </PluginFormSection>
+        </FormSection>
       )}
       <SrcConditionSection />
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.dstQuery.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.dstQuery.builderDescription')}
-        </PluginFormDescription>
-        <QueryBuilder queryAtom={dstQueryAtom} fieldsAtom={dstAppFieldsState} locale={LANGUAGE} />
-      </PluginFormSection>
+      <FormSection
+        title={t('config.condition.dstQuery.title')}
+        description={t('config.condition.dstQuery.builderDescription')}
+      >
+        <ErrorBoundary
+          FallbackComponent={({ error }) => (
+            <Alert tone='destructive'>
+              {error instanceof Error ? error.message : String(error)}
+            </Alert>
+          )}
+        >
+          <Suspense fallback={<Skeleton width='full' height='input' />}>
+            <DstQueryBuilderInner />
+          </Suspense>
+        </ErrorBoundary>
+      </FormSection>
       <DeleteButton />
-    </div>
+    </Stack>
   );
 };
 

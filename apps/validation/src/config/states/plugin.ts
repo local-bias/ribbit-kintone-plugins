@@ -1,4 +1,4 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { atom } from 'jotai';
 import { focusAtom } from 'jotai-optics';
 import { PLUGIN_NAME } from '@/lib/constants';
@@ -23,7 +23,7 @@ export const {
   commonConfigAtom,
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,

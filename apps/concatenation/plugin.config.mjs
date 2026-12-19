@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'concatenation',
   port: 24606,
   version: '1.4.0',
+  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'String Concatenation Plugin',

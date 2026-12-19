@@ -1,9 +1,9 @@
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { getNewCondition } from '@/lib/plugin';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
 const getConditionLabel = (condition: PluginCondition): string => {
   if (condition.memo.trim()) {
@@ -22,30 +22,37 @@ const getConditionLabel = (condition: PluginCondition): string => {
 };
 
 const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => (
-  <div>
-    <div style={{ fontSize: 11, lineHeight: '16px', color: '#9ca3af' }}>
+  <div className='min-w-0'>
+    <div className='text-2xs leading-4 text-fg-muted'>
       {t('common.config.sidebar.tab.label')}
       {index + 1}
     </div>
-    <div style={{ fontSize: 14, color: '#4b5563' }}>{getConditionLabel(condition)}</div>
+    <div className='truncate text-sm text-fg'>{getConditionLabel(condition)}</div>
   </div>
 );
 
 const Sidebar: FC = () => {
-  const label = useCallback(
-    (labelParams: { condition: PluginCondition; index: number }) => <Label {...labelParams} />,
+  const renderLabel = useCallback(
+    (labelParams: { condition: PluginCondition; index: number; active: boolean }) => (
+      <Label condition={labelParams.condition} index={labelParams.index} />
+    ),
     []
   );
 
+  const parseCondition = useCallback((parsed: unknown): PluginCondition | null => {
+    const result = LatestPluginConditionSchema.safeParse(parsed);
+    return result.success ? result.data : null;
+  }, []);
+
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={true}
-      labelComponent={label}
+      parseCondition={parseCondition}
+      showCommonTab={true}
+      renderLabel={renderLabel}
     />
   );
 };

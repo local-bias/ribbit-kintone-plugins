@@ -1,15 +1,19 @@
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormGroup from '@mui/material/FormGroup';
-import Skeleton from '@mui/material/Skeleton';
-import Tooltip from '@mui/material/Tooltip';
-import { JotaiActionMultiSelect, JotaiStatusMultiSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Checkbox,
+  FormDescription,
+  FormSection,
+  MultiActionCombobox,
+  MultiStatusCombobox,
+  Skeleton,
+  Stack,
+  Tooltip,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { bridgeEdition } from '#edition';
 import { srcAppStatusState } from '@/config/states/kintone';
 import { processActionsAtom, processStatusesAtom, triggerEventsAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { BULK_TRIGGER_EVENT } from '@/lib/plugin';
 
@@ -21,31 +25,36 @@ const TRIGGER_EVENT_OPTIONS = [
   { value: BULK_TRIGGER_EVENT, labelKey: 'config.condition.triggerEvents.bulk' as const },
 ] as const;
 
+const comboboxLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
+
 const ProcessOptions: FC = () => {
-  const processActions = useAtomValue(processActionsAtom);
-  const processStatuses = useAtomValue(processStatusesAtom);
-  const [, setProcessActions] = useAtom(processActionsAtom);
-  const [, setProcessStatuses] = useAtom(processStatusesAtom);
+  const status = useAtomValue(srcAppStatusState);
+  const [processActions, setProcessActions] = useAtom(processActionsAtom);
+  const [processStatuses, setProcessStatuses] = useAtom(processStatusesAtom);
 
   return (
-    <div className='ml-8 mt-2 flex flex-col gap-4'>
-      <PluginFormDescription last>
-        {t('config.condition.processOptions.description')}
-      </PluginFormDescription>
-      <JotaiActionMultiSelect
-        appStatusAtom={srcAppStatusState}
-        actionNames={processActions}
-        onChange={(names) => setProcessActions(names)}
-        label={t('config.condition.processOptions.actions.label')}
-        placeholder={t('config.condition.processOptions.actions.placeholder')}
-      />
-      <JotaiStatusMultiSelect
-        appStatusAtom={srcAppStatusState}
-        statusNames={processStatuses}
-        onChange={(names) => setProcessStatuses(names)}
-        label={t('config.condition.processOptions.statuses.label')}
-        placeholder={t('config.condition.processOptions.statuses.placeholder')}
-      />
+    <div className='ml-4 border-l border-border pl-4'>
+      <Stack gap='sm'>
+        <FormDescription>{t('config.condition.processOptions.description')}</FormDescription>
+        <MultiActionCombobox
+          actions={status.actions ?? []}
+          values={processActions}
+          onChange={(names) => setProcessActions(names)}
+          label={t('config.condition.processOptions.actions.label')}
+          placeholder={t('config.condition.processOptions.actions.placeholder')}
+          lang={comboboxLang}
+          width='full'
+        />
+        <MultiStatusCombobox
+          statuses={status.states ?? {}}
+          values={processStatuses}
+          onChange={(names) => setProcessStatuses(names)}
+          label={t('config.condition.processOptions.statuses.label')}
+          placeholder={t('config.condition.processOptions.statuses.placeholder')}
+          lang={comboboxLang}
+          width='full'
+        />
+      </Stack>
     </div>
   );
 };
@@ -56,65 +65,59 @@ const Component: FC = () => {
   const isProcessSelected = currentEvents.includes('process');
 
   const handleChange = (value: string, checked: boolean) => {
-    let newEvents: string[];
-    if (checked) {
-      newEvents = [...currentEvents, value];
-    } else {
-      newEvents = currentEvents.filter((e) => e !== value);
-    }
+    const newEvents = checked
+      ? [...currentEvents, value]
+      : currentEvents.filter((e) => e !== value);
     // 最低1つは選択されている状態を維持
     if (newEvents.length === 0) return;
     setTriggerEvents(newEvents);
   };
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.triggerEvents.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.condition.triggerEvents.description')}
-      </PluginFormDescription>
-      <FormGroup row>
-        {TRIGGER_EVENT_OPTIONS.map(({ value, labelKey }) => {
-          const isPremiumOnly = bridgeEdition.premiumOnlyTriggerEvents.has(value);
-          const isDisabled =
-            isPremiumOnly || (currentEvents.length === 1 && currentEvents.includes(value));
+    <FormSection
+      title={t('config.condition.triggerEvents.title')}
+      description={t('config.condition.triggerEvents.description')}
+    >
+      <Stack gap='md'>
+        <div className='flex flex-wrap items-center gap-4'>
+          {TRIGGER_EVENT_OPTIONS.map(({ value, labelKey }) => {
+            const isPremiumOnly = bridgeEdition.premiumOnlyTriggerEvents.has(value);
+            const isDisabled =
+              isPremiumOnly || (currentEvents.length === 1 && currentEvents.includes(value));
 
-          const control = (
-            <FormControlLabel
-              key={value}
-              control={
-                <Checkbox
-                  checked={currentEvents.includes(value)}
-                  onChange={(_, checked) => handleChange(value, checked)}
-                  disabled={isDisabled}
-                />
-              }
-              label={t(labelKey)}
-            />
-          );
-
-          if (isPremiumOnly) {
-            return (
-              <Tooltip key={value} title={t('common.config.plusOnly')}>
-                <span>{control}</span>
-              </Tooltip>
+            const control = (
+              <Checkbox
+                key={value}
+                checked={currentEvents.includes(value)}
+                onCheckedChange={(checked) => handleChange(value, checked)}
+                disabled={isDisabled}
+                label={t(labelKey)}
+              />
             );
-          }
 
-          return control;
-        })}
-      </FormGroup>
-      {isProcessSelected && (
-        <Suspense fallback={<Skeleton variant='rounded' width='100%' height={120} />}>
-          <ProcessOptions />
-        </Suspense>
-      )}
-    </PluginFormSection>
+            if (isPremiumOnly) {
+              return (
+                <Tooltip key={value} content={t('common.config.plusOnly')}>
+                  <span className='inline-flex'>{control}</span>
+                </Tooltip>
+              );
+            }
+
+            return control;
+          })}
+        </div>
+        {isProcessSelected && (
+          <Suspense fallback={<Skeleton width='full' height='input' />}>
+            <ProcessOptions />
+          </Suspense>
+        )}
+      </Stack>
+    </FormSection>
   );
 };
 
 const FormTriggerEvents: FC = () => (
-  <Suspense fallback={<Skeleton variant='rounded' width='100%' height={80} />}>
+  <Suspense fallback={<Skeleton width='full' height='input' />}>
     <Component />
   </Suspense>
 );

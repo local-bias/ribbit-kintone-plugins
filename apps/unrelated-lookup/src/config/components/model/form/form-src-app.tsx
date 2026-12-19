@@ -1,9 +1,12 @@
-import { Autocomplete, Box, Skeleton, TextField } from '@mui/material';
+import { Alert, AppCombobox, Skeleton } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
+import { LANGUAGE } from '@/lib/global';
 import { kintoneAppsAtom } from '../../../states/kintone';
 import { handleSrcAppChangeAtom, srcAppIdAtom } from '../../../states/plugin';
+
+const appLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 function SrcAppFormComponent() {
   const allApps = useAtomValue(kintoneAppsAtom);
@@ -11,30 +14,13 @@ function SrcAppFormComponent() {
   const onAppChange = useSetAtom(handleSrcAppChangeAtom);
 
   return (
-    <Autocomplete
-      value={allApps.find((app) => app.appId === srcAppId) ?? null}
-      sx={{ width: '350px' }}
-      options={allApps}
-      isOptionEqualToValue={(option, v) => option.appId === v.appId}
-      getOptionLabel={(app) => `${app.name}(id: ${app.appId})`}
-      onChange={(_, app) => onAppChange(app?.appId ?? '')}
-      renderOption={(props, app) => {
-        const { key, ...optionProps } = props;
-        return (
-          <Box key={key} component='li' {...optionProps}>
-            <div className='grid'>
-              <div className='text-xs text-gray-400'>
-                id: {app.code}
-                {app.appId}
-              </div>
-              {app.name}
-            </div>
-          </Box>
-        );
-      }}
-      renderInput={(params) => (
-        <TextField {...params} label='対象アプリ' variant='outlined' color='primary' />
-      )}
+    <AppCombobox
+      apps={allApps}
+      value={srcAppId}
+      label='対象アプリ'
+      lang={appLang}
+      width='lg'
+      onChange={(appId) => onAppChange(appId)}
     />
   );
 }
@@ -43,16 +29,12 @@ function SrcAppForm() {
   return (
     <ErrorBoundary
       FallbackComponent={({ error }) => (
-        <TextField
-          error
-          label='対象アプリ'
-          variant='outlined'
-          color='primary'
-          helperText={`アプリ情報の取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`}
-        />
+        <Alert tone='destructive'>
+          アプリ情報の取得に失敗しました: {error instanceof Error ? error.message : String(error)}
+        </Alert>
       )}
     >
-      <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <SrcAppFormComponent />
       </Suspense>
     </ErrorBoundary>

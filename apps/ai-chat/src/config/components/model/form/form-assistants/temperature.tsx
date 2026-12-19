@@ -1,46 +1,25 @@
-import { Slider } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { SliderField } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { temperatureAtom } from '@/config/states/plugin';
 
-const marks = [
-  {
-    value: 0,
-    label: 'より厳格',
-  },
-  {
-    value: 2,
-    label: 'より創造的',
-  },
+const MARKS = [
+  { value: 0, label: 'より厳格' },
+  { value: 2, label: 'より創造的' },
 ];
 
-const handleTemperatureChangeAtom = atom(null, (_, set, __: unknown, value: number | number[]) => {
-  if (typeof value === 'number') {
-    set(temperatureAtom, value);
-    return;
-  }
-  if (value[0] !== undefined) {
-    set(temperatureAtom, value[0]);
-  }
-});
-
-function TemperatureComponent() {
-  const temperature = useAtomValue(temperatureAtom);
-  const onTemperatureChange = useSetAtom(handleTemperatureChangeAtom);
+export default function Temperature() {
+  const [temperature, setTemperature] = useAtom(temperatureAtom);
 
   return (
-    <div className='px-12 pt-8 w-[400px]'>
-      <Slider
-        value={temperature}
-        onChange={onTemperatureChange}
-        step={0.1}
-        max={2}
-        marks={marks}
-        valueLabelDisplay='on'
-      />
-    </div>
+    <SliderField
+      label='回答のランダム性'
+      value={temperature}
+      min={0}
+      max={2}
+      step={0.1}
+      marks={MARKS}
+      width='md'
+      onValueChange={setTemperature}
+    />
   );
-}
-
-export default function Temperature() {
-  return <TemperatureComponent />;
 }

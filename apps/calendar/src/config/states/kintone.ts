@@ -1,8 +1,10 @@
-import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { getAppId, getViews, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { rbToast } from '@repo/design-system';
 import { createCurrentAppFieldsAtom } from '@repo/jotai';
 import { atom } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
+import { t } from '@/lib/i18n-plugin';
 import { calendarAllDayState, calendarBackgroundEventState } from './plugin';
 
 export const appFieldsAtom = createCurrentAppFieldsAtom({
@@ -129,10 +131,38 @@ export const selectableFieldsAtom = eagerAtom((get) => {
   )[];
 });
 
-export const allAppViewsAtom = atom<Record<string, kintoneAPI.view.Response>>({});
+const fetchedAppViewsAtom = atom<Promise<Record<string, kintoneAPI.view.Response>>>(async () => {
+  try {
+    const app = getAppId();
+    if (!app) {
+      throw new Error(t('config.error.fieldInfoNotFound'));
+    }
 
-export const customViewsAtom = atom((get) => {
-  const allViews = get(allAppViewsAtom);
+    const { views } = await getViews({
+      app,
+      preview: true,
+      guestSpaceId: GUEST_SPACE_ID,
+      debug: isDev,
+    });
+
+    return views;
+  } catch {
+    rbToast.error(t('config.error.viewInfoNotFound'));
+    return {};
+  }
+});
+
+const updatedAppViewsAtom = atom<Record<string, kintoneAPI.view.Response> | null>(null);
+
+export const allAppViewsAtom = atom(
+  async (get) => get(updatedAppViewsAtom) ?? (await get(fetchedAppViewsAtom)),
+  (_, set, views: Record<string, kintoneAPI.view.Response>) => {
+    set(updatedAppViewsAtom, views);
+  }
+);
+
+export const customViewsAtom = atom(async (get) => {
+  const allViews = await get(allAppViewsAtom);
   const filtered = Object.entries(allViews).filter(([, view]) => view.type === 'CUSTOM');
   return Object.fromEntries(filtered);
 });

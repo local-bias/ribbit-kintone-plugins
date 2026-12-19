@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition } from '@repo/kintone-react/condition';
+import { evaluateCondition } from '@repo/utils/kintone-condition';
 import type { AllFieldsTabPosition, PluginCondition, TargetScreen } from '@/schema/plugin-config';
 
 /** タブの表示可否を判定するために必要な、画面側の状態 */

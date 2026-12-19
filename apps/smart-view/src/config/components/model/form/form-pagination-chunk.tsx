@@ -1,59 +1,42 @@
-import { MenuItem, TextField, Tooltip } from '@mui/material';
+import { SelectField, Tooltip } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import type { ChangeEventHandler, FC } from 'react';
+import type { FC } from 'react';
 import { smartViewEdition } from '#edition';
 import { t } from '@/lib/i18n';
 import { paginationChunkAtom } from '../../../states/plugin';
 
+const CHUNK_OPTIONS = [20, 40, 60, 80, 100].map((chunk) => ({
+  value: String(chunk),
+  label: String(chunk),
+}));
+
 const PaginationChunkForm: FC = () => {
   const [paginationChunk, setPaginationChunk] = useAtom(paginationChunkAtom);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setPaginationChunk(Number(e.target.value));
-  };
-
   if (!smartViewEdition.features.paginationChunkEditable) {
     return (
-      <div style={{ marginTop: '12px' }}>
-        <Tooltip title={t('common.config.plusOnly')}>
-          <TextField
+      <Tooltip content={t('common.config.plusOnly')}>
+        <span>
+          <SelectField
             label={t('config.app.form.paginationChunk.label')}
-            select
-            variant='outlined'
-            color='primary'
-            value={smartViewEdition.defaultPaginationChunk}
+            value={String(smartViewEdition.defaultPaginationChunk)}
+            options={CHUNK_OPTIONS}
+            width='sm'
             disabled
-            sx={{ width: '170px' }}
-          >
-            {[20, 40, 60, 80, 100].map((chunk) => (
-              <MenuItem key={chunk} value={chunk}>
-                {chunk}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Tooltip>
-      </div>
+          />
+        </span>
+      </Tooltip>
     );
   }
 
   return (
-    <div style={{ marginTop: '12px' }}>
-      <TextField
-        label={t('config.app.form.paginationChunk.label')}
-        select
-        variant='outlined'
-        color='primary'
-        value={paginationChunk}
-        onChange={onChange}
-        sx={{ width: '170px' }}
-      >
-        {[20, 40, 60, 80, 100].map((chunk) => (
-          <MenuItem key={chunk} value={chunk}>
-            {chunk}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+    <SelectField
+      label={t('config.app.form.paginationChunk.label')}
+      value={String(paginationChunk)}
+      options={CHUNK_OPTIONS}
+      width='sm'
+      onChange={(e) => setPaginationChunk(Number(e.target.value))}
+    />
   );
 };
 

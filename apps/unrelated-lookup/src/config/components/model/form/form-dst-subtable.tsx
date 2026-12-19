@@ -1,30 +1,32 @@
-import { Skeleton } from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { FieldCombobox, Skeleton } from '@repo/design-system';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { Suspense } from 'react';
+import { LANGUAGE } from '@/lib/global';
 import { dstAppSubtablePropertiesState } from '../../../states/kintone';
 import { dstSubtableFieldCodeAtom } from '../../../states/plugin';
 
-const handleFieldCodeChangeAtom = atom(null, (_, set, value: string) => {
-  set(dstSubtableFieldCodeAtom, value);
-});
+const fieldLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 function DstSubtableFormComponent() {
+  const fields = useAtomValue(dstAppSubtablePropertiesState);
   const fieldCode = useAtomValue(dstSubtableFieldCodeAtom);
-  const onFieldChange = useSetAtom(handleFieldCodeChangeAtom);
+  const setFieldCode = useSetAtom(dstSubtableFieldCodeAtom);
 
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={dstAppSubtablePropertiesState}
-      fieldCode={fieldCode}
-      onChange={onFieldChange}
+    <FieldCombobox
+      fields={fields}
+      value={fieldCode}
+      onChange={(code) => setFieldCode(code)}
+      label='サブテーブル'
+      lang={fieldLang}
+      width='lg'
     />
   );
 }
 
 export default function DstSubtableForm() {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <DstSubtableFormComponent />
     </Suspense>
   );

@@ -1,6 +1,14 @@
-import { Autocomplete, Box, Skeleton, TextField } from '@mui/material';
-import { JotaiFieldMultiSelect, JotaiFieldSelect, JotaiRadio, JotaiText } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  FieldCombobox,
+  FormSection,
+  MultiFieldCombobox,
+  Radio,
+  RadioGroup,
+  Skeleton,
+  SpaceCombobox,
+  Stack,
+  TextField,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -19,23 +27,30 @@ import {
   targetSpaceIdAtom,
 } from '@/config/states/plugin';
 import { FOLDER_CREATION_TRIGGER_OPTIONS } from '@/lib/plugin';
+import type { FolderCreationTrigger } from '@/schema/plugin-config';
 
 import CommonSettings from './common';
 import DeleteButton from './condition-delete-button';
 
-function LoadingField({ width = 360 }: { width?: number } = {}) {
-  return <Skeleton variant='rounded' width={width} height={56} />;
-}
+const memoAtom = getConditionPropertyAtom('memo');
 
 function FormError({ label, error }: { label: string; error: unknown }) {
   const message = error instanceof Error ? error.message : String(error);
   return (
     <TextField
-      error
       label={label}
-      helperText={`情報の取得に失敗しました: ${message}`}
-      sx={{ width: 360 }}
+      value=''
+      readOnly
+      error={`情報の取得に失敗しました: ${message}`}
+      width='lg'
     />
+  );
+}
+
+function MemoField() {
+  const [memo, setMemo] = useAtom(memoAtom);
+  return (
+    <TextField label='メモ' value={memo} onChange={(e) => setMemo(e.target.value)} width='md' />
   );
 }
 
@@ -44,28 +59,14 @@ function TargetSpaceSelectComponent() {
   const [targetSpaceId, setTargetSpaceId] = useAtom(targetSpaceIdAtom);
 
   return (
-    <Autocomplete
-      value={spaces.find((field) => field.elementId === targetSpaceId) ?? null}
-      sx={{ width: 420, maxWidth: '100%' }}
-      options={spaces}
-      isOptionEqualToValue={(option, selected) => option.elementId === selected.elementId}
-      getOptionLabel={(field) => field.elementId ?? ''}
-      onChange={(_, field) => setTargetSpaceId(field?.elementId ?? '')}
-      noOptionsText='スペースフィールドが見つかりません'
-      renderOption={(props, field) => {
-        const { key, ...optionProps } = props;
-        return (
-          <Box key={key} component='li' {...optionProps}>
-            <div className='grid'>
-              <span>{field.elementId}</span>
-              <span className='text-xs text-gray-400'>スペースフィールド</span>
-            </div>
-          </Box>
-        );
-      }}
-      renderInput={(renderParams) => (
-        <TextField {...renderParams} label='表示スペース' placeholder='スペースフィールドを検索' />
-      )}
+    <SpaceCombobox
+      spaceIds={spaces.map((field) => field.elementId).filter((id): id is string => Boolean(id))}
+      value={targetSpaceId}
+      onChange={setTargetSpaceId}
+      label='表示スペース'
+      placeholder='スペースフィールドを検索'
+      width='lg'
+      labels={{ noOptions: 'スペースフィールドが見つかりません' }}
     />
   );
 }
@@ -75,23 +76,52 @@ function TargetSpaceSelect() {
     <ErrorBoundary
       FallbackComponent={({ error }) => <FormError label='表示スペース' error={error} />}
     >
-      <Suspense fallback={<LoadingField />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <TargetSpaceSelectComponent />
       </Suspense>
     </ErrorBoundary>
   );
 }
 
+function ParentFolderIdField() {
+  const [parentFolderId, setParentFolderId] = useAtom(parentFolderIdAtom);
+  return (
+    <TextField
+      label='親フォルダID'
+      placeholder='フォルダIDまたはhttps://drive.google.com/drive/folders/...'
+      value={parentFolderId}
+      onChange={(e) => setParentFolderId(e.target.value)}
+      width='lg'
+    />
+  );
+}
+
+function FolderCreationTriggerField() {
+  const [trigger, setTrigger] = useAtom(folderCreationTriggerAtom);
+  return (
+    <RadioGroup
+      aria-label='フォルダの作成タイミング'
+      value={trigger}
+      onValueChange={(value) => setTrigger(value as FolderCreationTrigger)}
+    >
+      {FOLDER_CREATION_TRIGGER_OPTIONS.map((option) => (
+        <Radio key={option.value} value={option.value} label={option.label} />
+      ))}
+    </RadioGroup>
+  );
+}
+
 function FolderIdFieldSelectComponent() {
+  const fields = useAtomValue(currentAppTextFieldsAtom);
   const [folderIdFieldCode, setFolderIdFieldCode] = useAtom(folderIdFieldCodeAtom);
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={currentAppTextFieldsAtom}
-      fieldCode={folderIdFieldCode}
-      onChange={setFolderIdFieldCode}
+    <FieldCombobox
+      fields={fields}
+      value={folderIdFieldCode}
+      onChange={(code) => setFolderIdFieldCode(code)}
       label='フォルダID保存先フィールド'
       placeholder='単一行テキストフィールドを検索'
-      sx={{ width: 420, maxWidth: '100%' }}
+      width='lg'
     />
   );
 }
@@ -103,7 +133,7 @@ function FolderIdFieldSelect() {
         <FormError label='フォルダID保存先フィールド' error={error} />
       )}
     >
-      <Suspense fallback={<LoadingField />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <FolderIdFieldSelectComponent />
       </Suspense>
     </ErrorBoundary>
@@ -111,15 +141,16 @@ function FolderIdFieldSelect() {
 }
 
 function FolderNameFieldsSelectComponent() {
+  const fields = useAtomValue(currentAppFieldsAtom);
   const [folderNameFieldCodes, setFolderNameFieldCodes] = useAtom(folderNameFieldCodesAtom);
   return (
-    <JotaiFieldMultiSelect
-      fieldPropertiesAtom={currentAppFieldsAtom}
-      fieldCodes={folderNameFieldCodes}
-      onChange={setFolderNameFieldCodes}
+    <MultiFieldCombobox
+      fields={fields}
+      values={folderNameFieldCodes}
+      onChange={(codes) => setFolderNameFieldCodes(codes)}
       label='フォルダ名に使用するフィールド'
       placeholder='フォルダ名に含めるフィールドを検索'
-      sx={{ width: 560, maxWidth: '100%' }}
+      width='full'
     />
   );
 }
@@ -131,7 +162,7 @@ function FolderNameFieldsSelect() {
         <FormError label='フォルダ名に使用するフィールド' error={error} />
       )}
     >
-      <Suspense fallback={<LoadingField width={560} />}>
+      <Suspense fallback={<Skeleton width='full' height='input' />}>
         <FolderNameFieldsSelectComponent />
       </Suspense>
     </ErrorBoundary>
@@ -140,56 +171,45 @@ function FolderNameFieldsSelect() {
 
 function FormContent() {
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>メモ</PluginFormTitle>
-        <PluginFormDescription last>
-          このタブを識別するためのメモです。サイドバーのタブ名として表示されます。
-        </PluginFormDescription>
-        <JotaiText atom={getConditionPropertyAtom('memo')} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>表示先</PluginFormTitle>
-        <PluginFormDescription last>
-          レコード詳細画面・編集画面に配置したスペースフィールドを選択します。
-        </PluginFormDescription>
+    <Stack gap='lg'>
+      <FormSection
+        title='メモ'
+        description='このタブを識別するためのメモです。サイドバーのタブ名として表示されます。'
+      >
+        <MemoField />
+      </FormSection>
+      <FormSection
+        title='表示先'
+        description='レコード詳細画面・編集画面に配置したスペースフィールドを選択します。'
+      >
         <TargetSpaceSelect />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>Googleドライブフォルダ</PluginFormTitle>
-        <PluginFormDescription last>
-          レコードごとのフォルダを作成する、親フォルダのIDまたはURLを入力してください。
-          このフォルダは、認証に使用するGoogleアカウントに共有しておく必要があります。
-        </PluginFormDescription>
-        <JotaiText
-          atom={parentFolderIdAtom}
-          label='親フォルダID'
-          placeholder='フォルダIDまたはhttps://drive.google.com/drive/folders/...'
-        />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>フォルダの作成タイミング</PluginFormTitle>
-        <PluginFormDescription last>
-          Googleドライブフォルダをいつ作成するかを選択します。
-        </PluginFormDescription>
-        <JotaiRadio atom={folderCreationTriggerAtom} options={FOLDER_CREATION_TRIGGER_OPTIONS} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>フォルダIDの保存先</PluginFormTitle>
-        <PluginFormDescription last>
-          作成したGoogleドライブフォルダのIDを保存する、単一行テキストフィールドを選択してください。
-        </PluginFormDescription>
+      </FormSection>
+      <FormSection
+        title='Googleドライブフォルダ'
+        description='レコードごとのフォルダを作成する、親フォルダのIDまたはURLを入力してください。このフォルダは、認証に使用するGoogleアカウントに共有しておく必要があります。'
+      >
+        <ParentFolderIdField />
+      </FormSection>
+      <FormSection
+        title='フォルダの作成タイミング'
+        description='Googleドライブフォルダをいつ作成するかを選択します。'
+      >
+        <FolderCreationTriggerField />
+      </FormSection>
+      <FormSection
+        title='フォルダIDの保存先'
+        description='作成したGoogleドライブフォルダのIDを保存する、単一行テキストフィールドを選択してください。'
+      >
         <FolderIdFieldSelect />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>フォルダ名</PluginFormTitle>
-        <PluginFormDescription last>
-          選択したフィールドの値を使ってフォルダ名を生成します(レコード番号は常に先頭に付与されます)。
-        </PluginFormDescription>
+      </FormSection>
+      <FormSection
+        title='フォルダ名'
+        description='選択したフィールドの値を使ってフォルダ名を生成します(レコード番号は常に先頭に付与されます)。'
+      >
         <FolderNameFieldsSelect />
-      </PluginFormSection>
+      </FormSection>
       <DeleteButton />
-    </div>
+    </Stack>
   );
 }
 

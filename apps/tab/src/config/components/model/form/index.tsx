@@ -1,5 +1,11 @@
-import { JotaiFieldMultiSelect, JotaiRadio, JotaiText } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  FormSection,
+  MultiFieldCombobox,
+  MultiSpaceCombobox,
+  SegmentedControl,
+  Stack,
+  TextField,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import {
   currentAppFieldsAtom,
@@ -29,6 +35,7 @@ import {
   viewerOrganizationsAtom,
   viewerUsersAtom,
 } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import type { DisplayMode } from '@/schema/plugin-config';
 import { AsyncFormField } from './async-form-field';
@@ -63,21 +70,30 @@ const HR_MODE_OPTIONS: DisplayModeOptions = [
   { label: t('config.condition.hr.mode.sub'), value: 'sub' },
 ];
 
+function FieldsSelectContent({ label }: { label: string }) {
+  const allFields = useAtomValue(currentAppFieldsAtom);
+  const [fields, setFields] = useAtom(fieldsAtom);
+
+  return (
+    <MultiFieldCombobox
+      label={label}
+      fields={allFields}
+      values={fields}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      placeholder={t('config.condition.fields.placeholder')}
+      width='lg'
+      onChange={(nextCodes) => setFields(nextCodes)}
+    />
+  );
+}
+
 function FieldsSelect() {
   const displayMode = useAtomValue(fieldDisplayModeAtom);
-  const [fields, setFields] = useAtom(fieldsAtom);
   const label = t(`config.condition.fields.label.${displayMode}`);
 
   return (
     <AsyncFormField label={label}>
-      <JotaiFieldMultiSelect
-        fieldPropertiesAtom={currentAppFieldsAtom}
-        fieldCodes={fields}
-        onChange={setFields}
-        label={label}
-        placeholder={t('config.condition.fields.placeholder')}
-        sx={{ width: 480, maxWidth: '100%' }}
-      />
+      <FieldsSelectContent label={label} />
     </AsyncFormField>
   );
 }
@@ -99,19 +115,41 @@ function GroupsSelect() {
   );
 }
 
+function SpacesSelectContent({ label }: { label: string }) {
+  const rawIds = useAtomValue(currentAppSpacerElementIdsAtom);
+  const [spaceIds, setSpaceIds] = useAtom(spaceIdsAtom);
+
+  const mergedIds = (() => {
+    const ids = [...rawIds];
+    for (const current of spaceIds) {
+      if (!ids.includes(current)) {
+        ids.push(current);
+      }
+    }
+    return ids;
+  })();
+
+  return (
+    <MultiSpaceCombobox
+      label={label}
+      spaceIds={mergedIds}
+      values={spaceIds}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      placeholder={t('config.condition.spaces.placeholder')}
+      labels={{ noOptions: t('config.condition.spaces.empty') }}
+      width='lg'
+      onChange={(nextIds) => setSpaceIds(nextIds)}
+    />
+  );
+}
+
 function SpacesSelect() {
   const displayMode = useAtomValue(spaceDisplayModeAtom);
   const label = t(`config.condition.spaces.label.${displayMode}`);
 
   return (
     <AsyncFormField label={label}>
-      <StringMultiSelect
-        valuesAtom={spaceIdsAtom}
-        optionsAtom={currentAppSpacerElementIdsAtom}
-        label={label}
-        placeholder={t('config.condition.spaces.placeholder')}
-        noOptionsText={t('config.condition.spaces.empty')}
-      />
+      <SpacesSelectContent label={label} />
     </AsyncFormField>
   );
 }
@@ -161,12 +199,13 @@ function HrsSelect() {
 
 function ViewerSelect() {
   return (
-    <div className='grid gap-4'>
+    <Stack gap='md'>
       <AsyncFormField label={t('config.condition.viewers.users')}>
         <EntityMultiSelect
           valuesAtom={viewerUsersAtom}
           optionsAtom={cybozuUsersAtom}
           label={t('config.condition.viewers.users')}
+          entityType='user'
         />
       </AsyncFormField>
       <AsyncFormField label={t('config.condition.viewers.groups')}>
@@ -174,6 +213,7 @@ function ViewerSelect() {
           valuesAtom={viewerGroupsAtom}
           optionsAtom={cybozuGroupsAtom}
           label={t('config.condition.viewers.groups')}
+          entityType='group'
         />
       </AsyncFormField>
       <AsyncFormField label={t('config.condition.viewers.organizations')}>
@@ -181,109 +221,172 @@ function ViewerSelect() {
           valuesAtom={viewerOrganizationsAtom}
           optionsAtom={cybozuOrganizationsAtom}
           label={t('config.condition.viewers.organizations')}
+          entityType='organization'
         />
       </AsyncFormField>
-    </div>
+    </Stack>
   );
 }
 
 function ConditionForm() {
+  const [tabName, setTabName] = useAtom(tabNameAtom);
+  const [fieldDisplayMode, setFieldDisplayMode] = useAtom(fieldDisplayModeAtom);
+  const [groupDisplayMode, setGroupDisplayMode] = useAtom(groupDisplayModeAtom);
+  const [spaceDisplayMode, setSpaceDisplayMode] = useAtom(spaceDisplayModeAtom);
+  const [labelDisplayMode, setLabelDisplayMode] = useAtom(labelDisplayModeAtom);
+  const [hrDisplayMode, setHrDisplayMode] = useAtom(hrDisplayModeAtom);
+
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.tab.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.condition.tab.description')}</PluginFormDescription>
-        <JotaiText atom={tabNameAtom} label={t('config.condition.tab.label')} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.fields.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.fields.description')}
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <JotaiRadio atom={fieldDisplayModeAtom} options={FIELD_MODE_OPTIONS} />
+    <Stack gap='lg'>
+      <FormSection
+        title={t('config.condition.tab.title')}
+        description={t('config.condition.tab.description')}
+      >
+        <TextField
+          label={t('config.condition.tab.label')}
+          value={tabName}
+          width='md'
+          onChange={(event) => setTabName(event.currentTarget.value)}
+        />
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.fields.title')}
+        description={t('config.condition.fields.description')}
+      >
+        <Stack gap='md'>
+          <SegmentedControl
+            aria-label={t('config.condition.fields.title')}
+            value={fieldDisplayMode}
+            options={FIELD_MODE_OPTIONS}
+            onValueChange={setFieldDisplayMode}
+          />
           <FieldsSelect />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.groups.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.condition.groups.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          <span className='text-red-500'>{t('config.condition.groups.caution')}</span>
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <JotaiRadio atom={groupDisplayModeAtom} options={GROUP_MODE_OPTIONS} />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.groups.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.condition.groups.description')}</span>
+            <span className='text-destructive-fg-soft'>{t('config.condition.groups.caution')}</span>
+          </Stack>
+        }
+      >
+        <Stack gap='md'>
+          <SegmentedControl
+            aria-label={t('config.condition.groups.title')}
+            value={groupDisplayMode}
+            options={GROUP_MODE_OPTIONS}
+            onValueChange={setGroupDisplayMode}
+          />
           <GroupsSelect />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.spaces.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.spaces.description')}
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <JotaiRadio atom={spaceDisplayModeAtom} options={SPACE_MODE_OPTIONS} />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.spaces.title')}
+        description={t('config.condition.spaces.description')}
+      >
+        <Stack gap='md'>
+          <SegmentedControl
+            aria-label={t('config.condition.spaces.title')}
+            value={spaceDisplayMode}
+            options={SPACE_MODE_OPTIONS}
+            onValueChange={setSpaceDisplayMode}
+          />
           <SpacesSelect />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.labels.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.condition.labels.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          <span className='text-red-500'>{t('config.condition.labels.caution')}</span>
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <JotaiRadio atom={labelDisplayModeAtom} options={LABEL_MODE_OPTIONS} />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.labels.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.condition.labels.description')}</span>
+            <span className='text-destructive-fg-soft'>{t('config.condition.labels.caution')}</span>
+          </Stack>
+        }
+      >
+        <Stack gap='md'>
+          <SegmentedControl
+            aria-label={t('config.condition.labels.title')}
+            value={labelDisplayMode}
+            options={LABEL_MODE_OPTIONS}
+            onValueChange={setLabelDisplayMode}
+          />
           <LabelsSelect />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.hr.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.condition.hr.description')}</PluginFormDescription>
-        <PluginFormDescription last>{t('config.condition.hr.hint')}</PluginFormDescription>
-        <div className='grid gap-4'>
-          <JotaiRadio atom={hrDisplayModeAtom} options={HR_MODE_OPTIONS} />
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.hr.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.condition.hr.description')}</span>
+            <span>{t('config.condition.hr.hint')}</span>
+          </Stack>
+        }
+      >
+        <Stack gap='md'>
+          <SegmentedControl
+            aria-label={t('config.condition.hr.title')}
+            value={hrDisplayMode}
+            options={HR_MODE_OPTIONS}
+            onValueChange={setHrDisplayMode}
+          />
           <HrsSelect />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.screens.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.screens.description')}
-        </PluginFormDescription>
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.screens.title')}
+        description={t('config.condition.screens.description')}
+      >
         <ScreensSelect />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.displayConditions.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.displayConditions.description')}
-        </PluginFormDescription>
-        <div className='grid gap-4'>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.displayConditions.title')}
+        description={t('config.condition.displayConditions.description')}
+      >
+        <Stack gap='md'>
           <DisplayConditionLogicSelect />
-          <AsyncFormField label={t('config.condition.displayConditions.title')} width={560}>
+          <AsyncFormField
+            label={t('config.condition.displayConditions.title')}
+            skeletonWidth='full'
+          >
             <DisplayConditionsInput />
           </AsyncFormField>
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.viewers.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.condition.viewers.description')}</PluginFormDescription>
-        <PluginFormDescription last>
-          <span className='text-red-500'>{t('config.condition.viewers.caution')}</span>
-        </PluginFormDescription>
+        </Stack>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.viewers.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.condition.viewers.description')}</span>
+            <span className='text-destructive-fg-soft'>
+              {t('config.condition.viewers.caution')}
+            </span>
+          </Stack>
+        }
+      >
         <ViewerSelect />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.statuses.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.statuses.description')}
-        </PluginFormDescription>
+      </FormSection>
+
+      <FormSection
+        title={t('config.condition.statuses.title')}
+        description={t('config.condition.statuses.description')}
+      >
         <AsyncFormField label={t('config.condition.statuses.label')}>
           <StatusSelect />
         </AsyncFormField>
-      </PluginFormSection>
+      </FormSection>
+
       <ConditionDeleteButton />
-    </div>
+    </Stack>
   );
 }
 

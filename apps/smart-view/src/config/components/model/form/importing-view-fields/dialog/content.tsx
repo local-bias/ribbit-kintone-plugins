@@ -1,40 +1,42 @@
-import { DialogContent, List, ListItem, ListItemButton, Skeleton } from '@mui/material';
-import { LoaderWithLabel } from '@repo/ui';
-import { toast } from '@repo/ui/web-components';
+import { Button, Dialog, EmptyState, Loader, rbToast, Skeleton, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
-import { type FC, type FCX, Suspense, useCallback } from 'react';
-import type { DeepReadonly } from 'utility-types';
+import { type FC, Suspense, useCallback } from 'react';
 import { getNewViewField } from '@/lib/plugin';
 import { listViewDialogShownAtom } from '../../../../../states/importing-view-fields';
 import { listViewsAtom } from '../../../../../states/kintone';
 import { getConditionPropertyAtom } from '../../../../../states/plugin';
 
-type Props = DeepReadonly<{
-  onListItemClick: (id: string) => void;
-}>;
+type Props = {
+  readonly onListItemClick: (id: string) => void;
+};
 
-const Component: FCX<Props> = (props) => {
+const Component: FC<Props> = ({ onListItemClick }) => {
   const listViews = useAtomValue(listViewsAtom);
 
   if (!listViews) {
     return (
-      <div>
-        <Skeleton height={32} />
-        <Skeleton height={32} />
-        <Skeleton height={32} />
-      </div>
+      <Stack gap='xs'>
+        <Skeleton width='full' height='md' />
+        <Skeleton width='full' height='md' />
+        <Skeleton width='full' height='md' />
+      </Stack>
     );
   }
 
+  const entries = Object.entries(listViews);
+  if (entries.length === 0) {
+    return <EmptyState title='インポート可能な一覧がありません' />;
+  }
+
   return (
-    <List>
-      {Object.entries(listViews).map(([name, { id }], i) => (
-        <ListItem key={i} onClick={() => props.onListItemClick(id)}>
-          <ListItemButton>{name}</ListItemButton>
-        </ListItem>
+    <Stack gap='xs'>
+      {entries.map(([name, { id }]) => (
+        <Button key={id} variant='outline' fullWidth onClick={() => onListItemClick(id)}>
+          {name}
+        </Button>
       ))}
-    </List>
+    </Stack>
   );
 };
 
@@ -51,7 +53,7 @@ const Container: FC = () => {
         const selectedView = Object.values(viewsSnapshot).find((view) => view.id === id);
 
         if (!selectedView) {
-          toast.error('フィールド情報の取得に失敗しました');
+          rbToast.error('フィールド情報の取得に失敗しました');
           return;
         }
 
@@ -71,11 +73,11 @@ const Container: FC = () => {
   );
 
   return (
-    <DialogContent>
-      <Suspense fallback={<LoaderWithLabel label='アプリ情報を取得しています' />}>
-        <Component {...{ onListItemClick }} />
+    <Dialog.Body>
+      <Suspense fallback={<Loader label='アプリ情報を取得しています' />}>
+        <Component onListItemClick={onListItemClick} />
       </Suspense>
-    </DialogContent>
+    </Dialog.Body>
   );
 };
 

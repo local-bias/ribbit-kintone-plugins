@@ -1,3 +1,4 @@
+import { Alert } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n';
@@ -11,14 +12,9 @@ const ViewIdFormError: FC = () => {
   }
 
   return (
-    <>
-      {errorMessage && (
-        <div className='text-red-500 text-[11px] mt-4'>
-          <div>{t('config.app.form.view-id.error.title')}</div>
-          {errorMessage}
-        </div>
-      )}
-    </>
+    <Alert tone='destructive' title={t('config.app.form.view-id.error.title')}>
+      {errorMessage}
+    </Alert>
   );
 };
 

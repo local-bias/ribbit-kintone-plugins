@@ -1,32 +1,25 @@
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import type { FC } from 'react';
-import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { recurrenceFieldsAtom } from '@/config/states/kintone';
 import { calendarRecurrenceState, enablesRecurrenceState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-
-const handleRecurrenceFieldChangeAtom = atom(null, (_, set, code: string) => {
-  set(calendarRecurrenceState, code);
-});
+import { ConfigFieldSelect } from './field-select';
 
 const Component: FC = () => {
   const enablesRecurrence = useAtomValue(enablesRecurrenceState);
-  const recurrenceField = useAtomValue(calendarRecurrenceState);
-  const onFieldChange = useSetAtom(handleRecurrenceFieldChangeAtom);
+  const [recurrenceField, setRecurrenceField] = useAtom(calendarRecurrenceState);
 
   if (!enablesRecurrence) {
     return null;
   }
 
   return (
-    <div className='mt-4 grid gap-4'>
-      <JotaiFieldSelect
-        fieldPropertiesAtom={recurrenceFieldsAtom}
-        onChange={onFieldChange}
-        fieldCode={recurrenceField}
-        placeholder={t('config.form.selectField')}
-      />
-    </div>
+    <ConfigFieldSelect
+      fieldPropertiesAtom={recurrenceFieldsAtom}
+      onChange={setRecurrenceField}
+      fieldCode={recurrenceField}
+      placeholder={t('config.form.selectField')}
+    />
   );
 };
 

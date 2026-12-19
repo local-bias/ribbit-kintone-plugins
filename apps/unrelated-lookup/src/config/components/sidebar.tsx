@@ -1,25 +1,19 @@
-import { Chip } from '@mui/material';
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { Badge } from '@repo/design-system';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { Circle, X } from 'lucide-react';
 import { type FC, type ReactNode, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
-import { isProd } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { getNewCondition, validateCondition } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { getNewCondition } from '@/lib/plugin';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const isPluginConditionMet = (condition: PluginCondition): boolean => {
-  try {
-    validateCondition(condition);
-    return true;
-  } catch (error) {
-    !isProd && console.error(error);
-    return false;
-  }
+const parseCondition = (parsed: unknown): PluginCondition | null => {
+  const result = LatestPluginConditionSchema.safeParse(parsed);
+  return result.success ? result.data : null;
 };
 
 const Sidebar: FC = () => {
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
+  const renderLabel = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
 
     let label: string | ReactNode = '未設定';
@@ -31,28 +25,29 @@ const Sidebar: FC = () => {
     ) {
       if (condition.isLookupToggleEnabled) {
         label = (
-          <div>
+          <div className='flex flex-col gap-1'>
             <div>
               {condition.srcField} → {condition.dstField}
             </div>
-            <div className='flex flex-wrap gap-1 mt-1'>
-              {condition.lookupToggleRules?.map((rule) => (
-                <Chip
-                  key={`${rule.fieldCode}-${rule.operator}-${rule.value}`}
-                  label={
-                    <>
-                      {/^not/.test(rule.operator) ? (
-                        <X width={12} className='inline-block text-red-500 mr-1' />
+            <div className='flex flex-wrap gap-1'>
+              {condition.lookupToggleRules?.map((rule, ruleIndex) => {
+                const isNegative = /^not/.test(rule.operator);
+                return (
+                  <Badge
+                    key={`${rule.fieldCode}-${rule.operator}-${rule.value}-${ruleIndex}`}
+                    tone={isNegative ? 'destructive' : 'success'}
+                    icon={
+                      isNegative ? (
+                        <X className='size-3' strokeWidth={2} />
                       ) : (
-                        <Circle width={12} className='inline-block text-green-500 mr-1' />
-                      )}
-                      {rule.value}
-                    </>
-                  }
-                  size='small'
-                  variant='outlined'
-                />
-              ))}
+                        <Circle className='size-3' strokeWidth={2} />
+                      )
+                    }
+                  >
+                    {rule.value}
+                  </Badge>
+                );
+              })}
             </div>
           </div>
         );
@@ -71,22 +66,22 @@ const Sidebar: FC = () => {
     }
 
     return (
-      <div>
-        <div className='text-[11px] text-gray-400'>{`設定${index + 1}`}</div>
-        <div>{label}</div>
+      <div className='flex flex-col gap-0.5'>
+        <div className='text-2xs text-fg-subtle'>{`設定${index + 1}`}</div>
+        <div className='text-sm'>{label}</div>
       </div>
     );
   }, []);
 
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={parseCondition}
+      showCommonTab={false}
+      renderLabel={renderLabel}
     />
   );
 };

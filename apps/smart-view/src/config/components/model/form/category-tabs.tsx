@@ -1,24 +1,21 @@
-import { Tab, Tabs } from '@mui/material';
+import { Tabs } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import type { FC } from 'react';
-import { activeFormCategoryAtom, type FormCategoryId } from '@/config/states/plugin';
+import { activeFormCategoryAtom } from '@/config/states/plugin';
 import { formCategories } from './categories';
 
 const Component: FC = () => {
   const [active, setActive] = useAtom(activeFormCategoryAtom);
 
   return (
-    <Tabs
-      className='sticky top-12 z-10 bg-background border-b mb-4'
-      value={active}
-      onChange={(_, value: FormCategoryId) => setActive(value)}
-      variant='scrollable'
-      scrollButtons='auto'
-    >
-      {formCategories.map(({ id, label }) => (
-        <Tab key={id} value={id} label={label} />
-      ))}
-    </Tabs>
+    <div className='sticky top-(--rb-kintone-header-h) z-10 rounded-t-surface bg-surface'>
+      <Tabs
+        value={active}
+        onValueChange={setActive}
+        fullWidth
+        items={formCategories.map(({ id, label }) => ({ value: id, label }))}
+      />
+    </div>
   );
 };
 

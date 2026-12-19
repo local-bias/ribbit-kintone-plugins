@@ -105,9 +105,37 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
           devDependencies?: Record<string, string>;
         };
         if (
-          pkg.dependencies?.['@repo/design-system'] ||
-          pkg.devDependencies?.['@repo/design-system']
+          !pkg.dependencies?.['@repo/design-system'] &&
+          !pkg.devDependencies?.['@repo/design-system']
         ) {
+          continue;
+        }
+        // desktop 側がまだ @repo/design-system へ移行されていないアプリのみ src/desktop を除外する
+        const stylesDirForApp = join(appSrcDir, 'styles');
+        const hasDesktopDs =
+          existsSync(stylesDirForApp) &&
+          readdirSync(stylesDirForApp).some(
+            (name) =>
+              name.startsWith('desktop') &&
+              name.endsWith('.css') &&
+              readFileSync(join(stylesDirForApp, name), 'utf8').includes('@repo/design-system')
+          );
+        const hasLegacyDesktopTailwind =
+          existsSync(stylesDirForApp) &&
+          readdirSync(stylesDirForApp).some(
+            (name) =>
+              name.startsWith('desktop') &&
+              name.endsWith('.css') &&
+              readFileSync(join(stylesDirForApp, name), 'utf8').includes('"tailwindcss')
+          );
+        if (!hasDesktopDs && hasLegacyDesktopTailwind) {
+          for (const sub of readdirSync(appSrcDir, { withFileTypes: true })) {
+            if (sub.name === 'desktop') continue;
+            if (sub.isDirectory()) {
+              scanRoots.push(join(appSrcDir, sub.name));
+            }
+          }
+        } else {
           scanRoots.push(appSrcDir);
         }
       }
@@ -126,7 +154,7 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
     );
 
     expect(violations).toEqual([]);
-  });
+  }, 15000);
 
   it('index.css の @source パスがすべて実在する', () => {
     const indexCss = readFileSync(join(stylesDir, 'index.css'), 'utf8');
@@ -137,6 +165,56 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
     expect(sources.length).toBeGreaterThan(0);
     const missing = sources.filter((target) => !existsSync(join(stylesDir, target)));
     expect(missing).toEqual([]);
+  });
+
+  it('全プラグインの設定画面（src/config および src/edition/config-*）が @repo/design-system を採用し旧 UI / MUI ラッパーを使わない', () => {
+    const repoRoot = join(stylesDir, '../../../..');
+    const appsDir = join(repoRoot, 'apps');
+    const appEntries = readdirSync(appsDir, { withFileTypes: true }).filter((entry) =>
+      entry.isDirectory()
+    );
+    expect(appEntries.length).toBeGreaterThan(0);
+
+    const legacyImportPattern =
+      /(?:from|import)\s+['"](?:@mui\/|@emotion\/|@radix-ui\/|@repo\/kintone-react|@repo\/plugin\/react|@repo\/ui|@repo\/shadow-dom|notistack)/;
+    const legacyJotaiUiPattern =
+      /import\s*\{[^}]*\b(?:JotaiFieldSelect|JotaiFieldMultiSelect|JotaiAppSelect|JotaiViewMultiSelect|JotaiStatusMultiSelect|JotaiActionMultiSelect|JotaiSwitch|JotaiText|JotaiNumber|JotaiRadio|JotaiTogglePanel|QueryBuilder)\b[^}]*\}\s*from\s*['"]@repo\/jotai['"]/s;
+
+    const violations: string[] = [];
+
+    for (const entry of appEntries) {
+      const appDir = join(appsDir, entry.name);
+      const configDir = join(appDir, 'src/config');
+      const mainTsx = join(configDir, 'main.tsx');
+      if (!existsSync(configDir)) continue;
+
+      if (!existsSync(mainTsx) || !readFileSync(mainTsx, 'utf8').includes('renderShadowConfig')) {
+        violations.push(`${entry.name}: src/config/main.tsx が renderShadowConfig 未使用`);
+      }
+
+      const targetFiles = listSourceFiles(configDir);
+      const editionDir = join(appDir, 'src/edition');
+      if (existsSync(editionDir)) {
+        for (const f of readdirSync(editionDir, { withFileTypes: true })) {
+          if (f.isFile() && f.name.startsWith('config-') && /\.tsx?$/.test(f.name)) {
+            targetFiles.push(join(editionDir, f.name));
+          }
+        }
+      }
+
+      for (const file of targetFiles) {
+        const content = readFileSync(file, 'utf8');
+        const rel = relative(repoRoot, file);
+        if (legacyImportPattern.test(content)) {
+          violations.push(`${rel}: 旧 UI パッケージの import が残存`);
+        }
+        if (legacyJotaiUiPattern.test(content)) {
+          violations.push(`${rel}: @repo/jotai の MUI 製 UI コンポーネント import が残存`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
   });
 
   it('components.css の px は 1px の罫線だけで、余白・寸法は --spacing() かトークンを使う', () => {

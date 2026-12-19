@@ -1,4 +1,4 @@
-import { MenuItem, Skeleton, TextField } from '@mui/material';
+import { SelectField, Skeleton } from '@repo/design-system';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -6,41 +6,31 @@ import { IMAGE_FORMAT_LIST, type ImageFormat } from '@/schema/image';
 
 const imageFormatAtom = getConditionPropertyAtom('imageFormat');
 
-const handleSpaceIdChange = atom(null, (_, set, newValue: ImageFormat) => {
+const handleFormatChange = atom(null, (_, set, newValue: ImageFormat) => {
   set(imageFormatAtom, newValue);
 });
 
+const FORMAT_OPTIONS = IMAGE_FORMAT_LIST.map((format) => ({ value: format, label: format }));
+
 const Component: FC = () => {
   const format = useAtomValue(imageFormatAtom);
-  const onChange = useSetAtom(handleSpaceIdChange);
+  const onChange = useSetAtom(handleFormatChange);
 
   return (
-    <TextField
-      select
+    <SelectField
       label='画像形式'
       value={format}
+      width='sm'
+      options={FORMAT_OPTIONS}
       onChange={(e) => onChange(e.target.value as ImageFormat)}
-      sx={{ width: 150 }}
-    >
-      {IMAGE_FORMAT_LIST.map((format) => (
-        <MenuItem key={format} value={format}>
-          {format}
-        </MenuItem>
-      ))}
-    </TextField>
+    />
   );
 };
 
-const PlaceHolder: FC = () => {
-  return <Skeleton variant='rounded' width={350} height={56} />;
-};
-
-const ImageFormatSelectForm: FC = () => {
-  return (
-    <Suspense fallback={<PlaceHolder />}>
-      <Component />
-    </Suspense>
-  );
-};
+const ImageFormatSelectForm: FC = () => (
+  <Suspense fallback={<Skeleton width='sm' height='input' />}>
+    <Component />
+  </Suspense>
+);
 
 export default ImageFormatSelectForm;

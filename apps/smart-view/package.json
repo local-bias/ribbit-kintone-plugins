@@ -33,6 +33,7 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/idb-cache": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",
@@ -53,7 +54,6 @@
     "papaparse": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-error-boundary": "catalog:",
     "remeda": "catalog:",
     "tailwind-merge": "catalog:",
     "tiny-invariant": "catalog:",
@@ -66,6 +66,7 @@
     "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/luxon": "catalog:",
@@ -80,7 +81,6 @@
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@repo/vitest-config": "workspace:*"
+    "vitest": "catalog:"
   }
 }

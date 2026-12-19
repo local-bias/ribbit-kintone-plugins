@@ -1,6 +1,13 @@
-import { Alert, Autocomplete, TextField } from '@mui/material';
-import { JotaiFieldSelect, JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Alert,
+  FieldCombobox,
+  FormSection,
+  Skeleton,
+  SpaceCombobox,
+  Stack,
+  SwitchRow,
+  TextField,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { currentAppSpaceElementIdsAtom, singleLineTextFieldsAtom } from '@/config/states/kintone';
@@ -22,119 +29,134 @@ const SpaceIdSelector: FC = () => {
   const [spaceId, setSpaceId] = useAtom(buttonSpaceIdAtom);
 
   return (
-    <Autocomplete
-      freeSolo
-      options={spaceIds}
+    <SpaceCombobox
+      spaceIds={spaceIds}
       value={spaceId}
-      onInputChange={(_, next) => setSpaceId(next)}
-      onChange={(_, next) => setSpaceId(next ?? '')}
-      sx={{ width: 400 }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t('config.condition.buttonSpaceId.label')}
-          placeholder='例: nta_lookup_button'
-          helperText={
-            spaceIds.length === 0
-              ? 'アプリに要素ID付きのスペースフィールドが見つかりませんでした（直接入力も可能）'
-              : undefined
-          }
-        />
-      )}
+      onChange={setSpaceId}
+      freeSolo
+      width='lg'
+      label={t('config.condition.buttonSpaceId.label')}
+      placeholder='例: nta_lookup_button'
+      helperText={
+        spaceIds.length === 0
+          ? 'アプリに要素ID付きのスペースフィールドが見つかりませんでした（直接入力も可能）'
+          : undefined
+      }
+    />
+  );
+};
+
+const CorporateFieldSelect: FC = () => {
+  const fields = useAtomValue(singleLineTextFieldsAtom);
+  const [value, setValue] = useAtom(corporateNumberFieldCodeAtom);
+  return (
+    <FieldCombobox
+      fields={fields}
+      value={value}
+      onChange={(nextCode) => setValue(nextCode)}
+      label={t('config.condition.corporateField.label')}
+      width='lg'
+    />
+  );
+};
+
+const InvoiceFieldSelect: FC = () => {
+  const fields = useAtomValue(singleLineTextFieldsAtom);
+  const [value, setValue] = useAtom(invoiceNumberFieldCodeAtom);
+  return (
+    <FieldCombobox
+      fields={fields}
+      value={value}
+      onChange={(nextCode) => setValue(nextCode)}
+      label={t('config.condition.invoiceField.label')}
+      width='lg'
     />
   );
 };
 
 export const BasicSection: FC = () => {
   const [memo, setMemo] = useAtom(memoAtom);
-  const [corporateFieldCode, setCorporateFieldCode] = useAtom(corporateNumberFieldCodeAtom);
-  const [invoiceFieldCode, setInvoiceFieldCode] = useAtom(invoiceNumberFieldCodeAtom);
-  const triggerOnButton = useAtomValue(triggerOnButtonAtom);
+  const corporateFieldCode = useAtomValue(corporateNumberFieldCodeAtom);
+  const invoiceFieldCode = useAtomValue(invoiceNumberFieldCodeAtom);
+  const [triggerOnChange, setTriggerOnChange] = useAtom(triggerOnChangeAtom);
+  const [triggerOnButton, setTriggerOnButton] = useAtom(triggerOnButtonAtom);
   const [buttonLabel, setButtonLabel] = useAtom(buttonLabelAtom);
+  const [crossLookupInvoice, setCrossLookupInvoice] = useAtom(crossLookupInvoiceAtom);
+  const [crossLookupCorporate, setCrossLookupCorporate] = useAtom(crossLookupCorporateAtom);
 
   const isSingleFieldMode = Boolean(corporateFieldCode) && corporateFieldCode === invoiceFieldCode;
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.section.basic')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.condition.description.basic')}</PluginFormDescription>
-
-      <div className='flex flex-col gap-4'>
+    <FormSection
+      title={t('config.condition.section.basic')}
+      description={t('config.condition.description.basic')}
+    >
+      <Stack gap='md'>
         <TextField
           label={t('config.condition.memo.label')}
           placeholder={t('config.condition.memo.placeholder')}
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          sx={{ width: 400 }}
+          width='lg'
         />
 
         <div className='flex flex-wrap gap-4'>
-          <JotaiFieldSelect
-            fieldPropertiesAtom={singleLineTextFieldsAtom}
-            fieldCode={corporateFieldCode}
-            onChange={setCorporateFieldCode}
-            label={t('config.condition.corporateField.label')}
-            sx={{ width: 340 }}
-          />
-          <JotaiFieldSelect
-            fieldPropertiesAtom={singleLineTextFieldsAtom}
-            fieldCode={invoiceFieldCode}
-            onChange={setInvoiceFieldCode}
-            label={t('config.condition.invoiceField.label')}
-            sx={{ width: 340 }}
-          />
+          <Suspense fallback={<Skeleton width='lg' height='input' />}>
+            <CorporateFieldSelect />
+          </Suspense>
+          <Suspense fallback={<Skeleton width='lg' height='input' />}>
+            <InvoiceFieldSelect />
+          </Suspense>
         </div>
 
         {isSingleFieldMode && (
-          <Alert severity='info' sx={{ maxWidth: 696 }}>
-            法人番号・インボイス登録番号に同一フィールドが指定されています。先頭「T」の有無で自動判別する兼用モードとして動作します。
-          </Alert>
+          <div className='max-w-2xl'>
+            <Alert tone='info'>
+              法人番号・インボイス登録番号に同一フィールドが指定されています。先頭「T」の有無で自動判別する兼用モードとして動作します。
+            </Alert>
+          </div>
         )}
 
-        <div className='flex flex-col gap-1 mt-1'>
-          <JotaiSwitch
-            atom={triggerOnChangeAtom}
+        <Stack gap='xs'>
+          <SwitchRow
+            checked={triggerOnChange}
+            onCheckedChange={setTriggerOnChange}
             label={t('config.condition.triggerOnChange.label')}
           />
-          <JotaiSwitch
-            atom={triggerOnButtonAtom}
+          <SwitchRow
+            checked={triggerOnButton}
+            onCheckedChange={setTriggerOnButton}
             label={t('config.condition.triggerOnButton.label')}
           />
-        </div>
+        </Stack>
 
         {triggerOnButton && (
-          <div className='flex flex-wrap gap-4 pl-6'>
-            <Suspense
-              fallback={
-                <TextField
-                  label={t('config.condition.buttonSpaceId.label')}
-                  disabled
-                  sx={{ width: 400 }}
-                />
-              }
-            >
+          <div className='flex flex-wrap items-start gap-4 pl-6'>
+            <Suspense fallback={<Skeleton width='lg' height='input' />}>
               <SpaceIdSelector />
             </Suspense>
             <TextField
               label={t('config.condition.buttonLabel.label')}
               value={buttonLabel}
               onChange={(e) => setButtonLabel(e.target.value)}
-              sx={{ width: 260 }}
+              width='md'
             />
           </div>
         )}
 
-        <div className='flex flex-col gap-1 mt-2'>
-          <JotaiSwitch
-            atom={crossLookupInvoiceAtom}
+        <Stack gap='xs'>
+          <SwitchRow
+            checked={crossLookupInvoice}
+            onCheckedChange={setCrossLookupInvoice}
             label={t('config.condition.crossLookupInvoice.label')}
           />
-          <JotaiSwitch
-            atom={crossLookupCorporateAtom}
+          <SwitchRow
+            checked={crossLookupCorporate}
+            onCheckedChange={setCrossLookupCorporate}
             label={t('config.condition.crossLookupCorporate.label')}
           />
-        </div>
-      </div>
-    </PluginFormSection>
+        </Stack>
+      </Stack>
+    </FormSection>
   );
 };

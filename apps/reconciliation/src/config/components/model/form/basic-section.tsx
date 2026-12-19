@@ -1,9 +1,16 @@
-import { Alert, FormControlLabel, MenuItem, Skeleton, Switch, TextField } from '@mui/material';
-import { JotaiAppSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Alert,
+  AppCombobox,
+  FormSection,
+  Skeleton,
+  Stack,
+  SwitchRow,
+  TextField,
+  ViewCombobox,
+} from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { type ChangeEventHandler, type FC, Suspense, useCallback } from 'react';
+import { type FC, Suspense, useCallback, useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { allAppsAtom, customViewsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -24,32 +31,43 @@ const ViewIdSelect: FC = () => {
   const customViews = useAtomValue(customViewsAtom);
   const [viewId, setViewId] = useAtom(viewIdAtom);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setViewId(e.target.value);
-  };
+  const views = useMemo(
+    () => customViews.map(([name, view]) => ({ ...view, name })),
+    [customViews]
+  );
 
-  if (customViews.length === 0) {
+  if (views.length === 0) {
     return (
-      <Alert severity='warning' sx={{ maxWidth: 560 }}>
-        {t('config.condition.viewId.empty')}
-      </Alert>
+      <div className='max-w-xl'>
+        <Alert tone='warning'>{t('config.condition.viewId.empty')}</Alert>
+      </div>
     );
   }
 
   return (
-    <TextField
-      select
+    <ViewCombobox
       label={t('config.condition.viewId.label')}
+      views={views}
       value={viewId}
-      onChange={onChange}
-      sx={{ width: 320 }}
-    >
-      {customViews.map(([name, view]) => (
-        <MenuItem key={view.id} value={view.id}>
-          {name} (ID: {view.id})
-        </MenuItem>
-      ))}
-    </TextField>
+      onChange={(nextId) => setViewId(nextId)}
+      width='md'
+    />
+  );
+};
+
+const TargetAppSelectInner: FC<{ onSelectApp: (appId: string) => void }> = ({ onSelectApp }) => {
+  const apps = useAtomValue(allAppsAtom);
+  const targetAppId = useAtomValue(targetAppIdAtom);
+
+  return (
+    <AppCombobox
+      label={t('config.condition.targetAppId.label')}
+      placeholder={t('config.condition.targetAppId.placeholder')}
+      apps={apps}
+      value={targetAppId}
+      onChange={(nextAppId) => onSelectApp(nextAppId)}
+      width='lg'
+    />
   );
 };
 
@@ -87,19 +105,16 @@ const TargetAppSelector: FC = () => {
   return (
     <ErrorBoundary
       FallbackComponent={({ error }) => (
-        <Alert severity='error' sx={{ maxWidth: 560 }}>
-          アプリ一覧の取得に失敗しました: {error instanceof Error ? error.message : String(error)}
-        </Alert>
+        <div className='max-w-xl'>
+          <Alert tone='destructive'>
+            アプリ一覧の取得に失敗しました: {error instanceof Error ? error.message : String(error)}
+          </Alert>
+        </div>
       )}
     >
-      <JotaiAppSelect
-        appsAtom={allAppsAtom}
-        appId={targetAppId}
-        onChange={handleTargetAppChange}
-        label={t('config.condition.targetAppId.label')}
-        placeholder={t('config.condition.targetAppId.placeholder')}
-        sx={{ width: 420 }}
-      />
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
+        <TargetAppSelectInner onSelectApp={handleTargetAppChange} />
+      </Suspense>
     </ErrorBoundary>
   );
 };
@@ -115,66 +130,60 @@ export const BasicAndTargetSection: FC = () => {
 
   return (
     <>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.basic.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.section.basic.desc')}</PluginFormDescription>
-        <div className='flex flex-col gap-4'>
+      <FormSection
+        title={t('config.section.basic.title')}
+        description={t('config.section.basic.desc')}
+      >
+        <Stack gap='md'>
           <TextField
             label={t('config.condition.name.label')}
             placeholder={t('config.condition.name.placeholder')}
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            sx={{ maxWidth: 420 }}
+            onChange={(e) => setName(e.currentTarget.value)}
+            width='lg'
           />
-          <Suspense fallback={<Skeleton variant='rounded' width={320} height={56} />}>
+          <Suspense fallback={<Skeleton width='md' height='input' />}>
             <ViewIdSelect />
           </Suspense>
           <TextField
             label={t('config.condition.sourceLabel.label')}
             placeholder={t('config.condition.sourceLabel.placeholder')}
             value={sourceLabel}
-            onChange={(e) => setSourceLabel(e.target.value)}
-            sx={{ maxWidth: 320 }}
+            onChange={(e) => setSourceLabel(e.currentTarget.value)}
+            width='md'
           />
-          <div>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={defaultOnlyDiscrepancies}
-                  onChange={(_, checked) => setDefaultOnlyDiscrepancies(checked)}
-                />
-              }
-              label={t('config.condition.defaultOnlyDiscrepancies.label')}
-            />
-            <p className='text-xs text-muted-foreground ml-12'>
-              {t('config.condition.defaultOnlyDiscrepancies.desc')}
-            </p>
-          </div>
-        </div>
-      </PluginFormSection>
+          <SwitchRow
+            label={t('config.condition.defaultOnlyDiscrepancies.label')}
+            description={t('config.condition.defaultOnlyDiscrepancies.desc')}
+            checked={defaultOnlyDiscrepancies}
+            onCheckedChange={setDefaultOnlyDiscrepancies}
+          />
+        </Stack>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.section.target.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.section.target.desc')}</PluginFormDescription>
-        <div className='flex flex-col gap-4'>
+      <FormSection
+        title={t('config.section.target.title')}
+        description={t('config.section.target.desc')}
+      >
+        <Stack gap='md'>
           <TargetAppSelector />
           <TextField
             label={t('config.condition.targetLabel.label')}
             placeholder={t('config.condition.targetLabel.placeholder')}
             value={targetLabel}
-            onChange={(e) => setTargetLabel(e.target.value)}
-            sx={{ maxWidth: 320 }}
+            onChange={(e) => setTargetLabel(e.currentTarget.value)}
+            width='md'
           />
           <TextField
             label={t('config.condition.targetQuery.label')}
             placeholder={t('config.condition.targetQuery.placeholder')}
             helperText={t('config.condition.targetQuery.helper')}
             value={targetQuery}
-            onChange={(e) => setTargetQuery(e.target.value)}
-            sx={{ maxWidth: 560 }}
+            onChange={(e) => setTargetQuery(e.currentTarget.value)}
+            width='lg'
           />
-        </div>
-      </PluginFormSection>
+        </Stack>
+      </FormSection>
     </>
   );
 };

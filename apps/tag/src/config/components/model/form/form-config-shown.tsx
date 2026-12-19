@@ -1,41 +1,26 @@
-import { FormControlLabel, Skeleton, Switch } from '@mui/material';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { Skeleton, Switch } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { type FC, memo, Suspense } from 'react';
 import { getConditionPropertyAtom } from '../../../states/plugin';
 
 const state = getConditionPropertyAtom('hideConfigField');
 
 const Component: FC = () => {
-  const hideConfigField = useAtomValue(state);
-  const setHideConfigField = useSetAtom(state);
-
-  const onChange = (value: boolean) => {
-    setHideConfigField(value);
-  };
+  const [hideConfigField, setHideConfigField] = useAtom(state);
 
   return (
-    <div>
-      <FormControlLabel
-        control={<Switch color='primary' checked={!!hideConfigField} />}
-        onChange={(_, checked) => onChange(checked)}
-        label='タグの設定情報フィールドを非表示にする'
-      />
-    </div>
+    <Switch
+      checked={Boolean(hideConfigField)}
+      onCheckedChange={setHideConfigField}
+      label='タグの設定情報フィールドを非表示にする'
+    />
   );
 };
 
-const Container: FC = () => {
-  return (
-    <Suspense
-      fallback={
-        <div>
-          <Skeleton width={360} height={56} />
-        </div>
-      }
-    >
-      <Component />
-    </Suspense>
-  );
-};
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='lg' height='input' />}>
+    <Component />
+  </Suspense>
+);
 
 export default memo(Container);

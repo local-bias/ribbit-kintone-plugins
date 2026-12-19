@@ -1,4 +1,4 @@
-import { Autocomplete, Skeleton, TextField } from '@mui/material';
+import { Skeleton, SpaceCombobox } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { currentAppSpaceFieldsAtom } from '@/config/states/kintone';
@@ -11,31 +11,20 @@ const SpaceSelectInner: FC = () => {
   const spaces = useAtomValue(currentAppSpaceFieldsAtom);
   const [spaceId, setSpaceId] = useAtom(targetSpaceIdAtom);
 
-  const selected = spaces.find((space) => space.elementId === spaceId) ?? null;
-
   return (
-    <Autocomplete
-      value={selected}
-      options={spaces}
-      sx={{ width: 350, maxWidth: '100%' }}
-      noOptionsText={t('config.form.targetSpace.empty')}
-      isOptionEqualToValue={(option, value) => option.elementId === value.elementId}
-      getOptionLabel={(option) => option.elementId}
-      onChange={(_, field) => setSpaceId(field?.elementId ?? '')}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t('config.form.targetSpace.label')}
-          variant='outlined'
-          color='primary'
-        />
-      )}
+    <SpaceCombobox
+      spaceIds={spaces.map((space) => space.elementId)}
+      value={spaceId}
+      onChange={setSpaceId}
+      label={t('config.form.targetSpace.label')}
+      width='lg'
+      labels={{ noOptions: t('config.form.targetSpace.empty') }}
     />
   );
 };
 
 const TargetSpaceSelectForm: FC = () => (
-  <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+  <Suspense fallback={<Skeleton width='lg' height='input' />}>
     <SpaceSelectInner />
   </Suspense>
 );

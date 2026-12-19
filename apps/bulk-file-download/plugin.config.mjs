@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'bulk-file-download',
   port: 7734,
   version: '1.2.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Bulk File Download Plugin',
     ja: '添付ファイル一括ダウンロードプラグイン',

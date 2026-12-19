@@ -1,9 +1,5 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionDetails, AccordionSummary, TextField } from '@mui/material';
-import { JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { CollapsibleCard, FormSection, Stack, Switch, TextField } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import type { ChangeEventHandler } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import DeleteButton from './condition-delete-button';
@@ -17,93 +13,93 @@ import TargetEventsForm from './form-target-events';
 const conditionMemoAtom = getConditionPropertyAtom('memo');
 const hideVanillaFileFieldAtom = getConditionPropertyAtom('hideVanillaFileField');
 
-export default function Form() {
+function ConditionMemoField() {
   const [memo, setMemo] = useAtom(conditionMemoAtom);
-
-  const onMemoChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    setMemo(event.target.value);
-  };
-
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.form.section.basic')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.form.description.memo')}</PluginFormDescription>
-        <TextField
-          label={t('config.condition.memo.label')}
-          value={memo}
-          onChange={onMemoChange}
-          sx={{ width: 350, maxWidth: '100%' }}
-        />
-      </PluginFormSection>
+    <TextField
+      label={t('config.condition.memo.label')}
+      value={memo}
+      onChange={(event) => setMemo(event.target.value)}
+      width='lg'
+    />
+  );
+}
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.form.section.targetSpace')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.form.description.targetSpace')}
-        </PluginFormDescription>
+function HideVanillaFileFieldSwitch() {
+  const [checked, setChecked] = useAtom(hideVanillaFileFieldAtom);
+  return (
+    <Switch
+      checked={Boolean(checked)}
+      onCheckedChange={setChecked}
+      label={t('config.form.hideVanillaFileField.label')}
+    />
+  );
+}
+
+export default function Form() {
+  return (
+    <Stack gap='lg'>
+      <FormSection
+        title={t('config.form.section.basic')}
+        description={t('config.form.description.memo')}
+      >
+        <ConditionMemoField />
+      </FormSection>
+
+      <FormSection
+        title={t('config.form.section.targetSpace')}
+        description={t('config.form.description.targetSpace')}
+      >
         <TargetSpaceSelectForm />
-      </PluginFormSection>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.form.section.targetFileField')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.form.description.targetFileField')}
-        </PluginFormDescription>
+      <FormSection
+        title={t('config.form.section.targetFileField')}
+        description={t('config.form.description.targetFileField')}
+      >
         <FileFieldSelectForm />
-      </PluginFormSection>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.form.section.imageFormat')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.form.description.imageFormat')}
-        </PluginFormDescription>
+      <FormSection
+        title={t('config.form.section.imageFormat')}
+        description={t('config.form.description.imageFormat')}
+      >
         <ImageFormatForm />
-      </PluginFormSection>
+      </FormSection>
 
-      <Accordion sx={{ mt: 4 }}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          {t('config.form.section.advanced')}
-        </AccordionSummary>
-        <AccordionDetails>
-          <PluginFormSection>
-            <PluginFormTitle>{t('config.form.section.targetEvents')}</PluginFormTitle>
-            <PluginFormDescription last>
-              {t('config.form.description.targetEvents')}
-            </PluginFormDescription>
+      <CollapsibleCard title={t('config.form.section.advanced')}>
+        <Stack gap='lg'>
+          <FormSection
+            title={t('config.form.section.targetEvents')}
+            description={t('config.form.description.targetEvents')}
+          >
             <TargetEventsForm />
-          </PluginFormSection>
+          </FormSection>
 
-          <PluginFormSection>
-            <PluginFormTitle>{t('config.form.section.saveMode')}</PluginFormTitle>
-            <PluginFormDescription last>
-              {t('config.form.description.saveMode')}
-            </PluginFormDescription>
+          <FormSection
+            title={t('config.form.section.saveMode')}
+            description={t('config.form.description.saveMode')}
+          >
             <SaveModeForm />
-          </PluginFormSection>
+          </FormSection>
 
-          <PluginFormSection>
-            <PluginFormTitle>{t('config.form.section.padAppearance')}</PluginFormTitle>
-            <PluginFormDescription last>
-              {t('config.form.description.padAppearance')}
-            </PluginFormDescription>
+          <FormSection
+            title={t('config.form.section.padAppearance')}
+            description={t('config.form.description.padAppearance')}
+          >
             <PadAppearanceForm />
-          </PluginFormSection>
+          </FormSection>
 
-          <PluginFormSection>
-            <PluginFormTitle>{t('config.form.section.hideVanillaFileField')}</PluginFormTitle>
-            <PluginFormDescription last>
-              {t('config.form.description.hideVanillaFileField')}
-            </PluginFormDescription>
-            <JotaiSwitch
-              atom={hideVanillaFileFieldAtom}
-              label={t('config.form.hideVanillaFileField.label')}
-            />
-          </PluginFormSection>
-        </AccordionDetails>
-      </Accordion>
+          <FormSection
+            title={t('config.form.section.hideVanillaFileField')}
+            description={t('config.form.description.hideVanillaFileField')}
+          >
+            <HideVanillaFileFieldSwitch />
+          </FormSection>
+        </Stack>
+      </CollapsibleCard>
 
       <DeleteButton />
-    </div>
+    </Stack>
   );
 }

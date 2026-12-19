@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { Checkbox, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { useCallback } from 'react';
@@ -20,7 +20,7 @@ export default function TargetEventsForm() {
     useCallback((_, set, targetValue: TargetEvent, checked: boolean) => {
       set(targetEventsAtom, (prev) => {
         if (checked) {
-          return [...prev, targetValue];
+          return prev.includes(targetValue) ? prev : [...prev, targetValue];
         }
         return prev.filter((v) => v !== targetValue);
       });
@@ -28,21 +28,15 @@ export default function TargetEventsForm() {
   );
 
   return (
-    <div>
-      <FormGroup>
-        {OPTIONS.map((option) => (
-          <FormControlLabel
-            key={option.value}
-            control={
-              <Checkbox
-                checked={value.includes(option.value)}
-                onChange={(_, checked) => onChange(option.value, checked)}
-              />
-            }
-            label={t(`config.condition.targetEvents.${option.labelKey}`)}
-          />
-        ))}
-      </FormGroup>
-    </div>
+    <Stack gap='xs'>
+      {OPTIONS.map((option) => (
+        <Checkbox
+          key={option.value}
+          checked={value.includes(option.value)}
+          label={t(`config.condition.targetEvents.${option.labelKey}`)}
+          onCheckedChange={(checked) => onChange(option.value, checked)}
+        />
+      ))}
+    </Stack>
   );
 }

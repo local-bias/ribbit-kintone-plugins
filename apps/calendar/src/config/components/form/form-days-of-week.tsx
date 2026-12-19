@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { Checkbox, Stack } from '@repo/design-system';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { daysOfWeekAtom } from '@/config/states/plugin';
 import { WEEK_DAYS } from '@/lib/calendar';
@@ -15,21 +15,15 @@ export default function DaysOfWeekForm() {
   const onChange = useSetAtom(handleDaysOfWeekChange);
 
   return (
-    <FormGroup>
+    <Stack gap='xs'>
       {WEEK_DAYS.map(({ label, value }) => (
-        <FormControlLabel
+        <Checkbox
           key={value}
-          control={
-            <Checkbox
-              checked={values.includes(value)}
-              onChange={(_, checked) => {
-                onChange(value, checked);
-              }}
-            />
-          }
           label={label}
+          checked={values.includes(value)}
+          onCheckedChange={(checked) => onChange(value, checked)}
         />
       ))}
-    </FormGroup>
+    </Stack>
   );
 }

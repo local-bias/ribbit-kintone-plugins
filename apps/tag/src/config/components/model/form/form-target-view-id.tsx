@@ -1,6 +1,6 @@
-import { MenuItem, Skeleton, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { type ChangeEventHandler, type FC, memo, Suspense } from 'react';
+import { Skeleton, ViewCombobox } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
+import { type FC, memo, Suspense } from 'react';
 import { allViewsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 
@@ -8,38 +8,23 @@ const state = getConditionPropertyAtom('targetViewId');
 
 const Component: FC = () => {
   const views = useAtomValue(allViewsAtom);
-  const viewId = useAtomValue(state);
-  const setViewId = useSetAtom(state);
-
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setViewId(e.target.value);
-  };
+  const [viewId, setViewId] = useAtom(state);
 
   return (
-    <div>
-      <TextField select label='一覧の名前' value={viewId} {...{ onChange }} sx={{ width: '250px' }}>
-        {Object.entries(views).map(([name, { id }], i) => (
-          <MenuItem key={i} value={id}>
-            {name}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+    <ViewCombobox
+      views={views}
+      value={viewId}
+      label='一覧の名前'
+      width='lg'
+      onChange={(nextId) => setViewId(nextId)}
+    />
   );
 };
 
-const Container: FC = () => {
-  return (
-    <Suspense
-      fallback={
-        <div>
-          <Skeleton variant='rounded' width={250} height={56} />
-        </div>
-      }
-    >
-      <Component />
-    </Suspense>
-  );
-};
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='lg' height='input' />}>
+    <Component />
+  </Suspense>
+);
 
 export default memo(Container);

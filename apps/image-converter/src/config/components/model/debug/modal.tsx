@@ -1,38 +1,47 @@
-import BugReportIcon from '@mui/icons-material/BugReport';
-import { Fab, Tooltip } from '@mui/material';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@repo/ui';
+import { Dialog, FloatingActionButton } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
-import type { FC } from 'react';
+import { Bug } from 'lucide-react';
+import { type FC, useState } from 'react';
 import { pluginConfigAtom } from '@/config/states/plugin';
 
 const Content: FC = () => {
   const pluginConfig = useAtomValue(pluginConfigAtom);
 
   return (
-    <div>
-      <h2 className='text-lg font-bold'>Plugin Config</h2>
-      <pre className='bg-gray-800 text-gray-50 p-4 max-h-[40vh] overflow-auto'>
+    <div className='flex flex-col gap-2'>
+      <h3 className='m-0 text-sm font-semibold text-fg'>Plugin Config</h3>
+      <pre className='m-0 max-h-72 overflow-auto rounded-control border border-hairline bg-surface-subtle p-4 font-mono text-xs text-fg'>
         {JSON.stringify(pluginConfig, null, 2)}
       </pre>
     </div>
   );
 };
 
-const Component: FC = () => (
-  <Dialog>
-    <DialogTrigger asChild className='!fixed left-4 bottom-4'>
-      <Tooltip title='デバッグ'>
-        <Fab color='inherit' size='small'>
-          <BugReportIcon />
-        </Fab>
-      </Tooltip>
-    </DialogTrigger>
-    <DialogContent>
-      <DialogTitle>Debug</DialogTitle>
-      <DialogDescription>この画面は開発時のみ表示されます。</DialogDescription>
-      <Content />
-    </DialogContent>
-  </Dialog>
-);
+const Component: FC = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <FloatingActionButton
+        placement='bottom-left'
+        aria-label='デバッグ'
+        tooltip='デバッグ'
+        active={open}
+        onClick={() => setOpen(true)}
+      >
+        <Bug size={20} strokeWidth={1.75} aria-hidden='true' />
+      </FloatingActionButton>
+      <Dialog.Root open={open} onClose={() => setOpen(false)} size='md'>
+        <Dialog.Header>
+          <Dialog.Title>Debug</Dialog.Title>
+          <Dialog.Description>この画面は開発時のみ表示されます。</Dialog.Description>
+        </Dialog.Header>
+        <Dialog.Body>
+          <Content />
+        </Dialog.Body>
+      </Dialog.Root>
+    </>
+  );
+};
 
 export default Component;

@@ -1,5 +1,5 @@
-import { Autocomplete, Skeleton, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { FieldCombobox, Skeleton } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, memo, Suspense } from 'react';
 import { textFieldsAtom } from '../../../states/kintone';
 import { getConditionPropertyAtom } from '../../../states/plugin';
@@ -7,48 +7,24 @@ import { getConditionPropertyAtom } from '../../../states/plugin';
 const state = getConditionPropertyAtom('targetField');
 
 const Component: FC = () => {
-  const targetField = useAtomValue(state);
-  const setTargetField = useSetAtom(state);
   const fields = useAtomValue(textFieldsAtom);
-
-  const onFieldChange = (value: string) => {
-    setTargetField(value);
-  };
+  const [targetField, setTargetField] = useAtom(state);
 
   return (
-    <div>
-      <Autocomplete
-        value={fields.find((field) => field.code === targetField) ?? null}
-        sx={{ width: '350px' }}
-        options={fields}
-        isOptionEqualToValue={(option, v) => option.code === v.code}
-        getOptionLabel={(option) => `${option.label}(${option.code})`}
-        onChange={(_, field) => onFieldChange(field?.code ?? '')}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label='フィールド名(フィールドコード)'
-            variant='outlined'
-            color='primary'
-          />
-        )}
-      />
-    </div>
+    <FieldCombobox
+      fields={fields}
+      value={targetField}
+      label='フィールド名(フィールドコード)'
+      width='lg'
+      onChange={(code) => setTargetField(code)}
+    />
   );
 };
 
-const Container: FC = () => {
-  return (
-    <Suspense
-      fallback={
-        <div>
-          <Skeleton variant='rounded' width={360} height={56} />
-        </div>
-      }
-    >
-      <Component />
-    </Suspense>
-  );
-};
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='lg' height='input' />}>
+    <Component />
+  </Suspense>
+);
 
 export default memo(Container);

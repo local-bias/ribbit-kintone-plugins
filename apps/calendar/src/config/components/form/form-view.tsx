@@ -1,35 +1,31 @@
-import { MenuItem, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type React from 'react';
-import type { FC } from 'react';
+import { Skeleton, ViewCombobox } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
+import { type FC, Suspense } from 'react';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { customViewsAtom } from '../../states/kintone';
 import { viewIdState } from '../../states/plugin';
 
-const handleViewIdChangeAtom = atom(null, (_, set, event: React.ChangeEvent<HTMLInputElement>) => {
-  set(viewIdState, event.target.value);
-});
-
-const Container: FC = () => {
-  const viewId = useAtomValue(viewIdState);
+const ViewSelectInner: FC = () => {
+  const [viewId, setViewId] = useAtom(viewIdState);
   const views = useAtomValue(customViewsAtom);
-  const onViewIdChange = useSetAtom(handleViewIdChangeAtom);
 
   return (
-    <TextField
-      select
+    <ViewCombobox
       label={t('config.form.viewName')}
+      views={views}
       value={viewId}
-      onChange={onViewIdChange}
-      sx={{ width: '250px' }}
-    >
-      {Object.entries(views).map(([name, { id }]) => (
-        <MenuItem key={id} value={id}>
-          {name}
-        </MenuItem>
-      ))}
-    </TextField>
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      width='md'
+      onChange={(nextId) => setViewId(nextId)}
+    />
   );
 };
+
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='md' height='input' />}>
+    <ViewSelectInner />
+  </Suspense>
+);
 
 export default Container;

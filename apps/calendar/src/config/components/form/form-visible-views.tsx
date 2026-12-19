@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { Checkbox, Stack } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { visibleViewsState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
@@ -23,19 +23,15 @@ export default function FormVisibleViews() {
   };
 
   return (
-    <FormGroup>
+    <Stack gap='xs'>
       {VIEW_BUTTON_ORDER.map((view) => (
-        <FormControlLabel
+        <Checkbox
           key={view}
-          control={
-            <Checkbox
-              checked={visibleViews.includes(view)}
-              onChange={(_, checked) => onChange(view, checked)}
-            />
-          }
           label={t(VIEW_LABEL_KEYS[view])}
+          checked={visibleViews.includes(view)}
+          onCheckedChange={(checked) => onChange(view, checked)}
         />
       ))}
-    </FormGroup>
+    </Stack>
   );
 }

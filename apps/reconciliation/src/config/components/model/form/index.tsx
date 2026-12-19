@@ -1,3 +1,4 @@
+import { Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { selectedConditionIdAtom } from '@/config/states/plugin';
@@ -12,13 +13,15 @@ const FormContent: FC = () => {
   const selectedConditionId = useAtomValue(selectedConditionIdAtom);
 
   return (
-    <div key={selectedConditionId ?? 'unselected'} className='p-4 flex flex-col gap-2 max-w-4xl'>
-      <BasicAndTargetSection />
-      <KeyMappingsSection />
-      <CompareFieldsSection />
-      <DisplayFieldsSection />
-      <SaveConfigSection />
-      <DeleteButton />
+    <div key={selectedConditionId ?? 'unselected'} className='max-w-4xl'>
+      <Stack gap='lg'>
+        <BasicAndTargetSection />
+        <KeyMappingsSection />
+        <CompareFieldsSection />
+        <DisplayFieldsSection />
+        <SaveConfigSection />
+        <DeleteButton />
+      </Stack>
     </div>
   );
 };

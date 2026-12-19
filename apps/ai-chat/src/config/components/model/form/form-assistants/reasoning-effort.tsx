@@ -1,6 +1,5 @@
-import { MenuItem, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type { ChangeEvent } from 'react';
+import { SelectField } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { reasoningEffortAtom } from '@/config/states/plugin';
 import type { ReasoningEffortType } from '@/schema/ai';
 
@@ -13,31 +12,16 @@ const REASONING_EFFORT_OPTIONS = [
   { value: 'high', label: 'High - 高' },
 ] as const satisfies { value: ReasoningEffortType; label: string }[];
 
-const handleReasoningEffortChangeAtom = atom(
-  null,
-  (_, set, event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value as ReasoningEffortType;
-    set(reasoningEffortAtom, value);
-  }
-);
-
 export default function ReasoningEffort() {
-  const reasoningEffort = useAtomValue(reasoningEffortAtom);
-  const onChange = useSetAtom(handleReasoningEffortChangeAtom);
+  const [reasoningEffort, setReasoningEffort] = useAtom(reasoningEffortAtom);
 
   return (
-    <TextField
-      select
+    <SelectField
       label='推論レベル'
       value={reasoningEffort}
-      onChange={onChange}
-      sx={{ width: 300 }}
-    >
-      {REASONING_EFFORT_OPTIONS.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
+      width='md'
+      options={REASONING_EFFORT_OPTIONS}
+      onChange={(event) => setReasoningEffort(event.currentTarget.value as ReasoningEffortType)}
+    />
   );
 }

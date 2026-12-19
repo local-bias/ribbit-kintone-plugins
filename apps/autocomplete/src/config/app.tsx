@@ -1,63 +1,15 @@
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
-import { store } from '@repo/jotai';
-import {
-  Notification,
-  PluginBanner,
-  PluginConfigProvider,
-  PluginContent,
-  PluginLayout,
-} from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
-import { Provider } from 'jotai';
-import { SnackbarProvider } from 'notistack';
-import { type FC, Suspense } from 'react';
+import { DesignSystemConfigApp } from '@repo/plugin/design-system';
+import type { FC } from 'react';
 import config from '@/../plugin.config.mjs';
-import { PluginErrorBoundary } from '@/lib/components/error-boundary';
-import { ThemeProvider } from '@/lib/components/theme-provider';
+import { t } from '@/lib/i18n';
 import Footer from './components/footer';
 import Form from './components/model/form';
 import Sidebar from './components/sidebar';
 
-const Component: FC = () => {
-  return (
-    <>
-      <Sidebar />
-      <PluginContent>
-        <PluginErrorBoundary>
-          <Form />
-        </PluginErrorBoundary>
-      </PluginContent>
-      <PluginBanner url={URL_BANNER} />
-      <Footer />
-    </>
-  );
-};
-
-const Container: FC = () => (
-  <Provider store={store}>
-    <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
-      <ThemeProvider>
-        <PluginErrorBoundary>
-          <PluginConfigProvider config={config}>
-            <Notification />
-            <SnackbarProvider maxSnack={1}>
-              <Suspense fallback={<LoaderWithLabel label='設定情報を取得しています' />}>
-                <PluginLayout>
-                  <Component />
-                </PluginLayout>
-              </Suspense>
-            </SnackbarProvider>
-          </PluginConfigProvider>
-        </PluginErrorBoundary>
-      </ThemeProvider>
-      <iframe
-        title='promotion'
-        loading='lazy'
-        src={URL_PROMOTION}
-        className='border-0 w-full h-16'
-      />
-    </Suspense>
-  </Provider>
+const App: FC = () => (
+  <DesignSystemConfigApp config={config} t={t} sidebar={<Sidebar />} footer={<Footer />}>
+    <Form />
+  </DesignSystemConfigApp>
 );
 
-export default Container;
+export default App;

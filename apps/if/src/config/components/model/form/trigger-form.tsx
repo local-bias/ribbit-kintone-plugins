@@ -1,18 +1,16 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Checkbox,
-  FormControlLabel,
-  FormGroup,
+  FieldConditionInput,
   IconButton,
-  MenuItem,
+  Inline,
+  SelectField,
   Skeleton,
-  TextField,
+  Stack,
   Tooltip,
-} from '@mui/material';
+} from '@repo/design-system';
 import { useArray } from '@repo/jotai';
-import { FieldConditionInput } from '@repo/kintone-react';
 import { useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -35,57 +33,62 @@ const TRIGGER_TIMING_OPTIONS: { value: TriggerTiming; label: string }[] = [
   { value: 'show', label: '画面表示時' },
 ];
 
+const CONDITION_LOGIC_OPTIONS: { value: ConditionLogic; label: string }[] = [
+  { value: 'and', label: 'すべての条件を満たす（AND）' },
+  { value: 'or', label: 'いずれかの条件を満たす（OR）' },
+];
+
 export function TargetEventForm() {
   const [targetEvents, setTargetEvents] = useAtom(targetEventsAtom);
 
-  const toggle = (value: TargetEvent) => {
+  const toggle = (value: TargetEvent, checked: boolean) => {
     setTargetEvents((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
+      checked
+        ? prev.includes(value)
+          ? prev
+          : [...prev, value]
+        : prev.filter((item) => item !== value)
     );
   };
 
   return (
-    <FormGroup row>
+    <Inline gap='md'>
       {TARGET_EVENT_OPTIONS.map((option) => (
-        <FormControlLabel
+        <Checkbox
           key={option.value}
-          control={
-            <Checkbox
-              checked={targetEvents.includes(option.value)}
-              onChange={() => toggle(option.value)}
-            />
-          }
+          checked={targetEvents.includes(option.value)}
           label={option.label}
+          onCheckedChange={(checked) => toggle(option.value, checked)}
         />
       ))}
-    </FormGroup>
+    </Inline>
   );
 }
 
 export function TriggerTimingForm() {
   const [triggerTimings, setTriggerTimings] = useAtom(triggerTimingsAtom);
 
-  const toggle = (value: TriggerTiming) => {
+  const toggle = (value: TriggerTiming, checked: boolean) => {
     setTriggerTimings((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
+      checked
+        ? prev.includes(value)
+          ? prev
+          : [...prev, value]
+        : prev.filter((item) => item !== value)
     );
   };
 
   return (
-    <FormGroup row>
+    <Inline gap='md'>
       {TRIGGER_TIMING_OPTIONS.map((option) => (
-        <FormControlLabel
+        <Checkbox
           key={option.value}
-          control={
-            <Checkbox
-              checked={triggerTimings.includes(option.value)}
-              onChange={() => toggle(option.value)}
-            />
-          }
+          checked={triggerTimings.includes(option.value)}
           label={option.label}
+          onCheckedChange={(checked) => toggle(option.value, checked)}
         />
       ))}
-    </FormGroup>
+    </Inline>
   );
 }
 
@@ -93,16 +96,13 @@ export function ConditionLogicForm() {
   const [logic, setLogic] = useAtom(conditionLogicAtom);
 
   return (
-    <TextField
-      select
+    <SelectField
       label='条件の結合方法'
       value={logic}
-      sx={{ width: 280 }}
+      options={CONDITION_LOGIC_OPTIONS}
+      width='sm'
       onChange={(event) => setLogic(event.target.value as ConditionLogic)}
-    >
-      <MenuItem value='and'>すべての条件を満たす（AND）</MenuItem>
-      <MenuItem value='or'>いずれかの条件を満たす（OR）</MenuItem>
-    </TextField>
+    />
   );
 }
 
@@ -113,21 +113,24 @@ function ConditionsFormComponent() {
 
   if (conditions.length === 0) {
     return (
-      <Tooltip title='条件を追加する'>
-        <IconButton
-          size='small'
-          aria-label='条件を追加'
-          onClick={() => addItem({ index: 0, newItem: getNewFieldCondition() })}
-        >
-          <AddIcon fontSize='small' />
-        </IconButton>
-      </Tooltip>
+      <div>
+        <Tooltip content='条件を追加する'>
+          <IconButton
+            size='sm'
+            aria-label='条件を追加'
+            onClick={() => addItem({ index: 0, newItem: getNewFieldCondition() })}
+          >
+            <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
+          </IconButton>
+        </Tooltip>
+      </div>
     );
   }
 
   return (
-    <div className='flex flex-col gap-3'>
+    <Stack gap='sm'>
       {conditions.map((condition, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 条件値自体に id がなくスキーマ互換を維持するため index を使用する
         <div key={i} className='flex flex-wrap items-start gap-3'>
           <FieldConditionInput
             fields={fields}
@@ -135,30 +138,36 @@ function ConditionsFormComponent() {
             lang='ja'
             onChange={(newCondition) => updateItem({ index: i, newItem: newCondition })}
           />
-          <div className='flex items-center gap-1 pt-1'>
-            <Tooltip title='条件を追加する'>
+          <div className='flex items-center gap-1 pt-0.5'>
+            <Tooltip content='条件を追加する'>
               <IconButton
-                size='small'
+                size='sm'
+                aria-label='条件を追加'
                 onClick={() => addItem({ index: i + 1, newItem: getNewFieldCondition() })}
               >
-                <AddIcon fontSize='small' />
+                <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
-            <Tooltip title='この条件を削除する'>
-              <IconButton size='small' onClick={() => deleteItem(i)}>
-                <DeleteIcon fontSize='small' />
+            <Tooltip content='この条件を削除する'>
+              <IconButton
+                size='sm'
+                tone='destructive'
+                aria-label='この条件を削除'
+                onClick={() => deleteItem(i)}
+              >
+                <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
           </div>
         </div>
       ))}
-    </div>
+    </Stack>
   );
 }
 
 export function ConditionsForm() {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={480} height={56} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <ConditionsFormComponent />
     </Suspense>
   );

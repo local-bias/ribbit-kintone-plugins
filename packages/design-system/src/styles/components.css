@@ -79,6 +79,22 @@
     padding-right: --spacing(11);
   }
 
+  .rb-outlined[data-has-start-adornment="true"] .rb-outlined-input {
+    padding-left: --spacing(10);
+  }
+
+  .rb-outlined[data-has-start-adornment="true"] .rb-outlined-label {
+    left: calc(var(--rb-input-px) + --spacing(6));
+  }
+
+  .rb-outlined[data-has-start-adornment="true"]:focus-within .rb-outlined-label,
+  .rb-outlined[data-has-start-adornment="true"][data-shrink="true"] .rb-outlined-label,
+  .rb-outlined[data-has-start-adornment="true"]
+    .rb-outlined-input:not(:placeholder-shown)
+    + .rb-outlined-label {
+    left: calc(var(--rb-input-px) - --spacing(1));
+  }
+
   .rb-outlined-textarea {
     min-height: --spacing(28);
     padding: --spacing(4) var(--rb-input-px);
@@ -299,6 +315,84 @@
   .rb-outlined[data-invalid="true"]:focus-within .rb-number-control {
     border-color: var(--rb-destructive);
     box-shadow: inset 0 0 0 1px var(--rb-destructive);
+  }
+
+  /* =========================================================================
+   * Slider（ネイティブ range 入力のトークン準拠スタイル）
+   * ========================================================================= */
+  .rb-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: --spacing(1.5);
+    border-radius: var(--rb-radius-pill);
+    background-color: var(--rb-border);
+    outline: none;
+    cursor: pointer;
+    transition: background-color var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-slider:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .rb-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: --spacing(4.5);
+    height: --spacing(4.5);
+    border-radius: var(--rb-radius-pill);
+    border: 1px solid var(--rb-primary);
+    background-color: var(--rb-surface);
+    box-shadow: var(--rb-elevation-thumb);
+    cursor: pointer;
+    transition:
+      background-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease),
+      border-color var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-slider::-moz-range-thumb {
+    width: --spacing(4.5);
+    height: --spacing(4.5);
+    border-radius: var(--rb-radius-pill);
+    border: 1px solid var(--rb-primary);
+    background-color: var(--rb-surface);
+    box-shadow: var(--rb-elevation-thumb);
+    cursor: pointer;
+    transition:
+      background-color var(--rb-duration) var(--rb-ease),
+      box-shadow var(--rb-duration) var(--rb-ease),
+      border-color var(--rb-duration) var(--rb-ease);
+  }
+
+  .rb-slider:hover:not(:disabled)::-webkit-slider-thumb {
+    background-color: var(--rb-primary-wash);
+    box-shadow: var(--rb-hover-halo);
+  }
+
+  .rb-slider:hover:not(:disabled)::-moz-range-thumb {
+    background-color: var(--rb-primary-wash);
+    box-shadow: var(--rb-hover-halo);
+  }
+
+  .rb-slider:focus-visible::-webkit-slider-thumb {
+    background-color: var(--rb-primary);
+    box-shadow: var(--rb-focus-ring);
+  }
+
+  .rb-slider:focus-visible::-moz-range-thumb {
+    background-color: var(--rb-primary);
+    box-shadow: var(--rb-focus-ring);
+  }
+
+  .rb-slider[data-invalid="true"]::-webkit-slider-thumb {
+    border-color: var(--rb-destructive);
+  }
+
+  .rb-slider[data-invalid="true"]::-moz-range-thumb {
+    border-color: var(--rb-destructive);
   }
 
   .rb-search-control {

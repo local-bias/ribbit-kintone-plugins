@@ -1,60 +1,46 @@
-import styled from '@emotion/styled';
-import { ConfigSidebar } from '@repo/plugin/react';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { useAtomValue } from 'jotai';
-import { type FC, Suspense, useCallback } from 'react';
+import { type FC, Suspense } from 'react';
 import { appFieldsAtom } from '@/config/states/kintone';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet, type PluginCondition } from '@/lib/plugin';
-
-const LabelRoot = styled.div``;
-
-const LabelIndex = styled.div`
-  font-size: 11px;
-  line-height: 16px;
-  color: #9ca3af;
-`;
-
-const LabelText = styled.div`
-  font-size: 14px;
-  line-height: 20px;
-  color: #4b5563;
-`;
+import { getNewCondition, type PluginCondition, PluginConditionV1Schema } from '@/lib/plugin';
 
 const AwaitedLabel: FC<{ condition: PluginCondition }> = ({ condition }) => {
-  const views = useAtomValue(appFieldsAtom);
-  const found = views.find((view) => view.code === condition.fieldCode);
+  const fields = useAtomValue(appFieldsAtom);
+  const found = fields.find((field) => field.code === condition.fieldCode);
   return <>{`${(found?.label ?? condition.fieldCode) || '未設定'}`}</>;
 };
 
-const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => {
+const SidebarLabel: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => {
   return (
-    <LabelRoot>
-      <LabelIndex>設定{index + 1}</LabelIndex>
-      <LabelText>
-        <Suspense fallback={<>{condition.fieldCode}</>}>
+    <div className='min-w-0'>
+      <div className='text-2xs leading-4 text-fg-subtle'>
+        {t('common.config.sidebar.tab.label')}
+        {index + 1}
+      </div>
+      <div className='truncate text-sm leading-5 text-fg-muted'>
+        <Suspense fallback={<>{condition.fieldCode || '未設定'}</>}>
           <AwaitedLabel condition={condition} />
         </Suspense>
-      </LabelText>
-    </LabelRoot>
+      </div>
+    </div>
   );
 };
 
 const Sidebar: FC = () => {
-  const label = useCallback(
-    (params: { condition: PluginCondition; index: number }) => <Label {...params} />,
-    []
-  );
-
   return (
-    <ConfigSidebar
+    <DesignSystemConfigSidebar<PluginCondition>
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      showCommonTab={false}
+      parseCondition={(parsed) => {
+        const result = PluginConditionV1Schema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      renderLabel={({ condition, index }) => <SidebarLabel condition={condition} index={index} />}
     />
   );
 };

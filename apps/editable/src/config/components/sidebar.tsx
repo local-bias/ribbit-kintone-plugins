@@ -1,34 +1,31 @@
-import { ConfigSidebar } from '@repo/plugin/react';
-import { type FC, useCallback } from 'react';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { getNewCondition } from '@/lib/plugin';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
-const Sidebar: FC = () => {
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
-    const { condition, index } = params;
-    return (
-      <div>
-        <div className='text-[11px] leading-4 text-foreground/50'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
-        <div className='text-foreground'>
-          {condition.targetField || t('common.config.sidebar.tab.defaultLabel')}
-        </div>
-      </div>
-    );
-  }, []);
-
+export default function Sidebar() {
   return (
-    <ConfigSidebar
+    <DesignSystemConfigSidebar<PluginCondition>
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      showCommonTab={false}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      renderLabel={({ condition, index }) => (
+        <div className='min-w-0'>
+          <div className='text-xs leading-4 text-fg-muted'>
+            {`${t('common.config.sidebar.tab.label')}${index + 1}`}
+          </div>
+          <div className='truncate text-fg'>
+            {condition.targetField || t('common.config.sidebar.tab.defaultLabel')}
+          </div>
+        </div>
+      )}
     />
   );
-};
-
-export default Sidebar;
+}

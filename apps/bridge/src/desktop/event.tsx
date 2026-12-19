@@ -1,6 +1,6 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import type { FieldConditionValue } from '@repo/design-system';
 import { allKintoneAppsAtom } from '@repo/jotai';
-import type { FieldConditionValue } from '@repo/kintone-react';
 import { dialog } from '@repo/ui/web-components';
 import { bridgeEdition } from '#edition';
 import { manager } from '@/lib/event-manager';

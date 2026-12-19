@@ -1,29 +1,25 @@
-import { ConfigSidebar } from '@repo/plugin/react';
-import { type FC, useCallback } from 'react';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
+import type { FC } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
+import { getNewCondition } from '@/lib/plugin';
 
 const Sidebar: FC = () => {
-  const label = useCallback((params: { condition: Plugin.Condition; index: number }) => {
-    const { condition, index } = params;
-    return (
-      <div>
-        <div className='text-[11px] leading-4 text-gray-400'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
-        <div>{condition.targetField || t('common.config.sidebar.tab.defaultLabel')}</div>
-      </div>
-    );
-  }, []);
-
   return (
-    <ConfigSidebar
+    <DesignSystemConfigSidebar<Plugin.Condition>
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={() => isPluginConditionMet()}
-      commonTab={false}
-      labelComponent={label}
+      showCommonTab={false}
+      renderLabel={({ condition, index }) => (
+        <div className='min-w-0'>
+          <div className='text-2xs leading-4 text-fg-subtle'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
+          <div className='truncate'>
+            {condition.targetField || t('common.config.sidebar.tab.defaultLabel')}
+          </div>
+        </div>
+      )}
     />
   );
 };

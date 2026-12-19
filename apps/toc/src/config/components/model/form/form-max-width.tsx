@@ -1,60 +1,28 @@
-import styled from '@emotion/styled';
-import { InputAdornment, Skeleton, TextField } from '@mui/material';
+import { NullableNumberField, Skeleton } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import { type ChangeEventHandler, type FC, type FCX, memo, Suspense } from 'react';
+import { type FC, memo, Suspense } from 'react';
 import { maxWidthAtom } from '../../../states/plugin';
 
-const Component: FCX = ({ className }) => {
+const Component: FC = () => {
   const [value, setValue] = useAtom(maxWidthAtom);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = ({ target }) => {
-    setValue(target.value ? Number(target.value) : null);
-  };
-
   return (
-    <div className={className}>
-      <TextField
-        type='number'
-        sx={{ width: '150px' }}
-        variant='outlined'
-        color='primary'
-        value={value ?? ''}
-        onChange={onChange}
-        InputProps={{
-          endAdornment: <InputAdornment position='start'>px</InputAdornment>,
-        }}
-      />
-    </div>
+    <NullableNumberField
+      label='最大幅'
+      width='sm'
+      min={0}
+      value={value}
+      onValueChange={setValue}
+      endAdornment='px'
+      placeholder='指定なし'
+    />
   );
 };
 
-const Placeholder: FCX = ({ className }) => (
-  <div className={className}>
-    <Skeleton variant='rounded' width={160} height={56} />
-  </div>
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='sm' height='input' />}>
+    <Component />
+  </Suspense>
 );
-
-const Styling = (Component: FC) => styled(Component)`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-`;
-
-const StyledComponent = Styling(Component);
-const StyledPlaceHolder = Styling(Placeholder);
-
-const Container: FC = () => {
-  return (
-    <Suspense fallback={<StyledPlaceHolder />}>
-      <StyledComponent />
-    </Suspense>
-  );
-};
 
 export default memo(Container);

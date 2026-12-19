@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import type { FieldConditionValue } from '@repo/kintone-react';
+import type { FieldConditionValue } from '@repo/design-system';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Binding, PluginCondition } from '@/schema/plugin-config';
 

@@ -1,11 +1,17 @@
-import styled from '@emotion/styled';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { FormControlLabel, IconButton, MenuItem, Switch, TextField, Tooltip } from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  FieldCombobox,
+  FormSection,
+  IconButton,
+  SelectField,
+  Skeleton,
+  Stack,
+  Switch,
+  TextField,
+  Tooltip,
+} from '@repo/design-system';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type { FC, FCX } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Suspense } from 'react';
 import { clone } from 'remeda';
 import { currentAppFormFieldsAtom } from '@/config/states/kintone';
 import { RULE_TYPES, type RuleTypeKey } from '@/lib/constants';
@@ -13,10 +19,18 @@ import { getNewRule } from '@/lib/plugin';
 import { handleTargetFieldChangeAtom, rulesAtom, targetFieldAtom } from '../../../states/plugin';
 import ConditionDeleteButton from '../condition-delete-button';
 
+const RULE_TYPE_OPTIONS = RULE_TYPES.map(({ key, label }) => ({
+  value: key,
+  label,
+}));
+
 const handleRuleTypeChangeAtom = atom(null, (_, set, i: number, value: RuleTypeKey) => {
   set(rulesAtom, (prev) => {
     const newRules = clone(prev);
-    newRules[i]!.type = value;
+    const target = newRules[i];
+    if (target) {
+      target.type = value;
+    }
     return newRules;
   });
 });
@@ -24,7 +38,10 @@ const handleRuleTypeChangeAtom = atom(null, (_, set, i: number, value: RuleTypeK
 const handleRuleFieldChangeAtom = atom(null, (_, set, i: number, value: string) => {
   set(rulesAtom, (prev) => {
     const newRules = clone(prev);
-    newRules[i]!.field = value;
+    const target = newRules[i];
+    if (target) {
+      target.field = value;
+    }
     return newRules;
   });
 });
@@ -32,7 +49,10 @@ const handleRuleFieldChangeAtom = atom(null, (_, set, i: number, value: string) 
 const handleRuleValueChangeAtom = atom(null, (_, set, i: number, value: string) => {
   set(rulesAtom, (prev) => {
     const newRules = clone(prev);
-    newRules[i]!.value = value;
+    const target = newRules[i];
+    if (target) {
+      target.value = value;
+    }
     return newRules;
   });
 });
@@ -40,7 +60,10 @@ const handleRuleValueChangeAtom = atom(null, (_, set, i: number, value: string) 
 const handleRuleEditableChangeAtom = atom(null, (_, set, i: number, checked: boolean) => {
   set(rulesAtom, (prev) => {
     const newRules = clone(prev);
-    newRules[i]!.editable = checked;
+    const target = newRules[i];
+    if (target) {
+      target.editable = checked;
+    }
     return newRules;
   });
 });
@@ -61,20 +84,24 @@ const removeRuleAtom = atom(null, (_, set, i: number) => {
   });
 });
 
-const TargetFieldForm: FC = () => {
+function TargetFieldFormContent() {
+  const fields = useAtomValue(currentAppFormFieldsAtom);
   const targetField = useAtomValue(targetFieldAtom);
   const onTargetChange = useSetAtom(handleTargetFieldChangeAtom);
 
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={currentAppFormFieldsAtom}
-      fieldCode={targetField}
+    <FieldCombobox
+      fields={fields}
+      value={targetField}
+      label='対象フィールド'
+      width='lg'
       onChange={onTargetChange}
     />
   );
-};
+}
 
-const RulesForm: FC = () => {
+function RulesFormContent() {
+  const fields = useAtomValue(currentAppFormFieldsAtom);
   const rules = useAtomValue(rulesAtom);
 
   const onRuleTypeChange = useSetAtom(handleRuleTypeChangeAtom);
@@ -85,102 +112,83 @@ const RulesForm: FC = () => {
   const removeRule = useSetAtom(removeRuleAtom);
 
   return (
-    <>
+    <div className='flex flex-col gap-4'>
       {rules.map((rule, i) => (
-        <div key={i}>
-          {!['always'].includes(rule.type) && (
-            <JotaiFieldSelect
-              fieldPropertiesAtom={currentAppFormFieldsAtom}
-              fieldCode={rule.field}
-              sx={{ width: '300px' }}
+        // biome-ignore lint/suspicious/noArrayIndexKey: ルール配列に一意IDフィールドがないためインデックスをキーとする
+        <div key={i} className='flex flex-wrap items-center gap-2'>
+          {rule.type !== 'always' && (
+            <FieldCombobox
+              fields={fields}
+              value={rule.field}
+              label='条件フィールド'
+              width='md'
               onChange={(code) => onRuleFieldChange(i, code)}
             />
           )}
 
-          <TextField
-            select
+          <SelectField
             label='条件'
             value={rule.type}
+            width='md'
+            options={RULE_TYPE_OPTIONS}
             onChange={(e) => onRuleTypeChange(i, e.target.value as RuleTypeKey)}
-            className='input'
-          >
-            {RULE_TYPES.map(({ key, label }, i) => (
-              <MenuItem key={i} value={key}>
-                {label}
-              </MenuItem>
-            ))}
-          </TextField>
+          />
           {!['always', 'full', 'empty'].includes(rule.type) && (
             <TextField
               value={rule.value}
               label='値'
+              width='md'
               onChange={(e) => onRuleValueChange(i, e.target.value)}
-              className='input'
-            ></TextField>
+            />
           )}
-          <FormControlLabel
-            control={<Switch color='primary' checked={rule.editable} />}
-            onChange={(_, checked) => onRuleEditableChange(i, checked)}
+          <Switch
+            checked={rule.editable}
+            onCheckedChange={(checked) => onRuleEditableChange(i, checked)}
             label={rule.editable ? '編集可' : '編集不可'}
           />
-          <Tooltip title='条件設定を追加する'>
-            <IconButton size='small' onClick={() => addRule(i)}>
-              <AddIcon fontSize='small' />
+          <Tooltip content='条件設定を追加する'>
+            <IconButton size='sm' aria-label='条件設定を追加する' onClick={() => addRule(i)}>
+              <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
             </IconButton>
           </Tooltip>
           {rules.length > 1 && (
-            <Tooltip title='この条件設定を削除する'>
-              <IconButton size='small' onClick={() => removeRule(i)}>
-                <DeleteIcon fontSize='small' />
+            <Tooltip content='この条件設定を削除する'>
+              <IconButton
+                size='sm'
+                tone='destructive'
+                aria-label='この条件設定を削除する'
+                onClick={() => removeRule(i)}
+              >
+                <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
           )}
         </div>
       ))}
-    </>
+    </div>
   );
-};
+}
 
-const Component: FCX = ({ className }) => (
-  <div {...{ className }}>
-    <PluginFormSection>
-      <PluginFormTitle>入力可否を制御するフィールド</PluginFormTitle>
-      <TargetFieldForm />
-    </PluginFormSection>
-    <PluginFormSection>
-      <PluginFormTitle>ルール</PluginFormTitle>
-      <div className='rule'>
-        <RulesForm />
-      </div>
-    </PluginFormSection>
-    <ConditionDeleteButton />
-  </div>
-);
-
-const StyledComponent = styled(Component)`
-  padding: 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-
-  h3 {
-    font-weight: 500;
-  }
-
-  .rule {
-    display: grid;
-    gap: 16px;
-
-    & > div {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-  }
-
-  .input {
-    min-width: 250px;
-  }
-`;
-
-export default StyledComponent;
+export default function ConditionForm() {
+  return (
+    <Stack gap='lg'>
+      <FormSection title='入力可否を制御するフィールド'>
+        <Suspense fallback={<Skeleton width='lg' height='input' />}>
+          <TargetFieldFormContent />
+        </Suspense>
+      </FormSection>
+      <FormSection title='ルール'>
+        <Suspense
+          fallback={
+            <div className='flex flex-col gap-4'>
+              <Skeleton width='full' height='input' />
+            </div>
+          }
+        >
+          <RulesFormContent />
+        </Suspense>
+      </FormSection>
+      <ConditionDeleteButton />
+    </Stack>
+  );
+}

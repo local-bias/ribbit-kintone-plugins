@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'toc',
   port: 57590,
   version: '2.2.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Table of Contents Plugin',
     ja: '目次プラグイン',

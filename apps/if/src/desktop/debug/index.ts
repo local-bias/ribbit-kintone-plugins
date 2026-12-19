@@ -1,12 +1,14 @@
-import { registerPluginDebug } from '@repo/plugin/react/debug';
+import { registerDesignSystemPluginDebug } from '@repo/plugin/design-system/debug';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
+import configCss from '@/styles/config.css?inline';
 import { pluginConfigAtom } from '../public-state';
 
-registerPluginDebug({
+registerDesignSystemPluginDebug({
   manager,
   pluginConfigAtom,
   pluginName: PLUGIN_NAME,
   isProd,
+  css: configCss,
 });

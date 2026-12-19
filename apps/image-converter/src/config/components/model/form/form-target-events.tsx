@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+import { Checkbox, Stack } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
@@ -28,33 +28,27 @@ const TargetEventsForm: FC = () => {
   const value = useAtomValue(state);
 
   const onChange = useAtomCallback(
-    useCallback((_, set, value: OptionValue, checked: boolean) => {
+    useCallback((_, set, optionValue: OptionValue, checked: boolean) => {
       set(state, (prev) => {
         if (checked) {
-          return [...prev, value];
+          return prev.includes(optionValue) ? prev : [...prev, optionValue];
         }
-        return prev.filter((v) => v !== value);
+        return prev.filter((v) => v !== optionValue);
       });
     }, [])
   );
 
   return (
-    <div>
-      <FormGroup>
-        {OPTIONS.map((option) => (
-          <FormControlLabel
-            key={option.value}
-            control={
-              <Checkbox
-                checked={value.includes(option.value)}
-                onChange={(_, checked) => onChange(option.value, checked)}
-              />
-            }
-            label={option.label}
-          />
-        ))}
-      </FormGroup>
-    </div>
+    <Stack gap='sm'>
+      {OPTIONS.map((option) => (
+        <Checkbox
+          key={option.value}
+          label={option.label}
+          checked={value.includes(option.value)}
+          onCheckedChange={(checked) => onChange(option.value, checked)}
+        />
+      ))}
+    </Stack>
   );
 };
 

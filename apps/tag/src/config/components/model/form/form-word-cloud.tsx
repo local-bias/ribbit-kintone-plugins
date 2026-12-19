@@ -1,5 +1,5 @@
-import { Autocomplete, Skeleton, TextField } from '@mui/material';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { Skeleton, ViewCombobox } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, memo, Suspense } from 'react';
 import { customizeViewsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -8,42 +8,23 @@ const state = getConditionPropertyAtom('wordCloudViewId');
 
 const Component: FC = () => {
   const views = useAtomValue(customizeViewsAtom);
-  const viewId = useAtomValue(state);
-  const setViewId = useSetAtom(state);
-
-  const onViewIdChange = (value: string) => {
-    setViewId(value);
-  };
+  const [viewId, setViewId] = useAtom(state);
 
   return (
-    <div>
-      <Autocomplete
-        value={views.find((view) => view.id === viewId) ?? null}
-        sx={{ width: '250px' }}
-        options={views}
-        isOptionEqualToValue={(view, v) => view.id === v.id}
-        getOptionLabel={(view) => `${view.name}`}
-        onChange={(_, view) => onViewIdChange(view?.id ?? '')}
-        renderInput={(params) => (
-          <TextField {...params} label='一覧の名前' variant='outlined' color='primary' />
-        )}
-      />
-    </div>
+    <ViewCombobox
+      views={views}
+      value={viewId}
+      label='一覧の名前'
+      width='lg'
+      onChange={(nextId) => setViewId(nextId)}
+    />
   );
 };
 
-const Container: FC = () => {
-  return (
-    <Suspense
-      fallback={
-        <div>
-          <Skeleton variant='rounded' width={250} height={56} />
-        </div>
-      }
-    >
-      <Component />
-    </Suspense>
-  );
-};
+const Container: FC = () => (
+  <Suspense fallback={<Skeleton width='lg' height='input' />}>
+    <Component />
+  </Suspense>
+);
 
 export default memo(Container);

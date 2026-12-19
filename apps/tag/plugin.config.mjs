@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'tag',
   port: 5821,
   version: '2.2.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Tagging Plugin',
     ja: 'タグ付けプラグイン',

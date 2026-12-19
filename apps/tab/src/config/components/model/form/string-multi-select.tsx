@@ -1,5 +1,6 @@
-import { Autocomplete, TextField } from '@mui/material';
+import { type ComboboxOption, MultiCombobox } from '@repo/design-system';
 import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
+import { useMemo } from 'react';
 
 type Props = {
   /** 選択中の値を保持するatom */
@@ -36,20 +37,42 @@ export function StringMultiSelect(props: Props) {
     freeSolo = false,
     labelMap,
   } = props;
-  const options = useAtomValue(optionsAtom);
+  const rawOptions = useAtomValue(optionsAtom);
   const [values, setValues] = useAtom(valuesAtom);
 
+  const options = useMemo<ComboboxOption[]>(() => {
+    const seen = new Set<string>();
+    const list: ComboboxOption[] = [];
+    for (const item of rawOptions) {
+      if (seen.has(item)) continue;
+      seen.add(item);
+      list.push({
+        value: item,
+        label: labelMap?.[item] ?? item,
+      });
+    }
+    for (const val of values) {
+      if (!seen.has(val)) {
+        seen.add(val);
+        list.push({
+          value: val,
+          label: labelMap?.[val] ?? val,
+        });
+      }
+    }
+    return list;
+  }, [rawOptions, values, labelMap]);
+
   return (
-    <Autocomplete
-      multiple
-      freeSolo={freeSolo}
-      value={values}
+    <MultiCombobox
+      label={label}
       options={options}
-      noOptionsText={noOptionsText}
-      getOptionLabel={(option) => labelMap?.[option] ?? option}
-      onChange={(_, selected) => setValues([...selected])}
-      sx={{ width: 480, maxWidth: '100%' }}
-      renderInput={(params) => <TextField {...params} label={label} placeholder={placeholder} />}
+      values={values}
+      freeSolo={freeSolo}
+      placeholder={placeholder}
+      labels={{ noOptions: noOptionsText }}
+      width='lg'
+      onChange={(nextValues) => setValues(nextValues)}
     />
   );
 }

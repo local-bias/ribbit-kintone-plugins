@@ -1,4 +1,4 @@
-import { TextField } from '@mui/material';
+import { ColorField } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, memo, useMemo } from 'react';
 import { getConditionColorAtom } from '@/config/states/plugin';
@@ -12,15 +12,12 @@ const Component: FC<Props> = ({ index }) => {
   const setColor = useSetAtom(colorAtom);
 
   return (
-    <TextField
-      type='color'
-      size='small'
-      sx={{ width: '100px' }}
+    <ColorField
+      size='sm'
+      width='sm'
       label='色'
-      variant='outlined'
-      color='primary'
       value={color || DEFAULT_COLOR}
-      onChange={(e) => setColor(e.target.value)}
+      onValueChange={setColor}
     />
   );
 };

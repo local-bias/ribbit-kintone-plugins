@@ -1,5 +1,8 @@
 import { setPluginProxyConfig } from '@konomi-app/kintone-utilities';
-import { createCustomViewSyncHook, createPluginConfigStore } from '@repo/plugin/react';
+import {
+  createDesignSystemCustomViewSyncHook,
+  createDesignSystemPluginConfigStore,
+} from '@repo/plugin/design-system';
 import { atomWithDefault } from 'jotai/utils';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -40,13 +43,13 @@ export const {
   commonConfigAtom,
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,
   t,
   pluginName: PLUGIN_NAME,
-  beforeSave: createCustomViewSyncHook<PluginConfig>({
+  beforeSave: createDesignSystemCustomViewSyncHook<PluginConfig>({
     getViewIds: (pluginConfig) => [pluginConfig.common.viewId],
     viewRootId: VIEW_ROOT_ID,
     guestSpaceId: GUEST_SPACE_ID,

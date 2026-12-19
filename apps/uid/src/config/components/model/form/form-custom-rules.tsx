@@ -1,17 +1,33 @@
-import styled from '@emotion/styled';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Autocomplete, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
+import {
+  FieldCombobox,
+  IconButton,
+  SelectField,
+  Stack,
+  TextField,
+  Tooltip,
+} from '@repo/design-system';
 import { useArray } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection } from '@repo/kintone-react';
 import { useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { nanoid } from 'nanoid';
-import type { FC } from 'react';
+import { type FC, Suspense } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
+import type { PluginCondition } from '@/lib/plugin';
 import { appFieldsAtom } from '../../../states/kintone';
 
 const conditionPropertyAtom = getConditionPropertyAtom('customIDRules');
+const conditionModeAtom = getConditionPropertyAtom('mode');
+
+type CustomRule = PluginCondition['customIDRules'][number];
+
+const RULE_TYPE_OPTIONS = [
+  { label: 'nanoid', value: 'nanoid' },
+  { label: 'uuid', value: 'uuid' },
+  { label: 'ランダム', value: 'random' },
+  { label: '固定値', value: 'constant' },
+];
 
 const FieldSelectComponent: FC<{ value: string; onChange: (value: string) => void }> = ({
   value,
@@ -20,124 +36,122 @@ const FieldSelectComponent: FC<{ value: string; onChange: (value: string) => voi
   const appProperties = useAtomValue(appFieldsAtom);
 
   return (
-    <Autocomplete
-      value={appProperties.find((field) => field.code === value)}
-      options={appProperties}
-      isOptionEqualToValue={(option, v) => option.code === v.code}
-      getOptionLabel={(option) => `${option.label}(${option.code})`}
-      onChange={(_e, newValue) => onChange(newValue?.code ?? '')}
-      sx={{ width: '320px' }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label={t('config.condition.fieldCode.label')}
-          placeholder={t('config.condition.fieldCode.placeholder')}
-          variant='outlined'
-          color='primary'
-        />
-      )}
+    <FieldCombobox
+      fields={appProperties}
+      value={value}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      label={t('config.condition.fieldCode.label')}
+      placeholder={t('config.condition.fieldCode.placeholder')}
+      width='md'
+      onChange={onChange}
     />
   );
 };
 
-const RulesGrid = styled.div`
-  display: grid;
-  gap: 12px;
-`;
-
-const RuleRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
-
-const Component: FC = () => {
+const RulesEditor: FC = () => {
   const rules = useAtomValue(conditionPropertyAtom);
   const { addItem, deleteItem, updateItem } = useArray(conditionPropertyAtom);
 
+  const handleTypeChange = (index: number, rule: CustomRule, nextType: CustomRule['type']) => {
+    switch (nextType) {
+      case 'constant':
+        updateItem({
+          index,
+          newItem: {
+            id: rule.id,
+            prefix: rule.prefix,
+            type: 'constant',
+            value: rule.type === 'constant' ? rule.value : '',
+          },
+        });
+        break;
+      case 'field_value':
+        updateItem({
+          index,
+          newItem: {
+            id: rule.id,
+            prefix: rule.prefix,
+            type: 'field_value',
+            fieldCode: rule.type === 'field_value' ? rule.fieldCode : '',
+            format: rule.type === 'field_value' ? rule.format : '',
+          },
+        });
+        break;
+      case 'nanoid':
+      case 'uuid':
+      case 'random':
+        updateItem({
+          index,
+          newItem: {
+            id: rule.id,
+            prefix: rule.prefix,
+            type: nextType,
+          },
+        });
+        break;
+    }
+  };
+
   return (
-    <RulesGrid>
+    <Stack gap='sm'>
       {rules.map((rule, index) => (
-        <RuleRow key={index}>
-          <div>{index + 1}.</div>
-          <TextField
-            select
-            sx={{ width: '200px' }}
+        <div key={rule.id} className='flex flex-wrap items-center gap-2'>
+          <span className='w-6 text-sm text-fg-muted tabular-nums'>{index + 1}.</span>
+          <SelectField
+            label='ルール種類'
+            options={RULE_TYPE_OPTIONS}
             value={rule.type}
-            // @ts-expect-error 型定義不足
-            onChange={(e) => updateItem({ index, newItem: { ...rule, type: e.target.value } })}
-          >
-            {[
-              { label: 'nanoid', value: 'nanoid' },
-              { label: 'uuid', value: 'uuid' },
-              { label: 'ランダム', value: 'random' },
-              // { label: 'フィールド', value: 'field_value' },
-              { label: '固定値', value: 'constant' },
-            ].map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            width='xs'
+            onChange={(e) => handleTypeChange(index, rule, e.target.value as CustomRule['type'])}
+          />
           {rule.type === 'field_value' && (
-            <FieldSelectComponent
-              value={rule.fieldCode}
-              onChange={(value) => updateItem({ index, newItem: { ...rule, fieldCode: value } })}
-            />
+            <Suspense fallback={null}>
+              <FieldSelectComponent
+                value={rule.fieldCode}
+                onChange={(value) => updateItem({ index, newItem: { ...rule, fieldCode: value } })}
+              />
+            </Suspense>
           )}
           {rule.type === 'constant' && (
             <TextField
               label={t('config.condition.customIDRules.constant.label')}
               placeholder={t('config.condition.customIDRules.constant.placeholder')}
               value={rule.value}
+              width='sm'
               onChange={(e) => updateItem({ index, newItem: { ...rule, value: e.target.value } })}
             />
           )}
-
-          {/*
-          固定値があれば、prefixは不要
-          <TextField
-            label={t('config.condition.customIDRules.prefix.label')}
-            value={rule.prefix}
-            onChange={(e) => updateItem({ index, newItem: { ...rule, prefix: e.target.value } })}
-          /> */}
-          <Tooltip title={t('config.condition.customIDRules.rules.add')}>
+          <Tooltip content={t('config.condition.customIDRules.rules.add')}>
             <IconButton
-              size='small'
+              size='sm'
+              aria-label={t('config.condition.customIDRules.rules.add')}
               onClick={() =>
-                addItem({ newItem: { id: nanoid(), type: 'nanoid', prefix: '' }, index: index + 1 })
+                addItem({
+                  newItem: { id: nanoid(), type: 'nanoid', prefix: '' },
+                  index: index + 1,
+                })
               }
             >
-              <AddIcon fontSize='small' />
+              <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
             </IconButton>
           </Tooltip>
           {rules.length > 1 && (
-            <Tooltip title={t('config.condition.customIDRules.rules.delete')}>
-              <IconButton size='small' onClick={() => deleteItem(index)}>
-                <DeleteIcon fontSize='small' />
+            <Tooltip content={t('config.condition.customIDRules.rules.delete')}>
+              <IconButton
+                size='sm'
+                tone='destructive'
+                aria-label={t('config.condition.customIDRules.rules.delete')}
+                onClick={() => deleteItem(index)}
+              >
+                <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
           )}
-        </RuleRow>
+        </div>
       ))}
-    </RulesGrid>
+    </Stack>
   );
 };
-
-const conditionModeAtom = getConditionPropertyAtom('mode');
-
-const TogglePanelContainer = styled.div`
-  padding: 8px 16px;
-  margin-left: 16px;
-  margin-top: 8px;
-  border-left: 1px solid hsl(var(--ribbit-border));
-`;
-
-const SectionHeading = styled.h3`
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 700;
-`;
 
 const CustomIDRulesForm: FC = () => {
   const mode = useAtomValue(conditionModeAtom);
@@ -145,16 +159,19 @@ const CustomIDRulesForm: FC = () => {
   if (mode !== 'custom') {
     return null;
   }
+
   return (
-    <TogglePanelContainer>
-      <PluginFormSection>
-        <SectionHeading>{t('config.condition.customIDRules.title')}</SectionHeading>
-        <PluginFormDescription last>
+    <div className='ml-4 border-l border-border py-2 pl-4'>
+      <Stack gap='sm'>
+        <h3 className='m-0 text-md font-semibold text-fg'>
+          {t('config.condition.customIDRules.title')}
+        </h3>
+        <p className='m-0 text-sm text-fg-muted'>
           {t('config.condition.customIDRules.description')}
-        </PluginFormDescription>
-        <Component />
-      </PluginFormSection>
-    </TogglePanelContainer>
+        </p>
+        <RulesEditor />
+      </Stack>
+    </div>
   );
 };
 

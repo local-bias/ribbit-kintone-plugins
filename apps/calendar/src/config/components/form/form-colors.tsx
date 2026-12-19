@@ -1,8 +1,7 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { IconButton, TextField, Tooltip } from '@mui/material';
+import { ColorField, IconButton, Stack, Tooltip } from '@repo/design-system';
 import { useArray } from '@repo/jotai';
 import { useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import type { FC } from 'react';
 import { colorsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
@@ -12,31 +11,42 @@ const Component: FC = () => {
   const { addItem, deleteItem, updateItem } = useArray(colorsAtom);
 
   return (
-    <div className='mt-4 grid gap-4'>
+    <Stack gap='sm'>
       {colors.map((color, i) => (
-        <div key={i} className='flex items-center gap-4'>
-          <TextField
-            sx={{ width: '120px' }}
+        // biome-ignore lint/suspicious/noArrayIndexKey: カラーパレット配列はインデックスで追加・更新・削除する
+        <div key={i} className='flex items-start gap-3'>
+          <ColorField
             label={t('config.form.colorLabel', String(i + 1))}
             value={color}
-            type='color'
-            onChange={(e) => updateItem({ index: i, newItem: e.target.value })}
+            width='sm'
+            onValueChange={(nextColor) => updateItem({ index: i, newItem: nextColor })}
           />
-          <Tooltip title={t('config.form.addColor')}>
-            <IconButton size='small' onClick={() => addItem({ newItem: '#ffffff', index: i + 1 })}>
-              <AddIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
-          {colors.length > 1 && (
-            <Tooltip title={t('config.form.deleteColor')}>
-              <IconButton size='small' onClick={() => deleteItem(i)}>
-                <DeleteIcon fontSize='small' />
+          <div className='flex items-center gap-1 pt-2'>
+            <Tooltip content={t('config.form.addColor')}>
+              <IconButton
+                size='sm'
+                aria-label={t('config.form.addColor')}
+                onClick={() => addItem({ newItem: '#ffffff', index: i + 1 })}
+              >
+                <Plus className='size-4' />
               </IconButton>
             </Tooltip>
-          )}
+            {colors.length > 1 && (
+              <Tooltip content={t('config.form.deleteColor')}>
+                <IconButton
+                  size='sm'
+                  tone='destructive'
+                  aria-label={t('config.form.deleteColor')}
+                  onClick={() => deleteItem(i)}
+                >
+                  <Trash2 className='size-4' />
+                </IconButton>
+              </Tooltip>
+            )}
+          </div>
         </div>
       ))}
-    </div>
+    </Stack>
   );
 };
 

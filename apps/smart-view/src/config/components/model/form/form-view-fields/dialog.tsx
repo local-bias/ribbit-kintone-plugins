@@ -1,15 +1,13 @@
 import {
   Button,
   Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
+  FormSection,
+  NullableNumberField,
+  Stack,
   Switch,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
@@ -36,10 +34,10 @@ const Component: FC = () => {
   );
 
   const onEditableChange = useAtomCallback(
-    useCallback((_, set, index: number, value: boolean) => {
+    useCallback((_, set, targetIndex: number, value: boolean) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -50,10 +48,10 @@ const Component: FC = () => {
   );
 
   const onEditOnlyChange = useAtomCallback(
-    useCallback((_, set, index: number, value: boolean) => {
+    useCallback((_, set, targetIndex: number, value: boolean) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -68,10 +66,10 @@ const Component: FC = () => {
   );
 
   const onDisplayNameChange = useAtomCallback(
-    useCallback((_, set, index: number, value: string) => {
+    useCallback((_, set, targetIndex: number, value: string) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -82,10 +80,10 @@ const Component: FC = () => {
   );
 
   const onNowrapChange = useAtomCallback(
-    useCallback((_, set, index: number, value: boolean) => {
+    useCallback((_, set, targetIndex: number, value: boolean) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -96,123 +94,122 @@ const Component: FC = () => {
   );
 
   const onMaxHeightChange = useAtomCallback(
-    useCallback((_, set, index: number, value: string) => {
+    useCallback((_, set, targetIndex: number, value: number | null) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
-          const numValue = value === '' ? null : Number(value);
-          draftItem.maxHeight = numValue;
+          draftItem.maxHeight = value;
         })
       );
     }, [])
   );
 
   return (
-    <Dialog open={open} onClose={onClose} scroll='paper'>
-      <DialogTitle>
-        {t('config.app.form.view-fields.detailSetting.title', viewField?.fieldCode ?? '')}
-      </DialogTitle>
-      <DialogContent>
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.app.form.view-fields.isEditable.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.app.form.view-fields.isEditable.description')}
-          </PluginFormDescription>
-          {smartViewEdition.features.edit ? (
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={viewField?.isEditable ?? false}
-                  onChange={(_, checked) => onEditableChange(index, checked)}
-                />
-              }
-              label={t('config.app.form.view-fields.isEditable.label')}
-            />
-          ) : (
-            <Tooltip title={t('common.config.plusOnly')}>
-              <div>
-                <FormControlLabel
-                  control={<Switch checked={true} disabled />}
-                  label={t('config.app.form.view-fields.isEditable.label')}
-                />
-              </div>
-            </Tooltip>
-          )}
-        </PluginFormSection>
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.app.form.view-fields.isEditOnly.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.app.form.view-fields.isEditOnly.description')}
-          </PluginFormDescription>
-          {smartViewEdition.features.edit ? (
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={viewField?.isEditOnly ?? false}
-                  onChange={(_, checked) => onEditOnlyChange(index, checked)}
-                />
-              }
-              label={t('config.app.form.view-fields.isEditOnly.label')}
-            />
-          ) : (
-            <Tooltip title={t('common.config.plusOnly')}>
-              <div>
-                <FormControlLabel
-                  control={<Switch checked={false} disabled />}
-                  label={t('config.app.form.view-fields.isEditOnly.label')}
-                />
-              </div>
-            </Tooltip>
-          )}
-        </PluginFormSection>
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.app.form.view-fields.displayName.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.app.form.view-fields.displayName.description')}
-          </PluginFormDescription>
-          <TextField
-            label={t('config.app.form.view-fields.displayName.label')}
-            value={viewField?.displayName ?? ''}
-            onChange={(e) => onDisplayNameChange(index, e.target.value)}
-          />
-        </PluginFormSection>
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.app.form.view-fields.nowrap.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.app.form.view-fields.nowrap.description')}
-          </PluginFormDescription>
-          <FormControlLabel
-            control={
+    <Dialog.Root open={open} onClose={onClose} size='md'>
+      <Dialog.Header>
+        <Dialog.Title>
+          {t('config.app.form.view-fields.detailSetting.title', viewField?.fieldCode ?? '')}
+        </Dialog.Title>
+      </Dialog.Header>
+      <Dialog.Body>
+        <Stack gap='md'>
+          <FormSection
+            title={t('config.app.form.view-fields.isEditable.title')}
+            description={t('config.app.form.view-fields.isEditable.description')}
+          >
+            {smartViewEdition.features.edit ? (
               <Switch
-                checked={viewField?.nowrap ?? false}
-                onChange={(_, checked) => onNowrapChange(index, checked)}
+                checked={viewField?.isEditable ?? false}
+                onCheckedChange={(checked) => onEditableChange(index, checked)}
+                label={t('config.app.form.view-fields.isEditable.label')}
               />
-            }
-            label={t('config.app.form.view-fields.nowrap.label')}
-          />
-        </PluginFormSection>
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.app.form.view-fields.maxHeight.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.app.form.view-fields.maxHeight.description')}
-          </PluginFormDescription>
-          <TextField
-            type='number'
-            label={t('config.app.form.view-fields.maxHeight.label')}
-            value={viewField?.maxHeight ?? ''}
-            onChange={(e) => onMaxHeightChange(index, e.target.value)}
-            inputProps={{ min: 0 }}
-          />
-        </PluginFormSection>
-        <ViewFieldDetailDialogMinigraphForm />
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{t('common.close')}</Button>
-      </DialogActions>
-    </Dialog>
+            ) : (
+              <Tooltip content={t('common.config.plusOnly')}>
+                <span>
+                  <Switch
+                    checked={true}
+                    onCheckedChange={() => {}}
+                    disabled
+                    label={t('config.app.form.view-fields.isEditable.label')}
+                  />
+                </span>
+              </Tooltip>
+            )}
+          </FormSection>
+
+          <FormSection
+            title={t('config.app.form.view-fields.isEditOnly.title')}
+            description={t('config.app.form.view-fields.isEditOnly.description')}
+          >
+            {smartViewEdition.features.edit ? (
+              <Switch
+                checked={viewField?.isEditOnly ?? false}
+                onCheckedChange={(checked) => onEditOnlyChange(index, checked)}
+                label={t('config.app.form.view-fields.isEditOnly.label')}
+              />
+            ) : (
+              <Tooltip content={t('common.config.plusOnly')}>
+                <span>
+                  <Switch
+                    checked={false}
+                    onCheckedChange={() => {}}
+                    disabled
+                    label={t('config.app.form.view-fields.isEditOnly.label')}
+                  />
+                </span>
+              </Tooltip>
+            )}
+          </FormSection>
+
+          <FormSection
+            title={t('config.app.form.view-fields.displayName.title')}
+            description={t('config.app.form.view-fields.displayName.description')}
+          >
+            <TextField
+              label={t('config.app.form.view-fields.displayName.label')}
+              value={viewField?.displayName ?? ''}
+              width='md'
+              onChange={(e) => onDisplayNameChange(index, e.target.value)}
+            />
+          </FormSection>
+
+          <FormSection
+            title={t('config.app.form.view-fields.nowrap.title')}
+            description={t('config.app.form.view-fields.nowrap.description')}
+          >
+            <Switch
+              checked={viewField?.nowrap ?? false}
+              onCheckedChange={(checked) => onNowrapChange(index, checked)}
+              label={t('config.app.form.view-fields.nowrap.label')}
+            />
+          </FormSection>
+
+          <FormSection
+            title={t('config.app.form.view-fields.maxHeight.title')}
+            description={t('config.app.form.view-fields.maxHeight.description')}
+          >
+            <NullableNumberField
+              label={t('config.app.form.view-fields.maxHeight.label')}
+              value={viewField?.maxHeight ?? null}
+              min={0}
+              width='sm'
+              endAdornment='px'
+              onValueChange={(value) => onMaxHeightChange(index, value)}
+            />
+          </FormSection>
+
+          <ViewFieldDetailDialogMinigraphForm />
+        </Stack>
+      </Dialog.Body>
+      <Dialog.Footer>
+        <Button variant='primary' onClick={onClose}>
+          {t('common.close')}
+        </Button>
+      </Dialog.Footer>
+    </Dialog.Root>
   );
 };
 

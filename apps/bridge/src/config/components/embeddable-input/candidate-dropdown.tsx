@@ -1,7 +1,6 @@
-import SearchIcon from '@mui/icons-material/Search';
-import { Box, InputAdornment, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { SearchField, Tabs } from '@repo/design-system';
 import { useCallback, useMemo, useState } from 'react';
-import type { EmbeddableCandidate, EmbeddableTab } from './types';
+import type { EmbeddableCandidate, EmbeddableItemType, EmbeddableTab } from './types';
 
 interface CandidateDropdownProps {
   tabs: EmbeddableTab[];
@@ -13,7 +12,7 @@ function getCandidateKey(candidate: EmbeddableCandidate): string {
 }
 
 function getCandidatePrimaryLabel(candidate: EmbeddableCandidate): string {
-  return candidate.type === 'fieldCode' ? candidate.label : candidate.label;
+  return candidate.label;
 }
 
 function getCandidateSecondaryLabel(candidate: EmbeddableCandidate): string {
@@ -23,11 +22,10 @@ function getCandidateSecondaryLabel(candidate: EmbeddableCandidate): string {
 }
 
 export function CandidateDropdown({ tabs, onSelect }: CandidateDropdownProps) {
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeKey, setActiveKey] = useState<EmbeddableItemType>(tabs[0]?.key ?? 'fieldCode');
   const [search, setSearch] = useState('');
 
-  const safeActiveTab = activeTab >= tabs.length ? 0 : activeTab;
-  const currentTab = tabs[safeActiveTab];
+  const currentTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0];
 
   const filtered = useMemo(() => {
     if (!currentTab) return [];
@@ -40,116 +38,81 @@ export function CandidateDropdown({ tabs, onSelect }: CandidateDropdownProps) {
     });
   }, [currentTab, search]);
 
-  const handleTabChange = useCallback((_: unknown, value: number) => {
-    setActiveTab(value);
+  const handleTabChange = useCallback((value: EmbeddableItemType) => {
+    setActiveKey(value);
     setSearch('');
   }, []);
 
-  if (tabs.length === 0) return null;
+  if (tabs.length === 0 || !currentTab) return null;
 
   return (
-    <Box
-      sx={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        top: '100%',
-        zIndex: 1300,
-        mt: '4px',
-        bgcolor: 'background.paper',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1,
-        boxShadow: 3,
-        maxHeight: 320,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-      // Prevent blur on outer elements - but search bar overrides via stopPropagation
+    <div
+      className='rb-embeddable-dropdown'
+      // Prevent blur on outer elements - search bar overrides via stopPropagation
       onMouseDown={(e) => {
         e.preventDefault();
       }}
     >
       {/* Search bar - stopPropagation so the parent's preventDefault doesn't block focus */}
-      <Box
-        sx={{ px: 1.5, pt: 1.5, pb: 0.5 }}
+      <div
+        className='px-3 pt-3 pb-1.5'
         onMouseDown={(e) => {
           e.stopPropagation();
         }}
       >
-        <TextField
-          size='small'
-          fullWidth
+        <SearchField
+          size='sm'
+          width='full'
           placeholder='検索...'
           aria-label='候補を検索'
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={{ '& .MuiInputBase-input': { py: 0.75, fontSize: '14px' } }}
+          onValueChange={setSearch}
         />
-      </Box>
+      </div>
 
       {/* Category tabs */}
       {tabs.length > 1 && (
-        <Tabs
-          value={safeActiveTab}
-          onChange={handleTabChange}
-          variant='fullWidth'
-          sx={{
-            minHeight: 36,
-            px: 1,
-            '& .MuiTab-root': { minHeight: 36, py: 0.5, fontSize: '13px' },
-          }}
-        >
-          {tabs.map((tab) => (
-            <Tab key={tab.key} label={tab.label} />
-          ))}
-        </Tabs>
+        <div className='px-2'>
+          <Tabs
+            value={currentTab.key}
+            onValueChange={handleTabChange}
+            fullWidth
+            size='sm'
+            items={tabs.map((tab) => ({ value: tab.key, label: tab.label }))}
+          />
+        </div>
       )}
 
       {/* Candidates list */}
-      <Box role='listbox' sx={{ overflow: 'auto', flexGrow: 1 }}>
+      <div role='listbox' className='flex-1 overflow-y-auto py-1'>
         {filtered.length === 0 ? (
-          <Typography
-            sx={{ py: 2, textAlign: 'center', color: 'text.secondary', fontSize: '14px' }}
-          >
-            候補が見つかりません
-          </Typography>
+          <div className='py-4 text-center text-sm text-fg-muted'>候補が見つかりません</div>
         ) : (
           filtered.map((candidate) => (
-            <Box
+            <div
               key={getCandidateKey(candidate)}
               role='option'
+              aria-selected={false}
+              tabIndex={0}
               onClick={() => onSelect(candidate)}
-              sx={{
-                px: 1.5,
-                py: 1,
-                cursor: 'pointer',
-                display: 'grid',
-                '&:hover': { bgcolor: 'action.hover' },
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelect(candidate);
+                }
               }}
+              className='grid cursor-pointer px-3 py-2 text-left outline-none transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:shadow-focus-inset'
             >
-              <Typography
-                component='span'
-                sx={{ fontSize: '12px', color: 'text.secondary', lineHeight: 1.3 }}
-              >
+              <span className='text-xs leading-[1.3] text-fg-muted'>
                 {getCandidateSecondaryLabel(candidate)}
-              </Typography>
-              <Typography component='span' sx={{ fontSize: '14px', lineHeight: 1.4 }}>
+              </span>
+              <span className='text-sm leading-[1.4] text-fg'>
                 {getCandidatePrimaryLabel(candidate)}
-              </Typography>
-            </Box>
+              </span>
+            </div>
           ))
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

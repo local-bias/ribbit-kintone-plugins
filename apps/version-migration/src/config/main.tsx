@@ -1,8 +1,11 @@
-import { createRoot } from 'react-dom/client';
-import invariant from 'tiny-invariant';
+import { renderShadowConfig } from '@repo/design-system/shadow';
+import config from '@/../plugin.config.mjs';
 import { t } from '@/lib/i18n';
+import configCss from '../styles/config.css?inline';
 import App from './app';
 
-const root = document.getElementById('settings');
-invariant(root, t('common.config.error.rootNotFound'));
-createRoot(root).render(<App />);
+renderShadowConfig(<App />, {
+  key: config.id,
+  css: configCss,
+  errorMessage: t('common.config.error.rootNotFound'),
+});

@@ -1,4 +1,4 @@
-import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import { nanoid } from 'nanoid';
@@ -23,7 +23,7 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,

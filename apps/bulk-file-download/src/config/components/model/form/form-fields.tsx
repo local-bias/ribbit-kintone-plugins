@@ -1,8 +1,7 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { IconButton, Skeleton, Tooltip } from '@mui/material';
-import { JotaiFieldSelect, useArrayAtom } from '@repo/jotai';
+import { FieldCombobox, IconButton, Inline, Skeleton, Stack, Tooltip } from '@repo/design-system';
+import { useArrayAtom } from '@repo/jotai';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { fileFieldPropertiesAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -14,49 +13,61 @@ const { handleItemAddAtom, handleItemDeleteAtom, handleItemUpdateAtom } =
   useArrayAtom(fieldCodesAtom);
 
 function FieldCodesFormComponent() {
+  const fields = useAtomValue(fileFieldPropertiesAtom);
   const fieldCodes = useAtomValue(fieldCodesAtom);
   const addItem = useSetAtom(handleItemAddAtom);
   const deleteItem = useSetAtom(handleItemDeleteAtom);
   const updateItem = useSetAtom(handleItemUpdateAtom);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <Stack gap='sm'>
       {fieldCodes.map((value, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <JotaiFieldSelect
-            fieldPropertiesAtom={fileFieldPropertiesAtom}
-            onChange={(code) => updateItem({ index: i, newItem: code })}
-            fieldCode={value}
-          />
-          <Tooltip title={t('config.fieldCodes.addField')}>
-            <IconButton size='small' onClick={() => addItem({ newItem: '', index: i + 1 })}>
-              <AddIcon fontSize='small' />
+        <Inline key={`${i}-${value}`} gap='xs' align='center' wrap={false}>
+          <div className='min-w-0 flex-1 max-w-md'>
+            <FieldCombobox
+              fields={fields}
+              value={value}
+              label={t('config.fieldCodes.title')}
+              onChange={(code) => updateItem({ index: i, newItem: code })}
+            />
+          </div>
+          <Tooltip content={t('config.fieldCodes.addField')}>
+            <IconButton
+              aria-label={t('config.fieldCodes.addField')}
+              tone='neutral'
+              size='sm'
+              onClick={() => addItem({ newItem: '', index: i + 1 })}
+            >
+              <Plus size={16} strokeWidth={1.75} aria-hidden='true' />
             </IconButton>
           </Tooltip>
           {fieldCodes.length > 1 && (
-            <Tooltip title={t('config.fieldCodes.deleteField')}>
-              <IconButton size='small' onClick={() => deleteItem(i)}>
-                <DeleteIcon fontSize='small' />
+            <Tooltip content={t('config.fieldCodes.deleteField')}>
+              <IconButton
+                aria-label={t('config.fieldCodes.deleteField')}
+                tone='destructive'
+                size='sm'
+                onClick={() => deleteItem(i)}
+              >
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
           )}
-        </div>
+        </Inline>
       ))}
-    </div>
+    </Stack>
   );
 }
 
 function FieldCodesFormPlaceholder() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {new Array(3).fill('').map((_, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Skeleton variant='rounded' width={400} height={56} />
-          <Skeleton variant='circular' width={24} height={24} />
-          <Skeleton variant='circular' width={24} height={24} />
-        </div>
+    <Stack gap='sm'>
+      {[0, 1, 2].map((i) => (
+        <Inline key={i} gap='xs' align='center'>
+          <Skeleton width='lg' height='input' />
+        </Inline>
       ))}
-    </div>
+    </Stack>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition } from '@repo/kintone-react/condition';
+import { evaluateCondition } from '@repo/utils/kintone-condition';
 import { describe, expect, test } from 'vitest';
 import type { FieldConditionValue } from '@/schema/plugin-config';
 
@@ -49,7 +49,7 @@ const record = {
   空のテーブル: { type: 'SUBTABLE', value: [] },
 } as unknown as kintoneAPI.RecordData;
 
-describe('evaluateCondition (@repo/kintone-react/condition)', () => {
+describe('evaluateCondition (@repo/utils/kintone-condition)', () => {
   test('基本的な文字列・空判定を正しく評価する', () => {
     expect(evaluateCondition({ fieldCode: '文字列', conditionType: 'always' }, record)).toBe(true);
     expect(evaluateCondition({ fieldCode: '空文字', conditionType: 'empty' }, record)).toBe(true);

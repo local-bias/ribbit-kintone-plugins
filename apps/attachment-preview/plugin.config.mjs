@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'attachment-preview',
   port: 45381,
   version: '1.0.0',
+  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'Attachment File Preview Plugin',

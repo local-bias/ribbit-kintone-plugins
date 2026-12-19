@@ -1,29 +1,26 @@
+import { Checkbox, Stack } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
-import { JotaiCheckbox } from '@/components/jotai/checkbox';
 import { idRegenerateButtonShownEventsAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
-const Component: FC = () => {
-  return (
-    <JotaiCheckbox
-      /** @ts-expect-error 型定義不足 */
-      atom={idRegenerateButtonShownEventsAtom}
-      options={[
-        {
-          property: 'create',
-          label: t('config.condition.idRegenerateButtonShownEvents.events.create'),
-        },
-        {
-          property: 'update',
-          label: t('config.condition.idRegenerateButtonShownEvents.events.edit'),
-        },
-      ]}
-    />
-  );
-};
-
 const IdRegenerateButtonShownEventsForm: FC = () => {
-  return <Component />;
+  const [events, setEvents] = useAtom(idRegenerateButtonShownEventsAtom);
+
+  return (
+    <Stack gap='xs'>
+      <Checkbox
+        checked={events.create}
+        label={t('config.condition.idRegenerateButtonShownEvents.events.create')}
+        onCheckedChange={(checked) => setEvents((prev) => ({ ...prev, create: checked }))}
+      />
+      <Checkbox
+        checked={events.update}
+        label={t('config.condition.idRegenerateButtonShownEvents.events.edit')}
+        onCheckedChange={(checked) => setEvents((prev) => ({ ...prev, update: checked }))}
+      />
+    </Stack>
+  );
 };
 
 export default IdRegenerateButtonShownEventsForm;

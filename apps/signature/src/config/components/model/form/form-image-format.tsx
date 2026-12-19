@@ -1,4 +1,4 @@
-import { Chip, MenuItem, Slider, TextField, Typography } from '@mui/material';
+import { Badge, Inline, SelectField, SliderField, Stack } from '@repo/design-system';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -17,6 +17,11 @@ const backgroundModeAtom = getConditionPropertyAtom('backgroundMode');
 
 const formatSupportListAtom = atom(() => getFormatSupportList());
 
+const FORMAT_OPTIONS = IMAGE_FORMAT_LIST.map((fmt) => ({
+  value: fmt,
+  label: FORMAT_LABEL_MAP[fmt],
+}));
+
 const ImageFormatForm: FC = () => {
   const [format, setFormat] = useAtom(imageFormatAtom);
   const [quality, setQuality] = useAtom(imageQualityAtom);
@@ -27,87 +32,65 @@ const ImageFormatForm: FC = () => {
   const isLossyFormat = format !== 'png';
   const isJpeg = format === 'jpeg';
 
+  const backgroundOptions = BACKGROUND_MODE_LIST.map((mode) => ({
+    value: mode,
+    label:
+      mode === 'white'
+        ? t('config.form.backgroundMode.white')
+        : t('config.form.backgroundMode.transparent'),
+  }));
+
   return (
-    <div className='flex flex-col gap-5'>
-      <div className='flex flex-wrap items-start gap-4'>
-        <TextField
-          select
+    <Stack gap='md'>
+      <Inline gap='md' align='start'>
+        <SelectField
           label={t('config.form.imageFormat.label')}
           value={format}
+          width='sm'
+          options={FORMAT_OPTIONS}
           onChange={(e) => setFormat(e.target.value as ImageFormat)}
-          sx={{ width: 200 }}
-        >
-          {IMAGE_FORMAT_LIST.map((fmt) => (
-            <MenuItem key={fmt} value={fmt}>
-              {FORMAT_LABEL_MAP[fmt]}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
 
-        <TextField
-          select
+        <SelectField
           label={t('config.form.backgroundMode.label')}
           value={isJpeg ? 'white' : backgroundMode}
           disabled={isJpeg}
-          onChange={(e) => setBackgroundMode(e.target.value as BackgroundMode)}
+          width='md'
+          options={backgroundOptions}
           helperText={isJpeg ? t('config.form.backgroundMode.jpegNote') : undefined}
-          sx={{ width: 300, maxWidth: '100%' }}
-        >
-          {BACKGROUND_MODE_LIST.map((mode) => (
-            <MenuItem key={mode} value={mode}>
-              {mode === 'white'
-                ? t('config.form.backgroundMode.white')
-                : t('config.form.backgroundMode.transparent')}
-            </MenuItem>
-          ))}
-        </TextField>
-      </div>
+          onChange={(e) => setBackgroundMode(e.target.value as BackgroundMode)}
+        />
+      </Inline>
 
       {isLossyFormat && (
-        <div className='max-w-md'>
-          <Typography variant='body2' color='text.secondary' gutterBottom>
-            {t('config.form.imageQuality.label')}: {qualityPercent}%
-          </Typography>
-          <Slider
-            value={qualityPercent}
-            min={10}
-            max={100}
-            step={5}
-            valueLabelDisplay='auto'
-            valueLabelFormat={(v) => `${v}%`}
-            onChange={(_, value) => {
-              if (typeof value === 'number') {
-                setQuality(Math.round(value) / 100);
-              }
-            }}
-          />
-          <Typography variant='caption' color='text.secondary'>
-            {t('config.form.imageQuality.helper')}
-          </Typography>
-        </div>
+        <SliderField
+          label={t('config.form.imageQuality.label')}
+          value={qualityPercent}
+          min={10}
+          max={100}
+          step={5}
+          formatValue={(v) => `${v}%`}
+          helperText={t('config.form.imageQuality.helper')}
+          width='lg'
+          onValueChange={(value) => setQuality(Math.round(value) / 100)}
+        />
       )}
 
-      <div>
-        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1 }}>
-          {t('config.form.imageFormat.supportHeading')}
-        </Typography>
-        <div className='flex flex-wrap gap-2'>
+      <Stack gap='xs'>
+        <span className='text-xs text-fg-muted'>{t('config.form.imageFormat.supportHeading')}</span>
+        <Inline gap='xs'>
           {supportList.map((item) => (
-            <Chip
-              key={item.format}
-              size='small'
-              variant='outlined'
-              color={item.supported ? 'success' : 'error'}
-              label={`${item.label}: ${
+            <Badge key={item.format} tone={item.supported ? 'success' : 'destructive'}>
+              {`${item.label}: ${
                 item.supported
                   ? t('config.form.imageFormat.supported')
                   : t('config.form.imageFormat.unsupported')
               }`}
-            />
+            </Badge>
           ))}
-        </div>
-      </div>
-    </div>
+        </Inline>
+      </Stack>
+    </Stack>
   );
 };
 

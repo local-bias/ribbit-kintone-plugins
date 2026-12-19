@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'reference-table',
   port: 8624,
   version: '1.7.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Reference Table Plugin',
     ja: '拡張関連レコードプラグイン',

@@ -1,5 +1,5 @@
-import { JotaiFieldSelect } from '@repo/jotai';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { FieldCombobox, Skeleton } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { textFieldsAtom } from '../../../states/kintone';
 import { getConditionPropertyAtom } from '../../../states/plugin';
@@ -7,27 +7,23 @@ import { getConditionPropertyAtom } from '../../../states/plugin';
 const state = getConditionPropertyAtom('configField');
 
 const Component: FC = () => {
-  const targetField = useAtomValue(state);
-  const setTargetField = useSetAtom(state);
-
-  const onFieldChange = (value: string) => {
-    setTargetField(value);
-  };
+  const fields = useAtomValue(textFieldsAtom);
+  const [targetField, setTargetField] = useAtom(state);
 
   return (
-    <div>
-      <JotaiFieldSelect
-        fieldPropertiesAtom={textFieldsAtom}
-        fieldCode={targetField}
-        onChange={onFieldChange}
-      />
-    </div>
+    <FieldCombobox
+      fields={fields}
+      value={targetField}
+      label='フィールド名(フィールドコード)'
+      width='lg'
+      onChange={(code) => setTargetField(code)}
+    />
   );
 };
 
 export default function FieldConfigForm() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <Component />
     </Suspense>
   );

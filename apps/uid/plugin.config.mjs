@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'uid',
   port: 54583,
   version: '1.3.0',
+  includeNotoSansFont: true,
   name: {
     en: 'unique ID plugin',
     ja: 'ユニークIDプラグイン',

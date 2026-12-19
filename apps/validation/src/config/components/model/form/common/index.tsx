@@ -1,6 +1,5 @@
-import { JotaiSwitch, JotaiText } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { useAtomValue } from 'jotai';
+import { FormSection, Stack, SwitchRow, TextField } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import {
   csvImportButtonLabelAtom,
@@ -10,36 +9,50 @@ import {
 import { t } from '@/lib/i18n';
 
 const CommonSettings: FC = () => {
-  const csvImportEnabled = useAtomValue(csvImportEnabledAtom);
+  const [recordErrorHeading, setRecordErrorHeading] = useAtom(recordErrorHeadingAtom);
+  const [csvImportEnabled, setCsvImportEnabled] = useAtom(csvImportEnabledAtom);
+  const [csvImportButtonLabel, setCsvImportButtonLabel] = useAtom(csvImportButtonLabelAtom);
+
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.recordErrorHeading.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.recordErrorHeading.description')}
-        </PluginFormDescription>
-        <JotaiText
-          atom={recordErrorHeadingAtom}
-          placeholder={t('desktop.error.recordHeading')}
-          sx={{ width: '100%' }}
-        />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.csvImport.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.csvImport.description')}
-        </PluginFormDescription>
-        <JotaiSwitch atom={csvImportEnabledAtom} label={t('config.common.csvImport.label')} />
-      </PluginFormSection>
-      {csvImportEnabled && (
-        <PluginFormSection>
-          <PluginFormTitle>{t('config.common.csvImport.buttonLabel.title')}</PluginFormTitle>
-          <PluginFormDescription last>
-            {t('config.common.csvImport.buttonLabel.description')}
-          </PluginFormDescription>
-          <JotaiText atom={csvImportButtonLabelAtom} placeholder={t('csv.button.defaultLabel')} />
-        </PluginFormSection>
-      )}
+    <div className='p-4 sm:p-6'>
+      <Stack gap='none'>
+        <FormSection
+          title={t('config.common.recordErrorHeading.title')}
+          description={t('config.common.recordErrorHeading.description')}
+        >
+          <TextField
+            label={t('config.common.recordErrorHeading.title')}
+            value={recordErrorHeading}
+            placeholder={t('desktop.error.recordHeading')}
+            width='full'
+            onChange={(e) => setRecordErrorHeading(e.target.value)}
+          />
+        </FormSection>
+        <FormSection
+          title={t('config.common.csvImport.title')}
+          description={t('config.common.csvImport.description')}
+        >
+          <SwitchRow
+            label={t('config.common.csvImport.label')}
+            checked={csvImportEnabled}
+            onCheckedChange={setCsvImportEnabled}
+          />
+        </FormSection>
+        {csvImportEnabled && (
+          <FormSection
+            title={t('config.common.csvImport.buttonLabel.title')}
+            description={t('config.common.csvImport.buttonLabel.description')}
+          >
+            <TextField
+              label={t('config.common.csvImport.buttonLabel.title')}
+              value={csvImportButtonLabel}
+              placeholder={t('csv.button.defaultLabel')}
+              width='md'
+              onChange={(e) => setCsvImportButtonLabel(e.target.value)}
+            />
+          </FormSection>
+        )}
+      </Stack>
     </div>
   );
 };

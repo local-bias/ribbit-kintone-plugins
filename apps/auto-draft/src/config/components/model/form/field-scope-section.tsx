@@ -1,6 +1,13 @@
-import { JotaiFieldMultiSelect, JotaiRadio, JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  FormSection,
+  MultiFieldCombobox,
+  Radio,
+  RadioGroup,
+  Skeleton,
+  SwitchRow,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
+import { Suspense } from 'react';
 import { restorableAppFieldsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -10,12 +17,8 @@ const fieldScopeModeAtom = getConditionPropertyAtom('fieldScopeMode');
 const targetFieldCodesAtom = getConditionPropertyAtom('targetFieldCodes');
 const enableLookupRefreshAtom = getConditionPropertyAtom('enableLookupRefresh');
 
-const scopeOptions: { label: string; value: FieldScopeMode }[] = [
-  { value: 'exclude', label: t('config.field.fieldScopeMode.exclude') },
-  { value: 'include', label: t('config.field.fieldScopeMode.include') },
-];
-
-function TargetFieldsPicker() {
+function TargetFieldsPickerContent() {
+  const fields = useAtomValue(restorableAppFieldsAtom);
   const scopeMode = useAtomValue(fieldScopeModeAtom);
   const [fieldCodes, setFieldCodes] = useAtom(targetFieldCodesAtom);
 
@@ -25,35 +28,47 @@ function TargetFieldsPicker() {
       : t('config.field.targetFieldCodes.excludeLabel');
 
   return (
-    <JotaiFieldMultiSelect
-      fieldPropertiesAtom={restorableAppFieldsAtom}
-      fieldCodes={fieldCodes}
+    <MultiFieldCombobox
+      fields={fields}
+      values={fieldCodes}
       onChange={setFieldCodes}
       label={label}
       placeholder={t('config.field.targetFieldCodes.placeholder')}
-      sx={{ width: 520, maxWidth: '100%' }}
+      width='lg'
     />
   );
 }
 
 export default function FieldScopeSection() {
+  const [scopeMode, setScopeMode] = useAtom(fieldScopeModeAtom);
+  const [enableLookupRefresh, setEnableLookupRefresh] = useAtom(enableLookupRefreshAtom);
+
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.fields.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.fields.description')}</PluginFormDescription>
-      <div className='flex flex-col gap-4'>
-        <JotaiRadio<FieldScopeMode>
-          atom={fieldScopeModeAtom}
-          label={t('config.field.fieldScopeMode.label')}
-          options={scopeOptions}
-          width={560}
-        />
-        <TargetFieldsPicker />
-        <JotaiSwitch
-          atom={enableLookupRefreshAtom}
-          label={t('config.field.enableLookupRefresh.label')}
-        />
+    <FormSection
+      title={t('config.section.fields.title')}
+      description={t('config.section.fields.description')}
+    >
+      <div className='flex flex-col gap-2'>
+        <span className='text-sm font-medium text-fg'>
+          {t('config.field.fieldScopeMode.label')}
+        </span>
+        <RadioGroup
+          value={scopeMode}
+          onValueChange={(value) => setScopeMode(value as FieldScopeMode)}
+          aria-label={t('config.field.fieldScopeMode.label')}
+        >
+          <Radio value='exclude' label={t('config.field.fieldScopeMode.exclude')} />
+          <Radio value='include' label={t('config.field.fieldScopeMode.include')} />
+        </RadioGroup>
       </div>
-    </PluginFormSection>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
+        <TargetFieldsPickerContent />
+      </Suspense>
+      <SwitchRow
+        checked={enableLookupRefresh}
+        onCheckedChange={setEnableLookupRefresh}
+        label={t('config.field.enableLookupRefresh.label')}
+      />
+    </FormSection>
   );
 }

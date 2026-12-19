@@ -1,66 +1,30 @@
-import { css } from '@emotion/css';
-import { Alert, AlertTitle, Button } from '@mui/material';
-import { URL_BANNER, URL_PROMOTION, URL_RELEASE_PAGE } from '@repo/constants';
-import { store } from '@repo/jotai';
-import { PluginBanner, PluginContent, PluginLayout } from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
-import { Provider } from 'jotai';
-import { Suspense } from 'react';
+import { URL_RELEASE_PAGE } from '@repo/constants';
+import { Alert, LinkButton } from '@repo/design-system';
+import { DesignSystemConfigApp } from '@repo/plugin/design-system';
 import config from '@/../plugin.config.mjs';
-import { PluginErrorBoundary } from '@/components/error-boundary';
-import { ThemeProvider } from '@/components/theme-provider';
+import { t } from '@/lib/i18n';
 
 export default function App() {
   return (
-    <Suspense fallback={<LoaderWithLabel label='画面の描画を待機しています' />}>
-      <Provider store={store}>
-        <ThemeProvider>
-          <PluginLayout singleCondition>
-            {/* <Sidebar /> */}
-            <PluginContent>
-              <PluginErrorBoundary>
-                <div
-                  className={css`
-                    padding: 16px;
-                    max-width: 600px;
-                    min-height: 800px;
-                    margin: 0 auto;
-                    display: grid;
-                    place-items: center;
-                  `}
-                >
-                  <Alert variant='outlined' severity='warning'>
-                    <AlertTitle>プラグインのバージョンが古くなっています。</AlertTitle>
-                    プラグイン公開ページより最新バージョンをダウンロードして、更新してください。
-                    <div
-                      className={css`
-                        margin-top: 16px;
-                      `}
-                    >
-                      <Button
-                        variant='contained'
-                        color='warning'
-                        href={config.pluginReleasePageUrl ?? URL_RELEASE_PAGE}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                      >
-                        プラグイン公開ページへ
-                      </Button>
-                    </div>
-                  </Alert>
-                </div>
-              </PluginErrorBoundary>
-            </PluginContent>
-            <PluginBanner url={URL_BANNER} />
-          </PluginLayout>
-        </ThemeProvider>
-      </Provider>
-      <iframe
-        title='promotion'
-        loading='lazy'
-        src={URL_PROMOTION}
-        className='border-0 w-full h-16'
-      />
-    </Suspense>
+    <DesignSystemConfigApp config={config} t={t} checkForUpdates={false}>
+      <div className='mx-auto flex min-h-96 max-w-xl items-center justify-center py-8'>
+        <Alert
+          tone='warning'
+          title='プラグインのバージョンが古くなっています。'
+          action={
+            <LinkButton
+              variant='primary'
+              href={config.pluginReleasePageUrl ?? URL_RELEASE_PAGE}
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              プラグイン公開ページへ
+            </LinkButton>
+          }
+        >
+          プラグイン公開ページより最新バージョンをダウンロードして、更新してください。
+        </Alert>
+      </div>
+    </DesignSystemConfigApp>
   );
 }

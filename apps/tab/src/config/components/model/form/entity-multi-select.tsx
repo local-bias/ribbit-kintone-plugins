@@ -1,6 +1,7 @@
-import { Autocomplete, TextField } from '@mui/material';
+import { type EntityComboboxType, MultiEntityCombobox } from '@repo/design-system';
 import { type Atom, type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
 import type { EntityOption } from '@/config/states/kintone';
+import { LANGUAGE } from '@/lib/global';
 
 type Props = {
   /** 選択中のコードを保持するatom */
@@ -8,6 +9,7 @@ type Props = {
   /** 選択肢を提供するatom */
   optionsAtom: Atom<Promise<EntityOption[]>>;
   label: string;
+  entityType?: EntityComboboxType;
   placeholder?: string;
   noOptionsText?: string;
 };
@@ -21,29 +23,35 @@ export function EntityMultiSelect({
   valuesAtom,
   optionsAtom,
   label,
+  entityType,
   placeholder,
   noOptionsText,
 }: Props) {
   const options = useAtomValue(optionsAtom);
   const [values, setValues] = useAtom(valuesAtom);
 
-  const selected = values.map(
-    (code) => options.find((option) => option.code === code) ?? { code, name: code }
-  );
+  const entities = (() => {
+    const map = new Map(options.map((option) => [option.code, option]));
+    const merged = [...options];
+    for (const code of values) {
+      if (!map.has(code)) {
+        merged.push({ code, name: code });
+      }
+    }
+    return merged;
+  })();
 
   return (
-    <Autocomplete
-      multiple
-      value={selected}
-      options={options}
-      noOptionsText={noOptionsText}
-      isOptionEqualToValue={(option, value) => option.code === value.code}
-      getOptionLabel={(option) =>
-        option.name && option.name !== option.code ? `${option.name} (${option.code})` : option.code
-      }
-      onChange={(_, next) => setValues(next.map((option) => option.code))}
-      sx={{ width: 480, maxWidth: '100%' }}
-      renderInput={(params) => <TextField {...params} label={label} placeholder={placeholder} />}
+    <MultiEntityCombobox
+      label={label}
+      entities={entities}
+      values={values}
+      entityType={entityType}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      placeholder={placeholder}
+      labels={noOptionsText ? { noOptions: noOptionsText } : undefined}
+      width='lg'
+      onChange={(nextCodes) => setValues(nextCodes)}
     />
   );
 }

@@ -1,7 +1,6 @@
 import { getAppId, getViews, type kintoneAPI, updateViews } from '@konomi-app/kintone-utilities';
-import { Button } from '@mui/material';
+import { Button, rbToast } from '@repo/design-system';
 import { handleLoadingEndAtom, handleLoadingStartAtom, loadingAtom } from '@repo/jotai';
-import { toast } from '@repo/ui/web-components';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
@@ -54,10 +53,10 @@ const ViewCreateButton: FC = () => {
 
         set(allAppViewsAtom, latestViews.views);
         set(viewIdAtom, viewId);
-        toast.success(t('config.app.toast.createView'));
+        rbToast.success(t('config.app.toast.createView'));
       } catch (error) {
         isDev && console.error(error);
-        toast.error(t('config.app.toast.createViewFailed'));
+        rbToast.error(t('config.app.toast.createViewFailed'));
       } finally {
         set(handleLoadingEndAtom);
       }
@@ -65,7 +64,7 @@ const ViewCreateButton: FC = () => {
   );
 
   return (
-    <Button variant='outlined' color='primary' size='large' onClick={onClick} loading={loading}>
+    <Button variant='primary-outline' size='lg' onClick={onClick} loading={loading}>
       {t('config.app.form.createViewButton.label')}
     </Button>
   );

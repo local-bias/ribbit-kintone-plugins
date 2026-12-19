@@ -1,10 +1,12 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Skeleton } from '@mui/material';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import { FieldConditionInput, type FieldConditionValue } from '@repo/kintone-react';
+import {
+  Button,
+  FieldConditionInput,
+  type FieldConditionValue,
+  IconButton,
+  Skeleton,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';
 import { srcConditionsAtom } from '@/config/states/plugin';
@@ -35,13 +37,15 @@ function FormSrcConditionsComponent() {
   };
 
   return (
-    <div className='flex flex-col gap-2'>
+    <div className='flex flex-col gap-3'>
       {srcConditions.length === 0 && (
-        <p className='text-sm text-gray-500'>{t('config.condition.queryBuilder.noConditions')}</p>
+        <p className='m-0 text-sm text-fg-muted'>
+          {t('config.condition.queryBuilder.noConditions')}
+        </p>
       )}
       {srcConditions.map((condition, index) => (
-        <div key={index} className='flex items-start gap-1'>
-          <div className='flex-1 flex gap-1'>
+        <div key={index} className='flex items-start gap-2'>
+          <div className='min-w-0 flex-1'>
             <FieldConditionInput
               fields={fields}
               value={condition as FieldConditionValue}
@@ -49,17 +53,25 @@ function FormSrcConditionsComponent() {
               lang={LANGUAGE}
             />
           </div>
-          <IconButton
-            size='small'
-            onClick={() => handleDelete(index)}
-            aria-label={t('config.condition.srcConditions.delete')}
-          >
-            <DeleteIcon fontSize='small' />
-          </IconButton>
+          <div className='pt-1.5'>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              onClick={() => handleDelete(index)}
+              aria-label={t('config.condition.srcConditions.delete')}
+            >
+              <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+            </IconButton>
+          </div>
         </div>
       ))}
       <div>
-        <Button size='small' variant='outlined' startIcon={<AddIcon />} onClick={handleAdd}>
+        <Button
+          size='sm'
+          variant='outline'
+          startIcon={<Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />}
+          onClick={handleAdd}
+        >
           {t('config.condition.srcConditions.add')}
         </Button>
       </div>
@@ -69,7 +81,7 @@ function FormSrcConditionsComponent() {
 
 function FormSrcConditions() {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={200} height={40} />}>
+    <Suspense fallback={<Skeleton width='full' height='input' />}>
       <FormSrcConditionsComponent />
     </Suspense>
   );

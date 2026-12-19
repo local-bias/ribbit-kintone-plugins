@@ -1,10 +1,11 @@
-import { createRoot } from 'react-dom/client';
-
+import { renderShadowConfig } from '@repo/design-system/shadow';
+import { PLUGIN_ID } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
+import configCss from '../styles/config.css?inline';
 import App from './app';
 
-const root = document.getElementById('settings');
-if (!root) {
-  throw t('config.error.rootElementNotFound');
-}
-createRoot(root).render(<App />);
+renderShadowConfig(<App />, {
+  key: PLUGIN_ID,
+  css: configCss,
+  errorMessage: t('config.error.rootElementNotFound'),
+});

@@ -1,11 +1,16 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { Button, IconButton, Skeleton, Tooltip } from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Button,
+  FieldCombobox,
+  FormSection,
+  IconButton,
+  Skeleton,
+  Stack,
+  Tooltip,
+} from '@repo/design-system';
 import { produce } from 'immer';
 import { type Atom, useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { sourceSelectableFieldsAtom, targetAppFieldsAtom } from '@/config/states/kintone';
@@ -15,6 +20,25 @@ import { t } from '@/lib/i18n';
 const targetAppIdAtom = getConditionPropertyAtom('targetAppId');
 const sourceDisplayFieldCodesAtom = getConditionPropertyAtom('sourceDisplayFieldCodes');
 const targetDisplayFieldCodesAtom = getConditionPropertyAtom('targetDisplayFieldCodes');
+
+const AsyncDisplayFieldSelect: FC<{
+  fieldsAtom: Atom<kintoneAPI.FieldProperty[] | Promise<kintoneAPI.FieldProperty[]>>;
+  value: string;
+  label: string;
+  onChange: (code: string) => void;
+}> = ({ fieldsAtom, value, label, onChange }) => {
+  const fields = useAtomValue(fieldsAtom);
+  return (
+    <FieldCombobox
+      label={label}
+      placeholder={t('config.fieldPlaceholder')}
+      fields={fields}
+      value={value}
+      onChange={(nextCode) => onChange(nextCode)}
+      width='md'
+    />
+  );
+};
 
 interface FieldListEditorProps {
   title: string;
@@ -69,49 +93,49 @@ const FieldListEditor: FC<FieldListEditorProps> = ({
   })();
 
   return (
-    <div className='flex flex-col gap-2'>
-      <div className='text-sm font-medium text-foreground'>{title}</div>
+    <Stack gap='xs'>
+      <div className='text-sm font-medium text-fg'>{title}</div>
       {keyedRows.map(({ code, index, rowKey }) => (
         <div key={rowKey} className='flex items-center gap-2'>
           <ErrorBoundary
             key={resetKey}
-            FallbackComponent={() => <span className='text-xs text-destructive'>取得失敗</span>}
+            FallbackComponent={() => (
+              <span className='text-xs text-destructive-fg-soft'>取得失敗</span>
+            )}
           >
-            <Suspense fallback={<Skeleton variant='rounded' width={300} height={56} />}>
-              <JotaiFieldSelect
-                fieldPropertiesAtom={fieldsAtom}
-                fieldCode={code}
+            <Suspense fallback={<Skeleton width='md' height='input' />}>
+              <AsyncDisplayFieldSelect
+                fieldsAtom={fieldsAtom}
+                value={code}
                 onChange={(val) => handleUpdate(index, val)}
                 label={`表示フィールド ${index + 1}`}
-                placeholder={t('config.fieldPlaceholder')}
-                sx={{ width: 300 }}
               />
             </Suspense>
           </ErrorBoundary>
-          <Tooltip title='削除' placement='top'>
+          <Tooltip content='削除' placement='top'>
             <IconButton
-              size='small'
-              color='error'
+              size='sm'
+              tone='destructive'
               onClick={() => handleRemove(index)}
               aria-label={`表示フィールド ${index + 1} を削除`}
             >
-              <DeleteOutlineIcon fontSize='small' />
+              <Trash2 className='size-4' />
             </IconButton>
           </Tooltip>
         </div>
       ))}
       <div>
         <Button
-          variant='outlined'
-          size='small'
-          startIcon={<AddIcon />}
+          variant='outline'
+          size='sm'
+          startIcon={<Plus className='size-4' />}
           disabled={disabled}
           onClick={handleAdd}
         >
           {t('config.display.add')}
         </Button>
       </div>
-    </div>
+    </Stack>
   );
 };
 
@@ -121,10 +145,11 @@ export const DisplayFieldsSection: FC = () => {
   const [targetCodes, setTargetCodes] = useAtom(targetDisplayFieldCodesAtom);
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.display.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.display.desc')}</PluginFormDescription>
-      <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+    <FormSection
+      title={t('config.section.display.title')}
+      description={t('config.section.display.desc')}
+    >
+      <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
         <FieldListEditor
           title={t('config.display.sourceTitle')}
           fieldCodes={sourceCodes}
@@ -140,6 +165,6 @@ export const DisplayFieldsSection: FC = () => {
           onChange={setTargetCodes}
         />
       </div>
-    </PluginFormSection>
+    </FormSection>
   );
 };

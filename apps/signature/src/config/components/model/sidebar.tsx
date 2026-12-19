@@ -1,10 +1,13 @@
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { FORMAT_LABEL_MAP } from '@/lib/image';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import {
+  getNewCondition,
+  LatestPluginConditionSchema,
+  type PluginCondition,
+} from '@/schema/plugin-config';
 
 const buildFallbackLabel = (condition: PluginCondition): string => {
   if (condition.targetSpaceId && condition.targetFileFieldCode) {
@@ -20,32 +23,35 @@ const buildFallbackLabel = (condition: PluginCondition): string => {
 };
 
 const Label: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => (
-  <div>
-    <div style={{ fontSize: 11, lineHeight: '16px', color: '#9ca3af' }}>
+  <div className='min-w-0'>
+    <div className='text-2xs leading-4 text-fg-muted'>
       {t('common.config.sidebar.tab.label')}
       {index + 1} · {FORMAT_LABEL_MAP[condition.imageFormat]}
     </div>
-    <div style={{ fontSize: 14, color: '#4b5563' }}>
+    <div className='truncate text-sm text-fg'>
       {condition.memo || buildFallbackLabel(condition)}
     </div>
   </div>
 );
 
 const Sidebar: FC = () => {
-  const label = useCallback(
+  const renderLabel = useCallback(
     (labelParams: { condition: PluginCondition; index: number }) => <Label {...labelParams} />,
     []
   );
 
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      showCommonTab={false}
+      renderLabel={renderLabel}
     />
   );
 };

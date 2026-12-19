@@ -1,10 +1,16 @@
-import AddIcon from '@mui/icons-material/Add';
-import ArrowRight from '@mui/icons-material/ArrowRight';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Alert, IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
-import { JotaiFieldSelect, useArray } from '@repo/jotai';
+import {
+  Alert,
+  FieldCombobox,
+  IconButton,
+  SelectField,
+  Skeleton,
+  TextField,
+  Tooltip,
+} from '@repo/design-system';
+import { useArray } from '@repo/jotai/hooks';
 import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
+import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { lookupEdition } from '#edition';
@@ -21,10 +27,12 @@ import {
   getFallbackDynamicConditionType,
   isDynamicConditionTypeAllowedForField,
 } from '@/lib/dynamic-condition';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import SelectSrcFields from './select-src-fields';
 
 const state = getConditionPropertyAtom('dynamicConditions');
+const fieldLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 type FieldLike = { code: string; type: string };
 
@@ -41,6 +49,11 @@ const normalizeDynamicCondition = (
   return { ...condition, type: getFallbackDynamicConditionType(field) };
 };
 
+const CONDITION_TARGET_OPTIONS = [
+  { value: 'appField', label: 'アプリ内のフィールド' },
+  { value: 'insubtableField', label: 'サブテーブル内の同一行のフィールド' },
+];
+
 function DynamicConditionsFormComponent() {
   const dynamicConditions = useAtomValue(state);
   const pluginConditionType = useAtomValue(conditionTypeAtom);
@@ -51,38 +64,37 @@ function DynamicConditionsFormComponent() {
 
   if (!lookupEdition.features.dynamicConditions) {
     return (
-      <Tooltip title='この機能は拡張ルックアップ プラスでのみご利用いただけます'>
-        <div className='grid gap-4 opacity-60 pointer-events-none'>
-          {dynamicConditions.map((condition) => (
-            <div
-              key={`${condition.conditionType}:${condition.dstAppFieldCode}:${condition.dstAppInsubtableFieldCode}:${condition.srcAppFieldCode}:${condition.type}`}
-              className='flex flex-wrap items-center gap-3'
-            >
-              <TextField
-                disabled
-                label='絞り込み条件（現在のアプリ）'
-                value={condition.dstAppFieldCode}
-                sx={{ width: 240 }}
-              />
-              <TextField disabled label='比較方法' value={condition.type} sx={{ width: 190 }} />
-              <TextField
-                disabled
-                label='検索対象（参照先アプリ）'
-                value={condition.srcAppFieldCode}
-                sx={{ width: 240 }}
-              />
-              <IconButton disabled size='small'>
-                <AddIcon fontSize='small' fill='#0006' />
-              </IconButton>
-            </div>
-          ))}
-        </div>
+      <Tooltip content='この機能は拡張ルックアップ プラスでのみご利用いただけます' block>
+        <span className='block w-full'>
+          <div className='grid gap-3 opacity-60 pointer-events-none'>
+            {dynamicConditions.map((condition, index) => (
+              <div key={index} className='flex flex-wrap items-center gap-3'>
+                <TextField
+                  disabled
+                  label='絞り込み条件（現在のアプリ）'
+                  value={condition.dstAppFieldCode}
+                  width='md'
+                />
+                <TextField disabled label='比較方法' value={condition.type} width='sm' />
+                <TextField
+                  disabled
+                  label='検索対象（参照先アプリ）'
+                  value={condition.srcAppFieldCode}
+                  width='md'
+                />
+                <IconButton disabled size='sm' aria-label='動的絞り込みを追加する'>
+                  <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                </IconButton>
+              </div>
+            ))}
+          </div>
+        </span>
       </Tooltip>
     );
   }
 
   return (
-    <div className='grid gap-4'>
+    <div className='grid gap-3'>
       {dynamicConditions.map((condition, index) => {
         const targetConditionType =
           pluginConditionType === 'subtable' ? condition.conditionType : 'appField';
@@ -106,18 +118,16 @@ function DynamicConditionsFormComponent() {
         ) => updateItem({ index, newItem: normalizeDynamicCondition(newItem, field) });
 
         return (
-          <div
-            key={`${condition.conditionType}:${condition.dstAppFieldCode}:${condition.dstAppInsubtableFieldCode}:${condition.srcAppFieldCode}:${condition.type}`}
-            className='flex flex-wrap items-center gap-3'
-          >
+          <div key={index} className='flex flex-wrap items-center gap-3'>
             {pluginConditionType === 'subtable' && (
-              <TextField
-                select
+              <SelectField
                 label='比較するフィールド'
                 value={targetConditionType}
-                sx={{ width: 240 }}
+                options={CONDITION_TARGET_OPTIONS}
+                width='md'
                 onChange={(event) => {
-                  const nextConditionType = event.target.value as DynamicCondition['conditionType'];
+                  const nextConditionType = event.currentTarget
+                    .value as DynamicCondition['conditionType'];
                   const nextDstField =
                     nextConditionType === 'insubtableField'
                       ? findField(dstAppInsubtableProperties, condition.dstAppInsubtableFieldCode)
@@ -127,16 +137,15 @@ function DynamicConditionsFormComponent() {
                     srcField ?? nextDstField
                   );
                 }}
-              >
-                <MenuItem value='appField'>アプリ内のフィールド</MenuItem>
-                <MenuItem value='insubtableField'>サブテーブル内の同一行のフィールド</MenuItem>
-              </TextField>
+              />
             )}
             {targetConditionType === 'insubtableField' ? (
-              <JotaiFieldSelect
-                fieldPropertiesAtom={dstAppDynamicFilterInsubtablePropertiesAtom}
+              <FieldCombobox
+                fields={dstAppInsubtableProperties}
                 label='絞り込み条件（サブテーブル内の同一行）'
-                fieldCode={condition.dstAppInsubtableFieldCode}
+                value={condition.dstAppInsubtableFieldCode}
+                lang={fieldLang}
+                width='md'
                 onChange={(dstAppInsubtableFieldCode) => {
                   const nextDstField = findField(
                     dstAppInsubtableProperties,
@@ -149,10 +158,12 @@ function DynamicConditionsFormComponent() {
                 }}
               />
             ) : (
-              <JotaiFieldSelect
-                fieldPropertiesAtom={dstAppDynamicFilterPropertiesAtom}
+              <FieldCombobox
+                fields={dstAppProperties}
                 label='絞り込み条件（現在のアプリ）'
-                fieldCode={condition.dstAppFieldCode}
+                value={condition.dstAppFieldCode}
+                lang={fieldLang}
+                width='md'
                 onChange={(dstAppFieldCode) => {
                   const nextDstField = findField(dstAppProperties, dstAppFieldCode);
                   updateCondition(
@@ -162,28 +173,26 @@ function DynamicConditionsFormComponent() {
                 }}
               />
             )}
-            <TextField
-              select
+            <SelectField
               label='比較方法'
               value={selectedType}
-              sx={{ width: 190 }}
+              width='sm'
+              options={conditionTypes.map((type) => ({
+                value: type,
+                label: t(getDynamicConditionLabelKey(type, conditionTypeField)),
+              }))}
               onChange={(event) =>
                 updateCondition({
                   ...condition,
                   conditionType: targetConditionType,
-                  type: event.target.value as DynamicCondition['type'],
+                  type: event.currentTarget.value as DynamicCondition['type'],
                 })
               }
-            >
-              {conditionTypes.map((type) => (
-                <MenuItem key={type} value={type}>
-                  {t(getDynamicConditionLabelKey(type, conditionTypeField))}
-                </MenuItem>
-              ))}
-            </TextField>
+            />
             <SelectSrcFields
               label='検索対象（参照先アプリ）'
               fieldCode={condition.srcAppFieldCode}
+              width='md'
               onChange={(srcAppFieldCode) => {
                 const nextSrcField = findField(srcAppProperties, srcAppFieldCode);
                 updateCondition(
@@ -192,32 +201,40 @@ function DynamicConditionsFormComponent() {
                 );
               }}
             />
-            <Tooltip title='動的絞り込みを追加する'>
-              <IconButton
-                size='small'
-                onClick={() =>
-                  addItem({
-                    index: index + 1,
-                    newItem: {
-                      type: 'include',
-                      conditionType: 'appField',
-                      srcAppFieldCode: '',
-                      dstAppFieldCode: '',
-                      dstAppInsubtableFieldCode: '',
-                    },
-                  })
-                }
-              >
-                <AddIcon fontSize='small' fill='#0006' />
-              </IconButton>
-            </Tooltip>
-            {dynamicConditions.length > 1 && (
-              <Tooltip title='この条件を削除する'>
-                <IconButton size='small' onClick={() => deleteItem(index)}>
-                  <DeleteIcon fontSize='small' fill='#0006' />
+            <div className='flex shrink-0 items-center gap-1'>
+              <Tooltip content='動的絞り込みを追加する'>
+                <IconButton
+                  size='sm'
+                  aria-label='動的絞り込みを追加する'
+                  onClick={() =>
+                    addItem({
+                      index: index + 1,
+                      newItem: {
+                        type: 'include',
+                        conditionType: 'appField',
+                        srcAppFieldCode: '',
+                        dstAppFieldCode: '',
+                        dstAppInsubtableFieldCode: '',
+                      },
+                    })
+                  }
+                >
+                  <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
                 </IconButton>
               </Tooltip>
-            )}
+              {dynamicConditions.length > 1 && (
+                <Tooltip content='この条件を削除する'>
+                  <IconButton
+                    size='sm'
+                    tone='destructive'
+                    aria-label='この条件を削除する'
+                    onClick={() => deleteItem(index)}
+                  >
+                    <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </div>
           </div>
         );
       })}
@@ -227,13 +244,12 @@ function DynamicConditionsFormComponent() {
 
 function DynamicConditionsFormPlaceholder({ className }: { className?: string }) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex flex-col gap-3', className)}>
       {['first', 'second'].map((key) => (
-        <div key={key} className='flex items-center gap-4'>
-          <Skeleton variant='rounded' width={350} height={56} />
-          <ArrowRight />
-          <Skeleton variant='rounded' width={350} height={56} />
-          <AddIcon fontSize='small' fill='#0006' />
+        <div key={key} className='flex items-center gap-3'>
+          <Skeleton width='md' height='input' />
+          <ArrowRight className='size-4 shrink-0 text-fg-subtle' aria-hidden='true' />
+          <Skeleton width='md' height='input' />
         </div>
       ))}
     </div>
@@ -246,8 +262,8 @@ export default function DynamicConditionsForm() {
       FallbackComponent={({ error }) => (
         <div className='relative'>
           <DynamicConditionsFormPlaceholder className='opacity-50' />
-          <div className='absolute inset-0 w-full h-full p-8 grid place-items-center'>
-            <Alert severity='error'>
+          <div className='mt-3'>
+            <Alert tone='destructive'>
               フィールド情報の取得に失敗しました:{' '}
               {error instanceof Error ? error.message : String(error)}
             </Alert>

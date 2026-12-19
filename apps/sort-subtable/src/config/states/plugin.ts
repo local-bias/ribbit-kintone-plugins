@@ -1,4 +1,4 @@
-import { createSinglePluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemSinglePluginConfigStore } from '@repo/plugin/design-system';
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
@@ -29,7 +29,7 @@ export const {
   updatePluginConfig,
   importPluginConfigAtom,
   exportPluginConfigAtom,
-} = createSinglePluginConfigStore<kintone.plugin.Storage>({
+} = createDesignSystemSinglePluginConfigStore<kintone.plugin.Storage>({
   restorePluginConfig,
   createConfig,
   migrateConfig: migrateImportedConfig,

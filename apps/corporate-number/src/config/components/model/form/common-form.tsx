@@ -1,26 +1,17 @@
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import NetworkCheckIcon from '@mui/icons-material/NetworkCheck';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Alert,
   Button,
   Checkbox,
-  CircularProgress,
-  FormControlLabel,
+  CollapsibleCard,
+  FormSection,
   IconButton,
-  InputAdornment,
+  Inline,
+  Stack,
+  SwitchRow,
   TextField,
-  Typography,
-} from '@mui/material';
-import { JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
+import { Eye, EyeOff, Network } from 'lucide-react';
 import { type ChangeEventHandler, type FC, useState } from 'react';
 import {
   clearProxyAuthHeaderAtom,
@@ -53,7 +44,7 @@ const customProxyHeaderNameAtom = getCommonPropertyAtom('customProxyAuthHeaderNa
 
 const ApplicationIdInputs: FC = () => {
   const [appId, setAppId] = useAtom(applicationIdAtom);
-  const useSeparate = useAtomValue(useSeparateInvoiceIdAtom);
+  const [useSeparate, setUseSeparate] = useAtom(useSeparateInvoiceIdAtom);
   const [invoiceAppId, setInvoiceAppId] = useAtom(invoiceApplicationIdAtom);
   const [showId, setShowId] = useState(false);
 
@@ -65,47 +56,74 @@ const ApplicationIdInputs: FC = () => {
   };
 
   return (
-    <div className='flex flex-col gap-4 max-w-xl'>
-      <TextField
-        label={t('config.common.applicationId.label')}
-        placeholder={t('config.common.applicationId.placeholder')}
-        type={showId ? 'text' : 'password'}
-        value={appId}
-        onChange={onAppIdChange}
-        fullWidth
-        slotProps={{
-          input: {
-            endAdornment: (
-              <InputAdornment position='end'>
-                <IconButton
-                  aria-label='toggle visibility'
-                  onClick={() => setShowId((prev) => !prev)}
-                  edge='end'
-                >
-                  {showId ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
-
-      <JotaiSwitch
-        atom={useSeparateInvoiceIdAtom}
-        label={t('config.common.useSeparateInvoiceId.label')}
-      />
-
-      {useSeparate && (
+    <div className='max-w-xl'>
+      <Stack gap='md'>
         <TextField
-          label={t('config.common.invoiceApplicationId.label')}
+          label={t('config.common.applicationId.label')}
           placeholder={t('config.common.applicationId.placeholder')}
           type={showId ? 'text' : 'password'}
-          value={invoiceAppId}
-          onChange={onInvoiceAppIdChange}
-          fullWidth
+          value={appId}
+          onChange={onAppIdChange}
+          width='full'
+          endAdornment={
+            <IconButton
+              size='sm'
+              aria-label={showId ? 'アプリケーションIDを隠す' : 'アプリケーションIDを表示'}
+              onClick={() => setShowId((prev) => !prev)}
+            >
+              {showId ? (
+                <EyeOff className='size-4' aria-hidden='true' />
+              ) : (
+                <Eye className='size-4' aria-hidden='true' />
+              )}
+            </IconButton>
+          }
         />
-      )}
+
+        <SwitchRow
+          checked={useSeparate}
+          onCheckedChange={setUseSeparate}
+          label={t('config.common.useSeparateInvoiceId.label')}
+        />
+
+        {useSeparate && (
+          <TextField
+            label={t('config.common.invoiceApplicationId.label')}
+            placeholder={t('config.common.applicationId.placeholder')}
+            type={showId ? 'text' : 'password'}
+            value={invoiceAppId}
+            onChange={onInvoiceAppIdChange}
+            width='full'
+          />
+        )}
+      </Stack>
     </div>
+  );
+};
+
+const ApiFeatureSwitches: FC = () => {
+  const [enableCorporateApi, setEnableCorporateApi] = useAtom(enableCorporateApiAtom);
+  const [enableInvoiceApi, setEnableInvoiceApi] = useAtom(enableInvoiceApiAtom);
+  const [enableCache, setEnableCache] = useAtom(enableCacheAtom);
+
+  return (
+    <Stack gap='xs'>
+      <SwitchRow
+        checked={enableCorporateApi}
+        onCheckedChange={setEnableCorporateApi}
+        label={t('config.common.enableCorporateApi.label')}
+      />
+      <SwitchRow
+        checked={enableInvoiceApi}
+        onCheckedChange={setEnableInvoiceApi}
+        label={t('config.common.enableInvoiceApi.label')}
+      />
+      <SwitchRow
+        checked={enableCache}
+        onCheckedChange={setEnableCache}
+        label={t('config.common.enableCache.label')}
+      />
+    </Stack>
   );
 };
 
@@ -165,51 +183,45 @@ const ConnectionTester: FC = () => {
   };
 
   return (
-    <div className='mt-4 flex flex-col gap-3 max-w-2xl'>
-      <div className='flex items-center gap-3 flex-wrap'>
-        <Button
-          variant='outlined'
-          startIcon={testing ? <CircularProgress size={16} /> : <NetworkCheckIcon />}
-          disabled={testing}
-          onClick={handleTest}
-        >
-          {testing
-            ? t('config.common.connectionTest.running')
-            : t('config.common.connectionTest.button')}
-        </Button>
-        <Typography variant='caption' color='text.secondary'>
-          {t('config.common.connectionTest.note')}
-        </Typography>
-      </div>
+    <div className='max-w-2xl'>
+      <Stack gap='sm'>
+        <Inline gap='sm' align='center'>
+          <Button
+            variant='outline'
+            loading={testing}
+            startIcon={<Network className='size-4' aria-hidden='true' />}
+            onClick={handleTest}
+          >
+            {testing
+              ? t('config.common.connectionTest.running')
+              : t('config.common.connectionTest.button')}
+          </Button>
+          <span className='text-xs text-fg-muted'>{t('config.common.connectionTest.note')}</span>
+        </Inline>
 
-      {validationError && <Alert severity='error'>{validationError}</Alert>}
+        {validationError && <Alert tone='destructive'>{validationError}</Alert>}
 
-      {result && (
-        <div className='flex flex-col gap-2'>
-          {result.corporate.tested && (
-            <Alert
-              severity={result.corporate.ok ? 'success' : 'error'}
-              icon={result.corporate.ok ? <CheckCircleOutlineIcon /> : <ErrorOutlineIcon />}
-            >
-              <strong>法人番号 Web-API:</strong> {result.corporate.message}
-            </Alert>
-          )}
-          {result.invoice.tested && (
-            <Alert
-              severity={result.invoice.ok ? 'success' : 'error'}
-              icon={result.invoice.ok ? <CheckCircleOutlineIcon /> : <ErrorOutlineIcon />}
-            >
-              <strong>インボイス Web-API:</strong> {result.invoice.message}
-            </Alert>
-          )}
-          {!result.corporate.tested && !result.invoice.tested && (
-            <Alert severity='warning'>
-              法人番号 Web-API とインボイス Web-API の両方が無効になっています。少なくとも 1
-              つを有効にしてください。
-            </Alert>
-          )}
-        </div>
-      )}
+        {result && (
+          <Stack gap='xs'>
+            {result.corporate.tested && (
+              <Alert tone={result.corporate.ok ? 'success' : 'destructive'}>
+                <strong>法人番号 Web-API:</strong> {result.corporate.message}
+              </Alert>
+            )}
+            {result.invoice.tested && (
+              <Alert tone={result.invoice.ok ? 'success' : 'destructive'}>
+                <strong>インボイス Web-API:</strong> {result.invoice.message}
+              </Alert>
+            )}
+            {!result.corporate.tested && !result.invoice.tested && (
+              <Alert tone='warning'>
+                法人番号 Web-API とインボイス Web-API の両方が無効になっています。少なくとも 1
+                つを有効にしてください。
+              </Alert>
+            )}
+          </Stack>
+        )}
+      </Stack>
     </div>
   );
 };
@@ -224,40 +236,32 @@ const AdvancedProxySection: FC = () => {
   const alreadySaved = hasSavedProxyAuthHeader(persistedUrls);
 
   return (
-    <Accordion variant='outlined' sx={{ maxWidth: 680 }}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography fontWeight={600} variant='body2'>
-          {t('config.common.advanced.title')}
-        </Typography>
-      </AccordionSummary>
-      <AccordionDetails>
-        <div className='flex flex-col gap-4'>
-          <Typography variant='caption' color='text.secondary'>
+    <div className='max-w-2xl'>
+      <CollapsibleCard title={t('config.common.advanced.title')}>
+        <Stack gap='md'>
+          <p className='m-0 text-xs leading-[1.6] text-fg-muted'>
             {t('config.common.advanced.description')}
-          </Typography>
+          </p>
           <TextField
             label={t('config.common.customCorporateUrl.label')}
             placeholder={DEFAULT_CORPORATE_API_BASE_URL}
             value={corpUrl}
             onChange={(e) => setCorpUrl(e.target.value)}
-            fullWidth
-            size='small'
+            size='sm'
           />
           <TextField
             label={t('config.common.customInvoiceUrl.label')}
             placeholder={DEFAULT_INVOICE_API_BASE_URL}
             value={invUrl}
             onChange={(e) => setInvUrl(e.target.value)}
-            fullWidth
-            size='small'
+            size='sm'
           />
           <TextField
             label={t('config.common.customProxyHeaderName.label')}
             placeholder='Authorization'
             value={headerName}
             onChange={(e) => setHeaderName(e.target.value)}
-            fullWidth
-            size='small'
+            size='sm'
           />
           <TextField
             label={t('config.common.customProxyHeaderValue.label')}
@@ -268,66 +272,44 @@ const AdvancedProxySection: FC = () => {
             helperText={
               alreadySaved ? t('config.common.customProxyHeaderValue.savedHint') : undefined
             }
-            fullWidth
-            size='small'
+            size='sm'
           />
           {alreadySaved && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={clearHeader}
-                  onChange={(_, checked) => {
-                    setClearHeader(checked);
-                    if (checked) {
-                      setHeaderValue('');
-                    }
-                  }}
-                />
-              }
+            <Checkbox
+              checked={clearHeader}
+              onCheckedChange={(checked) => {
+                setClearHeader(checked);
+                if (checked) {
+                  setHeaderValue('');
+                }
+              }}
               label='保存済みのカスタムプロキシ認証ヘッダーを削除する'
             />
           )}
-        </div>
-      </AccordionDetails>
-    </Accordion>
-  );
-};
-
-export const CommonForm: FC = () => {
-  return (
-    <div className='p-4 flex flex-col gap-6'>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.section.api')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.common.description.api')}</PluginFormDescription>
-
-        <ApplicationIdInputs />
-
-        <div className='mt-4 flex flex-col gap-1'>
-          <JotaiSwitch
-            atom={enableCorporateApiAtom}
-            label={t('config.common.enableCorporateApi.label')}
-          />
-          <JotaiSwitch
-            atom={enableInvoiceApiAtom}
-            label={t('config.common.enableInvoiceApi.label')}
-          />
-          <JotaiSwitch atom={enableCacheAtom} label={t('config.common.enableCache.label')} />
-        </div>
-
-        <ConnectionTester />
-
-        <Alert severity='info' sx={{ mt: 3, maxWidth: 680 }}>
-          {t('config.common.securityNotice')}
-        </Alert>
-      </PluginFormSection>
-
-      <PluginFormSection>
-        <AdvancedProxySection />
-      </PluginFormSection>
-
-      <Typography variant='caption' color='text.secondary' sx={{ maxWidth: 680, px: 1 }}>
-        {t('config.common.credit')}
-      </Typography>
+        </Stack>
+      </CollapsibleCard>
     </div>
   );
 };
+
+export const CommonForm: FC = () => (
+  <Stack gap='lg'>
+    <FormSection
+      title={t('config.common.section.api')}
+      description={t('config.common.description.api')}
+    >
+      <ApplicationIdInputs />
+      <ApiFeatureSwitches />
+      <ConnectionTester />
+      <div className='max-w-2xl'>
+        <Alert tone='info'>{t('config.common.securityNotice')}</Alert>
+      </div>
+    </FormSection>
+
+    <AdvancedProxySection />
+
+    <p className='m-0 max-w-2xl px-1 text-xs leading-[1.6] text-fg-muted'>
+      {t('config.common.credit')}
+    </p>
+  </Stack>
+);

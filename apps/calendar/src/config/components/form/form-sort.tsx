@@ -1,10 +1,10 @@
-import { MenuItem, TextField } from '@mui/material';
+import { SelectField, Stack } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { sortableFieldsAtom } from '@/config/states/kintone';
 import { calendarSortState, sortOrderState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
 import { type EventSortOrder, EventSortOrderSchema } from '@/schema/plugin-config';
+import { ConfigFieldSelect } from './field-select';
 
 const SORT_ORDER_LABEL_KEYS = {
   asc: 'config.form.sortOrder.asc',
@@ -17,29 +17,24 @@ export default function FormSort() {
   const [sortOrder, setSortOrder] = useAtom(sortOrderState);
 
   return (
-    <div className='grid gap-4'>
-      <JotaiFieldSelect
+    <Stack gap='md'>
+      <ConfigFieldSelect
         fieldPropertiesAtom={sortableFieldsAtom}
         onChange={setFieldCode}
         fieldCode={fieldCode}
         placeholder={t('config.form.selectField')}
       />
-      <TextField
+      <SelectField
         label={t('config.form.sortOrder')}
-        select
-        variant='outlined'
-        color='primary'
         disabled={!fieldCode}
-        onChange={(event) => setSortOrder(EventSortOrderSchema.parse(event.target.value))}
-        sx={{ width: '200px' }}
         value={sortOrder}
-      >
-        {EventSortOrderSchema.options.map((order) => (
-          <MenuItem key={order} value={order}>
-            {t(SORT_ORDER_LABEL_KEYS[order])}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+        width='sm'
+        options={EventSortOrderSchema.options.map((order) => ({
+          value: order,
+          label: t(SORT_ORDER_LABEL_KEYS[order]),
+        }))}
+        onChange={(event) => setSortOrder(EventSortOrderSchema.parse(event.currentTarget.value))}
+      />
+    </Stack>
   );
 }

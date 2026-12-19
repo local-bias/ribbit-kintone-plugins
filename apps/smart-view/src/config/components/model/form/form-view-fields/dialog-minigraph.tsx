@@ -1,6 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { FormControlLabel, MenuItem, Switch, TextField, Tooltip } from '@mui/material';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, SelectField, Stack, Switch, Tooltip } from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
@@ -35,20 +34,17 @@ function MinigraphForm({ property }: { property: kintoneAPI.property.Subtable })
     !viewField?.isMiniGraphEnabled &&
     otherEnabledCount >= maxMinigraphFields;
 
-  // React 19 optimized: Cache property fields array
   const propertyFieldsArray = Object.values(property.fields);
-  // React 19 optimized: Cache filtered fields to avoid recalculation
   const valueSelectableFields = propertyFieldsArray.filter(
     (field) => field.type === 'NUMBER' || field.type === 'CALC'
   );
   const index = selectedIndex ?? 0;
 
-  // React 19 optimized: Simplified callbacks without unnecessary dependencies
   const onMiniGraphEnabledChange = useAtomCallback(
-    useCallback((_, set, index: number, value: boolean) => {
+    useCallback((_, set, targetIndex: number, value: boolean) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -59,10 +55,10 @@ function MinigraphForm({ property }: { property: kintoneAPI.property.Subtable })
   );
 
   const onMiniGraphTypeChange = useAtomCallback(
-    useCallback((_, set, index: number, value: string) => {
+    useCallback((_, set, targetIndex: number, value: string) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -73,10 +69,10 @@ function MinigraphForm({ property }: { property: kintoneAPI.property.Subtable })
   );
 
   const onMiniGraphValueFieldCodeChange = useAtomCallback(
-    useCallback((_, set, index: number, value: string) => {
+    useCallback((_, set, targetIndex: number, value: string) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -87,10 +83,10 @@ function MinigraphForm({ property }: { property: kintoneAPI.property.Subtable })
   );
 
   const onMiniGraphLabelFieldCodeChange = useAtomCallback(
-    useCallback((_, set, index: number, value: string) => {
+    useCallback((_, set, targetIndex: number, value: string) => {
       set(selectedConditionAtom, (prev) =>
         produce(prev, (draft) => {
-          const draftItem = draft.viewFields[index];
+          const draftItem = draft.viewFields[targetIndex];
           if (!draftItem) {
             return;
           }
@@ -101,75 +97,60 @@ function MinigraphForm({ property }: { property: kintoneAPI.property.Subtable })
   );
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.app.form.view-fields.minigraph.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.app.form.view-fields.minigraph.description')}
-      </PluginFormDescription>
+    <FormSection
+      title={t('config.app.form.view-fields.minigraph.title')}
+      description={t('config.app.form.view-fields.minigraph.description')}
+    >
       {isMinigraphLimitReached ? (
-        <Tooltip title={t('common.config.freeEdition.singleMinigraphOnly')}>
-          <div>
-            <FormControlLabel
-              control={<Switch checked={false} disabled />}
+        <Tooltip content={t('common.config.freeEdition.singleMinigraphOnly')}>
+          <span>
+            <Switch
+              checked={false}
+              onCheckedChange={() => {}}
+              disabled
               label={t('config.app.form.view-fields.minigraph.label')}
             />
-          </div>
+          </span>
         </Tooltip>
       ) : (
-        <FormControlLabel
-          control={
-            <Switch
-              checked={viewField?.isMiniGraphEnabled ?? false}
-              onChange={(_, checked) => onMiniGraphEnabledChange(index, checked)}
-            />
-          }
+        <Switch
+          checked={viewField?.isMiniGraphEnabled ?? false}
+          onCheckedChange={(checked) => onMiniGraphEnabledChange(index, checked)}
           label={t('config.app.form.view-fields.minigraph.label')}
         />
       )}
       {viewField?.isMiniGraphEnabled && (
-        <div className='grid gap-4'>
-          <TextField
-            select
+        <Stack gap='sm'>
+          <SelectField
             label={t('config.app.form.view-fields.minigraph.graphType.label')}
             value={viewField?.miniGraphType ?? ''}
-            fullWidth
+            options={GRAPH_TYPES}
+            width='full'
             onChange={(e) => onMiniGraphTypeChange(index, e.target.value)}
-          >
-            {GRAPH_TYPES.map((type) => (
-              <MenuItem key={type.value} value={type.value}>
-                {type.label}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+          />
+          <SelectField
             label={t('config.app.form.view-fields.minigraph.valueField.label')}
-            fullWidth
             value={viewField?.miniGraphValueFieldCode ?? ''}
+            options={valueSelectableFields.map((field) => ({
+              value: field.code,
+              label: field.label,
+            }))}
+            width='full'
             onChange={(e) => onMiniGraphValueFieldCodeChange(index, e.target.value)}
-          >
-            {valueSelectableFields.map((field) => (
-              <MenuItem key={field.code} value={field.code}>
-                {field.label}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+          />
+          <SelectField
             label={t('config.app.form.view-fields.minigraph.labelField.label')}
-            fullWidth
             value={viewField?.miniGraphLabelFieldCode ?? ''}
+            options={propertyFieldsArray.map((field) => ({
+              value: field.code,
+              label: field.label,
+            }))}
+            width='full'
             onChange={(e) => onMiniGraphLabelFieldCodeChange(index, e.target.value)}
-          >
-            {propertyFieldsArray.map((field) => (
-              <MenuItem key={field.code} value={field.code}>
-                {field.label}
-              </MenuItem>
-            ))}
-          </TextField>
-        </div>
+          />
+        </Stack>
       )}
-    </PluginFormSection>
+    </FormSection>
   );
 }
 

@@ -1,9 +1,8 @@
 import { getAppId, getViews } from '@konomi-app/kintone-utilities';
+import { rbToast } from '@repo/design-system';
 import { handleLoadingEndAtom, handleLoadingStartAtom } from '@repo/jotai';
-import { atom, useSetAtom } from 'jotai';
-import { enqueueSnackbar } from 'notistack';
-import { useEffect } from 'react';
-import { GUEST_SPACE_ID } from '@/lib/global';
+import { atom } from 'jotai';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { allAppViewsAtom } from '../states/kintone';
 
@@ -19,23 +18,13 @@ export const initializeAppViewsAtom = atom(null, async (_, set) => {
       app,
       preview: true,
       guestSpaceId: GUEST_SPACE_ID,
-      debug: process.env.NODE_ENV === 'development',
+      debug: isDev,
     });
 
     set(allAppViewsAtom, views);
-  } catch (error) {
-    enqueueSnackbar(t('config.error.viewInfoNotFound'), { variant: 'error' });
+  } catch {
+    rbToast.error(t('config.error.viewInfoNotFound'));
   } finally {
     set(handleLoadingEndAtom);
   }
 });
-
-export const useInitialize = () => {
-  const initialize = useSetAtom(initializeAppViewsAtom);
-
-  useEffect(() => {
-    initialize();
-  }, [initialize]);
-
-  return {};
-};

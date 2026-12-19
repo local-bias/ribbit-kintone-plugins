@@ -1,4 +1,4 @@
-import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { atom } from 'jotai';
 import { readProxyConfig, saveProxyConfig } from '@/lib/browser';
 import { PLUGIN_NAME } from '@/lib/constants';
@@ -69,7 +69,7 @@ export const {
   commonConfigAtom,
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
-} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig: () => restored,
   createConfig,
   migrateConfig,

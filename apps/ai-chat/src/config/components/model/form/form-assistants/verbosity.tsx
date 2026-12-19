@@ -1,6 +1,5 @@
-import { MenuItem, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type { ChangeEvent } from 'react';
+import { SelectField } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import { verbosityAtom } from '@/config/states/plugin';
 import type { VerbosityType } from '@/schema/ai';
 
@@ -11,22 +10,16 @@ const VERBOSITY_OPTIONS = [
   { value: 'high', label: 'High - 詳細' },
 ] as const satisfies { value: VerbosityType; label: string }[];
 
-const handleVerbosityChangeAtom = atom(null, (_, set, event: ChangeEvent<HTMLInputElement>) => {
-  const value = event.target.value as VerbosityType;
-  set(verbosityAtom, value);
-});
-
 export default function Verbosity() {
-  const verbosity = useAtomValue(verbosityAtom);
-  const onChange = useSetAtom(handleVerbosityChangeAtom);
+  const [verbosity, setVerbosity] = useAtom(verbosityAtom);
 
   return (
-    <TextField select label='詳細度' value={verbosity} onChange={onChange} sx={{ width: 300 }}>
-      {VERBOSITY_OPTIONS.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
+    <SelectField
+      label='詳細度'
+      value={verbosity}
+      width='md'
+      options={VERBOSITY_OPTIONS}
+      onChange={(event) => setVerbosity(event.currentTarget.value as VerbosityType)}
+    />
   );
 }

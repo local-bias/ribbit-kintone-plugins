@@ -1,6 +1,5 @@
-import { JotaiRadio, JotaiSwitch } from '@repo/jotai';
-import { PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { useAtomValue } from 'jotai';
+import { FormSection, Radio, RadioGroup, Stack, SwitchRow } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
@@ -15,66 +14,91 @@ const clearOnNotFoundAtom = getConditionPropertyAtom('clearOnNotFound');
 const warnOnInvalidInvoiceAtom = getConditionPropertyAtom('warnOnInvalidInvoice');
 const warnOnClosedCorporationAtom = getConditionPropertyAtom('warnOnClosedCorporation');
 
-export const BehaviorSection: FC = () => {
-  const normalizeInput = useAtomValue(normalizeInputAtom);
+const isOverwriteMode = (value: string): value is OverwriteMode =>
+  value === 'always' || value === 'emptyOnly';
 
-  const overwriteOptions: { label: string; value: OverwriteMode }[] = [
-    { label: t('config.condition.overwriteMode.always'), value: 'always' },
-    { label: t('config.condition.overwriteMode.emptyOnly'), value: 'emptyOnly' },
-  ];
+export const BehaviorSection: FC = () => {
+  const [normalizeInput, setNormalizeInput] = useAtom(normalizeInputAtom);
+  const [writeBackNormalizedInput, setWriteBackNormalizedInput] = useAtom(
+    writeBackNormalizedInputAtom
+  );
+  const [validateCheckDigit, setValidateCheckDigit] = useAtom(validateCheckDigitAtom);
+  const [setFieldErrorOnInvalidInput, setSetFieldErrorOnInvalidInput] = useAtom(
+    setFieldErrorOnInvalidInputAtom
+  );
+  const [overwriteMode, setOverwriteMode] = useAtom(overwriteModeAtom);
+  const [clearOnNotFound, setClearOnNotFound] = useAtom(clearOnNotFoundAtom);
+  const [warnOnInvalidInvoice, setWarnOnInvalidInvoice] = useAtom(warnOnInvalidInvoiceAtom);
+  const [warnOnClosedCorporation, setWarnOnClosedCorporation] = useAtom(
+    warnOnClosedCorporationAtom
+  );
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.section.behavior')}</PluginFormTitle>
-
-      <div className='flex flex-col gap-3'>
-        <div className='flex flex-col gap-1'>
-          <JotaiSwitch
-            atom={normalizeInputAtom}
+    <FormSection title={t('config.condition.section.behavior')}>
+      <Stack gap='md'>
+        <Stack gap='xs'>
+          <SwitchRow
+            checked={normalizeInput}
+            onCheckedChange={setNormalizeInput}
             label={t('config.condition.normalizeInput.label')}
           />
           {normalizeInput && (
             <div className='pl-6'>
-              <JotaiSwitch
-                atom={writeBackNormalizedInputAtom}
+              <SwitchRow
+                checked={writeBackNormalizedInput}
+                onCheckedChange={setWriteBackNormalizedInput}
                 label={t('config.condition.writeBackNormalized.label')}
               />
             </div>
           )}
-          <JotaiSwitch
-            atom={validateCheckDigitAtom}
+          <SwitchRow
+            checked={validateCheckDigit}
+            onCheckedChange={setValidateCheckDigit}
             label={t('config.condition.validateCheckDigit.label')}
           />
-          <JotaiSwitch
-            atom={setFieldErrorOnInvalidInputAtom}
+          <SwitchRow
+            checked={setFieldErrorOnInvalidInput}
+            onCheckedChange={setSetFieldErrorOnInvalidInput}
             label={t('config.condition.setFieldError.label')}
           />
-        </div>
+        </Stack>
 
-        <div className='mt-2'>
-          <JotaiRadio<OverwriteMode>
-            atom={overwriteModeAtom}
-            label={t('config.condition.overwriteMode.label')}
-            options={overwriteOptions}
-            width={480}
-          />
-        </div>
+        <Stack gap='xs'>
+          <div className='text-sm font-semibold text-fg'>
+            {t('config.condition.overwriteMode.label')}
+          </div>
+          <RadioGroup
+            value={overwriteMode}
+            onValueChange={(value) => {
+              if (isOverwriteMode(value)) {
+                setOverwriteMode(value);
+              }
+            }}
+            aria-label={t('config.condition.overwriteMode.label')}
+          >
+            <Radio value='always' label={t('config.condition.overwriteMode.always')} />
+            <Radio value='emptyOnly' label={t('config.condition.overwriteMode.emptyOnly')} />
+          </RadioGroup>
+        </Stack>
 
-        <div className='flex flex-col gap-1 mt-1'>
-          <JotaiSwitch
-            atom={clearOnNotFoundAtom}
+        <Stack gap='xs'>
+          <SwitchRow
+            checked={clearOnNotFound}
+            onCheckedChange={setClearOnNotFound}
             label={t('config.condition.clearOnNotFound.label')}
           />
-          <JotaiSwitch
-            atom={warnOnInvalidInvoiceAtom}
+          <SwitchRow
+            checked={warnOnInvalidInvoice}
+            onCheckedChange={setWarnOnInvalidInvoice}
             label={t('config.condition.warnOnInvalidInvoice.label')}
           />
-          <JotaiSwitch
-            atom={warnOnClosedCorporationAtom}
+          <SwitchRow
+            checked={warnOnClosedCorporation}
+            onCheckedChange={setWarnOnClosedCorporation}
             label={t('config.condition.warnOnClosedCorporation.label')}
           />
-        </div>
-      </div>
-    </PluginFormSection>
+        </Stack>
+      </Stack>
+    </FormSection>
   );
 };

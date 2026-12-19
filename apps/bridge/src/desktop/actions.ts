@@ -4,7 +4,8 @@ import {
   getRecords,
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
-import { evaluateCondition, type FieldConditionValue } from '@repo/kintone-react';
+import type { FieldConditionValue } from '@repo/design-system';
+import { evaluateCondition } from '@repo/utils/kintone-condition';
 import { safeEvaluate } from '@/lib/calc-parser';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { format, t } from '@/lib/i18n';

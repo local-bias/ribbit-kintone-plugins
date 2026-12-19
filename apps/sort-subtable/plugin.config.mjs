@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'sort-subtable',
   port: 11335,
   version: '1.4.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Sort Subtable Plugin',
     ja: 'サブテーブル並び替えプラグイン',

@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'image-converter',
   port: 6828,
   version: '1.1.0',
+  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'Image Converter Plugin',

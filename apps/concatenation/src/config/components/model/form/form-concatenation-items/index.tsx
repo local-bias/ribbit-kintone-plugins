@@ -1,23 +1,20 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  Accordion,
-  AccordionDetails,
-  IconButton,
-  MenuItem,
-  TextField,
-  Tooltip,
-} from '@mui/material';
+import { CollapsibleCard, IconButton, SelectField, Stack, Tooltip } from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, useCallback } from 'react';
 import { concatenationItemsState } from '@/config/states/plugin';
 import { CONCATENATION_ITEM_TYPES } from '@/lib/plugin';
-import Summary from './accordion-summary';
+import { getConcatenationItemLabel } from './accordion-summary';
 import FieldForm from './field';
 import StringForm from './string';
 import SubtableForm from './subtable';
+
+const TYPE_OPTIONS = CONCATENATION_ITEM_TYPES.map(({ label, value }) => ({
+  label,
+  value,
+}));
 
 const Component: FC = () => {
   const items = useAtomValue(concatenationItemsState);
@@ -78,57 +75,51 @@ const Component: FC = () => {
   );
 
   return (
-    <div className='grid gap-2'>
+    <Stack gap='sm'>
       {items.map((item, index) => (
-        <div key={index} className='flex items-center gap-4'>
-          <div className='flex-1'>
-            <Accordion>
-              <Summary item={item} />
-              <AccordionDetails>
-                <div className='flex-1 grid grid-cols-10 gap-4'>
-                  <div className='col-span-3'>
-                    <TextField
-                      variant='outlined'
-                      color='primary'
-                      label='タイプ'
-                      select
-                      fullWidth
-                      value={item.type}
-                      onChange={(e) =>
-                        onTypeChange(index, e.target.value as Plugin.ConcatenationType)
-                      }
-                    >
-                      {CONCATENATION_ITEM_TYPES.map(({ label, value }) => (
-                        <MenuItem key={value} value={value}>
-                          {label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </div>
-                  <StringForm item={item} index={index} />
-                  <FieldForm item={item} index={index} />
-                  <SubtableForm item={item} index={index} />
-                </div>
-              </AccordionDetails>
-            </Accordion>
-          </div>
-          <div>
-            <Tooltip title='結合設定を追加'>
-              <IconButton size='small' onClick={() => onRowAdd(index)}>
-                <AddIcon fontSize='small' />
-              </IconButton>
-            </Tooltip>
-            {items.length > 1 && (
-              <Tooltip title='この結合設定を削除'>
-                <IconButton size='small' onClick={() => onRowDelete(index)}>
-                  <DeleteIcon fontSize='small' />
+        <CollapsibleCard
+          // biome-ignore lint/suspicious/noArrayIndexKey: 結合要素スキーマに id がないため index を使用する
+          key={index}
+          title={getConcatenationItemLabel(item)}
+          actions={
+            <>
+              <Tooltip content='結合設定を追加'>
+                <IconButton size='sm' aria-label='結合設定を追加' onClick={() => onRowAdd(index)}>
+                  <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
                 </IconButton>
               </Tooltip>
-            )}
+              {items.length > 1 && (
+                <Tooltip content='この結合設定を削除'>
+                  <IconButton
+                    size='sm'
+                    tone='destructive'
+                    aria-label='この結合設定を削除'
+                    onClick={() => onRowDelete(index)}
+                  >
+                    <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </>
+          }
+        >
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-10'>
+            <div className='sm:col-span-3'>
+              <SelectField
+                label='タイプ'
+                options={TYPE_OPTIONS}
+                value={item.type}
+                width='full'
+                onChange={(e) => onTypeChange(index, e.target.value as Plugin.ConcatenationType)}
+              />
+            </div>
+            <StringForm item={item} index={index} />
+            <FieldForm item={item} index={index} />
+            <SubtableForm item={item} index={index} />
           </div>
-        </div>
+        </CollapsibleCard>
       ))}
-    </div>
+    </Stack>
   );
 };
 

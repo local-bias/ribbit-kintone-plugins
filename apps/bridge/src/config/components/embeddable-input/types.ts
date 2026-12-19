@@ -1,5 +1,4 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import type { SxProps, Theme } from '@mui/material';
 
 /** Supported embeddable item categories */
 export type EmbeddableItemType = 'fieldCode' | 'app';
@@ -59,8 +58,6 @@ export interface EmbeddableInputProps {
   placeholder?: string;
   /** Whether the input is disabled */
   disabled?: boolean;
-  /** Height size: small=40px, medium=56px (default: medium) */
+  /** Height size: small / medium (default: medium) */
   size?: 'small' | 'medium';
-  /** MUI sx prop */
-  sx?: SxProps<Theme>;
 }

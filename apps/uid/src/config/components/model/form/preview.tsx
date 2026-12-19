@@ -1,17 +1,10 @@
-import styled from '@emotion/styled';
-import CasinoIcon from '@mui/icons-material/Casino';
-import { Button, TextField } from '@mui/material';
+import { Button, Card, TextField } from '@repo/design-system';
 import { useAtomValue } from 'jotai';
+import { Dices } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { selectedConditionAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 import { getId } from '@/lib/utils';
-
-const PreviewContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
 
 const Preview: FC = () => {
   const condition = useAtomValue(selectedConditionAtom);
@@ -21,23 +14,19 @@ const Preview: FC = () => {
   const reroll = () => setRerollCount((count) => count + 1);
 
   return (
-    <PreviewContainer>
-      <TextField
-        label={t('config.condition.preview.label')}
-        value={value}
-        variant='outlined'
-        sx={{ width: '400px' }}
-      />
-      <Button
-        variant='contained'
-        color='primary'
-        size='large'
-        onClick={reroll}
-        startIcon={<CasinoIcon />}
-      >
-        {t('config.condition.preview.rerollButton.label')}
-      </Button>
-    </PreviewContainer>
+    <Card padding='md'>
+      <div className='flex flex-wrap items-center gap-3'>
+        <TextField label={t('config.condition.preview.label')} value={value} readOnly width='md' />
+        <Button
+          variant='primary'
+          size='md'
+          startIcon={<Dices className='size-4' strokeWidth={1.75} aria-hidden='true' />}
+          onClick={reroll}
+        >
+          {t('config.condition.preview.rerollButton.label')}
+        </Button>
+      </div>
+    </Card>
   );
 };
 

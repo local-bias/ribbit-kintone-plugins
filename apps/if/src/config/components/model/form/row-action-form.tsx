@@ -1,19 +1,18 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
-  FormControlLabel,
+  Card,
+  FieldConditionInput,
   IconButton,
-  MenuItem,
-  Paper,
+  SelectField,
   Skeleton,
-  Switch,
+  Stack,
+  SwitchRow,
   TextField,
   Tooltip,
-} from '@mui/material';
+} from '@repo/design-system';
 import { useArray } from '@repo/jotai';
-import { FieldConditionInput } from '@repo/kintone-react';
 import { useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { currentAppSubtableFieldsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -51,46 +50,55 @@ function CellValuesEditor({ action, innerFields, onChange }: CellValuesEditorPro
     onChange(action.cellValues.map((cell, i) => (i === index ? newCell : cell)));
   const deleteCell = (index: number) => onChange(action.cellValues.filter((_, i) => i !== index));
 
+  const fieldOptions = [
+    { value: '', label: '選択してください' },
+    ...innerFields.map((field) => ({
+      value: field.code,
+      label: field.label,
+    })),
+  ];
+
   return (
-    <div className='flex flex-col gap-2'>
-      <span className='text-sm text-gray-500'>追加する行のセル値</span>
+    <Stack gap='xs'>
+      <span className='text-sm text-fg-muted'>追加する行のセル値</span>
       {action.cellValues.map((cell, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: セル値の並びは安定しているため index を許容する
-        <div key={index} className='flex items-start gap-2'>
-          <TextField
-            select
+        <div key={index} className='flex flex-wrap items-start gap-2'>
+          <SelectField
             label='フィールド'
             value={cell.fieldCode}
-            sx={{ minWidth: 200 }}
+            options={fieldOptions}
+            width='sm'
+            size='sm'
             onChange={(event) => updateCell(index, { ...cell, fieldCode: event.target.value })}
-          >
-            {innerFields.map((field) => (
-              <MenuItem key={field.code} value={field.code}>
-                {field.label}
-              </MenuItem>
-            ))}
-          </TextField>
+          />
           <TextField
             label='値'
             value={cell.value}
-            sx={{ minWidth: 200 }}
-            onChange={(event) => updateCell(index, { ...cell, value: event.target.value })}
+            width='sm'
+            size='sm'
+            onChange={(e) => updateCell(index, { ...cell, value: e.target.value })}
           />
-          <Tooltip title='このセル値を削除する'>
-            <IconButton size='small' className='!mt-2' onClick={() => deleteCell(index)}>
-              <DeleteIcon fontSize='small' />
+          <Tooltip content='このセル値を削除する'>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              aria-label='このセル値を削除'
+              onClick={() => deleteCell(index)}
+            >
+              <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
             </IconButton>
           </Tooltip>
         </div>
       ))}
       <div>
-        <Tooltip title='セル値を追加する'>
-          <IconButton size='small' onClick={addCell}>
-            <AddIcon fontSize='small' />
+        <Tooltip content='セル値を追加する'>
+          <IconButton size='sm' aria-label='セル値を追加' onClick={addCell}>
+            <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
           </IconButton>
         </Tooltip>
       </div>
-    </div>
+    </Stack>
   );
 }
 
@@ -99,131 +107,135 @@ function RowActionFormComponent() {
   const rowActions = useAtomValue(rowActionsAtom);
   const { addItem, updateItem, deleteItem } = useArray(rowActionsAtom);
 
+  const subtableOptions = [
+    { value: '', label: '選択してください' },
+    ...subtables.map((field) => ({
+      value: field.code,
+      label: field.label,
+    })),
+  ];
+
   if (rowActions.length === 0) {
     return (
-      <Tooltip title='テーブルアクションを追加する'>
-        <IconButton
-          size='small'
-          aria-label='テーブルアクションを追加'
-          onClick={() => addItem({ index: 0, newItem: getNewRowAction() })}
-        >
-          <AddIcon fontSize='small' />
-        </IconButton>
-      </Tooltip>
+      <div>
+        <Tooltip content='テーブルアクションを追加する'>
+          <IconButton
+            size='sm'
+            aria-label='テーブルアクションを追加'
+            onClick={() => addItem({ index: 0, newItem: getNewRowAction() })}
+          >
+            <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
+          </IconButton>
+        </Tooltip>
+      </div>
     );
   }
 
   return (
-    <div className='flex flex-col gap-4'>
+    <Stack gap='md'>
       {rowActions.map((action, i) => {
         const innerFields = getInnerFields(subtables, action.subtableCode);
         return (
-          <Paper key={action.id} variant='outlined' className='flex flex-col gap-3 !p-4'>
-            <div className='flex items-center gap-2'>
-              <TextField
-                select
-                label='アクション'
-                value={action.type}
-                sx={{ width: 180 }}
-                onChange={(event) =>
-                  updateItem({
-                    index: i,
-                    newItem: { ...action, type: event.target.value as RowActionType },
-                  })
-                }
-              >
-                {ROW_ACTION_TYPE_OPTIONS.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                label='対象テーブル'
-                value={action.subtableCode}
-                sx={{ minWidth: 220 }}
-                onChange={(event) =>
-                  updateItem({
-                    index: i,
-                    newItem: { ...action, subtableCode: event.target.value },
-                  })
-                }
-              >
-                {subtables.map((field) => (
-                  <MenuItem key={field.code} value={field.code}>
-                    {field.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <div className='ml-auto'>
-                <Tooltip title='このテーブルアクションを削除する'>
-                  <IconButton size='small' onClick={() => deleteItem(i)}>
-                    <DeleteIcon fontSize='small' />
+          <Card key={action.id} padding='md'>
+            <Stack gap='sm'>
+              <div className='flex flex-wrap items-center gap-2.5'>
+                <SelectField
+                  label='アクション'
+                  value={action.type}
+                  options={ROW_ACTION_TYPE_OPTIONS}
+                  width='xs'
+                  size='sm'
+                  onChange={(event) =>
+                    updateItem({
+                      index: i,
+                      newItem: { ...action, type: event.target.value as RowActionType },
+                    })
+                  }
+                />
+                <SelectField
+                  label='対象テーブル'
+                  value={action.subtableCode}
+                  options={subtableOptions}
+                  width='sm'
+                  size='sm'
+                  onChange={(event) =>
+                    updateItem({
+                      index: i,
+                      newItem: { ...action, subtableCode: event.target.value },
+                    })
+                  }
+                />
+                <div className='ml-auto'>
+                  <Tooltip content='このテーブルアクションを削除する'>
+                    <IconButton
+                      size='sm'
+                      tone='destructive'
+                      aria-label='このテーブルアクションを削除'
+                      onClick={() => deleteItem(i)}
+                    >
+                      <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                    </IconButton>
+                  </Tooltip>
+                </div>
+              </div>
+
+              {action.type === 'add' && (
+                <>
+                  <SwitchRow
+                    label='既存の行をすべて置き換える'
+                    checked={action.overwrite}
+                    onCheckedChange={(overwrite) =>
+                      updateItem({
+                        index: i,
+                        newItem: { ...action, overwrite },
+                      })
+                    }
+                  />
+                  <CellValuesEditor
+                    action={action}
+                    innerFields={innerFields}
+                    onChange={(cellValues) =>
+                      updateItem({ index: i, newItem: { ...action, cellValues } })
+                    }
+                  />
+                </>
+              )}
+
+              {action.type === 'exclude' && (
+                <Stack gap='xs'>
+                  <span className='text-sm text-fg-muted'>削除対象の行の条件</span>
+                  <FieldConditionInput
+                    fields={innerFields}
+                    value={action.rowCondition}
+                    lang='ja'
+                    onChange={(rowCondition) =>
+                      updateItem({ index: i, newItem: { ...action, rowCondition } })
+                    }
+                  />
+                </Stack>
+              )}
+
+              <div>
+                <Tooltip content='テーブルアクションを追加する'>
+                  <IconButton
+                    size='sm'
+                    aria-label='テーブルアクションを追加'
+                    onClick={() => addItem({ index: i + 1, newItem: getNewRowAction() })}
+                  >
+                    <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
                   </IconButton>
                 </Tooltip>
               </div>
-            </div>
-
-            {action.type === 'add' && (
-              <>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={action.overwrite}
-                      onChange={(event) =>
-                        updateItem({
-                          index: i,
-                          newItem: { ...action, overwrite: event.target.checked },
-                        })
-                      }
-                    />
-                  }
-                  label='既存の行をすべて置き換える'
-                />
-                <CellValuesEditor
-                  action={action}
-                  innerFields={innerFields}
-                  onChange={(cellValues) =>
-                    updateItem({ index: i, newItem: { ...action, cellValues } })
-                  }
-                />
-              </>
-            )}
-
-            {action.type === 'exclude' && (
-              <div className='flex flex-col gap-2'>
-                <span className='text-sm text-gray-500'>削除対象の行の条件</span>
-                <FieldConditionInput
-                  fields={innerFields}
-                  value={action.rowCondition}
-                  lang='ja'
-                  onChange={(rowCondition) =>
-                    updateItem({ index: i, newItem: { ...action, rowCondition } })
-                  }
-                />
-              </div>
-            )}
-
-            <div>
-              <Tooltip title='テーブルアクションを追加する'>
-                <IconButton
-                  size='small'
-                  onClick={() => addItem({ index: i + 1, newItem: getNewRowAction() })}
-                >
-                  <AddIcon fontSize='small' />
-                </IconButton>
-              </Tooltip>
-            </div>
-          </Paper>
+            </Stack>
+          </Card>
         );
       })}
-    </div>
+    </Stack>
   );
 }
 
 function RowActionFormPlaceholder() {
-  return <Skeleton variant='rounded' width={520} height={120} />;
+  return <Skeleton width='lg' height='lg' />;
 }
 
 export default function RowActionForm() {

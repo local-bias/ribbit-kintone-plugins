@@ -1,4 +1,4 @@
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { useAtomValue } from 'jotai';
 import { useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
@@ -11,22 +11,24 @@ function ConditionLabel({ condition, index }: { condition: PluginCondition; inde
   const allApps = useAtomValue(kintoneAppsState);
   const targetApp = allApps.find((app) => app.appId === condition.dstAppId);
   return (
-    <div>
-      <div style={{ fontSize: '11px', lineHeight: '16px', color: '#9ca3af' }}>
+    <div className='flex flex-col gap-0.5'>
+      <div className='text-2xs leading-4 text-fg-subtle'>
         {`${t('common.config.sidebar.tab.label')}${index + 1}`}
       </div>
-      <div>
+      <div className='text-sm'>
         {targetApp?.name || condition.dstAppId || t('common.config.sidebar.tab.defaultLabel')}
       </div>
     </div>
   );
 }
 
-const isPluginConditionMet = (condition: PluginCondition): boolean =>
-  LatestPluginConditionSchema.safeParse(condition).success;
+const parseCondition = (parsed: unknown): PluginCondition | null => {
+  const result = LatestPluginConditionSchema.safeParse(parsed);
+  return result.success ? result.data : null;
+};
 
 function Sidebar() {
-  const label = useCallback(
+  const renderLabel = useCallback(
     (params: { condition: PluginCondition; index: number }) => (
       <ConditionLabel condition={params.condition} index={params.index} />
     ),
@@ -34,14 +36,14 @@ function Sidebar() {
   );
 
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab
-      labelComponent={label}
+      parseCondition={parseCondition}
+      showCommonTab
+      renderLabel={renderLabel}
     />
   );
 }

@@ -1,20 +1,23 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import {
+  Alert,
   Button,
+  Card,
   Checkbox,
-  FormControlLabel,
+  FieldCombobox,
+  FormSection,
   IconButton,
-  InputAdornment,
-  MenuItem,
+  Inline,
+  NumberField,
+  SelectField,
   Skeleton,
+  Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+} from '@repo/design-system';
 import { produce } from 'immer';
-import { useAtom, useAtomValue } from 'jotai';
+import { type Atom, useAtom, useAtomValue } from 'jotai';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, Suspense, useCallback } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { sourceSelectableFieldsAtom, targetAppFieldsAtom } from '@/config/states/kintone';
@@ -31,7 +34,27 @@ import {
 const targetAppIdAtom = getConditionPropertyAtom('targetAppId');
 const compareFieldsAtom = getConditionPropertyAtom('compareFields');
 
-const FieldFallback: FC = () => <Skeleton variant='rounded' width={240} height={56} />;
+const FieldFallback: FC = () => <Skeleton width='md' height='input' />;
+
+const AsyncFieldSelect: FC<{
+  fieldsAtom: Atom<kintoneAPI.FieldProperty[] | Promise<kintoneAPI.FieldProperty[]>>;
+  value: string;
+  label: string;
+  placeholder: string;
+  onChange: (code: string) => void;
+}> = ({ fieldsAtom, value, label, placeholder, onChange }) => {
+  const fields = useAtomValue(fieldsAtom);
+  return (
+    <FieldCombobox
+      label={label}
+      placeholder={placeholder}
+      fields={fields}
+      value={value}
+      onChange={(nextCode) => onChange(nextCode)}
+      width='md'
+    />
+  );
+};
 
 interface CompareFieldCardProps {
   field: CompareField;
@@ -40,6 +63,24 @@ interface CompareFieldCardProps {
   onUpdate: (id: string, updater: (draft: CompareField) => void) => void;
   onRemove: (id: string) => void;
 }
+
+const COMPARE_TYPE_OPTIONS = [
+  { value: 'number', label: t('config.compare.type.number') },
+  { value: 'date', label: t('config.compare.type.date') },
+  { value: 'text', label: t('config.compare.type.text') },
+];
+
+const AGGREGATION_OPTIONS = [
+  { value: 'sum', label: t('config.compare.aggregation.sum') },
+  { value: 'first', label: t('config.compare.aggregation.first') },
+  { value: 'count', label: t('config.compare.aggregation.count') },
+];
+
+const TOLERANCE_MODE_OPTIONS = [
+  { value: 'none', label: t('config.compare.toleranceMode.none') },
+  { value: 'absolute', label: t('config.compare.toleranceMode.absolute') },
+  { value: 'percentage', label: t('config.compare.toleranceMode.percentage') },
+];
 
 const CompareFieldCard: FC<CompareFieldCardProps> = ({
   field,
@@ -65,256 +106,215 @@ const CompareFieldCard: FC<CompareFieldCardProps> = ({
   );
 
   return (
-    <div className='flex flex-col gap-3 p-4 rounded-lg border border-border bg-card'>
-      <div className='flex items-center justify-between gap-2'>
-        <span className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-          比較項目 #{index + 1}
-        </span>
-        <Tooltip title='比較項目を削除' placement='top'>
-          <IconButton
-            size='small'
-            color='error'
-            onClick={() => onRemove(field.id)}
-            aria-label={`比較項目 ${index + 1} を削除`}
-          >
-            <DeleteOutlineIcon fontSize='small' />
-          </IconButton>
-        </Tooltip>
-      </div>
+    <Card>
+      <Stack gap='sm'>
+        <div className='flex items-center justify-between gap-2'>
+          <span className='text-xs font-semibold uppercase tracking-wide text-fg-muted'>
+            比較項目 #{index + 1}
+          </span>
+          <Tooltip content='比較項目を削除' placement='top'>
+            <IconButton
+              size='sm'
+              tone='destructive'
+              onClick={() => onRemove(field.id)}
+              aria-label={`比較項目 ${index + 1} を削除`}
+            >
+              <Trash2 className='size-4' />
+            </IconButton>
+          </Tooltip>
+        </div>
 
-      <div className='flex flex-wrap items-center gap-3'>
-        <TextField
-          size='small'
-          label={t('config.compare.label')}
-          placeholder={t('config.compare.labelPlaceholder')}
-          value={field.label}
-          onChange={(e) =>
-            onUpdate(field.id, (d) => {
-              d.label = e.target.value;
-            })
-          }
-          sx={{ width: 220 }}
-        />
-
-        <TextField
-          select
-          size='small'
-          label={t('config.compare.type')}
-          value={field.compareType}
-          onChange={(e) =>
-            onUpdate(field.id, (d) => {
-              d.compareType = e.target.value as CompareType;
-            })
-          }
-          sx={{ width: 260 }}
-        >
-          <MenuItem value='number'>{t('config.compare.type.number')}</MenuItem>
-          <MenuItem value='date'>{t('config.compare.type.date')}</MenuItem>
-          <MenuItem value='text'>{t('config.compare.type.text')}</MenuItem>
-        </TextField>
-      </div>
-
-      <div className='flex flex-wrap items-center gap-3'>
-        <Suspense fallback={<FieldFallback />}>
-          <JotaiFieldSelect
-            fieldPropertiesAtom={sourceSelectableFieldsAtom}
-            fieldCode={field.sourceFieldCode}
-            onChange={handleSource}
-            label={t('config.compare.sourceField')}
-            placeholder={t('config.fieldPlaceholder')}
-            sx={{ width: 260 }}
-          />
-        </Suspense>
-
-        <span className='text-sm font-medium text-muted-foreground px-1' aria-hidden='true'>
-          ⇄
-        </span>
-
-        {targetAppId ? (
-          <ErrorBoundary
-            key={targetAppId}
-            FallbackComponent={() => (
-              <TextField
-                disabled
-                label={t('config.compare.targetField')}
-                value=''
-                error
-                sx={{ width: 260 }}
-              />
-            )}
-          >
-            <Suspense fallback={<FieldFallback />}>
-              <JotaiFieldSelect
-                fieldPropertiesAtom={targetAppFieldsAtom}
-                fieldCode={field.targetFieldCode}
-                onChange={handleTarget}
-                label={t('config.compare.targetField')}
-                placeholder={t('config.fieldPlaceholder')}
-                sx={{ width: 260 }}
-              />
-            </Suspense>
-          </ErrorBoundary>
-        ) : (
+        <Inline gap='sm' wrap align='start'>
           <TextField
-            disabled
-            label={t('config.compare.targetField')}
-            placeholder={t('config.selectTargetAppFirst')}
-            value=''
-            sx={{ width: 260 }}
+            size='sm'
+            label={t('config.compare.label')}
+            placeholder={t('config.compare.labelPlaceholder')}
+            value={field.label}
+            onChange={(e) =>
+              onUpdate(field.id, (d) => {
+                d.label = e.currentTarget.value;
+              })
+            }
+            width='sm'
           />
-        )}
-      </div>
 
-      {/* タイプ別の許容誤差設定 */}
-      <div className='pt-2 border-t border-border/60 flex flex-wrap items-center gap-3'>
-        {field.compareType === 'number' && (
-          <>
-            <TextField
-              select
-              size='small'
-              label={t('config.compare.aggregation')}
-              value={field.aggregation}
-              onChange={(e) =>
-                onUpdate(field.id, (d) => {
-                  d.aggregation = e.target.value as CompareAggregation;
-                })
-              }
-              sx={{ width: 190 }}
-            >
-              <MenuItem value='sum'>{t('config.compare.aggregation.sum')}</MenuItem>
-              <MenuItem value='first'>{t('config.compare.aggregation.first')}</MenuItem>
-              <MenuItem value='count'>{t('config.compare.aggregation.count')}</MenuItem>
-            </TextField>
+          <SelectField
+            size='sm'
+            label={t('config.compare.type')}
+            value={field.compareType}
+            options={COMPARE_TYPE_OPTIONS}
+            onChange={(e) =>
+              onUpdate(field.id, (d) => {
+                d.compareType = e.currentTarget.value as CompareType;
+              })
+            }
+            width='md'
+          />
+        </Inline>
 
-            <TextField
-              select
-              size='small'
-              label={t('config.compare.toleranceMode')}
-              value={field.numberToleranceMode}
-              onChange={(e) =>
-                onUpdate(field.id, (d) => {
-                  d.numberToleranceMode = e.target.value as NumberToleranceMode;
-                })
-              }
-              sx={{ width: 200 }}
-            >
-              <MenuItem value='none'>{t('config.compare.toleranceMode.none')}</MenuItem>
-              <MenuItem value='absolute'>{t('config.compare.toleranceMode.absolute')}</MenuItem>
-              <MenuItem value='percentage'>{t('config.compare.toleranceMode.percentage')}</MenuItem>
-            </TextField>
-
-            {field.numberToleranceMode !== 'none' && (
-              <TextField
-                type='number'
-                size='small'
-                label={t('config.compare.toleranceValue')}
-                value={field.numberToleranceValue}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  onUpdate(field.id, (d) => {
-                    d.numberToleranceValue = Number.isNaN(val) ? 0 : Math.max(0, val);
-                  });
-                }}
-                slotProps={{
-                  htmlInput: {
-                    min: 0,
-                    step: field.numberToleranceMode === 'percentage' ? 0.1 : 1,
-                  },
-                  input: {
-                    startAdornment: <InputAdornment position='start'>±</InputAdornment>,
-                    endAdornment:
-                      field.numberToleranceMode === 'percentage' ? (
-                        <InputAdornment position='end'>%</InputAdornment>
-                      ) : undefined,
-                  },
-                }}
-                sx={{ width: 170 }}
-              />
-            )}
-          </>
-        )}
-
-        {field.compareType === 'date' && (
-          <div className='flex flex-col gap-1'>
-            <TextField
-              type='number'
-              size='small'
-              label={t('config.compare.dateToleranceDays')}
-              value={field.dateToleranceDays}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                onUpdate(field.id, (d) => {
-                  d.dateToleranceDays = Number.isNaN(val) ? 0 : Math.max(0, Math.floor(val));
-                });
-              }}
-              slotProps={{
-                htmlInput: { min: 0, step: 1 },
-                input: {
-                  startAdornment: <InputAdornment position='start'>±</InputAdornment>,
-                  endAdornment: <InputAdornment position='end'>日</InputAdornment>,
-                },
-              }}
-              sx={{ width: 190 }}
+        <Inline gap='sm' wrap align='center'>
+          <Suspense fallback={<FieldFallback />}>
+            <AsyncFieldSelect
+              fieldsAtom={sourceSelectableFieldsAtom}
+              value={field.sourceFieldCode}
+              onChange={handleSource}
+              label={t('config.compare.sourceField')}
+              placeholder={t('config.fieldPlaceholder')}
             />
-            <span className='text-[11px] text-muted-foreground'>
-              ※同一キーに複数レコードがある場合、最新（レコードID最大）の1件を比較します。
-            </span>
-          </div>
-        )}
+          </Suspense>
 
-        {field.compareType === 'text' && (
-          <div className='flex flex-col gap-1'>
-            <div className='flex flex-wrap gap-x-4 gap-y-1'>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size='small'
-                    checked={field.ignoreCase}
-                    onChange={(_, checked) =>
-                      onUpdate(field.id, (d) => {
-                        d.ignoreCase = checked;
-                      })
-                    }
-                  />
+          <span className='px-1 text-sm font-medium text-fg-muted' aria-hidden='true'>
+            ⇄
+          </span>
+
+          {targetAppId ? (
+            <ErrorBoundary
+              key={targetAppId}
+              FallbackComponent={() => (
+                <TextField
+                  disabled
+                  label={t('config.compare.targetField')}
+                  value=''
+                  error='照合先アプリのフィールド取得に失敗'
+                  width='md'
+                />
+              )}
+            >
+              <Suspense fallback={<FieldFallback />}>
+                <AsyncFieldSelect
+                  fieldsAtom={targetAppFieldsAtom}
+                  value={field.targetFieldCode}
+                  onChange={handleTarget}
+                  label={t('config.compare.targetField')}
+                  placeholder={t('config.fieldPlaceholder')}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          ) : (
+            <TextField
+              disabled
+              label={t('config.compare.targetField')}
+              placeholder={t('config.selectTargetAppFirst')}
+              value=''
+              width='md'
+            />
+          )}
+        </Inline>
+
+        {/* タイプ別の許容誤差設定 */}
+        <div className='border-t border-hairline pt-3'>
+          {field.compareType === 'number' && (
+            <Inline gap='sm' wrap align='start'>
+              <SelectField
+                size='sm'
+                label={t('config.compare.aggregation')}
+                value={field.aggregation}
+                options={AGGREGATION_OPTIONS}
+                onChange={(e) =>
+                  onUpdate(field.id, (d) => {
+                    d.aggregation = e.currentTarget.value as CompareAggregation;
+                  })
                 }
-                label={t('config.compare.text.ignoreCase')}
+                width='sm'
               />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size='small'
-                    checked={field.ignoreWhitespace}
-                    onChange={(_, checked) =>
-                      onUpdate(field.id, (d) => {
-                        d.ignoreWhitespace = checked;
-                      })
-                    }
-                  />
+
+              <SelectField
+                size='sm'
+                label={t('config.compare.toleranceMode')}
+                value={field.numberToleranceMode}
+                options={TOLERANCE_MODE_OPTIONS}
+                onChange={(e) =>
+                  onUpdate(field.id, (d) => {
+                    d.numberToleranceMode = e.currentTarget.value as NumberToleranceMode;
+                  })
                 }
-                label={t('config.compare.text.ignoreWhitespace')}
+                width='sm'
               />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size='small'
-                    checked={field.ignoreWidth}
-                    onChange={(_, checked) =>
-                      onUpdate(field.id, (d) => {
-                        d.ignoreWidth = checked;
-                      })
-                    }
-                  />
+
+              {field.numberToleranceMode !== 'none' && (
+                <NumberField
+                  size='sm'
+                  label={t('config.compare.toleranceValue')}
+                  value={field.numberToleranceValue}
+                  min={0}
+                  step={field.numberToleranceMode === 'percentage' ? 0.1 : 1}
+                  emptyFallback={0}
+                  startAdornment='±'
+                  endAdornment={field.numberToleranceMode === 'percentage' ? '%' : undefined}
+                  onValueChange={(val) =>
+                    onUpdate(field.id, (d) => {
+                      d.numberToleranceValue = Math.max(0, val);
+                    })
+                  }
+                  width='sm'
+                />
+              )}
+            </Inline>
+          )}
+
+          {field.compareType === 'date' && (
+            <Stack gap='xs'>
+              <NumberField
+                size='sm'
+                label={t('config.compare.dateToleranceDays')}
+                value={field.dateToleranceDays}
+                min={0}
+                step={1}
+                emptyFallback={0}
+                startAdornment='±'
+                endAdornment='日'
+                onValueChange={(val) =>
+                  onUpdate(field.id, (d) => {
+                    d.dateToleranceDays = Math.max(0, Math.floor(val));
+                  })
                 }
-                label={t('config.compare.text.ignoreWidth')}
+                width='sm'
               />
-            </div>
-            <span className='text-[11px] text-muted-foreground'>
-              ※同一キーに複数レコードがある場合、最新（レコードID最大）の1件を比較します。
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
+              <Alert tone='info' compact>
+                ※同一キーに複数レコードがある場合、最新（レコードID最大）の1件を比較します。
+              </Alert>
+            </Stack>
+          )}
+
+          {field.compareType === 'text' && (
+            <Stack gap='xs'>
+              <Inline gap='md' wrap>
+                <Checkbox
+                  label={t('config.compare.text.ignoreCase')}
+                  checked={field.ignoreCase}
+                  onCheckedChange={(checked) =>
+                    onUpdate(field.id, (d) => {
+                      d.ignoreCase = checked;
+                    })
+                  }
+                />
+                <Checkbox
+                  label={t('config.compare.text.ignoreWhitespace')}
+                  checked={field.ignoreWhitespace}
+                  onCheckedChange={(checked) =>
+                    onUpdate(field.id, (d) => {
+                      d.ignoreWhitespace = checked;
+                    })
+                  }
+                />
+                <Checkbox
+                  label={t('config.compare.text.ignoreWidth')}
+                  checked={field.ignoreWidth}
+                  onCheckedChange={(checked) =>
+                    onUpdate(field.id, (d) => {
+                      d.ignoreWidth = checked;
+                    })
+                  }
+                />
+              </Inline>
+              <Alert tone='info' compact>
+                ※同一キーに複数レコードがある場合、最新（レコードID最大）の1件を比較します。
+              </Alert>
+            </Stack>
+          )}
+        </div>
+      </Stack>
+    </Card>
   );
 };
 
@@ -346,11 +346,11 @@ export const CompareFieldsSection: FC = () => {
   }, [compareFields, setCompareFields]);
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.section.compare.title')}</PluginFormTitle>
-      <PluginFormDescription last>{t('config.section.compare.desc')}</PluginFormDescription>
-
-      <div className='flex flex-col gap-3'>
+    <FormSection
+      title={t('config.section.compare.title')}
+      description={t('config.section.compare.desc')}
+    >
+      <Stack gap='sm'>
         {compareFields.map((field, index) => (
           <CompareFieldCard
             key={field.id}
@@ -362,11 +362,16 @@ export const CompareFieldsSection: FC = () => {
           />
         ))}
         <div>
-          <Button variant='outlined' size='small' startIcon={<AddIcon />} onClick={handleAdd}>
+          <Button
+            variant='outline'
+            size='sm'
+            startIcon={<Plus className='size-4' />}
+            onClick={handleAdd}
+          >
             {t('config.compare.add')}
           </Button>
         </div>
-      </div>
-    </PluginFormSection>
+      </Stack>
+    </FormSection>
   );
 };

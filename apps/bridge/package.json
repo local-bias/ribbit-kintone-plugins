@@ -26,20 +26,12 @@
     "path": false
   },
   "dependencies": {
-    "@dnd-kit/core": "catalog:",
-    "@dnd-kit/sortable": "catalog:",
-    "@dnd-kit/utilities": "catalog:",
     "@emotion/css": "catalog:",
-    "@emotion/react": "catalog:",
-    "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@mui/icons-material": "catalog:",
-    "@mui/material": "catalog:",
-    "@radix-ui/react-dialog": "catalog:",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
-    "@repo/kintone-react": "workspace:*",
-    "@repo/shadow-dom": "workspace:*",
+    "@repo/plugin": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tiptap/core": "^3.35.0",
@@ -59,8 +51,7 @@
     "react-error-boundary": "catalog:",
     "tailwind-merge": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:",
-    "@repo/plugin": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",
@@ -68,6 +59,7 @@
     "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
@@ -77,9 +69,8 @@
     "cross-env": "catalog:",
     "happy-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:",
     "tw-animate-css": "catalog:",
-    "@repo/vitest-config": "workspace:*"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -1,4 +1,4 @@
-import type { FieldConditionValue } from '@repo/kintone-react';
+import type { FieldConditionValue } from '@repo/utils/kintone-condition';
 import { z } from 'zod';
 
 export type { FieldConditionValue };

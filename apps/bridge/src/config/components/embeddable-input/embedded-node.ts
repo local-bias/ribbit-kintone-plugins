@@ -1,5 +1,8 @@
 import { Extension, mergeAttributes, Node } from '@tiptap/core';
 
+const getBadgeClassName = (type: unknown): string =>
+  type === 'fieldCode' ? 'rb-embedded-badge' : 'rb-embedded-badge rb-embedded-badge--app';
+
 /**
  * Tiptap Node extension for embedded items (field codes, app properties).
  * Renders as an inline, atomic (non-editable) badge within the editor.
@@ -51,31 +54,11 @@ export const EmbeddedItemNode = Node.create({
   addNodeView() {
     return ({ node, getPos, editor }) => {
       const dom = document.createElement('span');
-      dom.style.display = 'inline-flex';
-      dom.style.alignItems = 'center';
-      dom.style.verticalAlign = 'baseline';
-      dom.style.userSelect = 'none';
+      dom.className = 'rb-embedded-badge-host';
       dom.contentEditable = 'false';
 
       const badge = document.createElement('span');
-      badge.style.display = 'inline-flex';
-      badge.style.alignItems = 'center';
-      badge.style.gap = '4px';
-      badge.style.padding = '0 8px';
-      badge.style.height = '24px';
-      badge.style.borderRadius = '16px';
-      badge.style.fontSize = '13px';
-      badge.style.lineHeight = '1';
-      badge.style.whiteSpace = 'nowrap';
-      badge.style.border = '1px solid';
-      badge.style.margin = '0 2px';
-
-      const color =
-        node.attrs.type === 'fieldCode'
-          ? 'var(--mui-palette-primary-main, #1976d2)'
-          : 'var(--mui-palette-secondary-main, #9c27b0)';
-      badge.style.borderColor = color;
-      badge.style.color = color;
+      badge.className = getBadgeClassName(node.attrs.type);
 
       const labelSpan = document.createElement('span');
       labelSpan.textContent = node.attrs.label;
@@ -84,13 +67,10 @@ export const EmbeddedItemNode = Node.create({
       if (editor.isEditable) {
         const deleteBtn = document.createElement('span');
         deleteBtn.setAttribute('role', 'button');
+        deleteBtn.setAttribute('aria-label', '削除');
+        deleteBtn.className = 'rb-embedded-badge-delete';
         deleteBtn.innerHTML =
-          '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
-        deleteBtn.style.cursor = 'pointer';
-        deleteBtn.style.display = 'inline-flex';
-        deleteBtn.style.alignItems = 'center';
-        deleteBtn.style.marginLeft = '2px';
-        deleteBtn.style.opacity = '0.7';
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
         deleteBtn.addEventListener('mousedown', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -113,12 +93,7 @@ export const EmbeddedItemNode = Node.create({
         update(updatedNode) {
           if (updatedNode.type.name !== 'embeddedItem') return false;
           labelSpan.textContent = updatedNode.attrs.label;
-          const updatedColor =
-            updatedNode.attrs.type === 'fieldCode'
-              ? 'var(--mui-palette-primary-main, #1976d2)'
-              : 'var(--mui-palette-secondary-main, #9c27b0)';
-          badge.style.borderColor = updatedColor;
-          badge.style.color = updatedColor;
+          badge.className = getBadgeClassName(updatedNode.attrs.type);
           return true;
         },
       };

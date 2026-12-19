@@ -1,25 +1,24 @@
 import { isGuestSpace } from '@konomi-app/kintone-utilities';
 import {
   Alert,
-  Autocomplete,
-  Box,
-  FormControlLabel,
+  AppCombobox,
+  Card,
+  FieldCombobox,
+  FieldConditionInput,
+  FormSection,
   IconButton,
-  MenuItem,
+  MultiFieldCombobox,
+  NumberField,
+  SelectField,
   Skeleton,
-  Switch,
+  SpaceCombobox,
+  Stack,
+  SwitchRow,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { JotaiAppSelect, JotaiFieldMultiSelect, JotaiFieldSelect, useArray } from '@repo/jotai';
-import {
-  FieldConditionInput,
-  PluginFormDescription,
-  PluginFormSection,
-  PluginFormTitle,
-} from '@repo/kintone-react';
+} from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { Link2Icon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { Link2, Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import {
@@ -75,41 +74,25 @@ import {
   RelatedQueryConditionTypeSchema,
   SortOrderSchema,
 } from '@/schema/plugin-config';
-
 import CommonSettings from './common';
 import DeleteButton from './condition-delete-button';
 
-function LoadingField({ width = 360 }: { width?: number } = {}) {
-  return <Skeleton variant='rounded' width={width} height={56} />;
+function LoadingField({ width = 'lg' }: { width?: 'sm' | 'md' | 'lg' | 'full' } = {}) {
+  return <Skeleton width={width} height='input' />;
 }
 
 function FormError({ label, error }: { label: string; error: unknown }) {
   const message = error instanceof Error ? error.message : String(error);
   return (
     <TextField
-      error
       label={label}
-      helperText={`情報の取得に失敗しました: ${message}`}
-      sx={{ width: 360 }}
+      value=''
+      readOnly
+      width='lg'
+      error={`情報の取得に失敗しました: ${message}`}
     />
   );
 }
-
-const toBoundedInteger = (params: {
-  value: string;
-  currentValue: number;
-  min: number;
-  max: number;
-}) => {
-  if (!params.value.trim()) {
-    return params.currentValue;
-  }
-  const value = Number(params.value);
-  if (!Number.isFinite(value)) {
-    return params.currentValue;
-  }
-  return Math.min(params.max, Math.max(params.min, Math.trunc(value)));
-};
 
 const parseRelatedQueryConditionType = (value: unknown) => {
   const parsed = RelatedQueryConditionTypeSchema.safeParse(value);
@@ -129,30 +112,17 @@ const parseSortOrder = (value: unknown) => {
 function TargetSpaceSelectComponent() {
   const spaces = useAtomValue(currentAppSpaceFieldsAtom);
   const [targetSpaceId, setTargetSpaceId] = useAtom(targetSpaceIdAtom);
+  const spaceIds = spaces.map((field) => field.elementId);
 
   return (
-    <Autocomplete
-      value={spaces.find((field) => field.elementId === targetSpaceId) ?? null}
-      sx={{ width: 420, maxWidth: '100%' }}
-      options={spaces}
-      isOptionEqualToValue={(option, selected) => option.elementId === selected.elementId}
-      getOptionLabel={(field) => field.elementId ?? ''}
-      onChange={(_, field) => setTargetSpaceId(field?.elementId ?? '')}
-      noOptionsText='スペースフィールドが見つかりません'
-      renderOption={(props, field) => {
-        const { key, ...optionProps } = props;
-        return (
-          <Box key={key} component='li' {...optionProps}>
-            <div className='grid'>
-              <span>{field.elementId}</span>
-              <span className='text-xs text-gray-400'>スペースフィールド</span>
-            </div>
-          </Box>
-        );
-      }}
-      renderInput={(renderParams) => (
-        <TextField {...renderParams} label='表示スペース' placeholder='スペースフィールドを検索' />
-      )}
+    <SpaceCombobox
+      spaceIds={spaceIds}
+      value={targetSpaceId}
+      onChange={setTargetSpaceId}
+      label='表示スペース'
+      placeholder='スペースフィールドを検索'
+      width='lg'
+      labels={{ noOptions: 'スペースフィールドが見つかりません' }}
     />
   );
 }
@@ -191,13 +161,15 @@ function RelatedAppSelectComponent() {
   };
 
   return (
-    <JotaiAppSelect
-      appsAtom={kintoneAppsAtom}
-      appId={relatedAppId}
-      onChange={(appId) => void handleChange(appId)}
+    <AppCombobox
+      apps={apps}
+      value={relatedAppId}
+      onChange={(appId) => {
+        void handleChange(appId);
+      }}
       label='関連先アプリ'
       placeholder='アプリ名またはIDで検索'
-      sx={{ width: 420, maxWidth: '100%' }}
+      width='lg'
     />
   );
 }
@@ -239,9 +211,10 @@ const normalizeRelatedQueryCondition = (
 
 function RelatedQueryConditionsFormComponent() {
   const relatedAppId = useAtomValue(relatedAppIdAtom);
-  const conditions = useAtomValue(relatedQueryConditionsAtom);
+  const [conditions, setConditions] = useAtom(relatedQueryConditionsAtom);
+  const currentFields = useAtomValue(currentAppDynamicQueryFieldsAtom);
   const relatedFields = useAtomValue(relatedAppDynamicQueryFieldsAtom);
-  const { addItem, updateItem, deleteItem } = useArray(relatedQueryConditionsAtom);
+
   const hasSubtableCondition = conditions.some(
     (condition) => !!findQueryField(relatedFields, condition.relatedAppFieldCode)?.subtableCode
   );
@@ -255,26 +228,36 @@ function RelatedQueryConditionsFormComponent() {
     )
   );
 
+  const addConditionAt = (index: number) => {
+    const next = [...conditions];
+    next.splice(index, 0, getNewRelatedQueryCondition());
+    setConditions(next);
+  };
+
+  const deleteConditionAt = (index: number) => {
+    setConditions(conditions.filter((_, i) => i !== index));
+  };
+
   const updateCondition = (index: number, condition: RelatedQueryCondition) => {
     const relatedField = findQueryField(relatedFields, condition.relatedAppFieldCode);
-    updateItem({ index, newItem: normalizeRelatedQueryCondition(condition, relatedField) });
+    const normalized = normalizeRelatedQueryCondition(condition, relatedField);
+    setConditions(conditions.map((item, i) => (i === index ? normalized : item)));
   };
 
   if (!conditions.length) {
     return (
-      <IconButton
-        type='button'
-        size='small'
-        aria-label='取得条件を追加'
-        onClick={() => addItem({ index: 0, newItem: getNewRelatedQueryCondition() })}
-      >
-        <PlusIcon size={18} />
-      </IconButton>
+      <div>
+        <Tooltip content='取得条件を追加する' placement='top'>
+          <IconButton size='sm' aria-label='取得条件を追加' onClick={() => addConditionAt(0)}>
+            <Plus className='size-4' aria-hidden='true' />
+          </IconButton>
+        </Tooltip>
+      </div>
     );
   }
 
   return (
-    <div className='grid gap-3'>
+    <Stack gap='sm'>
       {conditions.map((condition, index) => {
         const relatedField = findQueryField(relatedFields, condition.relatedAppFieldCode);
         const conditionTypes = getRelatedQueryConditionTypesForField(relatedField, {
@@ -291,88 +274,96 @@ function RelatedQueryConditionsFormComponent() {
             });
 
         return (
-          <div key={condition.id} className='flex flex-wrap items-center gap-3'>
-            <JotaiFieldSelect
-              fieldPropertiesAtom={currentAppDynamicQueryFieldsAtom}
-              fieldCode={condition.currentAppFieldCode}
-              onChange={(currentAppFieldCode) =>
-                updateCondition(index, { ...condition, currentAppFieldCode })
-              }
-              label='このアプリの値'
-              placeholder='フィールド名またはコードで検索'
-              sx={{ width: 300, maxWidth: '100%' }}
-            />
-            <TextField
-              select
-              label='比較方法'
-              value={selectedType}
-              sx={{ width: 180, maxWidth: '100%' }}
-              onChange={(event) => {
-                const nextType = parseRelatedQueryConditionType(event.target.value);
-                if (nextType) {
-                  updateCondition(index, { ...condition, type: nextType });
-                }
-              }}
-            >
-              {conditionTypes.map((type) => (
-                <MenuItem key={type} value={type}>
-                  {RELATED_QUERY_CONDITION_LABELS[type]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Link2Icon className='w-5 h-5 text-gray-400 shrink-0' />
-            <JotaiFieldSelect
-              fieldPropertiesAtom={relatedAppDynamicQueryFieldsAtom}
-              fieldCode={condition.relatedAppFieldCode}
-              onChange={(relatedAppFieldCode) => {
-                const nextRelatedField = findQueryField(relatedFields, relatedAppFieldCode);
-                updateCondition(
-                  index,
-                  normalizeRelatedQueryCondition(
-                    { ...condition, relatedAppFieldCode },
-                    nextRelatedField
-                  )
-                );
-              }}
-              label='関連先アプリの検索フィールド'
-              placeholder={
-                relatedAppId ? 'フィールド名またはコードで検索' : '先に関連先アプリを選択'
-              }
-              disabled={!relatedAppId}
-              sx={{ width: 340, maxWidth: '100%' }}
-            />
-            <Tooltip title='取得条件を追加する'>
-              <IconButton
-                type='button'
-                size='small'
-                onClick={() =>
-                  addItem({ index: index + 1, newItem: getNewRelatedQueryCondition() })
-                }
-              >
-                <PlusIcon size={18} />
-              </IconButton>
-            </Tooltip>
-            {conditions.length > 1 && (
-              <Tooltip title='この取得条件を削除する'>
-                <IconButton type='button' size='small' onClick={() => deleteItem(index)}>
-                  <Trash2Icon size={18} />
-                </IconButton>
-              </Tooltip>
-            )}
-          </div>
+          <Card key={condition.id} padding='sm' subtle>
+            <div className='flex flex-wrap items-center gap-3'>
+              <div className='min-w-0 flex-1'>
+                <FieldCombobox
+                  fields={currentFields}
+                  value={condition.currentAppFieldCode}
+                  onChange={(currentAppFieldCode) =>
+                    updateCondition(index, { ...condition, currentAppFieldCode })
+                  }
+                  label='このアプリの値'
+                  placeholder='フィールド名またはコードで検索'
+                  width='full'
+                />
+              </div>
+              <SelectField
+                label='比較方法'
+                value={selectedType}
+                width='sm'
+                onChange={(event) => {
+                  const nextType = parseRelatedQueryConditionType(event.target.value);
+                  if (nextType) {
+                    updateCondition(index, { ...condition, type: nextType });
+                  }
+                }}
+                options={conditionTypes.map((type) => ({
+                  value: type,
+                  label: RELATED_QUERY_CONDITION_LABELS[type],
+                }))}
+              />
+              <Link2 className='size-4 shrink-0 text-fg-muted' aria-hidden='true' />
+              <div className='min-w-0 flex-1'>
+                <FieldCombobox
+                  fields={relatedFields}
+                  value={condition.relatedAppFieldCode}
+                  onChange={(relatedAppFieldCode) => {
+                    const nextRelatedField = findQueryField(relatedFields, relatedAppFieldCode);
+                    updateCondition(
+                      index,
+                      normalizeRelatedQueryCondition(
+                        { ...condition, relatedAppFieldCode },
+                        nextRelatedField
+                      )
+                    );
+                  }}
+                  label='関連先アプリの検索フィールド'
+                  placeholder={
+                    relatedAppId ? 'フィールド名またはコードで検索' : '先に関連先アプリを選択'
+                  }
+                  disabled={!relatedAppId}
+                  width='full'
+                />
+              </div>
+              <div className='flex shrink-0 items-center gap-1'>
+                <Tooltip content='取得条件を追加する' placement='top'>
+                  <IconButton
+                    size='sm'
+                    aria-label='取得条件を追加する'
+                    onClick={() => addConditionAt(index + 1)}
+                  >
+                    <Plus className='size-4' aria-hidden='true' />
+                  </IconButton>
+                </Tooltip>
+                {conditions.length > 1 && (
+                  <Tooltip content='この取得条件を削除する' placement='top'>
+                    <IconButton
+                      size='sm'
+                      tone='destructive'
+                      aria-label='この取得条件を削除する'
+                      onClick={() => deleteConditionAt(index)}
+                    >
+                      <Trash2 className='size-4' aria-hidden='true' />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          </Card>
         );
       })}
       {hasSubtableCondition && (
-        <Alert severity='info' sx={{ maxWidth: 720 }}>
+        <Alert tone='info'>
           関連先アプリのサブテーブル内フィールドは、Kintoneクエリの制約に合わせて一致または不一致で検索します。
         </Alert>
       )}
       {duplicatedRelatedFieldCodes.length > 0 && (
-        <Alert severity='warning' sx={{ maxWidth: 720 }}>
+        <Alert tone='warning'>
           同じ関連先フィールドに複数の取得条件が設定されています。条件はすべてANDで結合されます。
         </Alert>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -381,7 +372,7 @@ function RelatedQueryConditionsForm() {
     <ErrorBoundary
       FallbackComponent={({ error }) => <FormError label='関連レコードの取得条件' error={error} />}
     >
-      <Suspense fallback={<LoadingField width={720} />}>
+      <Suspense fallback={<LoadingField width='full' />}>
         <RelatedQueryConditionsFormComponent />
       </Suspense>
     </ErrorBoundary>
@@ -395,59 +386,81 @@ const getNewRelatedFilterCondition = (): FieldConditionValue => ({
 
 function RelatedFilterConditionsFormComponent() {
   const relatedAppId = useAtomValue(relatedAppIdAtom);
-  const conditions = useAtomValue(relatedFilterConditionsAtom);
+  const [conditions, setConditions] = useAtom(relatedFilterConditionsAtom);
   const fields = useAtomValue(relatedAppFilterableFieldsAtom);
-  const { addItem, updateItem, deleteItem } = useArray(relatedFilterConditionsAtom);
+
+  const addConditionAt = (index: number) => {
+    const next = [...conditions];
+    next.splice(index, 0, getNewRelatedFilterCondition());
+    setConditions(next);
+  };
+
+  const updateCondition = (index: number, newCondition: FieldConditionValue) => {
+    setConditions(conditions.map((item, i) => (i === index ? newCondition : item)));
+  };
+
+  const deleteConditionAt = (index: number) => {
+    setConditions(conditions.filter((_, i) => i !== index));
+  };
 
   if (!conditions.length) {
     return (
-      <Tooltip title='絞り込み条件を追加する'>
-        <span>
-          <IconButton
-            type='button'
-            size='small'
-            disabled={!relatedAppId}
-            aria-label='絞り込み条件を追加'
-            onClick={() => addItem({ index: 0, newItem: getNewRelatedFilterCondition() })}
-          >
-            <PlusIcon size={18} />
-          </IconButton>
-        </span>
-      </Tooltip>
+      <div>
+        <Tooltip content='絞り込み条件を追加する' placement='top'>
+          <span className='inline-flex'>
+            <IconButton
+              size='sm'
+              disabled={!relatedAppId}
+              aria-label='絞り込み条件を追加'
+              onClick={() => addConditionAt(0)}
+            >
+              <Plus className='size-4' aria-hidden='true' />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </div>
     );
   }
 
   return (
-    <div className='grid gap-3'>
+    <Stack gap='sm'>
       {conditions.map((condition, index) => (
-        <div key={index} className='flex flex-wrap items-start gap-3'>
-          <FieldConditionInput
-            fields={fields}
-            value={condition}
-            onChange={(newCondition) => updateItem({ index, newItem: newCondition })}
-            lang='ja'
-          />
-          <div className='flex items-center gap-1 pt-1'>
-            <Tooltip title='絞り込み条件を追加する'>
-              <IconButton
-                type='button'
-                size='small'
-                onClick={() =>
-                  addItem({ index: index + 1, newItem: getNewRelatedFilterCondition() })
-                }
-              >
-                <PlusIcon size={18} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title='この絞り込み条件を削除する'>
-              <IconButton type='button' size='small' onClick={() => deleteItem(index)}>
-                <Trash2Icon size={18} />
-              </IconButton>
-            </Tooltip>
+        // biome-ignore lint/suspicious/noArrayIndexKey: 既存スキーマのFieldConditionValue配列にIDがないため
+        <Card key={index} padding='sm' subtle>
+          <div className='flex flex-wrap items-start gap-3'>
+            <div className='min-w-0 flex-1'>
+              <FieldConditionInput
+                fields={fields}
+                value={condition}
+                onChange={(newCondition) => updateCondition(index, newCondition)}
+                lang='ja'
+              />
+            </div>
+            <div className='flex shrink-0 items-center gap-1 pt-1'>
+              <Tooltip content='絞り込み条件を追加する' placement='top'>
+                <IconButton
+                  size='sm'
+                  aria-label='絞り込み条件を追加する'
+                  onClick={() => addConditionAt(index + 1)}
+                >
+                  <Plus className='size-4' aria-hidden='true' />
+                </IconButton>
+              </Tooltip>
+              <Tooltip content='この絞り込み条件を削除する' placement='top'>
+                <IconButton
+                  size='sm'
+                  tone='destructive'
+                  aria-label='この絞り込み条件を削除する'
+                  onClick={() => deleteConditionAt(index)}
+                >
+                  <Trash2 className='size-4' aria-hidden='true' />
+                </IconButton>
+              </Tooltip>
+            </div>
           </div>
-        </div>
+        </Card>
       ))}
-    </div>
+    </Stack>
   );
 }
 
@@ -458,7 +471,7 @@ function RelatedFilterConditionsForm() {
         <FormError label='関連レコードの絞り込み条件' error={error} />
       )}
     >
-      <Suspense fallback={<LoadingField width={720} />}>
+      <Suspense fallback={<LoadingField width='full' />}>
         <RelatedFilterConditionsFormComponent />
       </Suspense>
     </ErrorBoundary>
@@ -469,8 +482,9 @@ function MergeRelatedRecordFieldsSwitch() {
   const [checked, setChecked] = useAtom(mergeRelatedRecordFieldsAtom);
 
   return (
-    <FormControlLabel
-      control={<Switch checked={checked} onChange={(event) => setChecked(event.target.checked)} />}
+    <SwitchRow
+      checked={checked}
+      onCheckedChange={setChecked}
       label='関連レコードのフィールドをレコード単位で結合して表示'
     />
   );
@@ -485,17 +499,16 @@ function FilterMatchingSubtableRowsSwitchComponent() {
   }
 
   return (
-    <div className='grid gap-2'>
-      <FormControlLabel
-        control={
-          <Switch checked={checked} onChange={(event) => setChecked(event.target.checked)} />
-        }
+    <Stack gap='xs'>
+      <SwitchRow
+        checked={checked}
+        onCheckedChange={setChecked}
         label='このアプリの照合フィールドと一致する行のみ'
       />
-      <Alert severity='info' sx={{ maxWidth: 560 }}>
+      <Alert tone='info'>
         照合フィールドとしてサブテーブル内のフィールドを選択した場合、通常は条件に一致する行が1行以上あるレコードが取得され、照合フィールドと一致しない行も含めて表示されます。この設定を有効にすると、照合フィールドと一致する行があるレコードのうち、その行と照合フィールドが一致する行だけを表示します。
       </Alert>
-    </div>
+    </Stack>
   );
 }
 
@@ -509,23 +522,13 @@ function FilterMatchingSubtableRowsSwitch() {
   );
 }
 
-function FieldAggregationsSwitch() {
-  const [checked, setChecked] = useAtom(showFieldAggregationsAtom);
-
-  return (
-    <FormControlLabel
-      control={<Switch checked={checked} onChange={(event) => setChecked(event.target.checked)} />}
-      label='数値・計算フィールドの集計値を表示'
-    />
-  );
-}
-
 function CsvExportSwitch() {
   const [checked, setChecked] = useAtom(enableCsvExportAtom);
 
   return (
-    <FormControlLabel
-      control={<Switch checked={checked} onChange={(event) => setChecked(event.target.checked)} />}
+    <SwitchRow
+      checked={checked}
+      onCheckedChange={setChecked}
       label='テーブルの表示内容をCSVでダウンロードするボタンを表示'
     />
   );
@@ -535,242 +538,232 @@ function RecordsPerPageField() {
   const [recordsPerPage, setRecordsPerPage] = useAtom(recordsPerPageAtom);
 
   return (
-    <TextField
-      type='number'
+    <NumberField
       label='一度に表示するレコード数'
       value={recordsPerPage}
-      onChange={(event) =>
-        setRecordsPerPage(
-          toBoundedInteger({
-            value: event.target.value,
-            currentValue: recordsPerPage,
-            min: MIN_RECORDS_PER_PAGE,
-            max: MAX_RECORDS_PER_PAGE,
-          })
-        )
-      }
+      min={MIN_RECORDS_PER_PAGE}
+      max={MAX_RECORDS_PER_PAGE}
+      step={1}
+      showStepper
+      width='md'
+      emptyFallback={recordsPerPage}
+      onValueChange={(value) => setRecordsPerPage(Math.trunc(value))}
       helperText={`${MIN_RECORDS_PER_PAGE}〜${MAX_RECORDS_PER_PAGE}の範囲で指定します`}
-      slotProps={{ htmlInput: { min: MIN_RECORDS_PER_PAGE, max: MAX_RECORDS_PER_PAGE, step: 1 } }}
-      sx={{ width: 260, maxWidth: '100%' }}
     />
   );
 }
 
 function FieldAggregationSettings() {
-  const checked = useAtomValue(showFieldAggregationsAtom);
+  const [checked, setChecked] = useAtom(showFieldAggregationsAtom);
   const [roundingMode, setRoundingMode] = useAtom(aggregationRoundingModeAtom);
   const [decimalDigits, setDecimalDigits] = useAtom(aggregationDecimalDigitsAtom);
 
   return (
-    <div className='grid gap-3'>
-      <FieldAggregationsSwitch />
-      <div className='flex flex-wrap gap-4 pl-12'>
-        <TextField
-          select
+    <Stack gap='sm'>
+      <SwitchRow
+        checked={checked}
+        onCheckedChange={setChecked}
+        label='数値・計算フィールドの集計値を表示'
+      />
+      <div className='flex flex-wrap items-start gap-4 pl-4'>
+        <SelectField
           disabled={!checked}
           label='集計値の端数処理'
           value={roundingMode}
+          width='sm'
           onChange={(event) => {
             const nextRoundingMode = parseAggregationRoundingMode(event.target.value);
             if (nextRoundingMode) {
               setRoundingMode(nextRoundingMode);
             }
           }}
-          sx={{ width: 200, maxWidth: '100%' }}
-        >
-          <MenuItem value='round'>四捨五入</MenuItem>
-          <MenuItem value='ceil'>切り上げ</MenuItem>
-          <MenuItem value='floor'>切り捨て</MenuItem>
-        </TextField>
-        <TextField
-          type='number'
+          options={[
+            { value: 'round', label: '四捨五入' },
+            { value: 'ceil', label: '切り上げ' },
+            { value: 'floor', label: '切り捨て' },
+          ]}
+        />
+        <NumberField
           disabled={!checked}
           label='小数点以下最大表示桁数'
           value={decimalDigits}
-          onChange={(event) =>
-            setDecimalDigits(
-              toBoundedInteger({
-                value: event.target.value,
-                currentValue: decimalDigits,
-                min: MIN_AGGREGATION_DECIMAL_DIGITS,
-                max: MAX_AGGREGATION_DECIMAL_DIGITS,
-              })
-            )
-          }
+          min={MIN_AGGREGATION_DECIMAL_DIGITS}
+          max={MAX_AGGREGATION_DECIMAL_DIGITS}
+          step={1}
+          showStepper
+          width='md'
+          emptyFallback={decimalDigits}
+          onValueChange={(value) => setDecimalDigits(Math.trunc(value))}
           helperText={`${MIN_AGGREGATION_DECIMAL_DIGITS}〜${MAX_AGGREGATION_DECIMAL_DIGITS}の範囲で指定します`}
-          slotProps={{
-            htmlInput: {
-              min: MIN_AGGREGATION_DECIMAL_DIGITS,
-              max: MAX_AGGREGATION_DECIMAL_DIGITS,
-              step: 1,
-            },
-          }}
-          sx={{ width: 240, maxWidth: '100%' }}
         />
       </div>
-    </div>
+    </Stack>
   );
 }
 
 function RelatedSubtableSelectComponent() {
   const relatedAppId = useAtomValue(relatedAppIdAtom);
+  const fields = useAtomValue(relatedAppSubtableFieldsAtom);
   const fieldCode = useAtomValue(relatedSubtableCodeAtom);
   const onChange = useSetAtom(handleRelatedSubtableChangeAtom);
 
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={relatedAppSubtableFieldsAtom}
-      fieldCode={fieldCode}
-      onChange={onChange}
+    <FieldCombobox
+      fields={fields}
+      value={fieldCode}
+      onChange={(nextCode) => onChange(nextCode)}
       label='表示するサブテーブル'
       placeholder={relatedAppId ? 'サブテーブルを検索（任意）' : '先に関連先アプリを選択'}
       disabled={!relatedAppId}
-      sx={{ width: 420, maxWidth: '100%' }}
+      width='lg'
     />
   );
 }
 
-function FieldSelectWithBoundary(params: { children: ReactNode; label: string }) {
+function FieldSelectWithBoundary(params: {
+  children: ReactNode;
+  label: string;
+  fallbackWidth?: 'sm' | 'md' | 'lg' | 'full';
+}) {
   return (
     <ErrorBoundary
       FallbackComponent={({ error }) => <FormError label={params.label} error={error} />}
     >
-      <Suspense fallback={<LoadingField />}>{params.children}</Suspense>
+      <Suspense fallback={<LoadingField width={params.fallbackWidth} />}>
+        {params.children}
+      </Suspense>
     </ErrorBoundary>
   );
 }
 
 function RelatedRecordFieldsSelectComponent() {
   const relatedAppId = useAtomValue(relatedAppIdAtom);
+  const fields = useAtomValue(relatedAppSelectableFieldsAtom);
   const [fieldCodes, setFieldCodes] = useAtom(relatedRecordFieldCodesAtom);
 
   return (
-    <JotaiFieldMultiSelect
-      fieldPropertiesAtom={relatedAppSelectableFieldsAtom}
-      fieldCodes={fieldCodes}
-      onChange={setFieldCodes}
+    <MultiFieldCombobox
+      fields={fields}
+      values={fieldCodes}
+      onChange={(nextCodes) => setFieldCodes(nextCodes)}
       label='表示する関連レコードフィールド'
       placeholder={relatedAppId ? '表示するフィールドを検索' : '先に関連先アプリを選択'}
       disabled={!relatedAppId}
-      sx={{ width: 560, maxWidth: '100%' }}
+      width='full'
     />
   );
 }
 
 function SubtableFieldsSelectComponent() {
   const relatedSubtableCode = useAtomValue(relatedSubtableCodeAtom);
+  const fields = useAtomValue(selectedSubtableFieldsAtom);
   const [fieldCodes, setFieldCodes] = useAtom(subtableFieldCodesAtom);
 
   return (
-    <JotaiFieldMultiSelect
-      fieldPropertiesAtom={selectedSubtableFieldsAtom}
-      fieldCodes={fieldCodes}
-      onChange={setFieldCodes}
+    <MultiFieldCombobox
+      fields={fields}
+      values={fieldCodes}
+      onChange={(nextCodes) => setFieldCodes(nextCodes)}
       label='サブテーブルから表示する列'
       placeholder={
         relatedSubtableCode ? '表示するサブテーブル列を検索' : 'サブテーブルを使用する場合に選択'
       }
       disabled={!relatedSubtableCode}
-      sx={{ width: 560, maxWidth: '100%' }}
+      width='full'
     />
   );
 }
 
 function SortSettingsComponent() {
   const relatedAppId = useAtomValue(relatedAppIdAtom);
+  const fields = useAtomValue(relatedAppSortableFieldsAtom);
   const [sortFieldCode, setSortFieldCode] = useAtom(sortFieldCodeAtom);
   const [sortOrder, setSortOrder] = useAtom(sortOrderAtom);
 
   return (
-    <div className='flex flex-wrap gap-4'>
-      <JotaiFieldSelect
-        fieldPropertiesAtom={relatedAppSortableFieldsAtom}
-        fieldCode={sortFieldCode}
+    <div className='flex flex-wrap items-start gap-4'>
+      <FieldCombobox
+        fields={fields}
+        value={sortFieldCode}
         label='関連レコードの並び替えフィールド'
         placeholder={relatedAppId ? '並び替えフィールドを検索' : '先に関連先アプリを選択'}
         disabled={!relatedAppId}
         onChange={(fieldCode) => setSortFieldCode(fieldCode || '$id')}
-        sx={{ width: 420, maxWidth: '100%' }}
+        width='lg'
       />
-      <TextField
-        select
+      <SelectField
         label='並び順'
         value={sortOrder}
+        width='sm'
         onChange={(event) => {
           const nextSortOrder = parseSortOrder(event.target.value);
           if (nextSortOrder) {
             setSortOrder(nextSortOrder);
           }
         }}
-        sx={{ width: 160 }}
-      >
-        <MenuItem value='asc'>昇順</MenuItem>
-        <MenuItem value='desc'>降順</MenuItem>
-      </TextField>
+        options={[
+          { value: 'asc', label: '昇順' },
+          { value: 'desc', label: '降順' },
+        ]}
+      />
     </div>
   );
 }
 
 function FormContent() {
   return (
-    <div className='p-4 max-w-5xl'>
-      <PluginFormSection>
-        <PluginFormTitle>表示先</PluginFormTitle>
-        <PluginFormDescription last>
-          レコード詳細画面に配置したスペースフィールドを選択します。
-        </PluginFormDescription>
+    <Stack gap='lg'>
+      <FormSection
+        title='表示先'
+        description='レコード詳細画面に配置したスペースフィールドを選択します。'
+      >
         <TargetSpaceSelect />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>関連先</PluginFormTitle>
-        <PluginFormDescription last>
-          このアプリのフィールド値を使って、関連先アプリから取得するレコードの条件を設定します。
-        </PluginFormDescription>
-        <div className='grid gap-4'>
+      </FormSection>
+      <FormSection
+        title='関連先'
+        description='このアプリのフィールド値を使って、関連先アプリから取得するレコードの条件を設定します。'
+      >
+        <Stack gap='md'>
           <RelatedAppSelect />
           <RelatedQueryConditionsForm />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>絞り込み条件</PluginFormTitle>
-        <PluginFormDescription last>
-          関連先レコードをさらに絞り込む条件を設定します。条件はすべてANDで結合されます。
-        </PluginFormDescription>
+        </Stack>
+      </FormSection>
+      <FormSection
+        title='絞り込み条件'
+        description='関連先レコードをさらに絞り込む条件を設定します。条件はすべてANDで結合されます。'
+      >
         <RelatedFilterConditionsForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>テーブル表示</PluginFormTitle>
-        <PluginFormDescription last>
-          関連レコードのフィールドをテーブルで表示します。必要に応じて、関連先アプリのサブテーブル行も同じテーブルに展開できます。
-        </PluginFormDescription>
-        <div className='grid gap-4'>
-          <FieldSelectWithBoundary label='表示する関連レコードフィールド'>
+      </FormSection>
+      <FormSection
+        title='テーブル表示'
+        description='関連レコードのフィールドをテーブルで表示します。必要に応じて、関連先アプリのサブテーブル行も同じテーブルに展開できます。'
+      >
+        <Stack gap='md'>
+          <FieldSelectWithBoundary label='表示する関連レコードフィールド' fallbackWidth='full'>
             <RelatedRecordFieldsSelectComponent />
           </FieldSelectWithBoundary>
           <FieldSelectWithBoundary label='表示するサブテーブル（任意）'>
             <RelatedSubtableSelectComponent />
           </FieldSelectWithBoundary>
-          <FieldSelectWithBoundary label='サブテーブルに表示する列'>
+          <FieldSelectWithBoundary label='サブテーブルに表示する列' fallbackWidth='full'>
             <SubtableFieldsSelectComponent />
           </FieldSelectWithBoundary>
           <RecordsPerPageField />
-          <div className='grid gap-1'>
+          <Stack gap='xs'>
             <MergeRelatedRecordFieldsSwitch />
             <FilterMatchingSubtableRowsSwitch />
             <CsvExportSwitch />
-          </div>
+          </Stack>
           <FieldAggregationSettings />
-        </div>
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>並び順</PluginFormTitle>
-        <PluginFormDescription last>関連先レコード単位の表示順を指定します。</PluginFormDescription>
+        </Stack>
+      </FormSection>
+      <FormSection title='並び順' description='関連先レコード単位の表示順を指定します。'>
         <FieldSelectWithBoundary label='並び順'>
           <SortSettingsComponent />
         </FieldSelectWithBoundary>
-      </PluginFormSection>
+      </FormSection>
       <DeleteButton />
-    </div>
+    </Stack>
   );
 }
 

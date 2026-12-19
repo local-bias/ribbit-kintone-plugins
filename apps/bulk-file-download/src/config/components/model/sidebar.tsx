@@ -1,30 +1,35 @@
-import { ToastConfigSidebar } from '@repo/plugin/react/toast';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
 import { useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { getNewCondition } from '@/lib/plugin';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
 function Sidebar() {
-  const label = useCallback((params: { condition: PluginCondition; index: number }) => {
+  const renderLabel = useCallback((params: { condition: PluginCondition; index: number }) => {
     const { condition, index } = params;
     return (
-      <div>
-        <div className='text-[11px] leading-4 text-gray-400'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
-        <div>{condition.buttonLabel || t('common.config.sidebar.tab.defaultLabel')}</div>
+      <div className='min-w-0'>
+        <div className='text-2xs leading-4 text-fg-muted'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
+        <div className='truncate'>
+          {condition.buttonLabel || t('common.config.sidebar.tab.defaultLabel')}
+        </div>
       </div>
     );
   }, []);
 
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      commonTab={false}
-      labelComponent={label}
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      showCommonTab={false}
+      renderLabel={renderLabel}
     />
   );
 }

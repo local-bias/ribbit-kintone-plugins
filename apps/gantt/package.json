@@ -32,15 +32,11 @@
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@radix-ui/react-context-menu": "catalog:",
-    "@radix-ui/react-dialog": "catalog:",
-    "@radix-ui/react-scroll-area": "catalog:",
     "@repo/constants": "workspace:*",
+    "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
-    "@repo/kintone-react": "workspace:*",
-    "@repo/shadow-dom": "workspace:*",
+    "@repo/plugin": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tanstack/react-virtual": "catalog:",
@@ -51,11 +47,9 @@
     "nanoid": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-error-boundary": "catalog:",
     "remeda": "catalog:",
     "tiny-invariant": "catalog:",
-    "zod": "catalog:",
-    "@repo/plugin": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@kintone/cli": "catalog:",
@@ -63,6 +57,7 @@
     "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
@@ -73,7 +68,6 @@
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@repo/vitest-config": "workspace:*"
+    "vitest": "catalog:"
   }
 }

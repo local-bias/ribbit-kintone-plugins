@@ -1,4 +1,4 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
@@ -20,7 +20,7 @@ export const {
   commonConfigAtom,
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,

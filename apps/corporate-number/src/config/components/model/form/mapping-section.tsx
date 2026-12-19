@@ -1,10 +1,14 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionDetails, AccordionSummary, Chip, Typography } from '@mui/material';
-import { JotaiFieldSelect } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import {
+  Badge,
+  CollapsibleCard,
+  FieldCombobox,
+  FormSection,
+  Skeleton,
+  Stack,
+} from '@repo/design-system';
 import { type Atom, atom, useAtom, useAtomValue } from 'jotai';
-import type { FC } from 'react';
+import { type FC, Suspense } from 'react';
 import {
   dateOrTextFieldsAtom,
   dateTimeOrDateOrTextFieldsAtom,
@@ -190,66 +194,63 @@ const MAPPING_GROUPS: MappingGroupDef[] = [
   },
 ];
 
-const MappingFieldRow: FC<{ item: MappingItemDef }> = ({ item }) => {
+const MappingFieldSelect: FC<{ item: MappingItemDef }> = ({ item }) => {
+  const fields = useAtomValue(item.fieldsAtom);
   const fieldAtom = getMappingFieldAtom(item.key);
   const [fieldCode, setFieldCode] = useAtom(fieldAtom);
 
   return (
-    <JotaiFieldSelect
-      fieldPropertiesAtom={item.fieldsAtom}
-      fieldCode={fieldCode}
-      onChange={setFieldCode}
+    <FieldCombobox
+      fields={fields}
+      value={fieldCode}
+      onChange={(nextCode) => setFieldCode(nextCode)}
       label={item.label}
-      sx={{ width: '100%' }}
+      helperText={item.helperText}
+      width='full'
     />
   );
 };
 
-const MappingGroupAccordion: FC<{ group: MappingGroupDef }> = ({ group }) => {
+const MappingFieldRow: FC<{ item: MappingItemDef }> = ({ item }) => (
+  <Suspense fallback={<Skeleton width='full' height='input' />}>
+    <MappingFieldSelect item={item} />
+  </Suspense>
+);
+
+const MappingGroupCard: FC<{ group: MappingGroupDef }> = ({ group }) => {
   const mappings = useAtomValue(mappingsAtom);
   const configuredCount = group.items.filter((item) => Boolean(mappings[item.key])).length;
 
   return (
-    <Accordion variant='outlined' defaultExpanded={group.defaultExpanded}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <div className='flex items-center gap-2'>
-          <Typography fontWeight={600} variant='body2'>
-            {group.title}
-          </Typography>
-          {configuredCount > 0 && (
-            <Chip
-              label={`${configuredCount}件設定済`}
-              size='small'
-              color='primary'
-              variant='outlined'
-            />
-          )}
-        </div>
-      </AccordionSummary>
-      <AccordionDetails>
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-          {group.items.map((item) => (
-            <MappingFieldRow key={item.key} item={item} />
-          ))}
-        </div>
-      </AccordionDetails>
-    </Accordion>
-  );
-};
-
-export const MappingSection: FC = () => {
-  return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.condition.section.mappings')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.condition.description.mappings')}
-      </PluginFormDescription>
-
-      <div className='flex flex-col gap-2 max-w-4xl'>
-        {MAPPING_GROUPS.map((group) => (
-          <MappingGroupAccordion key={group.id} group={group} />
+    <CollapsibleCard
+      title={group.title}
+      defaultExpanded={group.defaultExpanded}
+      badge={
+        configuredCount > 0 ? (
+          <Badge tone='primary'>{`${configuredCount}件設定済`}</Badge>
+        ) : undefined
+      }
+    >
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        {group.items.map((item) => (
+          <MappingFieldRow key={item.key} item={item} />
         ))}
       </div>
-    </PluginFormSection>
+    </CollapsibleCard>
   );
 };
+
+export const MappingSection: FC = () => (
+  <FormSection
+    title={t('config.condition.section.mappings')}
+    description={t('config.condition.description.mappings')}
+  >
+    <div className='max-w-4xl'>
+      <Stack gap='xs'>
+        {MAPPING_GROUPS.map((group) => (
+          <MappingGroupCard key={group.id} group={group} />
+        ))}
+      </Stack>
+    </div>
+  </FormSection>
+);

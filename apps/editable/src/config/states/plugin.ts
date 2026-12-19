@@ -1,4 +1,4 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { atom } from 'jotai';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
@@ -19,7 +19,7 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,

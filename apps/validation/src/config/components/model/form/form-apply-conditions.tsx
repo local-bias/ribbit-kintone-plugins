@@ -1,11 +1,14 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Skeleton } from '@mui/material';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import { FieldConditionInput, type FieldConditionValue } from '@repo/kintone-react';
+import {
+  Button,
+  FieldConditionInput,
+  type FieldConditionValue,
+  IconButton,
+  Skeleton,
+  Stack,
+} from '@repo/design-system';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, Suspense, useCallback } from 'react';
 import { currentAppFieldsAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -42,14 +45,14 @@ const FormApplyConditionsContent: FC = () => {
   );
 
   return (
-    <div className='flex flex-col gap-2'>
+    <Stack gap='sm'>
       {conditions.length === 0 && (
-        <p className='text-sm text-gray-500'>{t('config.condition.applyConditions.empty')}</p>
+        <p className='m-0 text-sm text-fg-muted'>{t('config.condition.applyConditions.empty')}</p>
       )}
       {conditions.map((condition, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 条件の並びはインデックスで安定している
-        <div key={index} className='flex items-start gap-1'>
-          <div className='flex-1 flex gap-1'>
+        <div key={index} className='flex flex-wrap items-start gap-2'>
+          <div className='min-w-0 flex-1'>
             <FieldConditionInput
               fields={fields}
               value={condition}
@@ -58,26 +61,32 @@ const FormApplyConditionsContent: FC = () => {
             />
           </div>
           <IconButton
-            size='small'
-            onClick={() => handleDelete(index)}
+            size='sm'
+            tone='destructive'
             aria-label={t('config.condition.applyConditions.delete')}
+            onClick={() => handleDelete(index)}
           >
-            <DeleteIcon fontSize='small' />
+            <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
           </IconButton>
         </div>
       ))}
       <div>
-        <Button size='small' variant='outlined' startIcon={<AddIcon />} onClick={() => handleAdd()}>
+        <Button
+          size='sm'
+          variant='outline'
+          startIcon={<Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />}
+          onClick={() => handleAdd()}
+        >
           {t('config.condition.applyConditions.add')}
         </Button>
       </div>
-    </div>
+    </Stack>
   );
 };
 
 const FormApplyConditions: FC = () => {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={200} height={40} />}>
+    <Suspense fallback={<Skeleton width='md' height='input' />}>
       <FormApplyConditionsContent />
     </Suspense>
   );

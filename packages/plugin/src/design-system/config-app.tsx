@@ -21,8 +21,8 @@ export interface DesignSystemConfigAppProps {
   sidebar?: ReactNode;
   /** メイン設定フォーム */
   children: ReactNode;
-  /** 固定フッター */
-  footer: ReactNode;
+  /** 固定フッター（フッター不要な案内専用画面では省略可） */
+  footer?: ReactNode;
   /** 右ペインバナー URL（既定: `URL_BANNER`。`null` で非表示） */
   bannerUrl?: string | null;
   /** フッター下プロモーション iframe URL（既定: `URL_PROMOTION`。`null` で非表示） */

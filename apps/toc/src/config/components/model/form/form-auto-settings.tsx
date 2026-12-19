@@ -1,12 +1,13 @@
 import {
   Alert,
+  Badge,
+  Card,
   Checkbox,
-  Chip,
-  FormControlLabel,
-  FormGroup,
+  ColorField,
+  normalizeHexColor,
   Skeleton,
-  TextField,
-} from '@mui/material';
+  Stack,
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, memo, Suspense } from 'react';
 import { appLayoutCatalogAtom } from '@/config/states/kintone';
@@ -30,45 +31,46 @@ const AutoPreview: FC = () => {
 
   if (!autoTargets.groups && !autoTargets.labels && !autoTargets.spaces) {
     return (
-      <Alert severity='warning' sx={{ maxWidth: 640 }}>
-        自動生成の対象を少なくとも1つ選択してください。
-      </Alert>
+      <div className='max-w-160'>
+        <Alert tone='warning'>自動生成の対象を少なくとも1つ選択してください。</Alert>
+      </div>
     );
   }
 
   if (specs.length === 0) {
     return (
-      <Alert severity='info' sx={{ maxWidth: 640 }}>
-        現在のフォームには、選択された種別の見出し候補が見つかりませんでした。
-      </Alert>
+      <div className='max-w-160'>
+        <Alert tone='info'>
+          現在のフォームには、選択された種別の見出し候補が見つかりませんでした。
+        </Alert>
+      </div>
     );
   }
 
   return (
-    <div className='rounded-md border border-border bg-muted/30 p-4 max-w-[640px]'>
-      <div className='text-xs font-medium text-foreground/70 mb-2'>
-        現在のフォームから自動生成される目次プレビュー（{specs.length}件）
-      </div>
-      <ul className='m-0 p-0 list-none flex flex-col gap-1'>
-        {specs.map((spec) => (
-          <li
-            key={spec.id}
-            className='flex items-center gap-2 text-sm py-1 border-l-3'
-            style={{
-              paddingLeft: spec.level === 1 ? '20px' : '10px',
-              borderLeftColor: spec.color,
-            }}
-          >
-            <Chip
-              label={TARGET_TYPE_BADGE[spec.targetType]}
-              size='small'
-              variant='outlined'
-              sx={{ height: 20, fontSize: '11px' }}
-            />
-            <span className='truncate'>{spec.label}</span>
-          </li>
-        ))}
-      </ul>
+    <div className='max-w-160'>
+      <Card padding='sm' subtle>
+        <Stack gap='xs'>
+          <div className='text-xs font-medium text-fg-muted'>
+            現在のフォームから自動生成される目次プレビュー（{specs.length}件）
+          </div>
+          <ul className='m-0 flex list-none flex-col gap-1 p-0'>
+            {specs.map((spec) => {
+              const borderColor = normalizeHexColor(spec.color) ?? 'var(--rb-primary)';
+              return (
+                <li
+                  key={spec.id}
+                  className={`flex items-center gap-2 border-l-2 py-1 text-sm text-fg ${spec.level === 1 ? 'pl-5' : 'pl-2.5'}`}
+                  style={{ borderLeftColor: borderColor }}
+                >
+                  <Badge tone='neutral'>{TARGET_TYPE_BADGE[spec.targetType]}</Badge>
+                  <span className='truncate'>{spec.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Stack>
+      </Card>
     </div>
   );
 };
@@ -85,47 +87,38 @@ const AutoSettingsForm: FC = () => {
   };
 
   return (
-    <div className='flex flex-col gap-4 mt-2'>
-      <div>
-        <div className='text-sm font-medium mb-1'>自動生成の対象にするフォーム要素</div>
-        <FormGroup>
-          <FormControlLabel
-            control={
-              <Checkbox checked={autoTargets.groups} onChange={() => toggleTarget('groups')} />
-            }
-            label='グループフィールド（グループ名を見出しとして自動抽出）'
-          />
-          <FormControlLabel
-            control={
-              <Checkbox checked={autoTargets.labels} onChange={() => toggleTarget('labels')} />
-            }
-            label='ラベルフィールド（ラベル文言を見出しとして自動抽出）'
-          />
-          <FormControlLabel
-            control={
-              <Checkbox checked={autoTargets.spaces} onChange={() => toggleTarget('spaces')} />
-            }
-            label='スペースフィールド（要素IDが設定されたスペースをアンカーとして抽出※中身は上書きしません）'
-          />
-        </FormGroup>
-      </div>
-
-      <div>
-        <TextField
-          type='color'
-          sx={{ width: '180px' }}
-          label='ハイライトの色'
-          variant='outlined'
-          size='small'
-          value={defaultColor || DEFAULT_COLOR}
-          onChange={(e) => setDefaultColor(e.target.value)}
+    <Stack gap='md'>
+      <Stack gap='xs'>
+        <div className='text-sm font-medium text-fg'>自動生成の対象にするフォーム要素</div>
+        <Checkbox
+          checked={autoTargets.groups}
+          onCheckedChange={() => toggleTarget('groups')}
+          label='グループフィールド（グループ名を見出しとして自動抽出）'
         />
-      </div>
+        <Checkbox
+          checked={autoTargets.labels}
+          onCheckedChange={() => toggleTarget('labels')}
+          label='ラベルフィールド（ラベル文言を見出しとして自動抽出）'
+        />
+        <Checkbox
+          checked={autoTargets.spaces}
+          onCheckedChange={() => toggleTarget('spaces')}
+          label='スペースフィールド（要素IDが設定されたスペースをアンカーとして抽出※中身は上書きしません）'
+        />
+      </Stack>
 
-      <Suspense fallback={<Skeleton variant='rounded' width={640} height={120} />}>
+      <ColorField
+        label='ハイライトの色'
+        width='sm'
+        size='sm'
+        value={defaultColor || DEFAULT_COLOR}
+        onValueChange={setDefaultColor}
+      />
+
+      <Suspense fallback={<Skeleton width='lg' height='lg' />}>
         <AutoPreview />
       </Suspense>
-    </div>
+    </Stack>
   );
 };
 

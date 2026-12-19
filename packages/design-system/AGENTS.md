@@ -7,13 +7,13 @@ Shadow Root 前提の kintone プラグイン共通 UI パッケージ（100% OS
 | 区分 | コンポーネント | 用途 |
 | --- | --- | --- |
 | 操作 | `Button`, `IconButton`, `LinkButton`, `FloatingActionButton`, `HeaderActionButton` | Closed Variant API（位置移動なし、色と影のみ）・リンクボタン・業務画面向け右下/左下フローティング起動ボタン・kintoneヘッダー向け48pxアイコン専用ボタン |
-| 入力 | `TextField`, `NumberField`, `ColorField`, `SearchField`, `TextareaField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル・ステッパー付き数値入力・ツールバー検索入力・検索/チップ付きリッチ選択（Top Layer） |
-| kintone 選択 | `AppCombobox`, `FieldCombobox`, `MultiFieldCombobox`, `FieldConditionInput` | アプリ ID/コード・フィールドコード/型アイコンを 2 段表示するリッチ検索ドロップダウンとフィールド条件入力（`kintoneAPI.App` / `FieldProperty` 構造互換） |
+| 入力 | `TextField`, `NumberField`, `NullableNumberField`, `ColorField`, `SearchField`, `TextareaField`, `SliderField`, `SelectField`, `Combobox`, `MultiCombobox` | MUI Outlined 風フローティングラベル（前後アドーンメント対応）・ステッパー付き／空欄許容数値入力・スライダー・ツールバー検索入力・検索/チップ付きリッチ選択（Top Layer） |
+| kintone 選択 | `AppCombobox`, `FieldCombobox`, `MultiFieldCombobox`, `ViewCombobox`, `MultiViewCombobox`, `SpaceCombobox`, `MultiSpaceCombobox`, `StatusCombobox`, `MultiStatusCombobox`, `ActionCombobox`, `MultiActionCombobox`, `EntityCombobox`, `MultiEntityCombobox`, `FieldConditionInput`, `QueryBuilder` | アプリ・フィールド・一覧・スペース・プロセス管理ステータス/アクション・ユーザー/グループ/組織を 2 段表示するリッチ検索ドロップダウン、フィールド条件入力、およびクエリビルダー |
 | 選択 | `Switch`, `SwitchRow`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Radio`, `SegmentedControl`, `PresetPicker`, `Tabs` | 状態切替・一括選択と件数表示・単一選択・少数の候補の見比べ・WAI-ARIA 準拠水平タブ |
-| 表示 | `Badge`, `Alert`, `EmptyState`, `ProgressBar`, `StepIndicator`, `Skeleton`, `Loader` | ステータス・空状態・進捗・待機表示 |
+| 表示 | `Badge`, `Alert`, `EmptyState`, `ProgressBar`, `StepIndicator`, `Skeleton`, `Loader`, `Table` (`TableContainer`/`Table`/`TableHead`/`TableBody`/`TableRow`/`TableHeaderCell`/`TableCell`) | ステータス・空状態・進捗・待機表示・sticky 対応テーブル |
 | オーバーレイ | `Dialog` (`Root`/`Header`/`Title`/`Description`/`Body`/`Footer`), `Drawer` (`Root`/`Header`/`Title`/`Description`/`Body`/`Footer`), `ConfirmDialog`, `IframeDialog`, `Popover`, `PopoverMenu`, `ContextMenu`, `Tooltip` | HTML 標準 Top Layer（ポータル不要・サイドドロワー（modal/non-modal・`wide` 60svw×100svh 対応）・ツールチップ・右クリックメニュー／確認／iframe 表示） |
 | 通知・復旧 | `ToastViewport`, `rbToast`, `createDesignSystemNotifier`, `PluginErrorBoundary` | Shadow Root 内トースト・エラー復旧 |
-| 骨格 | `Stack`, `Inline`, `Card`, `CollapsibleCard`, `FormSection`, `ConfigShell`, `ConfigSidebar`, `ConfigFooter`, `ConfigBanner` | 画面レイアウト・開閉式ルールカード・設定画面テンプレート |
+| 骨格 | `Stack`, `Inline`, `Card`, `CollapsibleCard`, `SortableList`, `FormSection`, `ConfigShell`, `ConfigSidebar`, `ConfigFooter`, `ConfigBanner` | 画面レイアウト・開閉式ルールカード・D&D並べ替えリスト・設定画面テンプレート |
 | マウント | `@repo/design-system/shadow` (`renderShadowConfig`, `renderShadowDesktop`, `mountShadowRoot`) | Emotion 非依存の Shadow Root 描画 |
 
 配色や書式を見比べる場合は `PresetPicker` に見本とラベルを渡す。見本は装飾専用で、操作可能な要素は含めない。個別調整で候補から外れたら `selectedId={null}` とする。

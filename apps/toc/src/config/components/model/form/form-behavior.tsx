@@ -1,4 +1,4 @@
-import { FormControlLabel, FormGroup, Switch } from '@mui/material';
+import { Stack, SwitchRow } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { type FC, memo } from 'react';
 import { autoOpenGroupAtom, hideHiddenTargetsAtom } from '@/config/states/plugin';
@@ -8,23 +8,18 @@ const BehaviorForm: FC = () => {
   const [hideHiddenTargets, setHideHiddenTargets] = useAtom(hideHiddenTargetsAtom);
 
   return (
-    <FormGroup className='flex flex-col gap-2'>
-      <FormControlLabel
-        control={
-          <Switch checked={autoOpenGroup} onChange={(_, checked) => setAutoOpenGroup(checked)} />
-        }
+    <Stack gap='sm'>
+      <SwitchRow
+        checked={autoOpenGroup}
+        onCheckedChange={setAutoOpenGroup}
         label='閉じているグループ（またはグループ内の見出し）をクリックしたときに自動で開く'
       />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={hideHiddenTargets}
-            onChange={(_, checked) => setHideHiddenTargets(checked)}
-          />
-        }
+      <SwitchRow
+        checked={hideHiddenTargets}
+        onCheckedChange={setHideHiddenTargets}
         label='条件分岐プラグイン等で非表示になった要素を目次からも自動で隠す'
       />
-    </FormGroup>
+    </Stack>
   );
 };
 

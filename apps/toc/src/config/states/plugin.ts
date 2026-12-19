@@ -1,4 +1,4 @@
-import { createPluginConfigStore } from '@repo/plugin/react';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { atom } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
@@ -22,7 +22,7 @@ export const {
   conditionsLengthAtom,
   commonConfigAtom: commonAtom,
   getCommonPropertyAtom,
-} = createPluginConfigStore<PluginConfig, unknown>({
+} = createDesignSystemPluginConfigStore<PluginConfig, unknown>({
   restorePluginConfig,
   createConfig,
   migrateConfig: (raw) => migrateConfig(AnyPluginConfigSchema.parse(raw)),

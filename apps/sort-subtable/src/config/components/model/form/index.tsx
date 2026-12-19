@@ -1,24 +1,16 @@
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import type { FC } from 'react';
+import { Alert, FormSection } from '@repo/design-system';
 import FieldsForm from './form-fields';
 
-const Component: FC = () => {
+export default function Form() {
   return (
-    <div className='px-4'>
-      <PluginFormSection>
-        <PluginFormTitle>ソートを適用しないサブテーブル</PluginFormTitle>
-        <PluginFormDescription>
-          ここで指定したサブテーブルは、ソートが適用されないようになります。
-        </PluginFormDescription>
-        <PluginFormDescription last>
-          <span className='text-red-600'>
-            全てのサブテーブルを対象とする場合は、設定を変更する必要はありません。
-          </span>
-        </PluginFormDescription>
-        <FieldsForm />
-      </PluginFormSection>
-    </div>
+    <FormSection
+      title='ソートを適用しないサブテーブル'
+      description='ここで指定したサブテーブルは、ソートが適用されないようになります。'
+    >
+      <Alert tone='info'>
+        全てのサブテーブルを対象とする場合は、設定を変更する必要はありません。
+      </Alert>
+      <FieldsForm />
+    </FormSection>
   );
-};
-
-export default Component;
+}

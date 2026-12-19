@@ -1,14 +1,14 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { IconButton, MenuItem, Skeleton, TextField, Tooltip } from '@mui/material';
-import { useArray } from '@repo/jotai';
+import { EntityCombobox, IconButton, SelectField, Skeleton, Tooltip } from '@repo/design-system';
+import { useArray } from '@repo/jotai/hooks';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
+import { Plus, Trash2 } from 'lucide-react';
 import { type FC, Suspense, useCallback } from 'react';
 import { bridgeEdition } from '#edition';
 import { cybozuGroupsAtom, cybozuOrganizationsAtom, cybozuUsersAtom } from '@/config/states/cybozu';
 import { bulkBridgeUsersAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import type { BulkBridgeUser } from '@/schema/plugin-config';
 
@@ -19,6 +19,8 @@ const USER_TYPES: { label: string; value: UserType }[] = [
   { label: t('config.common.user.type.group'), value: 'group' },
   { label: t('config.common.user.type.organization'), value: 'organization' },
 ];
+
+const entityLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 const Component: FC = () => {
   const { addItem, deleteItem } = useArray(bulkBridgeUsersAtom);
@@ -62,7 +64,7 @@ const Component: FC = () => {
   const disabled = !bridgeEdition.features.bulkBridge;
 
   const list = (
-    <div className='flex flex-col gap-4 mt-8'>
+    <div className='mt-2 flex flex-col gap-3'>
       {selectedUsers.map((user, i) => {
         const entities =
           user.type === 'user'
@@ -79,72 +81,75 @@ const Component: FC = () => {
               : t('config.common.user.label.organization');
 
         return (
-          <div key={i} className='flex items-center gap-2'>
-            <TextField
-              select
+          <div key={i} className='flex flex-wrap items-center gap-3'>
+            <SelectField
               disabled={disabled}
               value={user.type}
-              sx={{ width: '160px' }}
-              onChange={(e) => onTypeChange(i, e.target.value as UserType)}
+              width='sm'
+              options={USER_TYPES}
+              onChange={(event) => onTypeChange(i, event.currentTarget.value as UserType)}
               label={t('config.common.user.scope')}
-            >
-              {USER_TYPES.map(({ label, value }) => (
-                <MenuItem key={value} value={value}>
-                  {label}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              disabled={disabled}
+            />
+            <EntityCombobox
+              entities={entities}
+              entityType={user.type}
               value={user.code}
-              onChange={(e) => onCodeChange(i, e.target.value)}
+              onChange={(code) => onCodeChange(i, code)}
               label={label}
-              sx={{ minWidth: '400px' }}
-            >
-              {entities.map((entity) => (
-                <MenuItem key={entity.code} value={entity.code}>
-                  {entity.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Tooltip title={disabled ? '' : t('config.common.user.add')}>
-              <span>
-                <IconButton
-                  size='small'
-                  disabled={disabled}
-                  onClick={() => addItem({ index: i + 1, newItem: { type: 'user', code: '' } })}
-                >
-                  <AddIcon fontSize='small' />
-                </IconButton>
-              </span>
-            </Tooltip>
-            {selectedUsers.length > 1 && (
-              <Tooltip title={disabled ? '' : t('config.common.user.delete')}>
-                <span>
-                  <IconButton size='small' disabled={disabled} onClick={() => deleteItem(i)}>
-                    <DeleteIcon fontSize='small' />
+              lang={entityLang}
+              width='lg'
+              disabled={disabled}
+            />
+            <div className='flex shrink-0 items-center gap-1'>
+              <Tooltip content={disabled ? '' : t('config.common.user.add')}>
+                <span className='inline-flex'>
+                  <IconButton
+                    size='sm'
+                    disabled={disabled}
+                    aria-label={t('config.common.user.add')}
+                    onClick={() => addItem({ index: i + 1, newItem: { type: 'user', code: '' } })}
+                  >
+                    <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
                   </IconButton>
                 </span>
               </Tooltip>
-            )}
+              {selectedUsers.length > 1 && (
+                <Tooltip content={disabled ? '' : t('config.common.user.delete')}>
+                  <span className='inline-flex'>
+                    <IconButton
+                      size='sm'
+                      tone='destructive'
+                      disabled={disabled}
+                      aria-label={t('config.common.user.delete')}
+                      onClick={() => deleteItem(i)}
+                    >
+                      <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+              )}
+            </div>
           </div>
         );
       })}
     </div>
   );
 
-  return disabled ? <Tooltip title={t('common.config.plusOnly')}>{list}</Tooltip> : list;
+  return disabled ? (
+    <Tooltip content={t('common.config.plusOnly')} block>
+      <span className='block w-full'>{list}</span>
+    </Tooltip>
+  ) : (
+    list
+  );
 };
 
 const Placeholder: FC = () => (
-  <div className='flex flex-col gap-4 mt-8'>
-    {Array.from({ length: 3 }, (_, i) => (
-      <div key={i} className='flex items-center gap-2'>
-        <Skeleton variant='rounded' width={160} height={56} />
-        <Skeleton variant='rounded' width={400} height={56} />
-        <Skeleton variant='circular' width={24} height={24} />
-        <Skeleton variant='circular' width={24} height={24} />
+  <div className='mt-2 flex flex-col gap-3'>
+    {[0, 1, 2].map((i) => (
+      <div key={i} className='flex items-center gap-3'>
+        <Skeleton width='sm' height='input' />
+        <Skeleton width='lg' height='input' />
       </div>
     ))}
   </div>

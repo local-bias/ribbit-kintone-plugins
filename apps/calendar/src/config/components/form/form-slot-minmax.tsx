@@ -1,4 +1,4 @@
-import { MenuItem, TextField } from '@mui/material';
+import { Inline, SelectField } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { slotMaxTimeState, slotMinTimeState } from '@/config/states/plugin';
@@ -29,40 +29,23 @@ const Component: FC = () => {
   const isInvalid = maxHour <= minHour;
 
   return (
-    <div className='flex gap-4'>
-      <TextField
+    <Inline gap='md' wrap align='start'>
+      <SelectField
         label={t('config.form.slotStart')}
-        select
-        variant='outlined'
-        color='primary'
-        onChange={(event) => setSlotMinTime(event.target.value)}
-        sx={{ width: '150px' }}
         value={String(minHour)}
-      >
-        {START_HOURS.map((hour) => (
-          <MenuItem key={hour} value={String(hour)}>
-            {formatHour(hour)}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
+        width='sm'
+        options={START_HOURS.map((hour) => ({ value: String(hour), label: formatHour(hour) }))}
+        onChange={(event) => setSlotMinTime(event.currentTarget.value)}
+      />
+      <SelectField
         label={t('config.form.slotEnd')}
-        select
-        variant='outlined'
-        color='primary'
-        onChange={(event) => setSlotMaxTime(event.target.value)}
-        sx={{ width: '150px' }}
         value={String(maxHour)}
-        error={isInvalid}
-        helperText={isInvalid ? t('config.form.slotRangeInvalid') : undefined}
-      >
-        {END_HOURS.map((hour) => (
-          <MenuItem key={hour} value={String(hour)}>
-            {formatHour(hour)}
-          </MenuItem>
-        ))}
-      </TextField>
-    </div>
+        width='sm'
+        options={END_HOURS.map((hour) => ({ value: String(hour), label: formatHour(hour) }))}
+        error={isInvalid ? t('config.form.slotRangeInvalid') : undefined}
+        onChange={(event) => setSlotMaxTime(event.currentTarget.value)}
+      />
+    </Inline>
   );
 };
 

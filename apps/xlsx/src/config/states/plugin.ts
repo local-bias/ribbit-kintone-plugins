@@ -1,4 +1,4 @@
-import { createToastPluginConfigStore } from '@repo/plugin/react/toast';
+import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
@@ -19,7 +19,7 @@ export const {
   commonConfigAtom,
   isConditionIdUnselectedAtom,
   getCommonPropertyAtom,
-} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,

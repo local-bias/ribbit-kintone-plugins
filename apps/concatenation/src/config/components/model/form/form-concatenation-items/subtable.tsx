@@ -1,4 +1,5 @@
-import { MenuItem, TextField } from '@mui/material';
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { SelectField, TextareaField, TextField } from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtomValue } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
@@ -16,12 +17,31 @@ const Component: FC<Props> = ({ item, index }) => {
   const columns = selectedTable ? Object.values(selectedTable.fields) : [];
   const selectedColumn = columns.find((column) => column.code === item.columnField);
 
+  const subtableOptions =
+    subtables.length === 0
+      ? [{ value: '', label: 'テーブルが存在しません', disabled: true }]
+      : [
+          { value: '', label: '選択してください' },
+          ...subtables.map((table) => ({
+            value: table.code,
+            label: table.label,
+          })),
+        ];
+
+  const columnOptions = [
+    { value: '', label: '選択してください' },
+    ...columns.map((column) => ({
+      value: column.code,
+      label: column.label,
+    })),
+  ];
+
   const onTableChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: string) =>
+      (_, set, itemIndex: number, value: string) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            const target = draft[index];
+            const target = draft[itemIndex];
             if (target?.type !== 'subtable') {
               return;
             }
@@ -36,10 +56,10 @@ const Component: FC<Props> = ({ item, index }) => {
 
   const onColumnChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: string) =>
+      (_, set, itemIndex: number, value: string) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            const target = draft[index];
+            const target = draft[itemIndex];
             if (target?.type !== 'subtable') {
               return;
             }
@@ -52,10 +72,10 @@ const Component: FC<Props> = ({ item, index }) => {
 
   const onSeparatorChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: string) =>
+      (_, set, itemIndex: number, value: string) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            const target = draft[index];
+            const target = draft[itemIndex];
             if (target?.type !== 'subtable') {
               return;
             }
@@ -68,10 +88,10 @@ const Component: FC<Props> = ({ item, index }) => {
 
   const onFormatChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: string) =>
+      (_, set, itemIndex: number, value: string) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            const target = draft[index];
+            const target = draft[itemIndex];
             if (target?.type !== 'subtable') {
               return;
             }
@@ -84,65 +104,48 @@ const Component: FC<Props> = ({ item, index }) => {
 
   return (
     <>
-      <div className='col-span-4'>
-        <TextField
+      <div className='sm:col-span-4'>
+        <SelectField
           label='テーブル'
-          select
-          fullWidth
+          options={subtableOptions}
+          width='full'
           value={item.value}
           onChange={(e) => onTableChange(index, e.target.value)}
-        >
-          {subtables.length === 0 && (
-            <MenuItem value='' disabled>
-              テーブルが存在しません
-            </MenuItem>
-          )}
-          {subtables.map((table) => (
-            <MenuItem key={table.code} value={table.code}>
-              {table.label}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
       </div>
-      <div className='col-span-3'>
-        <TextField
+      <div className='sm:col-span-3'>
+        <SelectField
           label='連結する列'
-          select
-          fullWidth
+          options={columnOptions}
+          width='full'
           disabled={!selectedTable}
           value={item.columnField}
           onChange={(e) => onColumnChange(index, e.target.value)}
-        >
-          {columns.map((column) => (
-            <MenuItem key={column.code} value={column.code}>
-              {column.label}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
       </div>
-      <div className='col-span-3'>
-        <TextField
+      <div className='sm:col-span-3'>
+        <TextareaField
           label='区切り文字'
-          fullWidth
-          multiline
-          minRows={1}
+          width='full'
+          rows={1}
           value={item.separator}
           placeholder='改行 / 、 など'
           helperText='各行の値をこの文字で連結します(改行も入力可)'
           onChange={(e) => onSeparatorChange(index, e.target.value)}
         />
       </div>
-      {FORMATTABLE_FIELD_TYPES.includes(selectedColumn?.type as any) && (
-        <div className='col-span-4'>
-          <TextField
-            label='フォーマット'
-            fullWidth
-            value={item.format}
-            placeholder='yyyy-MM-dd'
-            onChange={(e) => onFormatChange(index, e.target.value)}
-          />
-        </div>
-      )}
+      {selectedColumn &&
+        FORMATTABLE_FIELD_TYPES.includes(selectedColumn.type as kintoneAPI.FieldPropertyType) && (
+          <div className='sm:col-span-4'>
+            <TextField
+              label='フォーマット'
+              width='full'
+              value={item.format ?? ''}
+              placeholder='yyyy-MM-dd'
+              onChange={(e) => onFormatChange(index, e.target.value)}
+            />
+          </div>
+        )}
     </>
   );
 };

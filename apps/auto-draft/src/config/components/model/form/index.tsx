@@ -1,3 +1,4 @@
+import { Stack } from '@repo/design-system';
 import DisplaySection from './display-section';
 import FieldScopeSection from './field-scope-section';
 import RestoreModeSection from './restore-mode-section';
@@ -7,13 +8,13 @@ import TimingSection from './timing-section';
 
 export default function Form() {
   return (
-    <div className='p-4'>
+    <Stack gap='lg'>
       <TargetScreensSection />
       <TimingSection />
       <FieldScopeSection />
       <RestoreModeSection />
       <RetentionSection />
       <DisplaySection />
-    </div>
+    </Stack>
   );
 }

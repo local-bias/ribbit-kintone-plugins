@@ -1,6 +1,5 @@
-import { MenuItem, TextField } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
-import type React from 'react';
+import { SelectField } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { t } from '@/lib/i18n-plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
@@ -15,28 +14,22 @@ const VIEW_LIST: { labelKey: Parameters<typeof t>[0]; viewType: PluginCondition[
     { labelKey: 'config.initialView.timeGridDay', viewType: 'timeGridDay' },
   ];
 
-const handleViewChangeAtom = atom(null, (_, set, event: React.ChangeEvent<HTMLInputElement>) => {
-  set(initialViewState, event.target.value as PluginCondition['initialView']);
-});
-
 const Container: FC = () => {
-  const initialView = useAtomValue(initialViewState);
-  const onChange = useSetAtom(handleViewChangeAtom);
+  const [initialView, setInitialView] = useAtom(initialViewState);
 
   return (
-    <TextField
-      select
+    <SelectField
       label={t('config.form.calendarType')}
       value={initialView}
-      onChange={onChange}
-      sx={{ width: '400px' }}
-    >
-      {VIEW_LIST.map(({ labelKey, viewType }) => (
-        <MenuItem key={viewType} value={viewType}>
-          {t(labelKey)}
-        </MenuItem>
-      ))}
-    </TextField>
+      width='lg'
+      options={VIEW_LIST.map(({ labelKey, viewType }) => ({
+        value: viewType,
+        label: t(labelKey),
+      }))}
+      onChange={(event) =>
+        setInitialView(event.currentTarget.value as PluginCondition['initialView'])
+      }
+    />
   );
 };
 

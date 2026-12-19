@@ -1,32 +1,31 @@
-import { Autocomplete, Skeleton, TextField } from '@mui/material';
+import { Skeleton, SpaceCombobox } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { type FC, Suspense } from 'react';
 import { currentAppSpacesAtom } from '@/config/states/kintone';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 
 const fieldPropertyAtom = getConditionPropertyAtom('idRegenerateButtonSpaceId');
 
 const IdRegenerateButtonSpaceIdFormComponent: FC = () => {
   const [spaceId, setSpaceId] = useAtom(fieldPropertyAtom);
   const spaces = useAtomValue(currentAppSpacesAtom);
+  const spaceIds = spaces.map((spacer) => spacer.elementId);
 
   return (
-    <Autocomplete
-      value={spaces.find((spacer) => spacer.elementId === spaceId) ?? null}
-      sx={{ width: '350px' }}
-      options={spaces}
-      isOptionEqualToValue={(option, v) => option.elementId === v.elementId}
-      getOptionLabel={(option) => option.elementId}
-      onChange={(_, group) => setSpaceId(group?.elementId ?? '')}
-      renderInput={(params) => (
-        <TextField {...params} label='対象スペースID' variant='outlined' color='primary' />
-      )}
+    <SpaceCombobox
+      spaceIds={spaceIds}
+      value={spaceId}
+      lang={LANGUAGE === 'en' ? 'en' : 'ja'}
+      label='対象スペースID'
+      width='md'
+      onChange={setSpaceId}
     />
   );
 };
 
 const IdRegenerateButtonSpaceIdPlaceholder: FC = () => {
-  return <Skeleton variant='rounded' width={350} height={56} />;
+  return <Skeleton width='lg' height='input' />;
 };
 
 const IdRegenerateButtonSpaceIdForm: FC = () => {

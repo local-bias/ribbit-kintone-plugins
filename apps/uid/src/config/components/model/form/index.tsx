@@ -1,9 +1,6 @@
-import styled from '@emotion/styled';
-import { JotaiSwitch, JotaiText, JotaiTogglePanel } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
-import { useAtomValue } from 'jotai';
+import { FormSection, SelectField, Stack, SwitchRow, TextField } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import type { FC } from 'react';
-import { JotaiSelect } from '@/components/jotai/select';
 import {
   commonSettingsShownAtom,
   idRegenerateButtonLabelAtom,
@@ -14,6 +11,7 @@ import {
   modeAtom,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
+import type { PluginCondition } from '@/lib/plugin';
 import CommonSettings from './common';
 import DeleteButton from './condition-delete-button';
 import BulkRegenerateButtonShownUsersForm from './form-bulk-regenerate-button-shown-users';
@@ -23,164 +21,177 @@ import IdRegenerateButtonShownEventsForm from './form-id-regenerate-button-shown
 import IdRegenerateButtonSpaceIdForm from './form-id-regenerate-button-space-id';
 import Preview from './preview';
 
-const FormPadding = styled.div`
-  padding: 16px;
-`;
-
-const TogglePanelStyle = {
-  paddingLeft: '16px',
-  paddingRight: '16px',
-  paddingTop: '8px',
-  paddingBottom: '8px',
-  marginLeft: '16px',
-  marginTop: '8px',
-  borderLeft: '1px solid hsl(var(--ribbit-border))',
-};
-
-const SectionHeading = styled.h3`
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 700;
-`;
+const MODE_OPTIONS = [
+  { label: 'nanoid', value: 'nanoid' },
+  { label: 'uuid', value: 'uuid' },
+  { label: 'ランダム', value: 'random' },
+  { label: 'カスタム', value: 'custom' },
+];
 
 const FormContent: FC = () => {
+  const [mode, setMode] = useAtom(modeAtom);
+  const [isFieldDisabled, setIsFieldDisabled] = useAtom(isFieldDisabledAtom);
+  const [isIDRegenerateButtonShown, setIsIDRegenerateButtonShown] = useAtom(
+    isIDRegenerateButtonShownAtom
+  );
+  const [idRegenerateButtonLabel, setIdRegenerateButtonLabel] = useAtom(
+    idRegenerateButtonLabelAtom
+  );
+  const [isBulkRegenerateButtonShown, setIsBulkRegenerateButtonShown] = useAtom(
+    isBulkRegenerateButtonShownAtom
+  );
+  const [isBulkRegenerateButtonLimited, setIsBulkRegenerateButtonLimited] = useAtom(
+    isBulkRegenerateButtonLimitedAtom
+  );
+
   return (
-    <FormPadding>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.fieldCode.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.fieldCode.description')}
-        </PluginFormDescription>
-        <FieldsForm />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.isFieldDisabled.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.isFieldDisabled.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={isFieldDisabledAtom}
-          label={t('config.condition.isFieldDisabled.label')}
-        />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.mode.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.condition.mode.description')}</PluginFormDescription>
-        <JotaiSelect
-          /** @ts-expect-error 型定義不足 */
-          atom={modeAtom}
-          options={[
-            { label: 'nanoid', value: 'nanoid' },
-            { label: 'uuid', value: 'uuid' },
-            { label: 'ランダム', value: 'random' },
-            { label: 'カスタム', value: 'custom' },
-          ]}
-          label={t('config.condition.mode.label')}
-          placeholder={t('config.condition.mode.placeholder')}
-        />
-      </PluginFormSection>
-      <CustomIDRulesForm />
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.isIDRegenerateButtonShown.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.isIDRegenerateButtonShown.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={isIDRegenerateButtonShownAtom}
-          label={t('config.condition.isIDRegenerateButtonShown.label')}
-        />
-        <JotaiTogglePanel style={TogglePanelStyle} atom={isIDRegenerateButtonShownAtom}>
-          <PluginFormSection>
-            <SectionHeading>{t('config.condition.idRegenerateButtonSpaceId.title')}</SectionHeading>
-            <PluginFormDescription last>
-              {t('config.condition.isIDRegenerateButtonShown.description')}
-            </PluginFormDescription>
-            <IdRegenerateButtonSpaceIdForm />
-          </PluginFormSection>
+    <div className='p-4 sm:p-6'>
+      <Stack gap='none'>
+        <FormSection
+          title={t('config.condition.fieldCode.title')}
+          description={t('config.condition.fieldCode.description')}
+        >
+          <FieldsForm />
+        </FormSection>
 
-          <PluginFormSection>
-            <SectionHeading>{t('config.condition.idRegenerateButtonLabel.title')}</SectionHeading>
-            <PluginFormDescription last>
-              {t('config.condition.idRegenerateButtonLabel.description')}
-            </PluginFormDescription>
-            <JotaiText
-              atom={idRegenerateButtonLabelAtom}
-              label={t('config.condition.idRegenerateButtonLabel.label')}
-              placeholder={t('config.condition.idRegenerateButtonLabel.placeholder')}
+        <FormSection
+          title={t('config.condition.isFieldDisabled.title')}
+          description={t('config.condition.isFieldDisabled.description')}
+        >
+          <SwitchRow
+            label={t('config.condition.isFieldDisabled.label')}
+            checked={isFieldDisabled}
+            onCheckedChange={setIsFieldDisabled}
+          />
+        </FormSection>
+
+        <FormSection
+          title={t('config.condition.mode.title')}
+          description={t('config.condition.mode.description')}
+        >
+          <SelectField
+            label={t('config.condition.mode.label')}
+            options={MODE_OPTIONS}
+            value={mode}
+            width='sm'
+            onChange={(e) => setMode(e.target.value as PluginCondition['mode'])}
+          />
+        </FormSection>
+
+        <CustomIDRulesForm />
+
+        <FormSection
+          title={t('config.condition.isIDRegenerateButtonShown.title')}
+          description={t('config.condition.isIDRegenerateButtonShown.description')}
+        >
+          <Stack gap='md'>
+            <SwitchRow
+              label={t('config.condition.isIDRegenerateButtonShown.label')}
+              checked={isIDRegenerateButtonShown}
+              onCheckedChange={setIsIDRegenerateButtonShown}
             />
-          </PluginFormSection>
+            {isIDRegenerateButtonShown && (
+              <div className='ml-4 border-l border-border pl-4'>
+                <Stack gap='lg'>
+                  <Stack gap='xs'>
+                    <h3 className='m-0 text-md font-semibold text-fg'>
+                      {t('config.condition.idRegenerateButtonSpaceId.title')}
+                    </h3>
+                    <p className='m-0 text-sm text-fg-muted'>
+                      {t('config.condition.idRegenerateButtonSpaceId.description')}
+                    </p>
+                    <IdRegenerateButtonSpaceIdForm />
+                  </Stack>
 
-          <PluginFormSection>
-            <SectionHeading>
-              {t('config.condition.idRegenerateButtonShownEvents.title')}
-            </SectionHeading>
-            <PluginFormDescription last>
-              {t('config.condition.idRegenerateButtonShownEvents.description')}
-            </PluginFormDescription>
-            <IdRegenerateButtonShownEventsForm />
-          </PluginFormSection>
-        </JotaiTogglePanel>
-      </PluginFormSection>
-      {/* <PluginFormSection>
-        <PluginFormTitle>
-          {t('config.condition.isIDRegeneratedOnRecordReuse.title')}
-        </PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.isIDRegeneratedOnRecordReuse.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isIDRegeneratedOnRecordReuse')}
-          label={t('config.condition.isIDRegeneratedOnRecordReuse.label')}
-        />
-      </PluginFormSection> */}
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.isBulkRegenerateButtonShown.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.isBulkRegenerateButtonShown.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={isBulkRegenerateButtonShownAtom}
-          label={t('config.condition.isBulkRegenerateButtonShown.label')}
-        />
+                  <Stack gap='xs'>
+                    <h3 className='m-0 text-md font-semibold text-fg'>
+                      {t('config.condition.idRegenerateButtonLabel.title')}
+                    </h3>
+                    <p className='m-0 text-sm text-fg-muted'>
+                      {t('config.condition.idRegenerateButtonLabel.description')}
+                    </p>
+                    <TextField
+                      label={t('config.condition.idRegenerateButtonLabel.label')}
+                      placeholder={t('config.condition.idRegenerateButtonLabel.placeholder')}
+                      value={idRegenerateButtonLabel}
+                      width='sm'
+                      onChange={(e) => setIdRegenerateButtonLabel(e.target.value)}
+                    />
+                  </Stack>
 
-        <JotaiTogglePanel style={TogglePanelStyle} atom={isBulkRegenerateButtonShownAtom}>
-          <PluginFormSection>
-            <SectionHeading>
-              {t('config.condition.isBulkRegenerateButtonLimited.title')}
-            </SectionHeading>
-            <PluginFormDescription last>
-              {t('config.condition.isBulkRegenerateButtonLimited.description')}
-            </PluginFormDescription>
-            <JotaiSwitch
-              atom={isBulkRegenerateButtonLimitedAtom}
-              label={t('config.condition.isBulkRegenerateButtonLimited.label')}
+                  <Stack gap='xs'>
+                    <h3 className='m-0 text-md font-semibold text-fg'>
+                      {t('config.condition.idRegenerateButtonShownEvents.title')}
+                    </h3>
+                    <p className='m-0 text-sm text-fg-muted'>
+                      {t('config.condition.idRegenerateButtonShownEvents.description')}
+                    </p>
+                    <IdRegenerateButtonShownEventsForm />
+                  </Stack>
+                </Stack>
+              </div>
+            )}
+          </Stack>
+        </FormSection>
+
+        <FormSection
+          title={t('config.condition.isBulkRegenerateButtonShown.title')}
+          description={t('config.condition.isBulkRegenerateButtonShown.description')}
+        >
+          <Stack gap='md'>
+            <SwitchRow
+              label={t('config.condition.isBulkRegenerateButtonShown.label')}
+              checked={isBulkRegenerateButtonShown}
+              onCheckedChange={setIsBulkRegenerateButtonShown}
             />
+            {isBulkRegenerateButtonShown && (
+              <div className='ml-4 border-l border-border pl-4'>
+                <Stack gap='md'>
+                  <Stack gap='xs'>
+                    <h3 className='m-0 text-md font-semibold text-fg'>
+                      {t('config.condition.isBulkRegenerateButtonLimited.title')}
+                    </h3>
+                    <p className='m-0 text-sm text-fg-muted'>
+                      {t('config.condition.isBulkRegenerateButtonLimited.description')}
+                    </p>
+                    <SwitchRow
+                      label={t('config.condition.isBulkRegenerateButtonLimited.label')}
+                      checked={isBulkRegenerateButtonLimited}
+                      onCheckedChange={setIsBulkRegenerateButtonLimited}
+                    />
+                  </Stack>
 
-            <JotaiTogglePanel style={TogglePanelStyle} atom={isBulkRegenerateButtonLimitedAtom}>
-              <PluginFormSection>
-                <SectionHeading>
-                  {t('config.condition.bulkRegenerateButtonShownUsers.title')}
-                </SectionHeading>
-                <PluginFormDescription last>
-                  {t('config.condition.bulkRegenerateButtonShownUsers.description')}
-                </PluginFormDescription>
-                <BulkRegenerateButtonShownUsersForm />
-              </PluginFormSection>
-            </JotaiTogglePanel>
-          </PluginFormSection>
-        </JotaiTogglePanel>
-      </PluginFormSection>
+                  {isBulkRegenerateButtonLimited && (
+                    <div className='ml-4 border-l border-border pl-4'>
+                      <Stack gap='xs'>
+                        <h3 className='m-0 text-md font-semibold text-fg'>
+                          {t('config.condition.bulkRegenerateButtonShownUsers.title')}
+                        </h3>
+                        <p className='m-0 text-sm text-fg-muted'>
+                          {t('config.condition.bulkRegenerateButtonShownUsers.description')}
+                        </p>
+                        <BulkRegenerateButtonShownUsersForm />
+                      </Stack>
+                    </div>
+                  )}
+                </Stack>
+              </div>
+            )}
+          </Stack>
+        </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.condition.preview.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.condition.preview.description')}
-        </PluginFormDescription>
-        <Preview />
-      </PluginFormSection>
+        <FormSection
+          title={t('config.condition.preview.title')}
+          description={t('config.condition.preview.description')}
+        >
+          <Preview />
+        </FormSection>
+      </Stack>
 
-      <DeleteButton />
-    </FormPadding>
+      <div className='mt-6'>
+        <DeleteButton />
+      </div>
+    </div>
   );
 };
 

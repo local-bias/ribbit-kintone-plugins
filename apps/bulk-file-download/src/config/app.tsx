@@ -1,53 +1,15 @@
-import { URL_BANNER, URL_PROMOTION } from '@repo/constants';
-import { store } from '@repo/jotai';
-import {
-  Notification,
-  PluginBanner,
-  PluginConfigProvider,
-  PluginContent,
-  PluginLayout,
-} from '@repo/kintone-react';
-import { LoaderWithLabel } from '@repo/ui';
-import { Provider } from 'jotai';
-import { Suspense } from 'react';
+import { DesignSystemConfigApp } from '@repo/plugin/design-system';
+import type { FC } from 'react';
 import config from '@/../plugin.config.mjs';
-import { PluginErrorBoundary } from '@/components/error-boundary';
-import { ThemeProvider } from '@/components/theme-provider';
 import { t } from '@/lib/i18n';
 import Footer from './components/model/footer';
 import Form from './components/model/form';
 import Sidebar from './components/model/sidebar';
 
-export default function App() {
-  return (
-    <Suspense fallback={<LoaderWithLabel label={t('common.config.rootIsLoading')} />}>
-      <Provider store={store}>
-        <ThemeProvider>
-          <PluginErrorBoundary>
-            <PluginConfigProvider config={config}>
-              <Notification />
-              <Suspense fallback={<LoaderWithLabel label={t('common.config.formIsLoading')} />}>
-                <PluginLayout>
-                  <Sidebar />
-                  <PluginContent>
-                    <PluginErrorBoundary>
-                      <Form />
-                    </PluginErrorBoundary>
-                  </PluginContent>
-                  <PluginBanner url={URL_BANNER} />
-                  <Footer />
-                </PluginLayout>
-              </Suspense>
-            </PluginConfigProvider>
-          </PluginErrorBoundary>
-        </ThemeProvider>
-      </Provider>
-      <iframe
-        title='promotion'
-        loading='lazy'
-        src={URL_PROMOTION}
-        className='border-0 w-full h-16'
-      />
-    </Suspense>
-  );
-}
+const App: FC = () => (
+  <DesignSystemConfigApp config={config} t={t} sidebar={<Sidebar />} footer={<Footer />}>
+    <Form />
+  </DesignSystemConfigApp>
+);
+
+export default App;

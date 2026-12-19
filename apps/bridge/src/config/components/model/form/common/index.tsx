@@ -1,6 +1,5 @@
-import { Tooltip } from '@mui/material';
-import { JotaiSwitch, JotaiTogglePanel } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormDescription, FormSection, Stack, Switch, Tooltip } from '@repo/design-system';
+import { type PrimitiveAtom, useAtom, useAtomValue } from 'jotai';
 import type { FC } from 'react';
 import { bridgeEdition } from '#edition';
 import {
@@ -11,107 +10,136 @@ import {
 import { t } from '@/lib/i18n';
 import BulkBridgeUsersForm from './form-bulk-bridge-users';
 
+const showResultAtom = getCommonPropertyState('showResult');
+
+function BoundSwitch({
+  atom,
+  label,
+  disabled,
+}: {
+  atom: PrimitiveAtom<boolean>;
+  label: string;
+  disabled?: boolean;
+}) {
+  const [checked, setChecked] = useAtom(atom);
+  return (
+    <Switch checked={checked} onCheckedChange={setChecked} label={label} disabled={disabled} />
+  );
+}
+
 const BulkBridgeSection: FC = () => {
+  const isBulkBridgeEnabled = useAtomValue(isBulkBridgeEnabledAtom);
+  const isBulkBridgeUserControlEnabled = useAtomValue(isBulkBridgeUserControlEnabledAtom);
+
   if (!bridgeEdition.features.bulkBridge) {
     return (
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.bulkBridge.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.bulkBridge.description')}
-        </PluginFormDescription>
-        <Tooltip title={t('common.config.plusOnly')}>
+      <FormSection
+        title={t('config.common.bulkBridge.title')}
+        description={t('config.common.bulkBridge.description')}
+      >
+        <Stack gap='md'>
           <div>
-            <JotaiSwitch
-              atom={isBulkBridgeEnabledAtom}
-              label={t('config.common.isBulkBridgeEnabled.label')}
-              disabled
-            />
+            <Tooltip content={t('common.config.plusOnly')}>
+              <span className='inline-flex'>
+                <Switch
+                  checked={false}
+                  disabled
+                  onCheckedChange={() => undefined}
+                  label={t('config.common.isBulkBridgeEnabled.label')}
+                />
+              </span>
+            </Tooltip>
           </div>
-        </Tooltip>
-        <PluginFormSection>
-          <h3 className='text-base font-bold'>
-            {t('config.common.isBulkBridgeUserControlEnabled.title')}
-          </h3>
-          <PluginFormDescription last>
-            {t('config.common.isBulkBridgeUserControlEnabled.description')}
-          </PluginFormDescription>
-          <Tooltip title={t('common.config.plusOnly')}>
+          <Stack gap='xs'>
+            <h3 className='m-0 text-md font-semibold text-fg'>
+              {t('config.common.isBulkBridgeUserControlEnabled.title')}
+            </h3>
+            <FormDescription>
+              {t('config.common.isBulkBridgeUserControlEnabled.description')}
+            </FormDescription>
             <div>
-              <JotaiSwitch
-                atom={isBulkBridgeUserControlEnabledAtom}
-                label={t('config.common.isBulkBridgeUserControlEnabled.label')}
-                disabled
-              />
+              <Tooltip content={t('common.config.plusOnly')}>
+                <span className='inline-flex'>
+                  <Switch
+                    checked={false}
+                    disabled
+                    onCheckedChange={() => undefined}
+                    label={t('config.common.isBulkBridgeUserControlEnabled.label')}
+                  />
+                </span>
+              </Tooltip>
             </div>
-          </Tooltip>
-        </PluginFormSection>
-        <PluginFormSection>
-          <h3 className='text-base font-bold'>{t('config.common.bulkBridgeUsers.title')}</h3>
-          <PluginFormDescription last>
-            {t('config.common.bulkBridgeUsers.description')}
-          </PluginFormDescription>
-          <BulkBridgeUsersForm />
-        </PluginFormSection>
-      </PluginFormSection>
+          </Stack>
+          <Stack gap='xs'>
+            <h3 className='m-0 text-md font-semibold text-fg'>
+              {t('config.common.bulkBridgeUsers.title')}
+            </h3>
+            <FormDescription>{t('config.common.bulkBridgeUsers.description')}</FormDescription>
+            <BulkBridgeUsersForm />
+          </Stack>
+        </Stack>
+      </FormSection>
     );
   }
 
   return (
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.common.bulkBridge.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.common.bulkBridge.description')}
-      </PluginFormDescription>
-      <div>
-        <JotaiSwitch
-          atom={isBulkBridgeEnabledAtom}
-          label={t('config.common.isBulkBridgeEnabled.label')}
-        />
-      </div>
-      <JotaiTogglePanel className='px-4 py-2 ml-4 mt-2 border-l' atom={isBulkBridgeEnabledAtom}>
-        <PluginFormSection>
-          <h3 className='text-base font-bold'>
-            {t('config.common.isBulkBridgeUserControlEnabled.title')}
-          </h3>
-          <PluginFormDescription last>
-            {t('config.common.isBulkBridgeUserControlEnabled.description')}
-          </PluginFormDescription>
-          <JotaiSwitch
-            atom={isBulkBridgeUserControlEnabledAtom}
-            label={t('config.common.isBulkBridgeUserControlEnabled.label')}
+    <FormSection
+      title={t('config.common.bulkBridge.title')}
+      description={t('config.common.bulkBridge.description')}
+    >
+      <Stack gap='md'>
+        <div>
+          <BoundSwitch
+            atom={isBulkBridgeEnabledAtom}
+            label={t('config.common.isBulkBridgeEnabled.label')}
           />
-        </PluginFormSection>
-        <JotaiTogglePanel
-          className='px-4 py-2 ml-4 mt-2 border-l'
-          atom={isBulkBridgeUserControlEnabledAtom}
-        >
-          <PluginFormSection>
-            <h3 className='text-base font-bold'>{t('config.common.bulkBridgeUsers.title')}</h3>
-            <PluginFormDescription last>
-              {t('config.common.bulkBridgeUsers.description')}
-            </PluginFormDescription>
-            <BulkBridgeUsersForm />
-          </PluginFormSection>
-        </JotaiTogglePanel>
-      </JotaiTogglePanel>
-    </PluginFormSection>
+        </div>
+        {isBulkBridgeEnabled && (
+          <div className='ml-4 border-l border-border pl-4'>
+            <Stack gap='md'>
+              <Stack gap='xs'>
+                <h3 className='m-0 text-md font-semibold text-fg'>
+                  {t('config.common.isBulkBridgeUserControlEnabled.title')}
+                </h3>
+                <FormDescription>
+                  {t('config.common.isBulkBridgeUserControlEnabled.description')}
+                </FormDescription>
+                <BoundSwitch
+                  atom={isBulkBridgeUserControlEnabledAtom}
+                  label={t('config.common.isBulkBridgeUserControlEnabled.label')}
+                />
+              </Stack>
+              {isBulkBridgeUserControlEnabled && (
+                <div className='ml-4 border-l border-border pl-4'>
+                  <Stack gap='xs'>
+                    <h3 className='m-0 text-md font-semibold text-fg'>
+                      {t('config.common.bulkBridgeUsers.title')}
+                    </h3>
+                    <FormDescription>
+                      {t('config.common.bulkBridgeUsers.description')}
+                    </FormDescription>
+                    <BulkBridgeUsersForm />
+                  </Stack>
+                </div>
+              )}
+            </Stack>
+          </div>
+        )}
+      </Stack>
+    </FormSection>
   );
 };
 
 const Component: FC = () => (
-  <div className='p-4'>
-    <PluginFormSection>
-      <PluginFormTitle>{t('config.common.showResult.title')}</PluginFormTitle>
-      <PluginFormDescription last>
-        {t('config.common.showResult.description')}
-      </PluginFormDescription>
-      <JotaiSwitch
-        atom={getCommonPropertyState('showResult')}
-        label={t('config.common.showResult.label')}
-      />
-    </PluginFormSection>
+  <Stack gap='lg'>
+    <FormSection
+      title={t('config.common.showResult.title')}
+      description={t('config.common.showResult.description')}
+    >
+      <BoundSwitch atom={showResultAtom} label={t('config.common.showResult.label')} />
+    </FormSection>
     <BulkBridgeSection />
-  </div>
+  </Stack>
 );
 
 export default Component;

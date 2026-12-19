@@ -1,5 +1,5 @@
-import { JotaiNumber, JotaiRadio, JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, NumberField, SegmentedControl, Stack, SwitchRow } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import {
   allFieldsTabPositionAtom,
   collapsesEmptyRowsAtom,
@@ -25,78 +25,107 @@ const ALL_FIELDS_TAB_OPTIONS: { label: string; value: AllFieldsTabPosition }[] =
  * 全てのタブに共通で適用される設定を扱います
  */
 export default function CommonSettings() {
+  const [tabWidth, setTabWidth] = useAtom(tabWidthAtom);
+  const [remembersSelectedTab, setRemembersSelectedTab] = useAtom(remembersSelectedTabAtom);
+  const [notifiesMissingRequiredFields, setNotifiesMissingRequiredFields] = useAtom(
+    notifiesMissingRequiredFieldsAtom
+  );
+  const [collapsesEmptyRows, setCollapsesEmptyRows] = useAtom(collapsesEmptyRowsAtom);
+  const [allFieldsTabPosition, setAllFieldsTabPosition] = useAtom(allFieldsTabPositionAtom);
+  const [scrollsToTopOnTabChange, setScrollsToTopOnTabChange] = useAtom(
+    scrollsToTopOnTabChangeAtom
+  );
+
   return (
-    <div className='p-4'>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.bulkEdit.title')}</PluginFormTitle>
-        <PluginFormDescription>{t('config.common.bulkEdit.description')}</PluginFormDescription>
-        <PluginFormDescription last>{t('config.common.bulkEdit.hint')}</PluginFormDescription>
+    <Stack gap='lg'>
+      <FormSection
+        title={t('config.common.bulkEdit.title')}
+        description={
+          <Stack gap='xs'>
+            <span>{t('config.common.bulkEdit.description')}</span>
+            <span>{t('config.common.bulkEdit.hint')}</span>
+          </Stack>
+        }
+      >
         <BulkEdit />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.title')}</PluginFormTitle>
-        <PluginFormDescription last>{t('config.common.description')}</PluginFormDescription>
-        <JotaiNumber
-          atom={tabWidthAtom}
+      </FormSection>
+
+      <FormSection title={t('config.common.title')} description={t('config.common.description')}>
+        <NumberField
           label={t('config.common.tabWidth.label')}
+          value={tabWidth}
+          onValueChange={setTabWidth}
+          min={MIN_TAB_WIDTH}
+          max={MAX_TAB_WIDTH}
+          step={1}
+          allowDecimal={false}
+          emptyFallback={DEFAULT_TAB_WIDTH}
+          endAdornment='px'
           helperText={t(
             'config.common.tabWidth.helper',
             String(MIN_TAB_WIDTH),
             String(MAX_TAB_WIDTH),
             String(DEFAULT_TAB_WIDTH)
           )}
-          allowDecimal={false}
-          allowNegative={false}
-          width={240}
+          width='sm'
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.remembersSelectedTab.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.remembersSelectedTab.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={remembersSelectedTabAtom}
+      </FormSection>
+
+      <FormSection
+        title={t('config.common.remembersSelectedTab.title')}
+        description={t('config.common.remembersSelectedTab.description')}
+      >
+        <SwitchRow
           label={t('config.common.remembersSelectedTab.label')}
+          checked={remembersSelectedTab}
+          onCheckedChange={setRemembersSelectedTab}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.notifiesMissingRequiredFields.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.notifiesMissingRequiredFields.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={notifiesMissingRequiredFieldsAtom}
+      </FormSection>
+
+      <FormSection
+        title={t('config.common.notifiesMissingRequiredFields.title')}
+        description={t('config.common.notifiesMissingRequiredFields.description')}
+      >
+        <SwitchRow
           label={t('config.common.notifiesMissingRequiredFields.label')}
+          checked={notifiesMissingRequiredFields}
+          onCheckedChange={setNotifiesMissingRequiredFields}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.collapsesEmptyRows.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.collapsesEmptyRows.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={collapsesEmptyRowsAtom}
+      </FormSection>
+
+      <FormSection
+        title={t('config.common.collapsesEmptyRows.title')}
+        description={t('config.common.collapsesEmptyRows.description')}
+      >
+        <SwitchRow
           label={t('config.common.collapsesEmptyRows.label')}
+          checked={collapsesEmptyRows}
+          onCheckedChange={setCollapsesEmptyRows}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.allFieldsTab.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.allFieldsTab.description')}
-        </PluginFormDescription>
-        <JotaiRadio atom={allFieldsTabPositionAtom} options={ALL_FIELDS_TAB_OPTIONS} />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.common.scrollsToTopOnTabChange.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.common.scrollsToTopOnTabChange.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={scrollsToTopOnTabChangeAtom}
+      </FormSection>
+
+      <FormSection
+        title={t('config.common.allFieldsTab.title')}
+        description={t('config.common.allFieldsTab.description')}
+      >
+        <SegmentedControl
+          aria-label={t('config.common.allFieldsTab.title')}
+          value={allFieldsTabPosition}
+          options={ALL_FIELDS_TAB_OPTIONS}
+          onValueChange={setAllFieldsTabPosition}
+        />
+      </FormSection>
+
+      <FormSection
+        title={t('config.common.scrollsToTopOnTabChange.title')}
+        description={t('config.common.scrollsToTopOnTabChange.description')}
+      >
+        <SwitchRow
           label={t('config.common.scrollsToTopOnTabChange.label')}
+          checked={scrollsToTopOnTabChange}
+          onCheckedChange={setScrollsToTopOnTabChange}
         />
-      </PluginFormSection>
-    </div>
+      </FormSection>
+    </Stack>
   );
 }

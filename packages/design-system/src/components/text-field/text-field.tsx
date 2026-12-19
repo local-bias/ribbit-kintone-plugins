@@ -25,6 +25,8 @@ export interface TextFieldProps
   error?: string;
   width?: FieldWidth;
   size?: FieldSize;
+  /** 入力欄の左端に配置するアイコン・記号等 */
+  startAdornment?: ReactNode;
   /** 入力欄の右端に配置するアイコンボタン等（パスワード表示切替など） */
   endAdornment?: ReactNode;
   /** ラベルを常に枠線上端へ配置したい場合 true */
@@ -51,6 +53,7 @@ export function TextField({
   error,
   width = 'full',
   size = 'md',
+  startAdornment,
   endAdornment,
   shrinkLabel,
   tabularNums = false,
@@ -73,10 +76,16 @@ export function TextField({
       <div
         className='rb-outlined'
         data-size={size === 'sm' ? 'sm' : undefined}
+        data-has-start-adornment={startAdornment ? 'true' : undefined}
         data-has-end-adornment={endAdornment ? 'true' : undefined}
         data-invalid={hasError ? 'true' : undefined}
         data-shrink={shouldShrink ? 'true' : undefined}
       >
+        {startAdornment && (
+          <div className='pointer-events-none absolute top-1/2 left-3 inline-flex -translate-y-1/2 items-center text-sm text-fg-muted'>
+            {startAdornment}
+          </div>
+        )}
         <input
           id={id}
           type={type}

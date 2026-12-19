@@ -1,4 +1,4 @@
-import { FormControlLabel, Switch, TextField } from '@mui/material';
+import { SwitchRow, TextareaField } from '@repo/design-system';
 import { produce } from 'immer';
 import { useAtomCallback } from 'jotai/utils';
 import { type FC, useCallback } from 'react';
@@ -10,11 +10,14 @@ type Props = { item: Plugin.ConcatenationItem.String; index: number };
 const Component: FC<Props> = ({ item, index }) => {
   const onStringChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: string) =>
+      (_, set, itemIndex: number, value: string) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            //@ts-expect-error
-            draft[index].value = value;
+            const target = draft[itemIndex];
+            if (target?.type !== 'string') {
+              return;
+            }
+            target.value = value;
           })
         ),
       []
@@ -23,11 +26,14 @@ const Component: FC<Props> = ({ item, index }) => {
 
   const onOmittedIfPreviousEmptyChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: boolean) =>
+      (_, set, itemIndex: number, value: boolean) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            //@ts-expect-error
-            draft[index].isOmittedIfPreviousEmpty = value;
+            const target = draft[itemIndex];
+            if (target?.type !== 'string') {
+              return;
+            }
+            target.isOmittedIfPreviousEmpty = value;
           })
         ),
       []
@@ -36,11 +42,14 @@ const Component: FC<Props> = ({ item, index }) => {
 
   const onOmittedIfNextEmptyChange = useAtomCallback(
     useCallback(
-      (_, set, index: number, value: boolean) =>
+      (_, set, itemIndex: number, value: boolean) =>
         set(concatenationItemsState, (prev) =>
           produce(prev, (draft) => {
-            //@ts-expect-error
-            draft[index].isOmittedIfNextEmpty = value;
+            const target = draft[itemIndex];
+            if (target?.type !== 'string') {
+              return;
+            }
+            target.isOmittedIfNextEmpty = value;
           })
         ),
       []
@@ -49,40 +58,29 @@ const Component: FC<Props> = ({ item, index }) => {
 
   return (
     <>
-      <div className='col-span-7'>
-        <TextField
-          variant='outlined'
-          color='primary'
+      <div className='sm:col-span-7'>
+        <TextareaField
           label='文字列'
-          fullWidth
-          multiline
-          minRows={1}
+          width='full'
+          rows={1}
           value={item.value}
           onChange={(e) => onStringChange(index, e.target.value)}
         />
       </div>
       {index !== 0 && (
-        <div className='col-span-10'>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={item.isOmittedIfPreviousEmpty}
-                onChange={(_, checked) => onOmittedIfPreviousEmptyChange(index, checked)}
-              />
-            }
+        <div className='sm:col-span-10'>
+          <SwitchRow
+            checked={item.isOmittedIfPreviousEmpty}
             label='直前のフィールドの値が空の場合は出力しない'
+            onCheckedChange={(checked) => onOmittedIfPreviousEmptyChange(index, checked)}
           />
         </div>
       )}
-      <div className='col-span-10'>
-        <FormControlLabel
-          control={
-            <Switch
-              checked={item.isOmittedIfNextEmpty}
-              onChange={(_, checked) => onOmittedIfNextEmptyChange(index, checked)}
-            />
-          }
+      <div className='sm:col-span-10'>
+        <SwitchRow
+          checked={item.isOmittedIfNextEmpty}
           label='直後のフィールドの値が空の場合は出力しない'
+          onCheckedChange={(checked) => onOmittedIfNextEmptyChange(index, checked)}
         />
       </div>
     </>

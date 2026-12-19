@@ -1,6 +1,5 @@
-import { Tooltip } from '@mui/material';
-import { JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormDescription, FormSection, Stack, Switch, Tooltip } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { smartViewEdition } from '#edition';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
@@ -11,119 +10,136 @@ import PaginationChunkForm from '../form-pagination-chunk';
 import TableDensityForm from '../form-table-density';
 import ViewTypeForm from '../form-view-type';
 
-const Component: FC = () => {
-  return (
-    <>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.frozenFieldCount.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.frozenFieldCount.description')}
-        </PluginFormDescription>
-        <FrozenFieldCountForm />
-      </PluginFormSection>
+const isViewTypeControlEnabledAtom = getConditionPropertyAtom('isViewTypeControlEnabled');
+const isTableDensityControlShownAtom = getConditionPropertyAtom('isTableDensityControlShown');
+const isPaginationChunkControlShownAtom = getConditionPropertyAtom('isPaginationChunkControlShown');
+const isViewSortConditionEnabledAtom = getConditionPropertyAtom('isViewSortConditionEnabled');
+const isSortableAtom = getConditionPropertyAtom('isSortable');
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.view-type.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.view-type.description.1')}
-        </PluginFormDescription>
-        <div className='mb-4'>
-          <ViewTypeForm />
-        </div>
-        <PluginFormDescription last>
+const Component: FC = () => {
+  const [isViewTypeControlEnabled, setIsViewTypeControlEnabled] = useAtom(
+    isViewTypeControlEnabledAtom
+  );
+  const [isTableDensityControlShown, setIsTableDensityControlShown] = useAtom(
+    isTableDensityControlShownAtom
+  );
+  const [isPaginationChunkControlShown, setIsPaginationChunkControlShown] = useAtom(
+    isPaginationChunkControlShownAtom
+  );
+  const [isViewSortConditionEnabled, setIsViewSortConditionEnabled] = useAtom(
+    isViewSortConditionEnabledAtom
+  );
+  const [isSortable, setIsSortable] = useAtom(isSortableAtom);
+
+  return (
+    <Stack gap='md'>
+      <FormSection
+        title={t('config.app.form.frozenFieldCount.title')}
+        description={t('config.app.form.frozenFieldCount.description')}
+      >
+        <FrozenFieldCountForm />
+      </FormSection>
+
+      <FormSection
+        title={t('config.app.form.view-type.title')}
+        description={t('config.app.form.view-type.description.1')}
+      >
+        <ViewTypeForm />
+        <FormDescription>
           {t('config.app.form.isViewTypeControlEnabled.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isViewTypeControlEnabled')}
+        </FormDescription>
+        <Switch
+          checked={isViewTypeControlEnabled}
+          onCheckedChange={setIsViewTypeControlEnabled}
           label={t('config.app.form.isViewTypeControlEnabled.label')}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.table-density.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.table-density.description.1')}
-        </PluginFormDescription>
-        <div className='mb-4'>
-          <TableDensityForm />
-        </div>
-        <PluginFormDescription last>
+      </FormSection>
+
+      <FormSection
+        title={t('config.app.form.table-density.title')}
+        description={t('config.app.form.table-density.description.1')}
+      >
+        <TableDensityForm />
+        <FormDescription>
           {t('config.app.form.isTableDensityControlShown.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isTableDensityControlShown')}
+        </FormDescription>
+        <Switch
+          checked={isTableDensityControlShown}
+          onCheckedChange={setIsTableDensityControlShown}
           label={t('config.app.form.isTableDensityControlShown.label')}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.pagination.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.pagination.description.1')}
-        </PluginFormDescription>
-        <div className='mb-4'>
-          <PaginationChunkForm />
-        </div>
-        <PluginFormDescription last>
+      </FormSection>
+
+      <FormSection
+        title={t('config.app.form.pagination.title')}
+        description={t('config.app.form.pagination.description.1')}
+      >
+        <PaginationChunkForm />
+        <FormDescription>
           {t('config.app.form.isPaginationChunkControlShown.description')}
-        </PluginFormDescription>
+        </FormDescription>
         {smartViewEdition.features.paginationChunkEditable ? (
-          <JotaiSwitch
-            atom={getConditionPropertyAtom('isPaginationChunkControlShown')}
+          <Switch
+            checked={isPaginationChunkControlShown}
+            onCheckedChange={setIsPaginationChunkControlShown}
             label={t('config.app.form.isPaginationChunkControlShown.label')}
           />
         ) : (
-          <Tooltip title={t('common.config.plusOnly')}>
-            <div>
-              <JotaiSwitch
-                atom={getConditionPropertyAtom('isPaginationChunkControlShown')}
-                label={t('config.app.form.isPaginationChunkControlShown.label')}
+          <Tooltip content={t('common.config.plusOnly')}>
+            <span>
+              <Switch
+                checked={isPaginationChunkControlShown}
+                onCheckedChange={() => {}}
                 disabled
+                label={t('config.app.form.isPaginationChunkControlShown.label')}
               />
-            </div>
+            </span>
           </Tooltip>
         )}
-      </PluginFormSection>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.formatRules.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.formatRules.description')}
-        </PluginFormDescription>
+      <FormSection
+        title={t('config.app.form.formatRules.title')}
+        description={t('config.app.form.formatRules.description')}
+      >
         <FormatRulesForm />
-      </PluginFormSection>
+      </FormSection>
 
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.sortCriteria.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.isViewSortConditionEnabled.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isViewSortConditionEnabled')}
+      <FormSection
+        title={t('config.app.form.sortCriteria.title')}
+        description={t('config.app.form.isViewSortConditionEnabled.description')}
+      >
+        <Switch
+          checked={isViewSortConditionEnabled}
+          onCheckedChange={setIsViewSortConditionEnabled}
           label={t('config.app.form.isViewSortConditionEnabled.label')}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.isSortable.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.isSortable.description')}
-        </PluginFormDescription>
+      </FormSection>
+
+      <FormSection
+        title={t('config.app.form.isSortable.title')}
+        description={t('config.app.form.isSortable.description')}
+      >
         {smartViewEdition.features.sortable ? (
-          <JotaiSwitch
-            atom={getConditionPropertyAtom('isSortable')}
+          <Switch
+            checked={isSortable}
+            onCheckedChange={setIsSortable}
             label={t('config.app.form.isSortable.label')}
           />
         ) : (
-          <Tooltip title={t('common.config.plusOnly')}>
-            <div>
-              <JotaiSwitch
+          <Tooltip content={t('common.config.plusOnly')}>
+            <span>
+              <Switch
+                checked={isSortable}
+                onCheckedChange={() => {}}
                 disabled
-                atom={getConditionPropertyAtom('isSortable')}
                 label={t('config.app.form.isSortable.label')}
               />
-            </div>
+            </span>
           </Tooltip>
         )}
-      </PluginFormSection>
-    </>
+      </FormSection>
+    </Stack>
   );
 };
 

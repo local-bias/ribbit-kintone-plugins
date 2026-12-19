@@ -1,7 +1,6 @@
-import { MenuItem, Skeleton, TextField } from '@mui/material';
+import { SelectField, Skeleton, Stack } from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
-import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { backgroundEventOptionsAtom, checkboxFieldsAtom } from '@/config/states/kintone';
 import {
   backgroundEventOptionState,
@@ -9,31 +8,25 @@ import {
   enablesBackgroundEventState,
 } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
+import { ConfigFieldSelect } from './field-select';
 
 function BackgroundEventOptionForm() {
   const [option, setOption] = useAtom(backgroundEventOptionState);
   const options = useAtomValue(backgroundEventOptionsAtom);
+  const valid = options.includes(option);
 
   return (
-    <TextField
+    <SelectField
       label={t('config.form.backgroundEventValue')}
-      select
-      variant='outlined'
-      color='primary'
-      onChange={(event) => setOption(event.target.value)}
-      sx={{ width: '350px' }}
-      value={options.includes(option) ? option : ''}
-      error={!options.includes(option)}
-      helperText={
-        options.includes(option) ? undefined : t('config.form.backgroundEventValueRequired')
-      }
-    >
-      {options.map((code) => (
-        <MenuItem key={code} value={code}>
-          {code}
-        </MenuItem>
-      ))}
-    </TextField>
+      value={valid ? option : ''}
+      width='lg'
+      options={[
+        { value: '', label: t('config.form.selectField') },
+        ...options.map((code) => ({ value: code, label: code })),
+      ]}
+      error={!valid ? t('config.form.backgroundEventValueRequired') : undefined}
+      onChange={(event) => setOption(event.currentTarget.value)}
+    />
   );
 }
 
@@ -54,16 +47,16 @@ export default function FormBackgroundEvent() {
   }
 
   return (
-    <div className='mt-4 grid gap-4'>
-      <JotaiFieldSelect
+    <Stack gap='md'>
+      <ConfigFieldSelect
         fieldPropertiesAtom={checkboxFieldsAtom}
         onChange={onFieldChange}
         fieldCode={fieldCode}
         placeholder={t('config.form.selectField')}
       />
-      <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+      <Suspense fallback={<Skeleton width='lg' height='input' />}>
         <BackgroundEventOptionForm />
       </Suspense>
-    </div>
+    </Stack>
   );
 }

@@ -1,26 +1,24 @@
-import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
-import InfoOutlineRoundedIcon from '@mui/icons-material/InfoOutlineRounded';
-import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import {
   Alert,
+  Badge,
   Checkbox,
-  Chip,
-  FormControlLabel,
   IconButton,
-  MenuItem,
-  Radio,
-  RadioGroup,
+  SearchField,
+  SegmentedControl,
+  SelectField,
   Skeleton,
+  Stack,
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
+  TableHeaderCell,
   TableRow,
-  TextField,
   Tooltip,
-} from '@mui/material';
+} from '@repo/design-system';
 import { useAtom, useAtomValue } from 'jotai';
+import { AlertTriangle, Copy, Info, ListChecks } from 'lucide-react';
 import { Suspense, useCallback, useMemo, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { bulkEditRowsAtom } from '@/config/states/kintone';
@@ -54,13 +52,18 @@ const TYPE_LABEL_KEYS = {
   hr: 'config.common.bulkEdit.type.hr',
 } as const satisfies Record<BulkEditElementType, Parameters<typeof t>[0]>;
 
-const TYPE_FILTER_OPTIONS: { value: BulkEditTypeFilter; labelKey: Parameters<typeof t>[0] }[] = [
-  { value: 'all', labelKey: 'config.common.bulkEdit.filterType.all' },
-  { value: 'field', labelKey: 'config.common.bulkEdit.type.field' },
-  { value: 'group', labelKey: 'config.common.bulkEdit.type.group' },
-  { value: 'space', labelKey: 'config.common.bulkEdit.type.space' },
-  { value: 'label', labelKey: 'config.common.bulkEdit.type.label' },
-  { value: 'hr', labelKey: 'config.common.bulkEdit.type.hr' },
+const TYPE_FILTER_OPTIONS: { value: BulkEditTypeFilter; label: string }[] = [
+  { value: 'all', label: t('config.common.bulkEdit.filterType.all') },
+  { value: 'field', label: t('config.common.bulkEdit.type.field') },
+  { value: 'group', label: t('config.common.bulkEdit.type.group') },
+  { value: 'space', label: t('config.common.bulkEdit.type.space') },
+  { value: 'label', label: t('config.common.bulkEdit.type.label') },
+  { value: 'hr', label: t('config.common.bulkEdit.type.hr') },
+];
+
+const NEW_ELEMENT_POLICY_OPTIONS: { value: NewElementPolicy; label: string }[] = [
+  { value: 'show', label: t('config.common.bulkEdit.newElement.show') },
+  { value: 'hide', label: t('config.common.bulkEdit.newElement.hide') },
 ];
 
 /** 要素IDが未設定で、割り当ての対象にできない行のメッセージ */
@@ -69,14 +72,6 @@ const MARKER_MESSAGE_KEYS = {
   anonymousLabel: 'config.common.bulkEdit.anonymousLabel',
   anonymousHr: 'config.common.bulkEdit.anonymousHr',
 } as const satisfies Record<BulkEditMarkerRow['kind'], Parameters<typeof t>[0]>;
-
-/** 1列目(要素名)を横スクロールしても隠れないよう固定するためのスタイル */
-const STICKY_COLUMN = {
-  position: 'sticky',
-  left: 0,
-  bgcolor: 'background.paper',
-  zIndex: 1,
-} as const;
 
 /** タブ名が未設定の場合に、サイドバーと同じ表記へ倒します */
 const getTabLabel = (tabName: string): string =>
@@ -91,37 +86,36 @@ function ElementName(props: {
 }) {
   const { row, unassigned, assignedTabCount, totalTabCount, onToggleRow } = props;
   const showKeySubtitle = row.name !== row.key;
+  const isAllAssigned = totalTabCount > 0 && assignedTabCount === totalTabCount;
+  const isIndeterminate = assignedTabCount > 0 && assignedTabCount < totalTabCount;
 
   return (
     <div className='flex items-center justify-between gap-2'>
-      <div className='flex items-center gap-2 min-w-0' style={{ paddingLeft: row.nested ? 24 : 0 }}>
-        <Chip label={t(TYPE_LABEL_KEYS[row.type])} size='small' variant='outlined' />
+      <div className={`flex min-w-0 items-center gap-2 ${row.nested ? 'pl-6' : ''}`}>
+        <Badge>{t(TYPE_LABEL_KEYS[row.type])}</Badge>
         <div className='min-w-0'>
           <div className='flex items-center gap-1'>
-            <span className='break-all'>{row.name}</span>
+            <span className='break-all text-fg'>{row.name}</span>
             {unassigned && (
-              <Tooltip title={t('config.common.bulkEdit.unassignedElement')}>
-                <WarningAmberRoundedIcon color='warning' fontSize='small' />
+              <Tooltip content={t('config.common.bulkEdit.unassignedElement')}>
+                <AlertTriangle className='size-4 shrink-0 text-warning-fg' aria-hidden='true' />
               </Tooltip>
             )}
             {row.duplicated && (
-              <Tooltip title={t('config.common.bulkEdit.duplicated')}>
-                <ContentCopyRoundedIcon color='warning' fontSize='small' />
+              <Tooltip content={t('config.common.bulkEdit.duplicated')}>
+                <Copy className='size-4 shrink-0 text-warning-fg' aria-hidden='true' />
               </Tooltip>
             )}
           </div>
-          {showKeySubtitle && <div className='text-[11px] text-gray-400 break-all'>{row.key}</div>}
+          {showKeySubtitle && <div className='break-all text-2xs text-fg-subtle'>{row.key}</div>}
         </div>
       </div>
-      <Tooltip title={t('config.common.bulkEdit.toggleRow', row.name)}>
+      <Tooltip content={t('config.common.bulkEdit.toggleRow', row.name)}>
         <Checkbox
-          size='small'
-          checked={totalTabCount > 0 && assignedTabCount === totalTabCount}
-          indeterminate={assignedTabCount > 0 && assignedTabCount < totalTabCount}
-          onChange={(event) => onToggleRow(event.target.checked)}
-          inputProps={{
-            'aria-label': t('config.common.bulkEdit.toggleRow', row.name),
-          }}
+          checked={isAllAssigned}
+          indeterminate={isIndeterminate}
+          onCheckedChange={onToggleRow}
+          aria-label={t('config.common.bulkEdit.toggleRow', row.name)}
         />
       </Tooltip>
     </div>
@@ -132,12 +126,11 @@ function ElementName(props: {
 function MarkerRow({ row, columnCount }: { row: BulkEditMarkerRow; columnCount: number }) {
   return (
     <TableRow>
-      <TableCell colSpan={columnCount} sx={{ py: 0.5 }}>
+      <TableCell colSpan={columnCount} className='py-1.5'>
         <div
-          className='flex items-center gap-2 text-xs text-gray-500'
-          style={{ paddingLeft: row.nested ? 24 : 0 }}
+          className={`flex items-center gap-2 text-xs text-fg-muted ${row.nested ? 'pl-6' : ''}`}
         >
-          <InfoOutlineRoundedIcon sx={{ fontSize: 16 }} />
+          <Info className='size-4 shrink-0' aria-hidden='true' />
           {t(MARKER_MESSAGE_KEYS[row.kind])}
         </div>
       </TableCell>
@@ -154,7 +147,7 @@ function MarkerRow({ row, columnCount }: { row: BulkEditMarkerRow; columnCount: 
  */
 function AnonymousNotice({ count }: { count: number }) {
   return (
-    <Alert severity='info'>
+    <Alert tone='info' compact>
       <details>
         <summary className='cursor-pointer'>
           {t('config.common.bulkEdit.anonymous', String(count))}
@@ -267,55 +260,45 @@ function BulkEditTable() {
   };
 
   if (conditions.length === 0) {
-    return <Alert severity='info'>{t('config.common.bulkEdit.noTabs')}</Alert>;
+    return <Alert tone='info'>{t('config.common.bulkEdit.noTabs')}</Alert>;
   }
 
   if (elementRows.length === 0) {
-    return <Alert severity='info'>{t('config.common.bulkEdit.noElements')}</Alert>;
+    return <Alert tone='info'>{t('config.common.bulkEdit.noElements')}</Alert>;
   }
 
   return (
-    <div className='grid gap-4'>
+    <Stack gap='md'>
       {unassignedCount > 0 && (
-        <Alert severity='warning'>
+        <Alert tone='warning' compact>
           {t('config.common.bulkEdit.unassigned', String(unassignedCount))}
         </Alert>
       )}
       {anonymousCount > 0 && <AnonymousNotice count={anonymousCount} />}
+
       <div className='flex flex-wrap items-center gap-3'>
-        <TextField
-          size='small'
+        <SearchField
           value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
+          onValueChange={setKeyword}
           placeholder={t('config.common.bulkEdit.searchPlaceholder')}
-          sx={{ minWidth: 220 }}
+          size='sm'
+          width='md'
         />
-        <TextField
-          select
-          size='small'
+        <SelectField
           label={t('config.common.bulkEdit.filterType')}
           value={typeFilter}
-          onChange={(event) => setTypeFilter(event.target.value as BulkEditTypeFilter)}
-          sx={{ minWidth: 140 }}
-        >
-          {TYPE_FILTER_OPTIONS.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {t(option.labelKey)}
-            </MenuItem>
-          ))}
-        </TextField>
-        <FormControlLabel
-          control={
-            <Checkbox
-              size='small'
-              checked={onlyUnassigned}
-              onChange={(event) => setOnlyUnassigned(event.target.checked)}
-            />
-          }
+          options={TYPE_FILTER_OPTIONS}
+          size='sm'
+          width='sm'
+          onChange={(event) => setTypeFilter(event.currentTarget.value as BulkEditTypeFilter)}
+        />
+        <Checkbox
           label={t('config.common.bulkEdit.onlyUnassigned')}
+          checked={onlyUnassigned}
+          onCheckedChange={setOnlyUnassigned}
         />
         {isFiltered && (
-          <span className='text-xs text-gray-500'>
+          <span className='text-xs text-fg-muted'>
             {t(
               'config.common.bulkEdit.filteredCount',
               String(visibleElementRows.length),
@@ -324,49 +307,44 @@ function BulkEditTable() {
           </span>
         )}
       </div>
-      <div className='max-h-[70vh] overflow-auto border border-gray-200 rounded'>
-        <Table size='small' stickyHeader>
+
+      <TableContainer maxHeightClassName='max-h-140'>
+        <Table stickyHeader>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ ...STICKY_COLUMN, zIndex: 3, minWidth: 280 }}>
+              <TableHeaderCell stickyTop stickyStart className='min-w-70'>
                 {t('config.common.bulkEdit.element')}
-              </TableCell>
+              </TableHeaderCell>
               {conditions.map((condition, index) => {
                 const assignedCount = visibleElementRows.filter((row) =>
                   (assignments[row.assignmentKey] ?? []).includes(condition.id)
                 ).length;
+                const allAssigned =
+                  visibleElementRows.length > 0 && assignedCount === visibleElementRows.length;
+                const isIndeterminate =
+                  assignedCount > 0 && assignedCount < visibleElementRows.length;
+                const tabLabel = getTabLabel(condition.tabName);
                 return (
-                  <TableCell key={condition.id} align='center' sx={{ minWidth: 120 }}>
-                    <div className='grid justify-items-center'>
-                      <div className='text-[11px] leading-4 text-gray-400'>
+                  <TableHeaderCell key={condition.id} stickyTop className='min-w-30 text-center'>
+                    <div className='flex flex-col items-center gap-1'>
+                      <div className='text-2xs font-normal leading-4 text-fg-subtle'>
                         {`${t('common.config.sidebar.tab.label')}${index + 1}`}
                       </div>
-                      <div className='max-w-32 truncate'>{getTabLabel(condition.tabName)}</div>
+                      <div className='max-w-32 truncate font-semibold text-fg'>{tabLabel}</div>
                       <Checkbox
-                        size='small'
                         disabled={visibleElementRows.length === 0}
-                        checked={
-                          visibleElementRows.length > 0 &&
-                          assignedCount === visibleElementRows.length
-                        }
-                        indeterminate={
-                          assignedCount > 0 && assignedCount < visibleElementRows.length
-                        }
-                        onChange={(event) =>
+                        checked={allAssigned}
+                        indeterminate={isIndeterminate}
+                        onCheckedChange={(assigned) =>
                           onToggleColumn({
                             conditionId: condition.id,
-                            assigned: event.target.checked,
+                            assigned,
                           })
                         }
-                        inputProps={{
-                          'aria-label': t(
-                            'config.common.bulkEdit.toggleColumn',
-                            getTabLabel(condition.tabName)
-                          ),
-                        }}
+                        aria-label={t('config.common.bulkEdit.toggleColumn', tabLabel)}
                       />
                     </div>
-                  </TableCell>
+                  </TableHeaderCell>
                 );
               })}
             </TableRow>
@@ -374,8 +352,8 @@ function BulkEditTable() {
           <TableBody>
             {filteredRows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={conditions.length + 1} align='center' sx={{ py: 3 }}>
-                  <span className='text-sm text-gray-500'>
+                <TableCell colSpan={conditions.length + 1} className='py-6 text-center'>
+                  <span className='text-sm text-fg-muted'>
                     {t('config.common.bulkEdit.noMatchingElements')}
                   </span>
                 </TableCell>
@@ -389,8 +367,8 @@ function BulkEditTable() {
                 const groupKeys = row.type === 'group' ? (groupKeysByCode.get(row.key) ?? []) : [];
                 const hasGroupChildren = groupKeys.length > 1;
                 return (
-                  <TableRow key={row.id} hover>
-                    <TableCell sx={STICKY_COLUMN}>
+                  <TableRow key={row.id}>
+                    <TableCell stickyStart>
                       <ElementName
                         row={row}
                         unassigned={assignedTabIds.length === 0}
@@ -402,6 +380,7 @@ function BulkEditTable() {
                       />
                     </TableCell>
                     {conditions.map((condition) => {
+                      const tabLabel = getTabLabel(condition.tabName);
                       const allGroupItemsAssigned =
                         hasGroupChildren &&
                         groupKeys.every((key) => (assignments[key] ?? []).includes(condition.id));
@@ -410,31 +389,29 @@ function BulkEditTable() {
                           ? 'config.common.bulkEdit.toggleGroupRemove'
                           : 'config.common.bulkEdit.toggleGroup',
                         row.name,
-                        getTabLabel(condition.tabName)
+                        tabLabel
                       );
                       return (
-                        <TableCell key={condition.id} align='center' sx={{ py: 0 }}>
-                          <div className='inline-flex items-center justify-center'>
+                        <TableCell key={condition.id} className='py-1 text-center'>
+                          <div className='inline-flex items-center justify-center gap-1'>
                             <Checkbox
-                              size='small'
                               checked={assignedTabIds.includes(condition.id)}
-                              onChange={(event) =>
+                              onCheckedChange={(assigned) =>
                                 onToggle({
                                   assignmentKey: row.assignmentKey,
                                   conditionId: condition.id,
-                                  assigned: event.target.checked,
+                                  assigned,
                                 })
                               }
-                              inputProps={{
-                                'aria-label': `${row.name} / ${getTabLabel(condition.tabName)}`,
-                              }}
+                              aria-label={`${row.name} / ${tabLabel}`}
                             />
                             {hasGroupChildren && (
-                              <Tooltip title={groupToggleTitle}>
+                              <Tooltip content={groupToggleTitle}>
                                 <IconButton
-                                  size='small'
-                                  color={allGroupItemsAssigned ? 'primary' : 'default'}
+                                  size='sm'
+                                  tone='neutral'
                                   aria-label={groupToggleTitle}
+                                  aria-pressed={allGroupItemsAssigned}
                                   onClick={() =>
                                     onToggleGroup({
                                       groupCode: row.key,
@@ -443,7 +420,11 @@ function BulkEditTable() {
                                     })
                                   }
                                 >
-                                  <PlaylistAddCheckRoundedIcon fontSize='small' />
+                                  <ListChecks
+                                    className={
+                                      allGroupItemsAssigned ? 'size-4 text-primary' : 'size-4'
+                                    }
+                                  />
                                 </IconButton>
                               </Tooltip>
                             )}
@@ -457,36 +438,29 @@ function BulkEditTable() {
             )}
           </TableBody>
         </Table>
-      </div>
-      <div>
-        <div className='text-sm font-bold'>{t('config.common.bulkEdit.newElement.label')}</div>
-        <div className='text-xs text-gray-500'>
+      </TableContainer>
+
+      <Stack gap='xs'>
+        <div className='text-sm font-semibold text-fg'>
+          {t('config.common.bulkEdit.newElement.label')}
+        </div>
+        <div className='text-xs text-fg-muted'>
           {t('config.common.bulkEdit.newElement.description')}
         </div>
-        <RadioGroup
-          row
+        <SegmentedControl
+          aria-label={t('config.common.bulkEdit.newElement.label')}
           value={newElementPolicy}
-          onChange={(event) => onPolicyChange(event.target.value as NewElementPolicy)}
-        >
-          <FormControlLabel
-            value='show'
-            control={<Radio size='small' />}
-            label={t('config.common.bulkEdit.newElement.show')}
-          />
-          <FormControlLabel
-            value='hide'
-            control={<Radio size='small' />}
-            label={t('config.common.bulkEdit.newElement.hide')}
-          />
-        </RadioGroup>
-      </div>
-    </div>
+          options={NEW_ELEMENT_POLICY_OPTIONS}
+          onValueChange={onPolicyChange}
+        />
+      </Stack>
+    </Stack>
   );
 }
 
 function BulkEditError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error);
-  return <Alert severity='error'>{t('config.error.formLoadFailure', message)}</Alert>;
+  return <Alert tone='destructive'>{t('config.error.formLoadFailure', message)}</Alert>;
 }
 
 /**
@@ -497,7 +471,7 @@ function BulkEditError({ error }: { error: unknown }) {
 export function BulkEdit() {
   return (
     <ErrorBoundary FallbackComponent={({ error }) => <BulkEditError error={error} />}>
-      <Suspense fallback={<Skeleton variant='rounded' height={320} />}>
+      <Suspense fallback={<Skeleton width='full' height='lg' />}>
         <BulkEditTable />
       </Suspense>
     </ErrorBoundary>

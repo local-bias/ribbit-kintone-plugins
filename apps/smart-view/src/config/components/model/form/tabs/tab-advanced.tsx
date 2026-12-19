@@ -1,30 +1,36 @@
-import { JotaiSwitch } from '@repo/jotai';
-import { PluginFormDescription, PluginFormSection, PluginFormTitle } from '@repo/kintone-react';
+import { FormSection, Stack, Switch } from '@repo/design-system';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
 import { getConditionPropertyAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
 
+const isOpenInNewTabAtom = getConditionPropertyAtom('isOpenInNewTab');
+const isRecordCacheEnabledAtom = getConditionPropertyAtom('isRecordCacheEnabled');
+
 const Component: FC = () => {
+  const [isOpenInNewTab, setIsOpenInNewTab] = useAtom(isOpenInNewTabAtom);
+  const [isRecordCacheEnabled, setIsRecordCacheEnabled] = useAtom(isRecordCacheEnabledAtom);
+
   return (
-    <>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.pageTransition.title')}</PluginFormTitle>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isOpenInNewTab')}
+    <Stack gap='md'>
+      <FormSection title={t('config.app.form.pageTransition.title')}>
+        <Switch
+          checked={isOpenInNewTab}
+          onCheckedChange={setIsOpenInNewTab}
           label={t('config.app.form.isOpenInNewTab.label')}
         />
-      </PluginFormSection>
-      <PluginFormSection>
-        <PluginFormTitle>{t('config.app.form.recordCache.title')}</PluginFormTitle>
-        <PluginFormDescription last>
-          {t('config.app.form.recordCache.description')}
-        </PluginFormDescription>
-        <JotaiSwitch
-          atom={getConditionPropertyAtom('isRecordCacheEnabled')}
+      </FormSection>
+      <FormSection
+        title={t('config.app.form.recordCache.title')}
+        description={t('config.app.form.recordCache.description')}
+      >
+        <Switch
+          checked={isRecordCacheEnabled}
+          onCheckedChange={setIsRecordCacheEnabled}
           label={t('config.app.form.isRecordCacheEnabled.label')}
         />
-      </PluginFormSection>
-    </>
+      </FormSection>
+    </Stack>
   );
 };
 

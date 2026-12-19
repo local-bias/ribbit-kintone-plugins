@@ -1,22 +1,17 @@
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom } from 'jotai';
 import type { FC } from 'react';
-import { JotaiFieldSelect } from '@/components/jotai/field-select';
 import { dateTimeFieldsAtom } from '@/config/states/kintone';
 import { calendarEndState } from '@/config/states/plugin';
 import { t } from '@/lib/i18n-plugin';
-
-const handleFieldCodeChangeAtom = atom(null, (_, set, code: string) => {
-  set(calendarEndState, code);
-});
+import { ConfigFieldSelect } from './field-select';
 
 const Component: FC = () => {
-  const fieldCode = useAtomValue(calendarEndState);
-  const onChange = useSetAtom(handleFieldCodeChangeAtom);
+  const [fieldCode, setFieldCode] = useAtom(calendarEndState);
 
   return (
-    <JotaiFieldSelect
+    <ConfigFieldSelect
       fieldPropertiesAtom={dateTimeFieldsAtom}
-      onChange={onChange}
+      onChange={setFieldCode}
       fieldCode={fieldCode}
       placeholder={t('config.form.selectField')}
     />

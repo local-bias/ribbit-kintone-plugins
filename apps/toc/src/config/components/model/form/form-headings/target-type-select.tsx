@@ -1,4 +1,4 @@
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import { SelectField } from '@repo/design-system';
 import { useAtom } from 'jotai';
 import { type FC, memo, useMemo } from 'react';
 import { getConditionTargetTypeAtom } from '@/config/states/plugin';
@@ -8,23 +8,31 @@ type Props = {
   index: number;
 };
 
+const isHeadingTargetType = (value: string): value is HeadingTargetType =>
+  value === 'group' || value === 'label' || value === 'space';
+
 const Component: FC<Props> = ({ index }) => {
   const targetTypeAtom = useMemo(() => getConditionTargetTypeAtom(index), [index]);
   const [targetType, setTargetType] = useAtom(targetTypeAtom);
 
   return (
-    <FormControl sx={{ width: '140px' }} size='small'>
-      <InputLabel>対象種別</InputLabel>
-      <Select
-        value={targetType}
-        label='対象種別'
-        onChange={(e) => setTargetType(e.target.value as HeadingTargetType)}
-      >
-        <MenuItem value='group'>グループ</MenuItem>
-        <MenuItem value='label'>ラベル</MenuItem>
-        <MenuItem value='space'>スペース</MenuItem>
-      </Select>
-    </FormControl>
+    <SelectField
+      size='sm'
+      width='sm'
+      label='対象種別'
+      value={targetType}
+      onChange={(e) => {
+        const value = e.target.value;
+        if (isHeadingTargetType(value)) {
+          setTargetType(value);
+        }
+      }}
+      options={[
+        { value: 'group', label: 'グループ' },
+        { value: 'label', label: 'ラベル' },
+        { value: 'space', label: 'スペース' },
+      ]}
+    />
   );
 };
 

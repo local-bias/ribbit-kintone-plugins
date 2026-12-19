@@ -1,54 +1,41 @@
-import { MenuItem, TextField, Tooltip } from '@mui/material';
+import { SelectField, Tooltip } from '@repo/design-system';
 import { useAtom } from 'jotai';
-import type { ChangeEventHandler, FC } from 'react';
+import type { FC } from 'react';
 import { lookupEdition } from '#edition';
 import { paginationChunkAtom } from '@/config/states/plugin';
+
+const CHUNK_OPTIONS = [20, 40, 60, 80, 100].map((chunk) => ({
+  value: String(chunk),
+  label: String(chunk),
+}));
 
 const PaginationChunkForm: FC = () => {
   const [paginationChunk, setPaginationChunk] = useAtom(paginationChunkAtom);
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setPaginationChunk(Number(e.target.value));
-  };
-
   if (!lookupEdition.features.paginationChunkEditable) {
     return (
-      <Tooltip title='この機能は拡張ルックアップ プラスでのみご利用いただけます'>
-        <TextField
-          label='1ページあたりの表示件数'
-          select
-          variant='outlined'
-          color='primary'
-          value={lookupEdition.defaultPaginationChunk}
-          disabled
-          sx={{ width: '170px' }}
-        >
-          {[20, 40, 60, 80, 100].map((chunk) => (
-            <MenuItem key={chunk} value={chunk}>
-              {chunk}
-            </MenuItem>
-          ))}
-        </TextField>
+      <Tooltip content='この機能は拡張ルックアップ プラスでのみご利用いただけます'>
+        <span className='inline-flex'>
+          <SelectField
+            label='1ページあたりの表示件数'
+            value={String(lookupEdition.defaultPaginationChunk)}
+            options={CHUNK_OPTIONS}
+            width='sm'
+            disabled
+          />
+        </span>
       </Tooltip>
     );
   }
 
   return (
-    <TextField
+    <SelectField
       label='1ページあたりの表示件数'
-      select
-      variant='outlined'
-      color='primary'
-      value={paginationChunk}
-      onChange={onChange}
-      sx={{ width: '170px' }}
-    >
-      {[20, 40, 60, 80, 100].map((chunk) => (
-        <MenuItem key={chunk} value={chunk}>
-          {chunk}
-        </MenuItem>
-      ))}
-    </TextField>
+      value={String(paginationChunk)}
+      options={CHUNK_OPTIONS}
+      width='sm'
+      onChange={(event) => setPaginationChunk(Number(event.currentTarget.value))}
+    />
   );
 };
 

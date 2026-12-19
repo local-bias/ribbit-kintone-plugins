@@ -1,25 +1,20 @@
-import { Skeleton } from '@mui/material';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { Skeleton } from '@repo/design-system';
+import { useAtom, useAtomValue } from 'jotai';
 import { Suspense } from 'react';
 import { outputAppTextPropertiesState } from '@/config/states/kintone';
 import { outputContentFieldCodeAtom } from '@/config/states/plugin';
 import { AutocompleteFieldInput } from './autocomplete-field-input';
 
-const handleFieldCodeChangeAtom = atom(null, (_, set, value: string) => {
-  set(outputContentFieldCodeAtom, value);
-});
-
 function FormOutputContentComponent() {
   const fields = useAtomValue(outputAppTextPropertiesState);
-  const fieldCode = useAtomValue(outputContentFieldCodeAtom);
-  const onFieldChange = useSetAtom(handleFieldCodeChangeAtom);
+  const [fieldCode, setFieldCode] = useAtom(outputContentFieldCodeAtom);
 
-  return <AutocompleteFieldInput fields={fields} fieldCode={fieldCode} onChange={onFieldChange} />;
+  return <AutocompleteFieldInput fields={fields} fieldCode={fieldCode} onChange={setFieldCode} />;
 }
 
 export default function FormOutputContent() {
   return (
-    <Suspense fallback={<Skeleton variant='rounded' width={350} height={56} />}>
+    <Suspense fallback={<Skeleton width='lg' height='input' />}>
       <FormOutputContentComponent />
     </Suspense>
   );

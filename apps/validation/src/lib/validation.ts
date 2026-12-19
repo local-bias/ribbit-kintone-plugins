@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition, type FieldConditionValue } from '@repo/kintone-react';
+import { evaluateCondition, type FieldConditionValue } from '@repo/utils/kintone-condition';
 import { PLUGIN_NAME } from '@/lib/constants';
 import type { PluginCondition, ValidationRule } from '@/schema/plugin-config';
 

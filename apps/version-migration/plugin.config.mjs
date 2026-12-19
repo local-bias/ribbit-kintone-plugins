@@ -6,6 +6,7 @@ export default definePluginConfig({
   key: 'version-migration',
   port: 1111,
   version: '0.1.0',
+  includeNotoSansFont: true,
   name: {
     en: 'Plugin Version Update Reminder',
     ja: 'バージョン更新通知用プラグイン',

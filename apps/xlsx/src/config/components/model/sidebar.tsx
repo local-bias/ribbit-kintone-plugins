@@ -1,49 +1,47 @@
-import { silentConfigNotifier, ToastConfigSidebar } from '@repo/plugin/react/toast';
-import { useSetAtom } from 'jotai';
+import { DesignSystemConfigSidebar } from '@repo/plugin/design-system';
+import { useAtom } from 'jotai';
 import { type FC, useCallback } from 'react';
 import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
 import { t } from '@/lib/i18n';
-import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
+import { getNewCondition } from '@/lib/plugin';
 import { resolvePresetLabel } from '@/lib/presets';
-import type { PluginCondition } from '@/schema/plugin-config';
+import { LatestPluginConditionSchema, type PluginCondition } from '@/schema/plugin-config';
 
 const SidebarLabel: FC<{ condition: PluginCondition; index: number }> = ({ condition, index }) => {
   const label = resolvePresetLabel(condition, index, t('common.config.sidebar.tab.defaultLabel'));
   return (
-    <div>
-      <div className='text-[11px] leading-4 text-gray-400'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
-      <div>{label}</div>
+    <div className='min-w-0'>
+      <div className='text-2xs leading-4 text-fg-subtle'>{`${t('common.config.sidebar.tab.label')}${index + 1}`}</div>
+      <div className='truncate'>{label}</div>
     </div>
   );
 };
 
 const Sidebar: FC = () => {
-  const setSelectedConditionId = useSetAtom(selectedConditionIdAtom);
+  const [selectedConditionId, setSelectedConditionId] = useAtom(selectedConditionIdAtom);
 
-  const label = useCallback(
-    ({ condition, index }: { condition: PluginCondition; index: number }) => (
-      <SidebarLabel condition={condition} index={index} />
-    ),
-    []
-  );
-
-  const handleConditionDelete = useCallback(
+  const handleAfterDelete = useCallback(
     (deletedId: string) => {
-      setSelectedConditionId((prev) => (prev === deletedId ? null : prev));
+      if (selectedConditionId === deletedId) {
+        setSelectedConditionId(null);
+      }
     },
-    [setSelectedConditionId]
+    [selectedConditionId, setSelectedConditionId]
   );
 
   return (
-    <ToastConfigSidebar
+    <DesignSystemConfigSidebar<PluginCondition>
       t={t}
-      pluginConditionsAtom={pluginConditionsAtom}
+      conditionsAtom={pluginConditionsAtom}
       selectedConditionIdAtom={selectedConditionIdAtom}
       getNewCondition={getNewCondition}
-      isPluginConditionMet={isPluginConditionMet}
-      labelComponent={label}
-      notifier={silentConfigNotifier}
-      onConditionDelete={handleConditionDelete}
+      showCommonTab
+      parseCondition={(parsed) => {
+        const result = LatestPluginConditionSchema.safeParse(parsed);
+        return result.success ? result.data : null;
+      }}
+      onAfterDelete={handleAfterDelete}
+      renderLabel={({ condition, index }) => <SidebarLabel condition={condition} index={index} />}
     />
   );
 };

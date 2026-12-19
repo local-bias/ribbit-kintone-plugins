@@ -1,7 +1,7 @@
 import {
-  createToastCustomViewSyncHook,
-  createToastPluginConfigStore,
-} from '@repo/plugin/react/toast';
+  createDesignSystemCustomViewSyncHook,
+  createDesignSystemPluginConfigStore,
+} from '@repo/plugin/design-system';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
@@ -23,7 +23,7 @@ export const {
   selectedConditionAtom,
   getConditionPropertyAtom,
   isConditionIdUnselectedAtom,
-} = createToastPluginConfigStore<PluginConfig, AnyPluginConfig>({
+} = createDesignSystemPluginConfigStore<PluginConfig, AnyPluginConfig>({
   restorePluginConfig,
   createConfig,
   migrateConfig,
@@ -31,7 +31,7 @@ export const {
   pluginName: PLUGIN_NAME,
   enableCommonCondition: false,
   saveWithReturnAction: true,
-  beforeSave: createToastCustomViewSyncHook<PluginConfig>({
+  beforeSave: createDesignSystemCustomViewSyncHook<PluginConfig>({
     getViewIds: (pluginConfig) => pluginConfig.conditions.map((c) => c.viewId),
     viewRootId: VIEW_ROOT_ID,
     guestSpaceId: GUEST_SPACE_ID,

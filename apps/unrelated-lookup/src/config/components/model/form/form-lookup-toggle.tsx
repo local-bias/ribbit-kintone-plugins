@@ -1,24 +1,22 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Alert,
-  FormControl,
+  FieldCombobox,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
+  SelectField,
   Skeleton,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { JotaiFieldSelect, useArray } from '@repo/jotai';
+} from '@repo/design-system';
+import { useArray } from '@repo/jotai/hooks';
 import { cn } from '@repo/utils';
 import { useAtomValue } from 'jotai';
 import { eagerAtom } from 'jotai-eager';
+import { Plus, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { dstAppPropertiesState } from '@/config/states/kintone';
 import { lookupToggleRulesAtom } from '@/config/states/plugin';
+import { LANGUAGE } from '@/lib/global';
 import type { LookupToggleOperator } from '@/schema/plugin-config';
 
 const OPERATOR_OPTIONS: { value: LookupToggleOperator; label: string }[] = [
@@ -27,6 +25,8 @@ const OPERATOR_OPTIONS: { value: LookupToggleOperator; label: string }[] = [
   { value: 'contains', label: '含む' },
   { value: 'notContains', label: '含まない' },
 ];
+
+const fieldLang: 'ja' | 'en' = LANGUAGE === 'en' ? 'en' : 'ja';
 
 /**
  * ルックアップ有効・無効の動的切替に使用するフィールドを絞り込むAtom
@@ -47,69 +47,74 @@ const lookupToggleFieldPropertiesAtom = eagerAtom((get) => {
 });
 
 function LookupToggleFormComponent() {
+  const fields = useAtomValue(lookupToggleFieldPropertiesAtom);
   const rules = useAtomValue(lookupToggleRulesAtom);
   const { addItem, updateItem, deleteItem } = useArray(lookupToggleRulesAtom);
 
   return (
-    <div className='grid gap-4'>
+    <div className='grid gap-3'>
       {rules.map((rule, index) => (
-        <div key={index} className='flex items-center gap-4'>
-          <JotaiFieldSelect
-            fieldPropertiesAtom={lookupToggleFieldPropertiesAtom}
+        <div key={index} className='flex flex-wrap items-center gap-3'>
+          <FieldCombobox
+            fields={fields}
             label='フィールド'
-            fieldCode={rule.fieldCode}
+            value={rule.fieldCode}
+            lang={fieldLang}
+            width='md'
             onChange={(fieldCode) => updateItem({ index, newItem: { ...rule, fieldCode } })}
           />
-          <FormControl size='small' sx={{ minWidth: 160 }}>
-            <InputLabel>演算子</InputLabel>
-            <Select
-              label='演算子'
-              value={rule.operator}
-              onChange={(e) =>
-                updateItem({
-                  index,
-                  newItem: { ...rule, operator: e.target.value as LookupToggleOperator },
-                })
-              }
-            >
-              {OPERATOR_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <SelectField
+            label='演算子'
+            value={rule.operator}
+            options={OPERATOR_OPTIONS}
+            width='sm'
+            onChange={(event) =>
+              updateItem({
+                index,
+                newItem: { ...rule, operator: event.currentTarget.value as LookupToggleOperator },
+              })
+            }
+          />
           <TextField
             label='値'
-            size='small'
             value={rule.value}
-            onChange={(e) => updateItem({ index, newItem: { ...rule, value: e.target.value } })}
-            sx={{ minWidth: 200 }}
+            width='md'
+            onChange={(event) =>
+              updateItem({ index, newItem: { ...rule, value: event.currentTarget.value } })
+            }
           />
-          <Tooltip title='条件を追加する'>
-            <IconButton
-              size='small'
-              onClick={() =>
-                addItem({
-                  index: index + 1,
-                  newItem: {
-                    fieldCode: '',
-                    operator: 'equal',
-                    value: '',
-                  },
-                })
-              }
-            >
-              <AddIcon fontSize='small' />
-            </IconButton>
-          </Tooltip>
-          {rules.length > 1 && (
-            <Tooltip title='この条件を削除する'>
-              <IconButton size='small' onClick={() => deleteItem(index)}>
-                <DeleteIcon fontSize='small' />
+          <div className='flex shrink-0 items-center gap-1'>
+            <Tooltip content='条件を追加する'>
+              <IconButton
+                size='sm'
+                aria-label='条件を追加する'
+                onClick={() =>
+                  addItem({
+                    index: index + 1,
+                    newItem: {
+                      fieldCode: '',
+                      operator: 'equal',
+                      value: '',
+                    },
+                  })
+                }
+              >
+                <Plus className='size-4' strokeWidth={1.75} aria-hidden='true' />
               </IconButton>
             </Tooltip>
-          )}
+            {rules.length > 1 && (
+              <Tooltip content='この条件を削除する'>
+                <IconButton
+                  size='sm'
+                  tone='destructive'
+                  aria-label='この条件を削除する'
+                  onClick={() => deleteItem(index)}
+                >
+                  <Trash2 className='size-4' strokeWidth={1.75} aria-hidden='true' />
+                </IconButton>
+              </Tooltip>
+            )}
+          </div>
         </div>
       ))}
     </div>
@@ -119,13 +124,11 @@ function LookupToggleFormComponent() {
 function LookupToggleFormPlaceholder({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      {new Array(1).fill('').map((_, i) => (
-        <div key={i} className='flex items-center gap-4'>
-          <Skeleton variant='rounded' width={250} height={40} />
-          <Skeleton variant='rounded' width={160} height={40} />
-          <Skeleton variant='rounded' width={200} height={40} />
-        </div>
-      ))}
+      <div className='flex items-center gap-3'>
+        <Skeleton width='md' height='input' />
+        <Skeleton width='sm' height='input' />
+        <Skeleton width='md' height='input' />
+      </div>
     </div>
   );
 }
@@ -136,8 +139,8 @@ export default function LookupToggleForm() {
       FallbackComponent={({ error }) => (
         <div className='relative'>
           <LookupToggleFormPlaceholder className='opacity-50' />
-          <div className='absolute inset-0 w-full h-full p-8 grid place-items-center'>
-            <Alert severity='error'>
+          <div className='mt-3'>
+            <Alert tone='destructive'>
               フィールド情報の取得に失敗しました:{' '}
               {error instanceof Error ? error.message : String(error)}
             </Alert>
