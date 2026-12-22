@@ -74,6 +74,7 @@
         "apps/safe-bulk-delete/src/**/*.{ts,tsx}",
         "apps/secret-proxy/src/**/*.{ts,tsx}",
         "apps/signature/src/config/**/*.{ts,tsx}",
+        "apps/slack-notify/src/**/*.{ts,tsx}",
         "apps/smart-view/src/config/**/*.{ts,tsx}",
         "apps/smart-view/src/edition/config-*.{ts,tsx}",
         "apps/sort-subtable/src/config/**/*.{ts,tsx}",
