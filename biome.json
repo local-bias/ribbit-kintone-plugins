@@ -51,6 +51,7 @@
         "apps/autocomplete/src/config/**/*.{ts,tsx}",
         "apps/bridge/src/config/**/*.{ts,tsx}",
         "apps/bulk-file-download/src/config/**/*.{ts,tsx}",
+        "apps/bulk-status-action/src/**/*.{ts,tsx}",
         "apps/calendar/src/config/**/*.{ts,tsx}",
         "apps/concatenation/src/config/**/*.{ts,tsx}",
         "apps/corporate-number/src/config/**/*.{ts,tsx}",
