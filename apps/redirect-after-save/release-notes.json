@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.3.0",
+    "date": "2026-12-22",
+    "emoji": "✨",
+    "content": [
+      "モノレポへ統合し、設定画面・遷移選択ダイアログを最新のデザインシステム（Shadow DOM）へ刷新しました"
+    ],
+    "requiresZipReload": true
+  }
+]
