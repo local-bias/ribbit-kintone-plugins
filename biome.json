@@ -53,6 +53,7 @@
         "apps/bulk-file-download/src/config/**/*.{ts,tsx}",
         "apps/bulk-status-action/src/**/*.{ts,tsx}",
         "apps/calendar/src/config/**/*.{ts,tsx}",
+        "apps/chatwork-notify/src/**/*.{ts,tsx}",
         "apps/concatenation/src/config/**/*.{ts,tsx}",
         "apps/corporate-number/src/config/**/*.{ts,tsx}",
         "apps/data-archive/src/**/*.{ts,tsx}",
