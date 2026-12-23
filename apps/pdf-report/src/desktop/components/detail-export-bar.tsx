@@ -123,7 +123,7 @@ export const DetailExportBar: FC<DetailExportBarProps> = ({
   };
 
   return (
-    <div className='inline-flex items-center gap-2 align-middle'>
+    <div className='inline-flex flex-wrap items-center gap-2 align-middle'>
       {conditions.length > 1 && (
         <Combobox
           label='帳票'

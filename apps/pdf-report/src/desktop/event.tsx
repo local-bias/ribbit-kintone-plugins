@@ -11,6 +11,7 @@ import { PLUGIN_ID } from '@/lib/global';
 import { isPluginConditionMet, isTemplateAppConfigured, restorePluginConfig } from '@/lib/plugin';
 import { BulkExportButton } from './components/bulk-export-dialog';
 import { DetailExportBar } from './components/detail-export-bar';
+import { applyDesktopMountSpacing, type DesktopMountPlacement } from './mount-spacing';
 import { getDesktopShadowStyleSheets } from './shadow-styles';
 
 const activeMounts: ShadowRootMount[] = [];
@@ -37,7 +38,12 @@ const ensureToastHost = (): void => {
   activeMounts.push(toastMount);
 };
 
-const mountInto = (container: HTMLElement, key: string, element: React.ReactNode): void => {
+const mountInto = (
+  container: HTMLElement,
+  key: string,
+  element: React.ReactNode,
+  placement: DesktopMountPlacement
+): void => {
   const mount = mountShadowRoot({
     container,
     key,
@@ -45,7 +51,7 @@ const mountInto = (container: HTMLElement, key: string, element: React.ReactNode
     inlineHost: true,
     styleSheets: getDesktopShadowStyleSheets(),
   });
-  mount.host.style.marginLeft = '8px';
+  applyDesktopMountSpacing(mount.host, placement);
   mount.render(element);
   activeMounts.push(mount);
 };
@@ -90,7 +96,8 @@ manager.add(['app.record.detail.show'], (event) => {
           record={event.record}
           recordId={recordId}
           appId={appId}
-        />
+        />,
+        'detail-header'
       );
     }
   }
@@ -110,7 +117,8 @@ manager.add(['app.record.detail.show'], (event) => {
           record={event.record}
           recordId={recordId}
           appId={appId}
-        />
+        />,
+        'detail-space'
       );
     }
   }
@@ -150,7 +158,8 @@ manager.add(['app.record.index.show'], (event) => {
       conditions={indexConditions}
       appId={appId}
       displayedRecords={event.records ?? []}
-    />
+    />,
+    'index-header'
   );
 
   return event;

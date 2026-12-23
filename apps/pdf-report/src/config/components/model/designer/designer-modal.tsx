@@ -49,6 +49,7 @@ import {
   undoEditorHistory,
 } from '@/lib/editor/history';
 import { type LoadedPdfBackdrop, loadPdfBackdrop } from '@/lib/editor/pdf-renderer';
+import { hasOpenPopoverInRoot, resolveDesignerShortcut } from '@/lib/editor/shortcuts';
 import type {
   AlignmentAction,
   EditorPageTarget,
@@ -66,25 +67,6 @@ import { EditorToolbar } from './editor-toolbar';
 import { InspectorPanel, type RightInspectorTab } from './inspector-panel';
 import { MappingCanvas } from './mapping-canvas';
 import { PaletteSidebar } from './palette-sidebar';
-
-const isEditableElement = (target: EventTarget | null): boolean => {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  // 文字揃えを選択した直後も、エディタの元に戻す・やり直すを使えるようにする。
-  if (target instanceof HTMLInputElement && target.type === 'radio') return false;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-  if (target.isContentEditable) return true;
-  return false;
-};
-
-const isInteractiveControl = (target: EventTarget | null): boolean => {
-  if (!(target instanceof HTMLElement)) return false;
-  if (isEditableElement(target)) return true;
-  if (target.closest('input, button, a, [role="combobox"], [role="option"], [role="menuitem"]')) {
-    return true;
-  }
-  return false;
-};
 
 const DesignerModalContent: FC = () => {
   const [modalState, setModalState] = useAtom(designerModalAtom);
@@ -410,25 +392,37 @@ const DesignerModalContent: FC = () => {
     [setModalState]
   );
 
-  const handleUndo = useCallback(() => {
-    const current = historyRef.current;
-    if (!current || !canUndoHistory(current)) return;
+  const commitPendingBatchEdit = useCallback((): EditorHistory<ReportTemplateDocument> | null => {
+    const beforeDoc = batchBeforeDocRef.current;
     batchBeforeDocRef.current = null;
+    const current = historyRef.current;
+    if (!beforeDoc || !current || Object.is(beforeDoc, current.present)) {
+      return current;
+    }
+    const base = replaceEditorPresent(current, beforeDoc);
+    const committed = pushEditorHistory(base, current.present);
+    historyRef.current = committed;
+    setHistory(committed);
+    return committed;
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    const current = commitPendingBatchEdit();
+    if (!current || !canUndoHistory(current)) return;
     const undone = undoEditorHistory(current);
     historyRef.current = undone;
     setHistory(undone);
     setModalState((ms) => (ms.open ? { ...ms, dirty: true, draftDocument: undone.present } : ms));
-  }, [setModalState]);
+  }, [commitPendingBatchEdit, setModalState]);
 
   const handleRedo = useCallback(() => {
-    const current = historyRef.current;
+    const current = commitPendingBatchEdit();
     if (!current || !canRedoHistory(current)) return;
-    batchBeforeDocRef.current = null;
     const redone = redoEditorHistory(current);
     historyRef.current = redone;
     setHistory(redone);
     setModalState((ms) => (ms.open ? { ...ms, dirty: true, draftDocument: redone.present } : ms));
-  }, [setModalState]);
+  }, [commitPendingBatchEdit, setModalState]);
 
   const hasBasePdf = Boolean(effectiveBasePdf && effectiveBasePdf.byteLength > 0);
   const basePdfPageCount = hasBasePdf ? (baseBackdrop.data?.pageCount ?? null) : null;
@@ -527,112 +521,98 @@ const DesignerModalContent: FC = () => {
     commitDocument,
   ]);
 
-  // キーボードショートカット（エディタが開いている間のみ有効）
-  useEffect(() => {
-    if (!isOpen || !doc || confirmDiscardOpen || previewPdf !== null) return;
+  const handleShortcutKeyDownRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  handleShortcutKeyDownRef.current = (event: KeyboardEvent) => {
+    const rootNode = editorRootRef.current?.getRootNode();
+    const shadowRoot = rootNode instanceof ShadowRoot ? rootNode : null;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isDraggingRef.current) return;
-      if (isEditableElement(event.target)) return;
+    const { action, preventDefault } = resolveDesignerShortcut(event, {
+      isDragging: isDraggingRef.current,
+      selectedCount: selectedNames.size,
+      readOnly: continuationInheritsFirstPage,
+      saving,
+      hasOpenPopover: hasOpenPopoverInRoot(shadowRoot ?? document),
+    });
 
-      const mod = event.ctrlKey || event.metaKey;
-      if (mod && event.key.toLowerCase() === 'z') {
-        event.preventDefault();
-        if (event.shiftKey) {
-          handleRedo();
-        } else {
-          handleUndo();
-        }
-        return;
-      }
-      if (mod && event.key.toLowerCase() === 'y') {
-        event.preventDefault();
+    if (preventDefault) {
+      event.preventDefault();
+    }
+    if (!action) return;
+
+    switch (action.type) {
+      case 'undo':
+        handleUndo();
+        break;
+      case 'redo':
         handleRedo();
-        return;
-      }
-      if (mod && event.key.toLowerCase() === 'd') {
-        if (selectedNames.size > 0 && !continuationInheritsFirstPage) {
-          event.preventDefault();
-          handleDuplicateSelected();
-        }
-        return;
-      }
-      if (event.key === 'Delete' || event.key === 'Backspace') {
-        if (
-          !isInteractiveControl(event.target) &&
-          selectedNames.size > 0 &&
-          !continuationInheritsFirstPage
-        ) {
-          event.preventDefault();
-          handleDeleteSelected();
-        }
-        return;
-      }
-      if (event.key === 'Escape') {
-        if (saving) return;
-        event.preventDefault();
+        break;
+      case 'duplicate':
+        handleDuplicateSelected();
+        break;
+      case 'delete':
+        handleDeleteSelected();
+        break;
+      case 'escape':
         if (selectedNames.size > 0) {
           setSelectedNames(new Set());
         } else {
           handleRequestClose();
         }
-        return;
-      }
-
-      // 矢印キーで選択要素を微調整（通常 0.5mm / Shift 押下時 5mm）。ボタン・Combobox フォーカス時は干渉させない
-      if (
-        (event.key === 'ArrowUp' ||
-          event.key === 'ArrowDown' ||
-          event.key === 'ArrowLeft' ||
-          event.key === 'ArrowRight') &&
-        !isInteractiveControl(event.target) &&
-        selectedNames.size > 0 &&
-        !continuationInheritsFirstPage
-      ) {
-        event.preventDefault();
-        const step = event.shiftKey ? 5 : 0.5;
-        const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
-        const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
-
-        const nextDoc = updateSchemasForTarget(doc, effectiveTarget, (items) =>
-          items.map((item) => {
-            if (!selectedNames.has(item.name)) return item;
-            const nextX = roundMm(
-              clamp(item.position.x + dx, 0, Math.max(0, currentPageMetrics.widthMm - item.width))
-            );
-            const nextY = roundMm(
-              clamp(item.position.y + dy, 0, Math.max(0, currentPageMetrics.heightMm - item.height))
-            );
-            return { ...item, position: { x: nextX, y: nextY } };
-          })
+        break;
+      case 'nudge':
+        commitDocumentFromLatest((latestDoc) =>
+          updateSchemasForTarget(latestDoc, effectiveTarget, (items) =>
+            items.map((item) => {
+              if (!selectedNames.has(item.name)) return item;
+              const nextX = roundMm(
+                clamp(
+                  item.position.x + action.dx,
+                  0,
+                  Math.max(0, currentPageMetrics.widthMm - item.width)
+                )
+              );
+              const nextY = roundMm(
+                clamp(
+                  item.position.y + action.dy,
+                  0,
+                  Math.max(0, currentPageMetrics.heightMm - item.height)
+                )
+              );
+              return { ...item, position: { x: nextX, y: nextY } };
+            })
+          )
         );
-        commitDocument(nextDoc);
-      }
-    };
+        break;
+    }
+  };
+
+  const hasDoc = doc !== null;
+  const isPreviewOpen = previewPdf !== null;
+
+  // キーボードショートカット（エディタが開いている間のみ有効）
+  // Shadow Root 内は DialogRoot が境界で stopPropagation するため ShadowRoot でも監視し、
+  // フォーカスが document.body 等へ落ちた場合も取りこぼさないよう window でも監視する。
+  useEffect(() => {
+    if (!isOpen || !hasDoc || confirmDiscardOpen || isPreviewOpen) return;
 
     const rootNode = editorRootRef.current?.getRootNode();
-    const target: EventTarget = rootNode instanceof ShadowRoot ? rootNode : window;
-    target.addEventListener('keydown', handleKeyDown as EventListener);
-    return () => {
-      target.removeEventListener('keydown', handleKeyDown as EventListener);
+    const shadowRoot = rootNode instanceof ShadowRoot ? rootNode : null;
+    const handledEvents = new WeakSet<Event>();
+
+    const listener: EventListener = (rawEvent) => {
+      if (!(rawEvent instanceof KeyboardEvent)) return;
+      if (handledEvents.has(rawEvent)) return;
+      handledEvents.add(rawEvent);
+      handleShortcutKeyDownRef.current(rawEvent);
     };
-  }, [
-    isOpen,
-    doc,
-    saving,
-    confirmDiscardOpen,
-    previewPdf,
-    selectedNames,
-    continuationInheritsFirstPage,
-    effectiveTarget,
-    currentPageMetrics,
-    handleUndo,
-    handleRedo,
-    handleDuplicateSelected,
-    handleDeleteSelected,
-    handleRequestClose,
-    commitDocument,
-  ]);
+
+    shadowRoot?.addEventListener('keydown', listener);
+    window.addEventListener('keydown', listener);
+    return () => {
+      shadowRoot?.removeEventListener('keydown', listener);
+      window.removeEventListener('keydown', listener);
+    };
+  }, [isOpen, hasDoc, confirmDiscardOpen, isPreviewOpen]);
 
   if (!modalState.open || !doc) {
     return null;
@@ -747,14 +727,7 @@ const DesignerModalContent: FC = () => {
   };
 
   const handleCommitBatchEdit = () => {
-    const beforeDoc = batchBeforeDocRef.current;
-    batchBeforeDocRef.current = null;
-    const current = historyRef.current;
-    if (!beforeDoc || !current || Object.is(beforeDoc, current.present)) return;
-    const base = replaceEditorPresent(current, beforeDoc);
-    const committed = pushEditorHistory(base, current.present);
-    historyRef.current = committed;
-    setHistory(committed);
+    commitPendingBatchEdit();
   };
 
   const handleRenameItem = (oldName: string, newName: string) => {

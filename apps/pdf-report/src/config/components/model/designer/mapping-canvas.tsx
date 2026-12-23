@@ -358,6 +358,7 @@ export const MappingCanvas: FC<MappingCanvasProps> = ({
   ) => {
     if (event.button !== 0 || continuationInheritsFirstPage) return;
     event.stopPropagation();
+    blurActiveEditableElement();
 
     const beforeItems = items.map((i) => ({ ...i, position: { ...i.position } }));
     const captureTarget = event.currentTarget;
@@ -389,6 +390,7 @@ export const MappingCanvas: FC<MappingCanvasProps> = ({
   const handleSheetPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     blurActiveEditableElement();
+    sheetRef.current?.focus({ preventScroll: true });
     const pos = getRelativeMm(event.clientX, event.clientY);
     if (!pos) return;
     const additive = event.shiftKey || event.metaKey || event.ctrlKey;
@@ -636,6 +638,7 @@ export const MappingCanvas: FC<MappingCanvasProps> = ({
             {/* 用紙シート本体（はみ出し警告ゴーストや端ハンドルを隠さないため overflow-visible） */}
             <section
               ref={sheetRef}
+              tabIndex={-1}
               aria-label='帳票キャンバス'
               onPointerDown={handleSheetPointerDown}
               onDragOver={handleDragOver}

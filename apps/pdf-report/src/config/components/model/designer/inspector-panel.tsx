@@ -606,21 +606,6 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                   </div>
                 </div>
 
-                {/* 要素名 */}
-                <TextField
-                  label='要素名（一意キー）'
-                  size='sm'
-                  width='full'
-                  disabled={continuationInheritsFirstPage}
-                  value={nameDraft}
-                  error={nameError ?? undefined}
-                  onChange={(e) => setNameDraft(e.target.value)}
-                  onBlur={handleCommitRename}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleCommitRename();
-                  }}
-                />
-
                 {/* 位置・サイズ (mm) */}
                 <div>
                   <div className='mb-1.5 text-2xs font-semibold text-fg-muted'>
@@ -1421,6 +1406,31 @@ export const InspectorPanel: FC<InspectorPanelProps> = ({
                     )}
                   </Stack>
                 )}
+
+                {/* 詳細設定: 要素名（一意キー）は通常操作の邪魔にならないよう末尾に配置 */}
+                <Stack gap='sm'>
+                  <div className='border-t border-hairline pt-3 text-2xs font-semibold text-fg-muted'>
+                    詳細設定
+                  </div>
+                  <TextField
+                    label='要素名（一意キー）'
+                    helperText='テンプレート内部の識別キーです。通常は変更不要です。'
+                    size='sm'
+                    width='full'
+                    disabled={continuationInheritsFirstPage}
+                    value={nameDraft}
+                    error={nameError ?? undefined}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    onBlur={handleCommitRename}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                        e.preventDefault();
+                        handleCommitRename();
+                      }
+                    }}
+                  />
+                </Stack>
               </Stack>
             )}
           </>
