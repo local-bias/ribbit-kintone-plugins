@@ -50,6 +50,7 @@
         "apps/attachment-preview/src/config/**/*.{ts,tsx}",
         "apps/auto-draft/src/config/**/*.{ts,tsx}",
         "apps/autocomplete/src/config/**/*.{ts,tsx}",
+        "apps/barcode-scanner/src/**/*.{ts,tsx}",
         "apps/bridge/src/config/**/*.{ts,tsx}",
         "apps/bulk-file-download/src/config/**/*.{ts,tsx}",
         "apps/bulk-status-action/src/**/*.{ts,tsx}",

@@ -92,5 +92,6 @@ catalog:
   tiny-invariant: ^1.3.3
   tw-animate-css: ^1.5.0
   xlsx: ^0.18.5
+  zxing-wasm: ^3.1.9
 
 catalogMode: strict
