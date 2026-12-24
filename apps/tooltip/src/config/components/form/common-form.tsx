@@ -21,7 +21,7 @@ export default function CommonForm() {
     <Stack gap='lg'>
       <FormSection
         title='共通設定（デフォルトデザイン）'
-        description='ここで設定したデザインは、「共通設定のデザインを使用する」が有効なすべてのフィールド設定に一括反映されます。既存の個別設定をまとめて共通デザインに揃えたい場合は、下のボタンから一括適用できます。'
+        description='ここで設定したデザインは、「共通デザインを使用」が選択されているすべてのフィールド設定に一括反映されます。既存の個別設定をまとめて共通デザインに揃えたい場合は、下のボタンから一括適用できます。'
       >
         <div>
           <Button variant='outline' size='sm' onClick={handleApplyToAll}>

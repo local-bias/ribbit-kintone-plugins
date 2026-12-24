@@ -3,7 +3,8 @@ import { cn } from '../../lib/cn';
 
 export interface SegmentedControlProps<T extends string> {
   'aria-label': string;
-  value: T;
+  /** どの候補にも一致しない状態（カスタム値など）を表す場合は null。 */
+  value: T | null;
   onValueChange: (value: T) => void;
   options: readonly {
     value: T;

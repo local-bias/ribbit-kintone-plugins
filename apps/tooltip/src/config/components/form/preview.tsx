@@ -60,7 +60,7 @@ export function CommonDesignPreview() {
   return (
     <DesignPreview
       design={design}
-      html='<p><strong>共通デザインのプレビュー</strong></p><p>ここで設定したデザインが「共通設定を使用」している各フィールドに反映されます。</p>'
+      html='<p><strong>共通デザインのプレビュー</strong></p><p>ここで設定したデザインが「共通デザインを使用」が選択されている各フィールドに反映されます。</p>'
     />
   );
 }

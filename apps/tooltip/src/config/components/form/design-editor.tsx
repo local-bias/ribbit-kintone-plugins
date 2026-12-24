@@ -2,18 +2,18 @@ import data from '@emoji-mart/data';
 import i18n from '@emoji-mart/data/i18n/ja.json';
 import Picker from '@emoji-mart/react';
 import {
-  Button,
+  FormDescription,
   FormSection,
   Inline,
+  NumberField,
+  normalizeHexColor,
   Radio,
   RadioGroup,
   SegmentedControl,
-  SelectField,
   Stack,
-  TextField,
 } from '@repo/design-system';
 import { useAtom, type WritableAtom } from 'jotai';
-import { type SetStateAction, useState } from 'react';
+import type { SetStateAction } from 'react';
 import { TooltipIcon } from '@/lib/components/tooltip-icon';
 import { MAX_MAX_WIDTH, MIN_MAX_WIDTH, sanitizeMaxWidth } from '@/lib/plugin';
 import {
@@ -38,11 +38,6 @@ type Props = {
   designAtom: DesignAtom;
 };
 
-const DISPLAY_TYPE_OPTIONS: readonly { value: ConditionType; label: string }[] = [
-  { value: 'icon', label: 'アイコン' },
-  { value: 'emoji', label: '絵文字' },
-];
-
 const ICON_TYPE_OPTIONS: readonly { value: IconType; label: string }[] = [
   { value: 'info', label: '情報' },
   { value: 'help', label: 'ヘルプ（？）' },
@@ -51,46 +46,10 @@ const ICON_TYPE_OPTIONS: readonly { value: IconType; label: string }[] = [
   { value: 'success', label: 'チェック' },
 ];
 
-function MaxWidthInput({ value, onChange }: { value: number; onChange: (next: number) => void }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(String(value));
-
-  return (
-    <TextField
-      size='sm'
-      width='xs'
-      type='number'
-      label='最大幅'
-      tabularNums
-      min={MIN_MAX_WIDTH}
-      max={MAX_MAX_WIDTH}
-      step={10}
-      value={isEditing ? draft : String(value)}
-      onFocus={() => {
-        setDraft(String(value));
-        setIsEditing(true);
-      }}
-      onChange={(event) => {
-        const nextDraft = event.target.value;
-        setDraft(nextDraft);
-        if (nextDraft.trim() === '') {
-          return;
-        }
-        const parsed = Number(nextDraft);
-        if (Number.isFinite(parsed) && parsed >= MIN_MAX_WIDTH && parsed <= MAX_MAX_WIDTH) {
-          onChange(Math.round(parsed));
-        }
-      }}
-      onBlur={() => {
-        const committed = draft.trim() === '' ? sanitizeMaxWidth(value) : sanitizeMaxWidth(draft);
-        onChange(committed);
-        setDraft(String(committed));
-        setIsEditing(false);
-      }}
-      endAdornment={<span className='pr-2 text-xs text-fg-muted'>px</span>}
-    />
-  );
-}
+const MAX_WIDTH_PRESET_OPTIONS = MAX_WIDTH_PRESETS.map((preset) => ({
+  value: String(preset.value),
+  label: preset.label,
+}));
 
 export function DesignEditor({ designAtom }: Props) {
   const [design, setDesign] = useAtom(designAtom);
@@ -98,6 +57,11 @@ export function DesignEditor({ designAtom }: Props) {
   const patchDesign = (patch: Partial<TooltipDesign>) => {
     setDesign((prev) => ({ ...prev, ...patch }));
   };
+
+  const safeIconColor = normalizeHexColor(design.iconColor) ?? 'currentColor';
+  const matchedMaxWidthPreset = MAX_WIDTH_PRESETS.find(
+    (preset) => preset.value === design.maxWidth
+  );
 
   return (
     <Stack gap='lg'>
@@ -128,65 +92,88 @@ export function DesignEditor({ designAtom }: Props) {
         description='フィールドに表示されるアイコンのタイプを選択してください。プラグイン既定のアイコン、もしくは任意の絵文字を選択することができます。'
       >
         <Stack gap='md'>
-          <SelectField
-            label='表示タイプ'
-            width='sm'
-            value={design.type}
-            options={DISPLAY_TYPE_OPTIONS}
-            onChange={(event) => patchDesign({ type: event.target.value as ConditionType })}
-          />
+          <Stack gap='xs'>
+            <span className='text-xs font-medium text-fg-muted'>表示タイプ</span>
+            <SegmentedControl<ConditionType>
+              aria-label='表示タイプ'
+              value={design.type}
+              onValueChange={(type) => patchDesign({ type })}
+              options={[
+                {
+                  value: 'icon',
+                  label: 'アイコン',
+                  content: (
+                    <span className='inline-flex items-center gap-1.5'>
+                      <TooltipIcon
+                        iconType={design.iconType}
+                        iconColor={safeIconColor}
+                        iconSize='sm'
+                      />
+                      <span>アイコン</span>
+                    </span>
+                  ),
+                },
+                {
+                  value: 'emoji',
+                  label: '絵文字',
+                  content: (
+                    <span className='inline-flex items-center gap-1.5'>
+                      <span aria-hidden='true' className='text-sm leading-none'>
+                        {design.emoji}
+                      </span>
+                      <span>絵文字</span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
+          </Stack>
 
-          {design.type === 'icon' && (
+          {design.type === 'icon' ? (
             <Stack gap='xs'>
               <span className='text-xs font-medium text-fg-muted'>アイコンの種類</span>
-              <Inline gap='xs'>
-                {ICON_TYPE_OPTIONS.map((option) => {
-                  const isSelected = design.iconType === option.value;
-                  return (
-                    <Button
-                      key={option.value}
-                      size='sm'
-                      variant={isSelected ? 'primary-outline' : 'outline'}
-                      aria-pressed={isSelected}
-                      startIcon={
-                        <TooltipIcon
-                          iconType={option.value}
-                          iconColor={design.iconColor}
-                          iconSize='sm'
-                        />
-                      }
-                      onClick={() => patchDesign({ iconType: option.value })}
-                    >
-                      {option.label}
-                    </Button>
-                  );
-                })}
+              <SegmentedControl<IconType>
+                aria-label='アイコンの種類'
+                value={design.iconType}
+                onValueChange={(iconType) => patchDesign({ iconType })}
+                options={ICON_TYPE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  content: (
+                    <span className='inline-flex items-center gap-1.5'>
+                      <TooltipIcon
+                        iconType={option.value}
+                        iconColor={safeIconColor}
+                        iconSize='sm'
+                      />
+                      <span>{option.label}</span>
+                    </span>
+                  ),
+                }))}
+              />
+            </Stack>
+          ) : (
+            <Stack gap='sm'>
+              <Inline gap='lg' align='start'>
+                <Stack gap='xs'>
+                  <span className='text-xs font-medium text-fg-muted'>選択中の絵文字</span>
+                  <div className='grid size-16 place-items-center rounded-control border border-border bg-bg-subtle text-lg'>
+                    {design.emoji}
+                  </div>
+                </Stack>
+                <Picker
+                  data={data}
+                  onEmojiSelect={({ native }: { native: string }) => patchDesign({ emoji: native })}
+                  i18n={i18n}
+                />
               </Inline>
+              <FormDescription>
+                表示される絵文字は、利用しているブラウザによって異なる場合や、絵文字がサポートされていない場合があります。
+              </FormDescription>
             </Stack>
           )}
         </Stack>
       </FormSection>
-
-      {design.type === 'emoji' && (
-        <FormSection
-          title='表示する絵文字'
-          description='表示する絵文字を選択してください。表示される絵文字は、利用しているブラウザによって異なる場合や、絵文字がサポートされていない場合があります。'
-        >
-          <Inline gap='lg' align='start'>
-            <Stack gap='xs'>
-              <span className='text-xs font-medium text-fg-muted'>選択中の絵文字</span>
-              <div className='grid size-16 place-items-center rounded-control border border-border bg-bg-subtle text-lg'>
-                {design.emoji}
-              </div>
-            </Stack>
-            <Picker
-              data={data}
-              onEmojiSelect={({ native }: { native: string }) => patchDesign({ emoji: native })}
-              i18n={i18n}
-            />
-          </Inline>
-        </FormSection>
-      )}
 
       <FormSection
         title='アイコンのサイズ'
@@ -234,25 +221,25 @@ export function DesignEditor({ designAtom }: Props) {
           <Stack gap='xs'>
             <span className='text-xs font-medium text-fg-muted'>最大幅</span>
             <Inline gap='sm' align='center'>
-              <Inline gap='xs'>
-                {MAX_WIDTH_PRESETS.map((preset) => {
-                  const isSelected = design.maxWidth === preset.value;
-                  return (
-                    <Button
-                      key={preset.value}
-                      size='sm'
-                      variant={isSelected ? 'primary' : 'outline'}
-                      aria-pressed={isSelected}
-                      onClick={() => patchDesign({ maxWidth: preset.value })}
-                    >
-                      {preset.label}
-                    </Button>
-                  );
-                })}
-              </Inline>
-              <MaxWidthInput
+              <SegmentedControl
+                aria-label='最大幅プリセット'
+                value={matchedMaxWidthPreset ? String(matchedMaxWidthPreset.value) : null}
+                onValueChange={(next) => patchDesign({ maxWidth: Number(next) })}
+                options={MAX_WIDTH_PRESET_OPTIONS}
+              />
+              <NumberField
+                size='sm'
+                width='sm'
+                label='最大幅'
+                allowDecimal={false}
+                min={MIN_MAX_WIDTH}
+                max={MAX_MAX_WIDTH}
+                step={10}
+                emptyFallback={sanitizeMaxWidth(design.maxWidth)}
+                showStepper
                 value={design.maxWidth}
-                onChange={(maxWidth) => patchDesign({ maxWidth })}
+                onValueChange={(maxWidth) => patchDesign({ maxWidth })}
+                endAdornment='px'
               />
             </Inline>
           </Stack>

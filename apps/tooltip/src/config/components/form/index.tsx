@@ -1,4 +1,12 @@
-import { Alert, Button, FormSection, Stack, SwitchRow } from '@repo/design-system';
+import {
+  Alert,
+  Button,
+  FormSection,
+  Inline,
+  SegmentedControl,
+  Stack,
+  SwitchRow,
+} from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import {
   conditionDesignAtom,
@@ -49,7 +57,12 @@ function ConditionStatusBanner() {
   );
 }
 
-function ConditionDesignSection() {
+const DESIGN_SOURCE_OPTIONS = [
+  { value: 'common', label: '共通デザインを使用' },
+  { value: 'custom', label: '個別設定' },
+] as const;
+
+export function ConditionDesignSection() {
   const [useCommonDesign, setUseCommonDesign] = useAtom(conditionUseCommonDesignAtom);
   const setSelectedConditionId = useSetAtom(selectedConditionIdAtom);
 
@@ -59,20 +72,19 @@ function ConditionDesignSection() {
         title='デザイン設定'
         description='共通設定のデフォルトデザインをそのまま使うか、このフィールド専用のデザインを個別設定するかを選択できます。'
       >
-        <Stack gap='sm'>
-          <SwitchRow
-            checked={useCommonDesign}
-            onCheckedChange={setUseCommonDesign}
-            label='共通設定のデザインを使用する'
+        <Inline gap='sm' align='center'>
+          <SegmentedControl<'common' | 'custom'>
+            aria-label='デザイン設定'
+            value={useCommonDesign ? 'common' : 'custom'}
+            onValueChange={(mode) => setUseCommonDesign(mode === 'common')}
+            options={DESIGN_SOURCE_OPTIONS}
           />
           {useCommonDesign && (
-            <div>
-              <Button size='sm' variant='outline' onClick={() => setSelectedConditionId(null)}>
-                共通設定を編集する
-              </Button>
-            </div>
+            <Button size='sm' variant='outline' onClick={() => setSelectedConditionId(null)}>
+              共通設定を編集する
+            </Button>
           )}
-        </Stack>
+        </Inline>
       </FormSection>
 
       {!useCommonDesign && <DesignEditor designAtom={conditionDesignAtom} />}

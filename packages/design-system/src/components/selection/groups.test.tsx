@@ -98,4 +98,25 @@ describe('SegmentedControl', () => {
     expect(change).toHaveBeenCalledExactlyOnceWith('right');
     view.unmount();
   });
+
+  it('value が null のときは全候補を未選択にし、クリックで選択できる', () => {
+    const change = vi.fn();
+    const view = renderInShadow(
+      <SegmentedControl
+        aria-label='最大幅プリセット'
+        value={null}
+        onValueChange={change}
+        options={[
+          { value: '240', label: '小 (240px)' },
+          { value: '360', label: '中 (360px)' },
+        ]}
+      />
+    );
+    const inputs = Array.from(view.shadowRoot.querySelectorAll('input'));
+    expect(inputs).toHaveLength(2);
+    expect(inputs.every((input) => !input.checked)).toBe(true);
+    act(() => inputs[1]?.click());
+    expect(change).toHaveBeenCalledExactlyOnceWith('360');
+    view.unmount();
+  });
 });

@@ -3,6 +3,7 @@ import {
   Dialog,
   IconButton,
   Inline,
+  SegmentedControl,
   Stack,
   TextareaField,
   TextField,
@@ -423,6 +424,29 @@ function RichTextHintEditor() {
   );
 }
 
+const CONTENT_MODE_OPTIONS = [
+  {
+    value: 'richText',
+    label: 'リッチエディタ',
+    content: (
+      <span className='inline-flex items-center gap-1.5'>
+        <Pencil className='size-3.5' strokeWidth={1.75} aria-hidden='true' />
+        <span>リッチエディタ</span>
+      </span>
+    ),
+  },
+  {
+    value: 'html',
+    label: 'HTML',
+    content: (
+      <span className='inline-flex items-center gap-1.5'>
+        <Code className='size-3.5' strokeWidth={1.75} aria-hidden='true' />
+        <span>HTML</span>
+      </span>
+    ),
+  },
+] as const;
+
 export function HintEditor() {
   const [contentMode, setContentMode] = useAtom(conditionContentModeAtom);
   const [html, setHtml] = useAtom(conditionHtmlAtom);
@@ -443,26 +467,12 @@ export function HintEditor() {
     <Stack gap='sm'>
       <Inline gap='sm' align='center'>
         <span className='text-xs font-medium text-fg-muted'>入力モード</span>
-        <Inline gap='xs' align='center'>
-          <Button
-            size='sm'
-            variant={contentMode === 'richText' ? 'primary' : 'outline'}
-            aria-pressed={contentMode === 'richText'}
-            startIcon={<Pencil className='h-3.5 w-3.5' strokeWidth={1.75} />}
-            onClick={() => onContentModeChange('richText')}
-          >
-            リッチエディタ
-          </Button>
-          <Button
-            size='sm'
-            variant={contentMode === 'html' ? 'primary' : 'outline'}
-            aria-pressed={contentMode === 'html'}
-            startIcon={<Code className='h-3.5 w-3.5' strokeWidth={1.75} />}
-            onClick={() => onContentModeChange('html')}
-          >
-            HTML
-          </Button>
-        </Inline>
+        <SegmentedControl<TooltipContentMode>
+          aria-label='入力モード'
+          value={contentMode}
+          onValueChange={onContentModeChange}
+          options={CONTENT_MODE_OPTIONS}
+        />
       </Inline>
       {contentMode === 'html' ? (
         <HtmlHintEditor value={html} onChange={setHtml} />
