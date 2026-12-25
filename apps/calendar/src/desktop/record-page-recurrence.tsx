@@ -22,8 +22,8 @@ import {
   type RecurrenceMeta,
   serializeRecurrenceMeta,
 } from '@/desktop/recurrence';
+import { manager } from '@/lib/event-manager';
 import { t } from '@/lib/i18n-plugin';
-import { listener } from '@/lib/listener';
 import { restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
 
@@ -277,7 +277,7 @@ const mountRecurrenceEditor = (params: {
   renderRecurrenceEditor({ container, condition, fieldCode, initialMeta });
 };
 
-listener.add(['app.record.create.show', 'app.record.edit.show'], (event) => {
+manager.add(['app.record.create.show', 'app.record.edit.show'], (event) => {
   for (const condition of getTargetConditions()) {
     const fieldCode = condition.calendarEvent.recurrenceField;
     // 新しいレコードの表示なので、前のレコードで操作したフォーム状態を持ち越さない
@@ -301,7 +301,7 @@ listener.add(['app.record.create.show', 'app.record.edit.show'], (event) => {
   return event;
 });
 
-listener.add(['app.record.create.submit', 'app.record.edit.submit'], (event) => {
+manager.add(['app.record.create.submit', 'app.record.edit.submit'], (event) => {
   for (const condition of getTargetConditions()) {
     const fieldCode = condition.calendarEvent.recurrenceField;
     if (!latestFormState.has(fieldCode)) {

@@ -5,9 +5,9 @@ import { atom, useAtomValue, useSetAtom } from 'jotai';
 import type { FC } from 'react';
 import { allAppViewsAtom } from '@/config/states/kintone';
 import { viewIdState } from '@/config/states/plugin';
+import { VIEW_ROOT_ID } from '@/lib/constants';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
-import { VIEW_ROOT_ID } from '@/lib/static';
 
 const handleCreateNewViewAtom = atom(null, async (get, set) => {
   try {

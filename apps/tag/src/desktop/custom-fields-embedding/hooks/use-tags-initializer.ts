@@ -1,8 +1,8 @@
 import { getAllRecords, getAppId } from '@konomi-app/kintone-utilities';
 import { useAtomValue, useStore } from 'jotai';
 import { useEffect } from 'react';
+import { TAG_CACHE_STORAGE_KEY } from '@/lib/constants';
 import { GUEST_SPACE_ID } from '@/lib/global';
-import { TAG_CACHE_STORAGE_KEY } from '@/lib/static';
 import { allTagsAtom, cachedTagsAtom, cacheIdAtom, pluginConditionAtom } from '../states/plugin';
 
 /**

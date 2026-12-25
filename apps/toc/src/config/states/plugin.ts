@@ -2,9 +2,9 @@ import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system'
 import { atom } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 import { atomFamily } from 'jotai-family';
+import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { createCondition, createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
-import { PLUGIN_NAME } from '@/lib/static';
 import {
   AnyPluginConfigSchema,
   type HeadingTargetType,

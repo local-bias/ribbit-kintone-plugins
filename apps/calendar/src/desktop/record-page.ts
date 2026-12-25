@@ -11,7 +11,7 @@
  */
 
 import { getAppId } from '@konomi-app/kintone-utilities';
-import { listener } from '@/lib/listener';
+import { manager } from '@/lib/event-manager';
 import {
   applyInlineCreateInitialValues,
   isInlineCreateFrame,
@@ -35,18 +35,18 @@ import './record-page-recurrence';
 let hasShownEditScreen = false;
 
 if (isInlineEditFrame()) {
-  listener.add(['app.record.edit.show'], (event) => {
+  manager.add(['app.record.edit.show'], (event) => {
     hasShownEditScreen = true;
     return event;
   });
 
-  listener.add(['app.record.edit.submit.success'], (event) => {
+  manager.add(['app.record.edit.submit.success'], (event) => {
     postInlineEditSubmitSuccess(String(event.recordId));
     return event;
   });
 
   // キャンセル時はkintoneが詳細(閲覧)画面へ遷移するため、そのタイミングで検知する
-  listener.add(['app.record.detail.show'], (event) => {
+  manager.add(['app.record.detail.show'], (event) => {
     if (
       shouldTreatDetailShowAsEditCancel({
         hasShownEditScreen,
@@ -60,27 +60,27 @@ if (isInlineEditFrame()) {
 
   // 一覧画面へ遷移した場合も編集画面を離れたものとみなす(iframe内でカレンダーが描画されたまま
   // 残らないようにする)
-  listener.add(['app.record.index.show'], (event) => {
+  manager.add(['app.record.index.show'], (event) => {
     postInlineEditCancelled();
     return event;
   });
 }
 
 if (isInlineCreateFrame()) {
-  listener.add(['app.record.create.show'], (event) => applyInlineCreateInitialValues(event));
+  manager.add(['app.record.create.show'], (event) => applyInlineCreateInitialValues(event));
 
-  listener.add(['app.record.create.submit'], (event) => {
+  manager.add(['app.record.create.submit'], (event) => {
     markInlineCreateSubmitting(event);
     return event;
   });
 
-  listener.add(['app.record.create.submit.success'], (event) => {
+  manager.add(['app.record.create.submit.success'], (event) => {
     postInlineCreateSubmitSuccess(String(event.recordId));
     return event;
   });
 
   // キャンセル等で一覧画面へ遷移した場合は、追加をやめたものとみなす
-  listener.add(['app.record.index.show'], (event) => {
+  manager.add(['app.record.index.show'], (event) => {
     if (!isInlineCreatePage()) {
       postInlineCreateCancelled();
     }
@@ -91,14 +91,14 @@ if (isInlineCreateFrame()) {
 if (isInlineViewFrame()) {
   // 詳細画面からの編集・再利用(複製)・前後のレコードへの移動後の編集で保存されたレコードは、
   // ダイアログを閉じずに親へ伝え、閉じたときにまとめてカレンダーへ反映してもらう
-  listener.add(['app.record.edit.submit.success', 'app.record.create.submit.success'], (event) => {
+  manager.add(['app.record.edit.submit.success', 'app.record.create.submit.success'], (event) => {
     postInlineViewRecordSaved({ recordId: String(event.recordId), appId: String(getAppId()) });
     return event;
   });
 
   // レコードの削除や「一覧に戻る」等で一覧画面へ遷移した場合は、詳細表示を終えたものとみなす
   // (iframe内でカレンダーが描画されたまま残らないようにする)
-  listener.add(['app.record.index.show'], (event) => {
+  manager.add(['app.record.index.show'], (event) => {
     postInlineViewClosed();
     return event;
   });

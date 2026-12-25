@@ -1,8 +1,8 @@
 import { createRestorePluginConfig } from '@repo/plugin';
 import { nanoid } from 'nanoid';
 import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
+import { OPENAI_MODELS } from './constants';
 import { PLUGIN_ID } from './global';
-import { OPENAI_MODELS } from './static';
 
 /**
  * プラグインの設定情報が、最新の設定情報の形式に準拠しているか検証します

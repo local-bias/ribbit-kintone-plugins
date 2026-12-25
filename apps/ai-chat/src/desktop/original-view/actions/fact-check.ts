@@ -3,7 +3,7 @@ import { store } from '@repo/jotai';
 import { produce } from 'immer';
 import { nanoid } from 'nanoid';
 import { pluginCommonConfigAtom, pluginConditionsAtom } from '@/desktop/public-state';
-import { PLUGIN_NAME } from '@/lib/static';
+import { PLUGIN_NAME } from '@/lib/constants';
 import { PROMPT_FACT_CHECK_SYSTEM } from '@/prompts/ai';
 import { type FactCheckResult, FactCheckResultSchema } from '@/schema/fact-check';
 import type { AiProviderType } from '@/schema/plugin-config';

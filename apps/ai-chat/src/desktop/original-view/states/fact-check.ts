@@ -1,5 +1,5 @@
 import { atom } from 'jotai';
-import type { ChatHistory } from '@/lib/static';
+import type { ChatHistory } from '@/lib/constants';
 import type { FactCheckResult, FactCheckStatus } from '@/schema/fact-check';
 
 export type { FactCheckDetail, FactCheckResult, FactCheckStatus } from '@/schema/fact-check';

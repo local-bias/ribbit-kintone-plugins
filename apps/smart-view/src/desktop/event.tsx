@@ -3,11 +3,11 @@ import { getQuery, getSortFromQuery } from '@konomi-app/kintone-utilities';
 import { HOST_ATTRIBUTE, mountShadowApp, type ShadowMount } from '@repo/shadow-dom';
 import { smartViewEdition } from '#edition';
 import { smartViewDesktopEdition } from '#edition-desktop';
+import { URL_SEARCH_PARAMS_EXTRACTED_PREFIX, VIEW_ROOT_ID } from '@/lib/constants';
+import { manager } from '@/lib/event-manager';
 import { resolveExtractedInputDefaultValue } from '@/lib/extracted-input-default';
 import { isDev, PLUGIN_ID } from '@/lib/global';
-import { listener } from '@/lib/listener';
 import { restorePluginConfig } from '@/lib/plugin';
-import { URL_SEARCH_PARAMS_EXTRACTED_PREFIX, VIEW_ROOT_ID } from '@/lib/statics';
 import { store } from '@/lib/store';
 import { showNotification } from '@/lib/utilities';
 import App from './app';
@@ -77,7 +77,7 @@ const mountView = (container: HTMLElement): ShadowMount => {
   return mount;
 };
 
-listener.add(['app.record.index.show'], async (event) => {
+manager.add(['app.record.index.show'], async (event) => {
   const { config } = restorePluginConfig();
   const targetCondition = config.conditions.find(
     (condition) => Number(condition.viewId) === event.viewId
@@ -192,7 +192,7 @@ listener.add(['app.record.index.show'], async (event) => {
   return event;
 });
 
-listener.add(['app.record.detail.show'], (event) => {
+manager.add(['app.record.detail.show'], (event) => {
   initializeRecordDetailNavigation(event);
   scheduleExpiredRecordNavigationContextCleanup();
   return event;

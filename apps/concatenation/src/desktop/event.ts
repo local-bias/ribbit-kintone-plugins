@@ -1,7 +1,7 @@
 import { getFieldValueAsString, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { setFieldDisabled } from '@repo/utils';
 import { DateTime } from 'luxon';
-import { manager } from '@/lib/listener';
+import { manager } from '@/lib/event-manager';
 import {
   FORMATTABLE_FIELD_TYPES,
   NUMBER_FORMATTABLE_FIELD_TYPES,

@@ -1,4 +1,6 @@
 export { evaluateCondition, evaluateConditions } from './condition';
+export { type NotifyContext, renderNotifyBody } from './notify';
+export { type ProxyTokenSavePlan, planProxyTokenSave } from './proxy-plan';
 export {
   DEFAULT_NOTIFY_TEMPLATE,
   getNewNotifyRuleBase,

@@ -1,8 +1,13 @@
 import { nanoid } from 'nanoid';
 import type { z } from 'zod';
 import type { InteractiveAIResponseSchema } from '@/schema/ai';
+import type {
+  ChatHistory,
+  ChatMessage,
+  ChatMessageContentPart,
+  MessageAttachment,
+} from './constants';
 import type { GeneratedImage, StructuredAIResponse } from './endpoint-adapter';
-import type { ChatHistory, ChatMessage, ChatMessageContentPart, MessageAttachment } from './static';
 
 export type InteractiveAIResponse = z.infer<typeof InteractiveAIResponseSchema>;
 

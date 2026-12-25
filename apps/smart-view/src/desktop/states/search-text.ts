@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { observe } from 'jotai-effect';
 import type { ChangeEvent } from 'react';
-import { URL_SEARCH_PARAMS_TEXT, URL_SYNC_DEBOUNCE_MS } from '@/lib/statics';
+import { URL_SEARCH_PARAMS_TEXT, URL_SYNC_DEBOUNCE_MS } from '@/lib/constants';
 import { store } from '@/lib/store';
 import { paginationIndexAtom } from './pagination';
 

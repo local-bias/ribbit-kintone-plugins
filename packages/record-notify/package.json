@@ -3,9 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./src/ui/styles.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
-    "./ui": "./src/ui/index.ts"
+    "./ui": "./src/ui/index.ts",
+    "./ui/styles.css": "./src/ui/styles.css",
+    "./kintone": "./src/kintone/index.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

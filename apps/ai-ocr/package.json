@@ -33,6 +33,7 @@
     "@ai-sdk/openai-compatible": "catalog:",
     "@konomi-app/ketch": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
+    "@repo/ai-proxy": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",

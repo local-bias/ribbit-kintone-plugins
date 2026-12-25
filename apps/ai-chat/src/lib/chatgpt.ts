@@ -1,4 +1,4 @@
-import type { ChatMessageContent } from './static';
+import type { ChatMessageContent } from './constants';
 
 export const getTextFromMessageContent = (content: ChatMessageContent): string => {
   if (!content) {

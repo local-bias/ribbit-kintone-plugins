@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { ReasoningEffortType, VerbosityType } from '@/schema/ai';
-import type { ChatMessage } from './static';
+import type { ChatMessage } from './constants';
 
 /**
  * AI生成画像

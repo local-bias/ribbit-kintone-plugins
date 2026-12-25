@@ -18,7 +18,9 @@
     "dev:pack": "node ../../scripts/prepare-dev-manifest.mjs && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/dev-package/.plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-dev.zip",
     "dev:upload": "pnpm run dev:pack && node --env-file-if-exists=../../.env --env-file-if-exists=.env --run upload:dev",
     "upload:dev": "cli-kintone plugin upload --input .plugin/plugin-dev.zip",
-    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-standalone.zip"
+    "standalone": "pnpm run build:assets && plugin manifest --env standalone && cross-env NODE_ENV=production cli-kintone plugin pack --input .plugin/contents/manifest.json --private-key ~/.config/kintone-plugin-ppks/dev.ppk --output .plugin/plugin-standalone.zip",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "browser": {
     "path": false
@@ -53,6 +55,7 @@
     "@repo/k2": "workspace:*",
     "@repo/tailwindcss": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@repo/vitest-config": "workspace:*",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
@@ -62,6 +65,7 @@
     "cross-env": "catalog:",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

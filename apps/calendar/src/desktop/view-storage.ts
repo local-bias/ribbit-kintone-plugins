@@ -1,4 +1,4 @@
-import { LOCAL_STORAGE_KEY } from '@/lib/static';
+import { LOCAL_STORAGE_KEY } from '@/lib/constants';
 
 /**
  * 表示形式は、同じブラウザタブの中でのみ前回の状態を復元するため`sessionStorage`に保存する

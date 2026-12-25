@@ -636,6 +636,9 @@ importers:
       '@mui/material':
         specifier: 'catalog:'
         version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@11.0.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@repo/ai-proxy':
+        specifier: workspace:*
+        version: link:../../packages/ai-proxy
       '@repo/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -787,6 +790,9 @@ importers:
       '@konomi-app/kintone-utilities':
         specifier: 'catalog:'
         version: 6.3.0(@emotion/css@11.13.5(supports-color@11.0.0))(zod@4.6.7)
+      '@repo/ai-proxy':
+        specifier: workspace:*
+        version: link:../../packages/ai-proxy
       '@repo/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -1656,6 +1662,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -1686,6 +1695,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/bulk-status-action:
     dependencies:
@@ -2207,6 +2219,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -2240,6 +2255,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/corporate-number:
     dependencies:
@@ -2616,6 +2634,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -2646,6 +2667,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/gantt:
     dependencies:
@@ -3070,6 +3094,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -3103,6 +3130,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/kanban:
     dependencies:
@@ -3270,6 +3300,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -3300,6 +3333,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/pdf-preview:
     dependencies:
@@ -3457,6 +3493,9 @@ importers:
       '@pdfme/schemas':
         specifier: ^5.5.10
         version: 5.5.10(@pdfme/common@5.5.10(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(form-render@2.5.6(@types/react@19.3.4)(antd@5.29.3(date-fns@4.4.0)(luxon@3.7.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(immer@11.2.26)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))
+      '@repo/ai-proxy':
+        specifier: workspace:*
+        version: link:../../packages/ai-proxy
       '@repo/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -4851,6 +4890,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -4878,6 +4920,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/subtable-width:
     dependencies:
@@ -5157,6 +5202,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -5187,6 +5235,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/theme:
     dependencies:
@@ -5257,6 +5308,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -5287,6 +5341,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/toc:
     dependencies:
@@ -5986,6 +6043,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
+      '@repo/vitest-config':
+        specifier: workspace:*
+        version: link:../../packages/vitest-config
       '@tailwindcss/cli':
         specifier: 'catalog:'
         version: 4.3.5
@@ -6016,6 +6076,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
   apps/xlsx:
     dependencies:
@@ -6241,6 +6304,39 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
 
+  packages/ai-proxy:
+    devDependencies:
+      '@ai-sdk/anthropic':
+        specifier: 'catalog:'
+        version: 4.0.128(zod@4.6.7)
+      '@ai-sdk/azure':
+        specifier: 'catalog:'
+        version: 4.0.152(zod@4.6.7)
+      '@ai-sdk/google':
+        specifier: 'catalog:'
+        version: 4.0.149(zod@4.6.7)
+      '@ai-sdk/openai':
+        specifier: 'catalog:'
+        version: 4.0.144(zod@4.6.7)
+      '@ai-sdk/openai-compatible':
+        specifier: 'catalog:'
+        version: 3.0.112(zod@4.6.7)
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      ai:
+        specifier: 'catalog:'
+        version: 7.1.20(zod@4.6.7)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16))
+
   packages/constants:
     devDependencies:
       '@repo/typescript-config':
@@ -6276,18 +6372,12 @@ importers:
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
       lucide-react:
         specifier: 'catalog:'
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       react-error-boundary:
         specifier: 'catalog:'
         version: 6.1.7(@types/react@19.3.4)(react@19.3.1)
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.3
     devDependencies:
       '@repo/tailwindcss':
         specifier: workspace:*
@@ -6692,6 +6782,12 @@ importers:
       '@repo/constants':
         specifier: workspace:*
         version: link:../constants
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.3
     devDependencies:
       '@konomi-app/kintone-utilities':
         specifier: 'catalog:'
@@ -6702,15 +6798,9 @@ importers:
       '@types/file-saver':
         specifier: 'catalog:'
         version: 2.0.7
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
       file-saver:
         specifier: 'catalog:'
         version: 2.0.5
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.3
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

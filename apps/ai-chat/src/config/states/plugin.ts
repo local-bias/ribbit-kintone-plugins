@@ -4,15 +4,15 @@ import {
   createDesignSystemPluginConfigStore,
 } from '@repo/plugin/design-system';
 import { atomWithDefault } from 'jotai/utils';
-import { GUEST_SPACE_ID, isDev } from '@/lib/global';
-import { t } from '@/lib/i18n';
-import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import {
   OPENAI_ENDPOINT_ROOT,
   OPENROUTER_ENDPOINT_ROOT,
   PLUGIN_NAME,
   VIEW_ROOT_ID,
-} from '@/lib/static';
+} from '@/lib/constants';
+import { GUEST_SPACE_ID, isDev } from '@/lib/global';
+import { t } from '@/lib/i18n';
+import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 import { currentAppIdAtom } from './kintone';
 

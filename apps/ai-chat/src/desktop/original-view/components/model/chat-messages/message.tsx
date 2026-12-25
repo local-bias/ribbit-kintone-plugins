@@ -10,7 +10,7 @@ import { useChatMessage } from '@/desktop/original-view/contexts/chat-message';
 import { handleSendMessageAtom } from '@/desktop/original-view/states/chat-message';
 import { loadingAtom, selectedHistoryAtom } from '@/desktop/original-view/states/states';
 import { getTextFromMessageContent } from '@/lib/chatgpt';
-import type { ChatHistory, MessageAttachment } from '@/lib/static';
+import type { ChatHistory, MessageAttachment } from '@/lib/constants';
 import AttachedFile from './file';
 import { buildCollapsedPreview } from './utils';
 

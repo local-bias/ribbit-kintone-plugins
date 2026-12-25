@@ -30,10 +30,8 @@
     "@repo/shadow-dom": "workspace:*",
     "@repo/utils": "workspace:*",
     "class-variance-authority": "catalog:",
-    "clsx": "catalog:",
     "lucide-react": "catalog:",
-    "react-error-boundary": "catalog:",
-    "tailwind-merge": "catalog:"
+    "react-error-boundary": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.0.0",

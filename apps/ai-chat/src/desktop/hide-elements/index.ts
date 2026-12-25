@@ -1,9 +1,9 @@
 import { css } from '@emotion/css';
 import { store } from '@repo/jotai';
-import { listener } from '@/lib/listener';
+import { manager } from '@/lib/event-manager';
 import { pluginConfigAtom } from '../public-state';
 
-listener.add(['app.record.index.show'], (event) => {
+manager.add(['app.record.index.show'], (event) => {
   const config = store.get(pluginConfigAtom);
   const { viewId } = config.common;
 

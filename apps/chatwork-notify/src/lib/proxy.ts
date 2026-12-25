@@ -1,3 +1,5 @@
+import { planProxyTokenSave } from '@repo/record-notify';
+import { isProxyTokenRegistered, registerProxyToken } from '@repo/record-notify/kintone';
 import { CHATWORK_ROOMS_API, CHATWORK_TOKEN_HEADER, isValidRoomId } from './chatwork';
 
 /**
@@ -19,61 +21,26 @@ export const planTokenSave = (params: {
   tokenRegistered: boolean;
   conditions: Array<{ roomId: string; memo: string }>;
 }): TokenSavePlan => {
-  const invalid = params.conditions
-    .map((condition, index) => ({ condition, index }))
-    .filter(({ condition }) => condition.roomId.trim() !== '' && !isValidRoomId(condition.roomId))
-    .map(({ condition, index }) => condition.memo.trim() || `#${index + 1}`);
-  if (invalid.length > 0) {
-    return { ok: false, reason: 'invalidRoom', labels: invalid };
+  const plan = planProxyTokenSave({
+    tokenInput: params.tokenInput,
+    tokenRegistered: params.tokenRegistered,
+    conditions: params.conditions,
+    getTarget: (condition) => condition.roomId,
+    isValidTarget: isValidRoomId,
+    buildHeaders: (token) => ({ [CHATWORK_TOKEN_HEADER]: token }),
+  });
+  if (!plan.ok && plan.reason === 'invalidTarget') {
+    return { ok: false, reason: 'invalidRoom', labels: plan.labels };
   }
-  const token = params.tokenInput.trim();
-  if (token !== '') {
-    return { ok: true, action: 'register', headers: { [CHATWORK_TOKEN_HEADER]: token } };
+  if (!plan.ok && plan.reason === 'invalidToken') {
+    throw new Error('Unexpected invalidToken plan result for Chatwork');
   }
-  const usesChatwork = params.conditions.some((condition) => isValidRoomId(condition.roomId));
-  if (usesChatwork && !params.tokenRegistered) {
-    return { ok: false, reason: 'tokenRequired' };
-  }
-  return { ok: true, action: 'keep' };
+  return plan;
 };
 
 /** プロキシ設定に API トークンが登録済みかどうか */
-export const isTokenRegistered = (): boolean => {
-  try {
-    const existing = kintone.plugin.app.getProxyConfig(CHATWORK_ROOMS_API, 'POST') as {
-      headers?: Record<string, string>;
-    } | null;
-    return Boolean(existing && Object.keys(existing.headers ?? {}).length > 0);
-  } catch {
-    return false;
-  }
-};
-
-const PROXY_SAVE_TIMEOUT_MS = 30_000;
+export const isTokenRegistered = (): boolean => isProxyTokenRegistered(CHATWORK_ROOMS_API);
 
 /** プロキシ設定に API トークンを登録する */
 export const registerToken = (headers: Record<string, string>): Promise<void> =>
-  new Promise((resolve, reject) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error('timeout'));
-      }
-    }, PROXY_SAVE_TIMEOUT_MS);
-    try {
-      kintone.plugin.app.setProxyConfig(CHATWORK_ROOMS_API, 'POST', headers, {}, () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(timer);
-          resolve();
-        }
-      });
-    } catch (error) {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(error);
-      }
-    }
-  });
+  registerProxyToken(CHATWORK_ROOMS_API, headers);

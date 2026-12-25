@@ -8,7 +8,9 @@ export const createConfig = (): kintone.plugin.Storage => ({
   ignoreFields: [''],
 });
 
-const migrateConfig = (restored: Partial<kintone.plugin.Storage>): kintone.plugin.Storage => {
+export const migrateConfig = (
+  restored: Partial<kintone.plugin.Storage>
+): kintone.plugin.Storage => {
   if (
     !restored ||
     !Array.isArray(restored.ignoreFields) ||

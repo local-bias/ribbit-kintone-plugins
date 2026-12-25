@@ -7,6 +7,7 @@ import type {
 import type { z } from 'zod';
 import { dataUrlAtom } from '@/desktop/original-view/states/kintone';
 import type { ReasoningEffortType } from '@/schema/ai';
+import { OPENAI_ENDPOINT } from '../constants';
 import {
   type ChatCompletionRequest,
   type EndpointAdapter,
@@ -17,7 +18,6 @@ import {
   type TokenUsage,
 } from '../endpoint-adapter';
 import { getWebSearchLocation } from '../i18n';
-import { OPENAI_ENDPOINT } from '../static';
 
 /**
  * OpenAI Response APIのレスポンスボディ型

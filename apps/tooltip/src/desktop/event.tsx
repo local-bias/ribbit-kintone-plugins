@@ -4,10 +4,10 @@ import {
   isMobile,
 } from '@konomi-app/kintone-utilities';
 import { lazyStyleSheet, renderShadowDesktop } from '@repo/design-system/shadow';
+import { PLUGIN_NAME } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';
 import { isProd, PLUGIN_ID } from '@/lib/global';
 import { resolveTooltipDesign, restorePluginConfig } from '@/lib/plugin';
-import { PLUGIN_NAME } from '@/lib/static';
 import { ICON_SIZE_SPECS } from '@/lib/tooltip-presets';
 import desktopShadowCss from '@/styles/desktop-shadow.css?inline';
 import TooltipContainer from './components';

@@ -2,9 +2,9 @@ import { createDesignSystemSinglePluginConfigStore } from '@repo/plugin/design-s
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
+import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import { createConfig, restorePluginConfig } from '@/lib/plugin';
-import { PLUGIN_NAME } from '@/lib/static';
 
 const migrateImportedConfig = (parsed: unknown): kintone.plugin.Storage => {
   if (

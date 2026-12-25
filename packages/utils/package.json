@@ -15,19 +15,17 @@
     "@konomi-app/kintone-utilities": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/file-saver": "catalog:",
-    "clsx": "catalog:",
     "file-saver": "catalog:",
-    "tailwind-merge": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "clsx": "^2.0.0",
-    "file-saver": "^2.0.0",
-    "tailwind-merge": "^2.0.0 || ^3.0.0"
+    "file-saver": "^2.0.0"
   },
   "dependencies": {
     "@konomi-app/ketch": "catalog:",
-    "@repo/constants": "workspace:*"
+    "@repo/constants": "workspace:*",
+    "clsx": "catalog:",
+    "tailwind-merge": "catalog:"
   }
 }

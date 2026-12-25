@@ -1,6 +1,6 @@
 import { getHeaderSpace } from '@konomi-app/kintone-utilities';
 import { toast } from '@repo/ui/web-components';
-import { listener } from '@/lib/listener';
+import { manager } from '@/lib/event-manager';
 import { restorePluginConfig } from '@/lib/plugin';
 import { getMatchingConditions } from '@/lib/presets';
 import type { PluginCondition } from '@/schema/plugin-config';
@@ -15,7 +15,7 @@ import { download } from './conversion';
 const CONTAINER_ID = 'ribbit-plugin-xlsx';
 let activeWidget: PresetWidget | null = null;
 
-listener.add(['app.record.index.show'], async (event) => {
+manager.add(['app.record.index.show'], async (event) => {
   activeWidget?.cleanup();
   activeWidget = null;
   document.querySelector(`#${CONTAINER_ID}`)?.remove();

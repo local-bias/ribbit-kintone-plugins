@@ -8,12 +8,12 @@ import { observe } from 'jotai-effect';
 import { atomFamily } from 'jotai-family';
 import type { ChangeEvent } from 'react';
 import { smartViewEdition } from '#edition';
-import { isDev } from '@/lib/global';
 import {
   LOCAL_STORAGE_KEY,
   URL_SEARCH_PARAMS_EXTRACTED_PREFIX,
   URL_SYNC_DEBOUNCE_MS,
-} from '@/lib/statics';
+} from '@/lib/constants';
+import { isDev } from '@/lib/global';
 import { store } from '@/lib/store';
 import type { SubtableFieldInfo } from '@/lib/subtable';
 import type {

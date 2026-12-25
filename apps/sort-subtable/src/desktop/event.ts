@@ -7,12 +7,12 @@ import {
   sortField,
 } from '@konomi-app/kintone-utilities';
 import { setFieldLookup } from '@repo/utils';
-import { listener } from '@/lib/listener';
+import { manager } from '@/lib/event-manager';
 import { restorePluginConfig } from '@/lib/plugin';
 
 const CLASSNAME_TH = 'ribbit-sort-subtable-th';
 
-listener.add(['app.record.create.show', 'app.record.edit.show'], async (event) => {
+manager.add(['app.record.create.show', 'app.record.edit.show'], async (event) => {
   const { config } = restorePluginConfig();
   const ignoreFields = config?.ignoreFields ?? [];
 

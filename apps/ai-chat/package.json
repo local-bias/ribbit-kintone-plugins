@@ -33,6 +33,7 @@
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
+    "@repo/ai-proxy": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",

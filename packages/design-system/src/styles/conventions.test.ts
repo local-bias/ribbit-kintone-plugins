@@ -156,7 +156,7 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
     expect(violations).toEqual([]);
   }, 15000);
 
-  it('index.css の @source パスがすべて実在する', () => {
+  it('index.css の @source パスがすべて実在し、上位パッケージへの逆参照を含まない', () => {
     const indexCss = readFileSync(join(stylesDir, 'index.css'), 'utf8');
     const sources = [...stripCssComments(indexCss).matchAll(/@source\s+["']([^"']+)["']/g)].map(
       ([, target]) => target ?? ''
@@ -164,6 +164,80 @@ describe('@repo/design-system 寸法・文字サイズの規約', () => {
 
     expect(sources.length).toBeGreaterThan(0);
     const missing = sources.filter((target) => !existsSync(join(stylesDir, target)));
+    expect(missing).toEqual([]);
+    expect(sources.filter((target) => target.startsWith('../../../'))).toEqual([]);
+  });
+
+  it('上位パッケージの UI を使うアプリが対応する styles.css を @import している', () => {
+    const repoRoot = join(stylesDir, '../../../..');
+    const appsDir = join(repoRoot, 'apps');
+    const appEntries = readdirSync(appsDir, { withFileTypes: true }).filter((entry) =>
+      entry.isDirectory()
+    );
+    const hasCssImport = (css: string, specifier: string): boolean => {
+      const escaped = specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`@import\\s+['"]${escaped}['"]\\s*;`).test(stripCssComments(css));
+    };
+    const missing: string[] = [];
+
+    for (const entry of appEntries) {
+      const appDir = join(appsDir, entry.name);
+      const srcDir = join(appDir, 'src');
+      if (!existsSync(srcDir)) continue;
+      const files = listSourceFiles(srcDir);
+      const configCssPath = join(srcDir, 'styles/config.css');
+      const configCss = existsSync(configCssPath) ? readFileSync(configCssPath, 'utf8') : '';
+
+      const resolveDesktopCssPaths = (desktopFile: string): string[] => {
+        const content = readFileSync(desktopFile, 'utf8');
+        const matches = [...content.matchAll(/from\s+['"]([^'"?]+\.css)(?:\?inline)?['"]/g)];
+        return matches
+          .map((match) => match[1] ?? '')
+          .filter(Boolean)
+          .map((specifier) =>
+            specifier.startsWith('@/')
+              ? join(srcDir, specifier.slice(2))
+              : join(dirname(desktopFile), specifier)
+          );
+      };
+
+      const checkPackageStyles = (pkgUiImport: string, pkgStylesCss: string) => {
+        const usesOutsideDesktop = files.some(
+          (file) =>
+            !file.includes('/src/desktop/') && readFileSync(file, 'utf8').includes(pkgUiImport)
+        );
+        if (usesOutsideDesktop && !hasCssImport(configCss, pkgStylesCss)) {
+          missing.push(`${entry.name}: config.css に ${pkgStylesCss} が未登録`);
+        }
+
+        const desktopFiles = files.filter(
+          (file) =>
+            file.includes('/src/desktop/') && readFileSync(file, 'utf8').includes(pkgUiImport)
+        );
+        for (const desktopFile of desktopFiles) {
+          const cssPaths = resolveDesktopCssPaths(desktopFile);
+          if (cssPaths.length === 0) {
+            missing.push(
+              `${entry.name}: ${relative(appDir, desktopFile)} から ${pkgStylesCss} の読み込み先 CSS を解決できません`
+            );
+            continue;
+          }
+          const imported = cssPaths.some(
+            (cssPath) =>
+              existsSync(cssPath) && hasCssImport(readFileSync(cssPath, 'utf8'), pkgStylesCss)
+          );
+          if (!imported) {
+            missing.push(
+              `${entry.name}: ${relative(appDir, desktopFile)} が参照する CSS に ${pkgStylesCss} が未登録`
+            );
+          }
+        }
+      };
+
+      checkPackageStyles('@repo/plugin/design-system', '@repo/plugin/design-system/styles.css');
+      checkPackageStyles('@repo/record-notify/ui', '@repo/record-notify/ui/styles.css');
+    }
+
     expect(missing).toEqual([]);
   });
 

@@ -50,6 +50,7 @@ Shadow Root 前提の kintone プラグイン共通 UI パッケージ（100% OS
 ```css
 /* src/styles/config.css */
 @import "@repo/design-system/styles.css";
+@import "@repo/plugin/design-system/styles.css";
 @source "../config/**/*.{ts,tsx}";
 ```
 

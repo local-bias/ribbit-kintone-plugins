@@ -2,7 +2,7 @@ import { ColorField } from '@repo/design-system';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type FC, memo, useMemo } from 'react';
 import { getConditionColorAtom } from '@/config/states/plugin';
-import { DEFAULT_COLOR } from '@/lib/static';
+import { DEFAULT_COLOR } from '@/lib/constants';
 
 type Props = { index: number };
 

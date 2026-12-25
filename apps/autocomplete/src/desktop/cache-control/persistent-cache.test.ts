@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOCAL_STORAGE_KEY } from '@/lib/static';
+import { LOCAL_STORAGE_KEY } from '@/lib/constants';
 import { idbStore } from './idb-store';
 import {
   buildCacheKey,

@@ -1,3 +1,4 @@
+import { createExternalLanguageModel } from '@repo/ai-proxy/provider-factory';
 import {
   APICallError,
   generateText,
@@ -10,13 +11,7 @@ import {
 } from 'ai';
 import { PLUGIN_ID } from '@/lib/global';
 import type { AiCommonConfig } from '@/schema/plugin-config';
-import {
-  buildProxyEndpoint,
-  normalizeProviderSettings,
-  OPENROUTER_BASE_URL,
-  PROXY_MANAGED_API_KEY,
-  type ProviderSettings,
-} from './endpoint';
+import { buildProxyEndpoint, type ProviderSettings } from './endpoint';
 import { normalizeAiMappingResponse, parseAiMappingJsonText } from './mapping-applier';
 import {
   type AiMappingProvider,
@@ -126,49 +121,20 @@ const createLanguageModel = async (
   raw: ProviderSettings,
   fetch: typeof globalThis.fetch
 ): Promise<LanguageModel> => {
-  const apiKey = PROXY_MANAGED_API_KEY;
-  const settings = normalizeProviderSettings(raw);
-
-  switch (settings.providerType) {
-    case 'openai': {
-      const { createOpenAI } = await import(/* webpackMode: "eager" */ '@ai-sdk/openai');
-      return createOpenAI({ apiKey, fetch }).responses(settings.model);
-    }
-    case 'anthropic': {
-      const { createAnthropic } = await import(/* webpackMode: "eager" */ '@ai-sdk/anthropic');
-      return createAnthropic({ apiKey, fetch })(settings.model);
-    }
-    case 'google': {
-      const { createGoogleGenerativeAI } = await import(
-        /* webpackMode: "eager" */ '@ai-sdk/google'
-      );
-      return createGoogleGenerativeAI({ apiKey, fetch })(settings.model);
-    }
-    case 'azure-openai': {
-      const { createAzure } = await import(/* webpackMode: "eager" */ '@ai-sdk/azure');
-      return createAzure({
-        apiKey,
-        fetch,
-        resourceName: settings.azureResourceName,
-        apiVersion: settings.azureApiVersion || undefined,
-        useDeploymentBasedUrls: true,
-      }).chat(settings.azureDeploymentName);
-    }
-    case 'openrouter':
-    case 'custom': {
-      const { createOpenAICompatible } = await import(
-        /* webpackMode: "eager" */ '@ai-sdk/openai-compatible'
-      );
-      return createOpenAICompatible({
-        name: settings.providerType,
-        baseURL: settings.providerType === 'openrouter' ? OPENROUTER_BASE_URL : settings.baseUrl,
-        apiKey,
-        fetch,
-      }).chatModel(settings.model);
-    }
-    case 'kintone-ai':
-      throw new Error('kintone-ai は外部AI SDK言語モデルでは初期化できません');
+  if (raw.providerType === 'kintone-ai') {
+    throw new Error('kintone-ai は外部AI SDK言語モデルでは初期化できません');
   }
+  return createExternalLanguageModel(
+    {
+      providerType: raw.providerType,
+      baseUrl: raw.baseUrl,
+      azureResourceName: raw.azureResourceName,
+      azureDeploymentName: raw.azureDeploymentName,
+      azureApiVersion: raw.azureApiVersion,
+      model: raw.model,
+    },
+    fetch
+  );
 };
 
 const formatAiSdkError = (error: unknown): Error => {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatHistory, MessageAttachment } from './static';
+import type { ChatHistory, MessageAttachment } from './constants';
 
 const mockUploadFile = vi.fn();
 

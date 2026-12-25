@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import type { AssigneeFilter } from '@/desktop/assignee';
-import { LOCAL_STORAGE_KEY } from '@/lib/static';
+import { LOCAL_STORAGE_KEY } from '@/lib/constants';
 import { calendarEventCategoryAtom } from './kintone';
 
 export const sidebarExpandedAtom = atomWithStorage<boolean>(

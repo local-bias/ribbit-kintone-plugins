@@ -1,8 +1,8 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import type { HeadingTargetType, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 import { sanitizeColor } from './color';
+import { DEFAULT_COLOR } from './constants';
 import { generateConditionId } from './plugin';
-import { DEFAULT_COLOR } from './static';
 
 /**
  * 要素IDを持ちうるレイアウト要素

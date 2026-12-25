@@ -5,10 +5,10 @@ import {
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
+import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/constants';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n-plugin';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
-import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/static';
 import type { AnyPluginConfig, PluginCondition, PluginConfig } from '@/schema/plugin-config';
 
 export const {

@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { isMobile } from '@konomi-app/kintone-utilities';
 import { nanoid } from 'nanoid';
-import { LOCAL_STORAGE_KEY } from '@/lib/statics';
+import { LOCAL_STORAGE_KEY } from '@/lib/constants';
 import type { PluginCondition } from '@/schema/plugin-config';
 
 const RECORD_NAVIGATION_URL_PARAM = 'sv_nav';

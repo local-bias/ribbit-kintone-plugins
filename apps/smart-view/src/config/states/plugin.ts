@@ -5,10 +5,10 @@ import {
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import { smartViewEdition } from '#edition';
+import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/constants';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
-import { PLUGIN_NAME, VIEW_ROOT_ID } from '@/lib/statics';
 import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
 import type { ViewFieldProperty } from './app-fields';
 

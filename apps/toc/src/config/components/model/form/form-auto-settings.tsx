@@ -12,8 +12,8 @@ import { useAtom, useAtomValue } from 'jotai';
 import { type FC, memo, Suspense } from 'react';
 import { appLayoutCatalogAtom } from '@/config/states/kintone';
 import { autoDefaultColorAtom, autoTargetsAtom } from '@/config/states/plugin';
+import { DEFAULT_COLOR } from '@/lib/constants';
 import { buildAutoTocHeadingSpecs } from '@/lib/layout';
-import { DEFAULT_COLOR } from '@/lib/static';
 import type { HeadingTargetType } from '@/schema/plugin-config';
 
 const TARGET_TYPE_BADGE: Record<HeadingTargetType, string> = {

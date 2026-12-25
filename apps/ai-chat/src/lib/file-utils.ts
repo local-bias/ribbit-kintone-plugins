@@ -1,7 +1,7 @@
 import { uploadFile } from '@konomi-app/kintone-utilities';
 import { nanoid } from 'nanoid';
+import type { ChatHistory, MessageAttachment } from './constants';
 import { GUEST_SPACE_ID, isDev } from './global';
-import type { ChatHistory, MessageAttachment } from './static';
 
 /**
  * Base64 Data URL を Blob に変換する

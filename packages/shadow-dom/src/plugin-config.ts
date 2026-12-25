@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { HOST_ATTRIBUTE, mountShadowApp, type ShadowMount } from './mount';
-import { createStyleSheet, lazyStyleSheet } from './style-sheet';
-import { PLUGIN_CONFIG_FONT_CSS } from './web-font';
-
-const getFontStyleSheet = lazyStyleSheet(PLUGIN_CONFIG_FONT_CSS);
+import {
+  clearNonHostChildren,
+  getFontStyleSheet,
+  resolveConfigContainer,
+  resolveCssStrings,
+} from './core';
+import { mountShadowApp, type ShadowMount } from './mount';
 
 export interface PluginConfigMountOptions {
   /** config.html の描画先（#settings） */
@@ -38,11 +40,7 @@ export interface RenderPluginConfigOptions {
  */
 export function mountPluginConfig(options: PluginConfigMountOptions): ShadowMount {
   const { container, key, styleSheets = [] } = options;
-  for (const node of Array.from(container.childNodes)) {
-    if (!(node instanceof Element && node.hasAttribute(HOST_ATTRIBUTE))) {
-      node.remove();
-    }
-  }
+  clearNonHostChildren(container);
   return mountShadowApp({
     container,
     key,
@@ -60,12 +58,8 @@ export function renderPluginConfig(
   options: RenderPluginConfigOptions
 ): ShadowMount {
   const { rootId = 'settings', errorMessage, key, css, styleSheets = [] } = options;
-  const container = document.getElementById(rootId);
-  if (!container) {
-    throw new Error(errorMessage ?? `ルート要素(id="${rootId}")が見つかりませんでした`);
-  }
-  const cssList = css === undefined ? [] : Array.isArray(css) ? css : [css];
-  const resolvedStyleSheets = [...cssList.map((text) => createStyleSheet(text)), ...styleSheets];
+  const container = resolveConfigContainer(rootId, errorMessage);
+  const resolvedStyleSheets = [...resolveCssStrings(css), ...styleSheets];
   const mount = mountPluginConfig({
     container,
     key,

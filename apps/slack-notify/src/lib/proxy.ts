@@ -1,3 +1,5 @@
+import { planProxyTokenSave } from '@repo/record-notify';
+import { isProxyTokenRegistered, registerProxyToken } from '@repo/record-notify/kintone';
 import { isBotToken, isValidChannelId, SLACK_POST_MESSAGE_API } from './slack';
 
 /**
@@ -20,66 +22,24 @@ export const planTokenSave = (params: {
   tokenRegistered: boolean;
   conditions: Array<{ channelId: string; memo: string }>;
 }): TokenSavePlan => {
-  const invalid = params.conditions
-    .map((condition, index) => ({ condition, index }))
-    .filter(
-      ({ condition }) => condition.channelId.trim() !== '' && !isValidChannelId(condition.channelId)
-    )
-    .map(({ condition, index }) => condition.memo.trim() || `#${index + 1}`);
-  if (invalid.length > 0) {
-    return { ok: false, reason: 'invalidChannel', labels: invalid };
+  const plan = planProxyTokenSave({
+    tokenInput: params.tokenInput,
+    tokenRegistered: params.tokenRegistered,
+    conditions: params.conditions,
+    getTarget: (condition) => condition.channelId,
+    isValidTarget: isValidChannelId,
+    isValidToken: isBotToken,
+    buildHeaders: (token) => ({ Authorization: `Bearer ${token}` }),
+  });
+  if (!plan.ok && plan.reason === 'invalidTarget') {
+    return { ok: false, reason: 'invalidChannel', labels: plan.labels };
   }
-  const token = params.tokenInput.trim();
-  if (token !== '') {
-    if (!isBotToken(token)) {
-      return { ok: false, reason: 'invalidToken' };
-    }
-    return { ok: true, action: 'register', headers: { Authorization: `Bearer ${token}` } };
-  }
-  const usesSlack = params.conditions.some((condition) => isValidChannelId(condition.channelId));
-  if (usesSlack && !params.tokenRegistered) {
-    return { ok: false, reason: 'tokenRequired' };
-  }
-  return { ok: true, action: 'keep' };
+  return plan;
 };
 
 /** プロキシ設定に Bot トークンが登録済みかどうか */
-export const isTokenRegistered = (): boolean => {
-  try {
-    const existing = kintone.plugin.app.getProxyConfig(SLACK_POST_MESSAGE_API, 'POST') as {
-      headers?: Record<string, string>;
-    } | null;
-    return Boolean(existing && Object.keys(existing.headers ?? {}).length > 0);
-  } catch {
-    return false;
-  }
-};
-
-const PROXY_SAVE_TIMEOUT_MS = 30_000;
+export const isTokenRegistered = (): boolean => isProxyTokenRegistered(SLACK_POST_MESSAGE_API);
 
 /** プロキシ設定に Bot トークンを登録する */
 export const registerToken = (headers: Record<string, string>): Promise<void> =>
-  new Promise((resolve, reject) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error('timeout'));
-      }
-    }, PROXY_SAVE_TIMEOUT_MS);
-    try {
-      kintone.plugin.app.setProxyConfig(SLACK_POST_MESSAGE_API, 'POST', headers, {}, () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(timer);
-          resolve();
-        }
-      });
-    } catch (error) {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(error);
-      }
-    }
-  });
+  registerProxyToken(SLACK_POST_MESSAGE_API, headers);

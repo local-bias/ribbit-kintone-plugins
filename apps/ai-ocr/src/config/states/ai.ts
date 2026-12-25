@@ -1,3 +1,4 @@
+import { isKintoneProxyKeyRegistered, setKintoneProxyConfig } from '@repo/ai-proxy/proxy-save';
 import { rbToast } from '@repo/design-system';
 import { atom } from 'jotai';
 import type { ChangeEvent } from 'react';
@@ -20,25 +21,9 @@ export const persistedEndpointAtom = atom(
 );
 
 const setProxyConfig = (url: string, headers: Record<string, string>): Promise<void> =>
-  new Promise((resolve, reject) => {
-    try {
-      kintone.plugin.app.setProxyConfig(url, 'POST', headers, {}, () => resolve());
-    } catch (error) {
-      reject(error);
-    }
-  });
+  setKintoneProxyConfig(url, headers);
 
-export const isProxyKeyRegistered = (url: string): boolean => {
-  if (url === '') return false;
-  try {
-    const saved = kintone.plugin.app.getProxyConfig(url, 'POST') as {
-      headers?: Record<string, unknown>;
-    } | null;
-    return Object.keys(saved?.headers ?? {}).length > 0;
-  } catch {
-    return false;
-  }
-};
+export const isProxyKeyRegistered = (url: string): boolean => isKintoneProxyKeyRegistered(url);
 
 export type ConfirmDestination = (url: string) => Promise<boolean>;
 

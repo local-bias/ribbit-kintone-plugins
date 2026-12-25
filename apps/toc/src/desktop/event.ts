@@ -7,6 +7,7 @@ import {
   type kintoneAPI,
 } from '@konomi-app/kintone-utilities';
 import { sanitizeColor } from '@/lib/color';
+import { manager } from '@/lib/event-manager';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import {
   buildAutoTocHeadingSpecs,
@@ -15,7 +16,6 @@ import {
   type FormLayoutCatalog,
   needsFormMetadata,
 } from '@/lib/layout';
-import { listener } from '@/lib/listener';
 import { store } from '@/lib/store';
 import { embeddingSidebarRight } from './embedding-sidebar-right';
 import { embeddingStickyLeft } from './embedding-sticky-left';
@@ -81,7 +81,7 @@ function renderSpaceHeading(spaceElement: HTMLElement, label: string, color: str
   }
 }
 
-listener.add(
+manager.add(
   ['app.record.detail.show', 'app.record.create.show', 'app.record.edit.show'],
   async (event) => {
     const runId = ++currentRunId;

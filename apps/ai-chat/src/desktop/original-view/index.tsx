@@ -1,8 +1,8 @@
 import { store } from '@repo/jotai';
 import { ComponentManager } from '@repo/kintone-react';
 import { nanoid } from 'nanoid';
-import { listener } from '@/lib/listener';
-import { URL_QUERY_CHAT_ID, VIEW_ROOT_ID } from '@/lib/static';
+import { URL_QUERY_CHAT_ID, VIEW_ROOT_ID } from '@/lib/constants';
+import { manager } from '@/lib/event-manager';
 import { pluginConfigAtom } from '../public-state';
 import { initializeRecords } from './actions/initialize-records';
 import App from './app';
@@ -10,7 +10,7 @@ import { handleHistoryIdSelectAtom } from './states/states';
 
 const ROOT_ID = nanoid();
 
-listener.add(['app.record.index.show'], (event) => {
+manager.add(['app.record.index.show'], (event) => {
   const config = store.get(pluginConfigAtom);
   if (config.common.viewId !== String(event.viewId)) {
     return event;

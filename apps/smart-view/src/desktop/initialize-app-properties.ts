@@ -1,5 +1,5 @@
+import { PLUGIN_NAME } from '@/lib/constants';
 import { GUEST_SPACE_ID, isProd } from '@/lib/global';
-import { PLUGIN_NAME } from '@/lib/statics';
 import { store } from '@/lib/store';
 import type { PluginCondition } from '@/schema/plugin-config';
 import { ensureFieldProperties } from './ensure-field-properties';

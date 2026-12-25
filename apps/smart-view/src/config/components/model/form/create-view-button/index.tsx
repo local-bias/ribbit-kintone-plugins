@@ -7,9 +7,9 @@ import { type FC, useCallback } from 'react';
 import invariant from 'tiny-invariant';
 import { allAppViewsAtom } from '@/config/states/kintone';
 import { viewIdAtom } from '@/config/states/plugin';
+import { VIEW_ROOT_ID } from '@/lib/constants';
 import { GUEST_SPACE_ID, isDev } from '@/lib/global';
 import { t } from '@/lib/i18n';
-import { VIEW_ROOT_ID } from '@/lib/statics';
 
 const ViewCreateButton: FC = () => {
   const loading = useAtomValue(loadingAtom);

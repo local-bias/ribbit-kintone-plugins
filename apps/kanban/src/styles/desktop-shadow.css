@@ -1,4 +1,5 @@
 @import "@repo/design-system/styles.css";
+@import "@repo/plugin/design-system/styles.css";
 @source "../desktop/**/*.{ts,tsx}";
 @source "../components/**/*.{ts,tsx}";
 @source not "../../.plugin";

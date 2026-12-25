@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/design-system/styles.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./config": {
@@ -14,6 +16,7 @@
     "./react/debug": "./src/react/debug.tsx",
     "./design-system": "./src/design-system/index.ts",
     "./design-system/debug": "./src/design-system/debug.tsx",
+    "./design-system/styles.css": "./src/design-system/styles.css",
     "./store": "./src/store/store-base.ts"
   },
   "dependencies": {

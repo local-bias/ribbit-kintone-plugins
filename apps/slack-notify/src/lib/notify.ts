@@ -1,23 +1,8 @@
-import {
-  evaluateConditions,
-  isTriggerEnabled,
-  type NotifyRecordLike,
-  type NotifyTriggerType,
-  renderTemplate,
-} from '@repo/record-notify';
+import { type NotifyContext, renderNotifyBody } from '@repo/record-notify';
 import type { PluginCondition } from '@/schema/plugin-config';
 import { buildSlackMessage, isValidChannelId } from './slack';
 
-export type NotifyContext = {
-  trigger: NotifyTriggerType;
-  record: NotifyRecordLike;
-  recordId: string;
-  recordUrl: string;
-  userName: string;
-  nextStatus?: string | null;
-  action?: string | null;
-  triggerLabel: string;
-};
+export type { NotifyContext };
 
 export type PlannedMessage = {
   conditionId: string;
@@ -35,28 +20,8 @@ export const planMessage = (
   if (!isValidChannelId(condition.channelId)) {
     return null;
   }
-  if (!isTriggerEnabled(condition, context.trigger, context.nextStatus)) {
-    return null;
-  }
-  if (!evaluateConditions(context.record, condition)) {
-    return null;
-  }
-  const text = renderTemplate(condition.template, {
-    record: context.record,
-    variables: {
-      recordId: context.recordId,
-      recordUrl: context.recordUrl,
-      user: context.userName,
-      nextStatus: context.nextStatus,
-      action: context.action,
-      triggerLabel: context.triggerLabel,
-    },
-  }).trim();
-  const withLink =
-    condition.includeRecordLink && !text.includes(context.recordUrl)
-      ? `${text}\n${context.recordUrl}`.trim()
-      : text;
-  if (withLink === '') {
+  const withLink = renderNotifyBody(condition, context);
+  if (withLink === null) {
     return null;
   }
   return {

@@ -7,4 +7,3 @@
 
 /* ワークスペース内パッケージのユーティリティクラスを確実にスキャン対象へ含める */
 @source "../components";
-@source "../../../plugin/src/design-system";

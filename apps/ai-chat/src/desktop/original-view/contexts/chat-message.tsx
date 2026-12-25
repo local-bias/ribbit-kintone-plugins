@@ -2,7 +2,7 @@ import { useAtomCallback } from 'jotai/utils';
 import React, { createContext, type ReactNode, useCallback, useContext } from 'react';
 import invariant from 'tiny-invariant';
 import { shouldCollapseUserMessage } from '@/desktop/original-view/components/model/chat-messages/utils';
-import type { ChatMessage } from '@/lib/static';
+import type { ChatMessage } from '@/lib/constants';
 import { handleSendMessageAtom } from '../states/chat-message';
 import { selectedHistoryAtom } from '../states/states';
 

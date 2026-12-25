@@ -37,6 +37,7 @@
     "@pdfme/generator": "^5.5.10",
     "@pdfme/pdf-lib": "^5.5.10",
     "@pdfme/schemas": "^5.5.10",
+    "@repo/ai-proxy": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/idb-cache": "workspace:*",
     "@repo/jotai": "workspace:*",

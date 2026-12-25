@@ -5,8 +5,8 @@ import {
   DEFAULT_CACHE_TTL_MS,
   hashString,
 } from '@repo/idb-cache';
+import { LOCAL_STORAGE_KEY } from '@/lib/constants';
 import { PLUGIN_ID } from '@/lib/global';
-import { LOCAL_STORAGE_KEY } from '@/lib/static';
 import { idbStore, persistenceGuard } from './idb-store';
 
 export { CACHE_ENVELOPE_VERSION };

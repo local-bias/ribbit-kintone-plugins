@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AnyPluginConfigSchema } from '@/schema/plugin-config';
+import { DEFAULT_COLOR } from './constants';
 import { createCondition, createConfig, migrateConfig } from './plugin';
-import { DEFAULT_COLOR } from './static';
 
 describe('plugin config schema & migration', () => {
   it('createConfig は新規導入向けに自動生成（グループ有効）を初期値とする', () => {

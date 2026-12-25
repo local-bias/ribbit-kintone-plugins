@@ -1,3 +1,7 @@
+import {
+  isKintoneProxyKeyRegistered,
+  setKintoneProxyConfig as setBaseKintoneProxyConfig,
+} from '@repo/ai-proxy/proxy-save';
 import { createDesignSystemNotifier, rbToast } from '@repo/design-system';
 import { createPluginConfigStoreBase } from '@repo/plugin/store';
 import { atom, type SetStateAction, type WritableAtom } from 'jotai';
@@ -43,49 +47,21 @@ export const provisioningTemplateAppAtom = atom(false);
 /** API によるテンプレート管理アプリ作成の最新エラー */
 export const provisionTemplateAppErrorAtom = atom<string | null>(null);
 
-const PROXY_SAVE_TIMEOUT_MS = 30_000;
-
 const setKintoneProxyConfig = (
   url: string,
   method: 'POST',
   headers: Record<string, string>,
   data: Record<string, string>
 ): Promise<void> =>
-  new Promise((resolve, reject) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error('プロキシ設定の更新がタイムアウトしました'));
-      }
-    }, PROXY_SAVE_TIMEOUT_MS);
-
-    try {
-      kintone.plugin.app.setProxyConfig(url, method, headers, data, () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(timer);
-          resolve();
-        }
-      });
-    } catch {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(new Error('プロキシ設定の更新に失敗しました'));
-      }
-    }
+  setBaseKintoneProxyConfig(url, headers, {
+    method,
+    data,
+    timeoutMessage: 'プロキシ設定の更新がタイムアウトしました',
+    errorMessage: 'プロキシ設定の更新に失敗しました',
   });
 
-const getPersistedProxyKeyRegistered = (endpoint: string): boolean => {
-  if (!endpoint) return false;
-  try {
-    const existing = kintone.plugin.app.getProxyConfig(endpoint, 'POST');
-    return Boolean(existing && Object.keys(existing.headers ?? {}).length > 0);
-  } catch {
-    return false;
-  }
-};
+const getPersistedProxyKeyRegistered = (endpoint: string): boolean =>
+  isKintoneProxyKeyRegistered(endpoint);
 
 const restored = restorePluginConfig();
 const persistedProxyEndpointAtom = atom(restored.config.common.ai.registeredProxyEndpoint);

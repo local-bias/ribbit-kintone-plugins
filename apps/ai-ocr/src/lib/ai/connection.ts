@@ -1,18 +1,14 @@
-import { createKetch } from '@konomi-app/ketch';
+import { createDiagnosticProxyFetch } from '@repo/ai-proxy/proxy-fetch';
 import { generateText } from 'ai';
 import type { PluginCommonConfig } from '@/schema/plugin-config';
-import { buildAuthHeaders, buildProxyEndpoint, type ProxyEndpoint } from './endpoint';
+import { buildProxyEndpoint } from './endpoint';
 import { type AiErrorKind, classifyAiError } from './errors';
 import { KINTONE_AI_VISION_SUPPORTED } from './kintone-settings';
 import { createLanguageModel } from './provider-factory';
-import { createRestrictedProxyFetch } from './proxy-fetch';
+import { AI_REQUEST_TIMEOUT_MS } from './proxy-fetch';
 
 export type ConnectionAuth = { apiKey: string } | { pluginId: string };
 
-/**
- * 32x32 の単色 PNG (88バイト)。
- * Vision 対応モデルかどうかを安全かつ最小コストで確認する疎通チェック用画像。
- */
 const PROBE_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAJklEQVR4nO3NsQ0AAAzCMP5/un0CN8k2k6Sqqqqqqqqqqqqqqr4v7/YBfwN7P8YAAAAASUVORK5CYII=';
 
@@ -27,7 +23,6 @@ const base64ToUint8Array = (base64: string): Uint8Array => {
 
 /**
  * AI 接続および Vision (画像入力) 対応の疎通診断を行う。
- * アプリの実データやレコード内容は送信せず、最小のテスト画像のみを送る。
  */
 export const checkAiConnection = async (
   common: PluginCommonConfig,
@@ -50,11 +45,17 @@ export const checkAiConnection = async (
   if ('apiKey' in auth && !auth.apiKey.trim()) return 'auth';
 
   try {
+    const fetch =
+      result && common.providerType !== 'kintone'
+        ? createDiagnosticProxyFetch({
+            providerType: common.providerType,
+            endpoint: result.endpoint,
+            auth,
+            timeoutMs: AI_REQUEST_TIMEOUT_MS,
+          })
+        : null;
     const response = await generateText({
-      model: await createLanguageModel(
-        common,
-        result ? diagnosticFetch(common, auth, result.endpoint) : null
-      ),
+      model: await createLanguageModel(common, fetch),
       messages: [
         {
           role: 'user',
@@ -78,29 +79,4 @@ export const checkAiConnection = async (
   } catch (error) {
     return classifyAiError(error).kind;
   }
-};
-
-const diagnosticFetch = (
-  common: PluginCommonConfig,
-  auth: ConnectionAuth,
-  endpoint: ProxyEndpoint
-) => {
-  const proxy = createKetch({
-    debug: false,
-    ...('pluginId' in auth ? { pluginId: auth.pluginId } : {}),
-  });
-  return createRestrictedProxyFetch({
-    endpoint,
-    proxyFetch: (url, init) => {
-      const headers = new Headers(init.headers);
-      if ('apiKey' in auth) {
-        for (const [name, value] of Object.entries(
-          buildAuthHeaders(common.providerType, auth.apiKey.trim())
-        )) {
-          headers.set(name, value);
-        }
-      }
-      return proxy(url, { ...init, headers });
-    },
-  });
 };

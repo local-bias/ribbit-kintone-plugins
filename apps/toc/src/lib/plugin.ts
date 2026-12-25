@@ -6,8 +6,8 @@ import type {
   PluginConfig,
 } from '@/schema/plugin-config';
 import { sanitizeColor } from './color';
+import { DEFAULT_COLOR } from './constants';
 import { isProd, PLUGIN_ID } from './global';
-import { DEFAULT_COLOR } from './static';
 
 let conditionIdSeq = 0;
 

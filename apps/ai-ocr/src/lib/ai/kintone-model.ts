@@ -1,3 +1,4 @@
+import { classifyKintoneAiFailureKind, runKintoneGenerateText } from '@repo/ai-proxy/kintone-ai';
 import type { LanguageModel } from 'ai';
 import {
   isKintoneModel,
@@ -24,22 +25,6 @@ type KintoneAiMessage = {
   role: 'system' | 'user' | 'assistant';
   content: unknown;
 };
-
-type PartialOutputStream =
-  | ReadableStream<unknown>
-  | (AsyncIterable<unknown> & { getReader?: undefined });
-
-type KintoneAi = {
-  generateText: (options: {
-    model: string;
-    messages: KintoneAiMessage[];
-    maxTokens: number;
-    output?: object;
-  }) => Promise<{ partialOutputStream?: PartialOutputStream; text?: string }>;
-};
-
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const bytesToBase64 = (bytes: Uint8Array): string => {
   let binary = '';
@@ -98,30 +83,6 @@ const formatKintoneUserMessage = (extracted: ExtractedUserMessage): KintoneAiMes
   };
 };
 
-const RATE_LIMIT = /\b429\b|rate.?limit|too many requests|throttl/i;
-const CONTEXT_LENGTH =
-  /context.?(length|window)|maximum context|too many tokens|prompt is too long|input is too long|token limit/i;
-
-const errorText = (error: unknown): string => {
-  if (error instanceof Error) {
-    const code = 'code' in error && typeof error.code === 'string' ? `${error.code} ` : '';
-    return `${code}${error.message}`;
-  }
-  if (isPlainObject(error)) {
-    const parts = [error.code, error.message].filter((v): v is string => typeof v === 'string');
-    if (parts.length > 0) return parts.join(' ');
-  }
-  return String(error);
-};
-
-const classifyFailure = (error: unknown): KintoneAiError => {
-  if (error instanceof KintoneAiError) return error;
-  const text = errorText(error);
-  if (RATE_LIMIT.test(text)) return new KintoneAiError('rate-limit');
-  if (CONTEXT_LENGTH.test(text)) return new KintoneAiError('context-length');
-  return new KintoneAiError('kintone-failed');
-};
-
 const buildRequest = (model: string, options: Options) => {
   const messages: KintoneAiMessage[] = [];
   const systemParts: string[] = [];
@@ -173,93 +134,20 @@ const generate = async (
   request: ReturnType<typeof buildRequest>,
   signal?: AbortSignal
 ): Promise<string> => {
-  const ai = (globalThis.kintone as { ai?: KintoneAi } | undefined)?.ai;
-  if (typeof ai?.generateText !== 'function') throw new KintoneAiError('kintone-unavailable');
-  signal?.throwIfAborted();
-
-  let reader: ReadableStreamDefaultReader<unknown> | undefined;
-  let iterator: AsyncIterator<unknown> | undefined;
-  let cancelled = false;
-  let cleanup: (() => void) | undefined;
-
-  const stopped = new Promise<never>((_, reject) => {
-    const abort = () => {
-      cancelled = true;
-      reject(new DOMException('Aborted', 'AbortError'));
-      void reader?.cancel().catch(() => {});
-      void iterator?.return?.().catch(() => {});
-    };
-    signal?.addEventListener('abort', abort, { once: true });
-    const timeout = setTimeout(abort, AI_REQUEST_TIMEOUT_MS);
-    cleanup = () => {
-      clearTimeout(timeout);
-      signal?.removeEventListener('abort', abort);
-    };
+  const last = await runKintoneGenerateText({
+    request,
+    signal,
+    timeoutMs: AI_REQUEST_TIMEOUT_MS,
+    allowDirectText: true,
+    onError: (kind) => new KintoneAiError(kind),
+    classifyError: (error) =>
+      error instanceof KintoneAiError
+        ? error
+        : new KintoneAiError(classifyKintoneAiFailureKind(error)),
   });
-
-  const read = async (): Promise<string> => {
-    const response = await ai.generateText(request);
-    if (typeof response?.text === 'string') {
-      return response.text;
-    }
-    const partialOutputStream = response?.partialOutputStream;
-    if (!partialOutputStream) {
-      if (cancelled) return '';
-      throw new KintoneAiError('kintone-failed');
-    }
-    let last: unknown;
-    if (typeof partialOutputStream.getReader === 'function') {
-      reader = partialOutputStream.getReader();
-      try {
-        if (cancelled) {
-          await reader.cancel();
-          return '';
-        }
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value !== undefined) last = value;
-        }
-      } finally {
-        reader.releaseLock();
-      }
-    } else if (Symbol.asyncIterator in partialOutputStream) {
-      iterator = partialOutputStream[Symbol.asyncIterator]();
-      try {
-        if (cancelled) {
-          await iterator.return?.();
-          return '';
-        }
-        while (true) {
-          const { value, done } = await iterator.next();
-          if (done) break;
-          if (value !== undefined) last = value;
-        }
-      } finally {
-        if (cancelled) await iterator.return?.().catch(() => {});
-      }
-    } else {
-      if (cancelled) return '';
-      throw new KintoneAiError('kintone-failed');
-    }
-
-    if (typeof last === 'string') return last;
-    if (last !== undefined) return JSON.stringify(last);
-    throw new KintoneAiError('kintone-output');
-  };
-
-  const readPromise = read();
-  readPromise.catch(() => {});
-
-  try {
-    return await Promise.race([readPromise, stopped]);
-  } catch (error) {
-    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    if (cancelled) throw new KintoneAiError('timeout');
-    throw classifyFailure(error);
-  } finally {
-    cleanup?.();
-  }
+  if (typeof last === 'string') return last;
+  if (last !== undefined) return JSON.stringify(last);
+  throw new KintoneAiError('kintone-output');
 };
 
 export const createKintoneModel = (modelId: string): Model => ({

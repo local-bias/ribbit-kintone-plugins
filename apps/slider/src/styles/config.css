@@ -1,3 +1,4 @@
 @import "@repo/design-system/styles.css";
+@import "@repo/plugin/design-system/styles.css";
 @source "../config/**/*.{ts,tsx}";
 @source not "../../.plugin";

@@ -1,4 +1,5 @@
 @import "@repo/design-system/styles.css";
+@import "@repo/plugin/design-system/styles.css";
 @import "./tooltip-shared.css";
 @source "../config/**/*.{ts,tsx}";
 @source "../components/**/*.{ts,tsx}";

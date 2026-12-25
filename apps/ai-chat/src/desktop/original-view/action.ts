@@ -4,9 +4,6 @@ import { nanoid } from 'nanoid';
 import type { z } from 'zod';
 import { createEndpointAdapter } from '@/lib/adapters';
 import { ketch } from '@/lib/browser';
-import type { ChatCompletionRequest, StructuredAIResponse } from '@/lib/endpoint-adapter';
-import { uploadMessageBase64Attachments } from '@/lib/file-utils';
-import { isDev, isProd } from '@/lib/global';
 import {
   type AnyChatHistory,
   type ChatGeneratedImageContentPart,
@@ -16,7 +13,10 @@ import {
   type ChatMessageV2,
   type MessageAttachment,
   OPENAI_MODELS,
-} from '@/lib/static';
+} from '@/lib/constants';
+import type { ChatCompletionRequest, StructuredAIResponse } from '@/lib/endpoint-adapter';
+import { uploadMessageBase64Attachments } from '@/lib/file-utils';
+import { isDev, isProd } from '@/lib/global';
 import type { ReasoningEffortType, VerbosityType } from '@/schema/ai';
 import type { AiProviderType } from '@/schema/plugin-config';
 

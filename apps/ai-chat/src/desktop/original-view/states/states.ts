@@ -5,8 +5,8 @@ import { atomWithReset, RESET } from 'jotai/utils';
 import { atomEffect } from 'jotai-effect';
 import { enqueueSnackbar } from 'notistack';
 import { pluginCommonConfigAtom, pluginConditionsAtom } from '@/desktop/public-state';
+import { type ChatHistory, type ChatMessage, URL_QUERY_CHAT_ID } from '@/lib/constants';
 import { isDev } from '@/lib/global';
-import { type ChatHistory, type ChatMessage, URL_QUERY_CHAT_ID } from '@/lib/static';
 import type { PluginCondition } from '@/schema/plugin-config';
 import {
   extractFactCheckStateFromHistory,

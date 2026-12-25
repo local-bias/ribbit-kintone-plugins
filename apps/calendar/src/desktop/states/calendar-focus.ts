@@ -8,7 +8,7 @@ import {
   toCalendarIsoDate,
 } from '@/desktop/calendar-focus';
 import { getLoginUserTimezone } from '@/desktop/date-conversion';
-import { VIEW_ROOT_ID } from '@/lib/static';
+import { VIEW_ROOT_ID } from '@/lib/constants';
 import { fullcalendarApiAtom } from './calendar';
 
 /**

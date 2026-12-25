@@ -2,6 +2,7 @@ import { createDesignSystemPluginConfigStore } from '@repo/plugin/design-system'
 import { produce } from 'immer';
 import { atom } from 'jotai';
 import type { SetStateAction } from 'react';
+import { PLUGIN_NAME } from '@/lib/constants';
 import { t } from '@/lib/i18n';
 import {
   createConfig,
@@ -11,7 +12,6 @@ import {
   sanitizeCondition,
   sanitizePluginConfig,
 } from '@/lib/plugin';
-import { PLUGIN_NAME } from '@/lib/static';
 import { type ConditionWarning, getConditionWarnings } from '@/lib/tooltip-warnings';
 import {
   type AnyPluginConfig,

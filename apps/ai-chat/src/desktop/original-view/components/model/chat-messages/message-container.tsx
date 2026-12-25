@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import PersonIcon from '@mui/icons-material/Person';
 import type { PropsWithChildren } from 'react';
-import type { ChatMessageRole } from '@/lib/static';
+import type { ChatMessageRole } from '@/lib/constants';
 import FactCheckIndicator from '../../fact-check-indicator';
 import AiIcon from './ai-icon';
 
