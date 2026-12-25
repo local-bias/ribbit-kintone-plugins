@@ -1,6 +1,6 @@
 import { createKetch } from '@konomi-app/ketch';
 import { URL_PLUGIN_CDN, URL_RELEASE_PAGE } from '@repo/constants';
-import { commonUi, useTranslations } from './i18n';
+import { commonUi, createTranslations } from './i18n';
 
 const VERSION_PATTERN = /^\d{1,9}(?:\.\d{1,9})*$/;
 const PLUGIN_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
@@ -449,8 +449,7 @@ export function getPluginUpdateNoticeLabels(params: {
   lang?: string;
 }): PluginUpdateNoticeLabels {
   const lang = params.lang ?? getKintoneLanguage();
-  // biome-ignore lint/correctness/useHookAtTopLevel: useTranslations は React Hook ではなく翻訳関数ファクトリ
-  const t = useTranslations({ ui: commonUi, lang, defaultLang: 'ja' });
+  const t = createTranslations({ ui: commonUi, lang, defaultLang: 'ja' });
 
   return {
     title: t('common.config.newVersion.title'),

@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'age',
   port: 2156,
   version: '3.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Age Calculation Plugin',
     ja: '年齢自動計算プラグイン',

@@ -1,6 +1,6 @@
 import { onFileLoad, storePluginConfig } from '@konomi-app/kintone-utilities';
 import { loadingAtom } from '@repo/jotai';
-import { commonUi, saveAsJson, useTranslations } from '@repo/utils';
+import { commonUi, createTranslations, saveAsJson } from '@repo/utils';
 import { createStore } from 'jotai';
 import type { ChangeEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -46,7 +46,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
     const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
       restorePluginConfig: () =>
         options?.initialConfig ?? {
@@ -196,7 +196,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
     const restoreError = new Error('マイグレーション失敗');
     const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
       restorePluginConfig: () => ({
@@ -223,7 +223,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
     const restoreError = new Error('マイグレーション失敗');
     const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
       restorePluginConfig: () => ({
@@ -261,7 +261,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
     const restoreError = new Error('破損データ');
     const actions = createPluginConfigStoreBase<TestConfig, TestConfig>({
       restorePluginConfig: () => ({
@@ -315,7 +315,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
 
     const actionsBefore = createPluginConfigStoreBase<TestConfig, TestConfig>({
       restorePluginConfig: createDefaultConfig,
@@ -349,7 +349,7 @@ describe('createPluginConfigStoreBase', () => {
       success: vi.fn(),
       error: vi.fn(),
     };
-    const t = useTranslations({ ui: commonUi, lang: 'ja' });
+    const t = createTranslations({ ui: commonUi, lang: 'ja' });
     const actions = createSinglePluginConfigStoreBase<{ ignoreFields: string[] }>({
       restorePluginConfig: () => ({ ignoreFields: ['a', ''] }),
       createConfig: () => ({ ignoreFields: [''] }),

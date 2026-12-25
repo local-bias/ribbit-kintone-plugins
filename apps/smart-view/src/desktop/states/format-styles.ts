@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition as evaluateFieldCondition } from '@repo/kintone-react';
+import { evaluateCondition as evaluateFieldCondition } from '@repo/utils/kintone-condition';
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { smartViewEdition } from '#edition';

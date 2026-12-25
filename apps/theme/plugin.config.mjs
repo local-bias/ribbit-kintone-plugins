@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'theme',
   port: 8241,
   version: '2.1.0',
-  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'Real-time Theme Change Plugin',

@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'calendar',
   port: 8487,
   version: '1.8.0',
-  includeNotoSansFont: true,
   name: {
     en: 'calendar plugin',
     ja: 'カレンダープラグイン',

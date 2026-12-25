@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16815,
   version: '1.0.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Chatwork Notification Plugin',
     ja: 'Chatwork通知プラグイン',

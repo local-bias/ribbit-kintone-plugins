@@ -31,7 +31,6 @@
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",

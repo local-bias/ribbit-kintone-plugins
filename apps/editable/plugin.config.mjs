@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'editable',
   port: 5500,
   version: '2.1.0',
-  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'Field Dynamic Input Control Plugin',

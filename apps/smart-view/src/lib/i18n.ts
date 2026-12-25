@@ -1,4 +1,4 @@
-import { commonUi, useTranslations } from '@repo/utils';
+import { commonUi, createTranslations } from '@repo/utils';
 import { LANGUAGE } from './global';
 
 export const ui = {
@@ -3164,8 +3164,7 @@ export const defaultLang = 'ja' satisfies Language;
  * @returns 指定された言語に対応する翻訳関数
  */
 export function getTranslations(lang: string = defaultLang) {
-  // biome-ignore lint/correctness/useHookAtTopLevel: useTranslations は React Hook ではなく翻訳関数ファクトリ
-  return useTranslations({ ui, lang, defaultLang });
+  return createTranslations({ ui, lang, defaultLang });
 }
 
 export const t = getTranslations(LANGUAGE);

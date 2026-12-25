@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { setFieldError as setKintoneFieldError } from '@repo/utils';
 import { mergeValidationResults, validateCondition } from '@/lib/validation';
 import type { PluginCondition } from '@/schema/plugin-config';
 
@@ -12,11 +13,7 @@ export function setFieldError(
   fieldCode: string,
   errorMessage: string | null
 ): void {
-  const field = record[fieldCode];
-  if (field) {
-    // @ts-expect-error - kintone API では field.error が存在するがTypeScript型には含まれていない
-    field.error = errorMessage;
-  }
+  setKintoneFieldError(record[fieldCode], errorMessage);
 }
 
 /**

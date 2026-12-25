@@ -39,7 +39,6 @@
     "@mui/material": "catalog:",
     "@mui/x-date-pickers": "catalog:",
     "@radix-ui/react-slot": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",

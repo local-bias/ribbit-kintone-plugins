@@ -36,7 +36,6 @@
     "@repo/design-system": "workspace:*",
     "@repo/idb-cache": "workspace:*",
     "@repo/jotai": "workspace:*",
-    "@repo/kintone-react": "workspace:*",
     "@repo/plugin": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/ui": "workspace:*",

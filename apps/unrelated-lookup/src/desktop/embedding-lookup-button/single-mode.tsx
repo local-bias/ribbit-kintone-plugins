@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
 import { getMetaFieldId_UNSTABLE, isMobile, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { ComponentManager } from '@repo/kintone-react';
+import { setFieldDisabled } from '@repo/utils';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { isProd } from '@/lib/global';
 import type { PluginCondition } from '@/schema/plugin-config';
@@ -21,15 +22,11 @@ export const embeddingSingleMode = (params: {
   }
 
   // 対象フィールドは入力可
-  //@ts-expect-error @kintone/dts-genに`disabled`がないため
-  targetField.disabled = false;
+  setFieldDisabled(targetField, false);
 
   // コピーするフィールドは、プラグイン設定に従って入力可/不可を切り替える
   for (const { to, disabled } of condition.copies) {
-    if (record[to]) {
-      //@ts-expect-error @kintone/dts-genに`disabled`がないため
-      record[to].disabled = disabled;
-    }
+    setFieldDisabled(record[to], disabled);
   }
 
   // 対象文字列フィールドにルックアップっぽいボタンを設置

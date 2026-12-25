@@ -1,5 +1,6 @@
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
 import { describe, expect, it } from 'vitest';
-import { getSortedOptions } from './kintone-field';
+import { getSortedOptions, setFieldDisabled, setFieldError, setFieldLookup } from './kintone-field';
 
 describe('getSortedOptions', () => {
   it('index の数値昇順でオプションを並び替える', () => {
@@ -28,5 +29,34 @@ describe('getSortedOptions', () => {
       { label: 'C', index: '10' },
       { label: 'Invalid', index: 'invalid' },
     ]);
+  });
+});
+
+describe('kintone-field event helpers', () => {
+  it('setFieldDisabled は disabled を設定し、undefined の場合は安全に無視する', () => {
+    const field: kintoneAPI.Field = { type: 'SINGLE_LINE_TEXT', value: 'hello' };
+    setFieldDisabled(field, true);
+    expect((field as { disabled?: boolean }).disabled).toBe(true);
+    setFieldDisabled(field, false);
+    expect((field as { disabled?: boolean }).disabled).toBe(false);
+    expect(() => setFieldDisabled(undefined, true)).not.toThrow();
+  });
+
+  it('setFieldError は error を設定・解除し、undefined の場合は安全に無視する', () => {
+    const field: kintoneAPI.Field = { type: 'SINGLE_LINE_TEXT', value: '' };
+    setFieldError(field, '必須です');
+    expect((field as { error?: string | null }).error).toBe('必須です');
+    setFieldError(field, null);
+    expect((field as { error?: string | null }).error).toBeNull();
+    expect(() => setFieldError(undefined, 'error')).not.toThrow();
+  });
+
+  it('setFieldLookup は lookup に boolean / CLEAR を設定し、undefined の場合は安全に無視する', () => {
+    const field: kintoneAPI.Field = { type: 'SINGLE_LINE_TEXT', value: 'code' };
+    setFieldLookup(field, true);
+    expect((field as { lookup?: boolean | 'CLEAR' }).lookup).toBe(true);
+    setFieldLookup(field, 'CLEAR');
+    expect((field as { lookup?: boolean | 'CLEAR' }).lookup).toBe('CLEAR');
+    expect(() => setFieldLookup(undefined, true)).not.toThrow();
   });
 });

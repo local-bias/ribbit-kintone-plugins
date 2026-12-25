@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16811,
   version: '1.1.0',
   includeMobile: true,
-  includeNotoSansFont: true,
   name: {
     en: 'Record Template Plugin',
     ja: 'レコードテンプレートプラグイン',

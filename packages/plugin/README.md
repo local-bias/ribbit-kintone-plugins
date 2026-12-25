@@ -1,157 +1,55 @@
 # @repo/plugin
 
-各プラグイン(`apps/*`)で重複していた設定画面・初期化まわりのボイラープレートを集約した共通パッケージです。
+各プラグイン(`apps/*`)で共通利用する設定画面・初期化まわりのボイラープレートを集約したパッケージです。
 
-モノレポ内パッケージ `@repo/kintone-react` は、設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` 等)を提供します。
-`@repo/plugin` はそれらを repo の atom / i18n に配線し、設定画面のボイラープレートを一括提供します。
-
-`notistack` を通知に使うプラグイン(リポジトリの大多数)を前提としています。
-`sonner` を使うプラグイン(例: `gantt`)や、独自の保存処理を持つプラグインは、
-各ファクトリの注入ポイントを利用するか、従来どおり個別実装してください。
+新規プラグインの設定画面は `@repo/design-system` を採用し、`@repo/plugin/design-system` と `@repo/plugin/store` を利用してください。
+`@repo/plugin/react` は旧 MUI デスクトップ UI との互換用途（`PluginThemeProvider` / `createPluginMuiTheme` / `registerPluginDebug`）のみを提供します。
 
 ## エクスポート
 
 ### `@repo/plugin` (フレームワーク非依存)
 
-| API | 用途 | 置き換え対象 |
-| --- | --- | --- |
-| `createPluginEventManager({ pluginName, isProd })` | 共通設定の`KintoneEventManager`を生成 | `lib/event-manager.ts` |
+| エクスポート | 用途 |
+| --- | --- |
+| `createPluginEventManager({ pluginName, isProd })` | 共通設定の `KintoneEventManager` を生成 |
+| `restorePluginConfig` / `restoreConfig` | プラグイン設定の安全な復元・エラー返却ヘルパー |
+| `createAppProvisioner` / `integration` | 関連アプリ作成・プラグイン間連携ヘルパー |
 
-### `@repo/plugin/react` (React/設定画面)
+### `@repo/plugin/config`
 
-| API | 用途 | 置き換え対象 |
-| --- | --- | --- |
-| `renderConfigApp(app, { rootId?, errorMessage? })` | 設定画面のReactアプリをマウント | `config/main.tsx` |
-| `<PluginThemeProvider>` | ブランドテーマ(MUI、ログインユーザー言語のロケール適用)を適用するProvider | `components/theme-provider.tsx` + `lib/i18n-mui.ts` |
-| `createPluginConfigStore<Config, AnyConfig>({...})` | 設定情報の復元/保存/インポート/エクスポート用atom群を生成 | `config/states/plugin.ts` |
-| `<ConfigFooter>` | 設定画面フッター(保存・戻る・入出力・リセット) | `config/components/model/footer.tsx` |
-| `<ConfigSidebar>` | 設定画面サイドバー(条件の選択・追加・削除・コピペ) | `config/components/model/sidebar.tsx` |
-| `createCurrentAppFieldsAtom({ guestSpaceId? })` | 現在アプリのフォームフィールド取得atom | `config/states/kintone.ts` |
+| エクスポート | 用途 |
+| --- | --- |
+| `definePluginConfig(options)` | 各アプリの `plugin.config.mjs` を生成（`includeNotoSansFont` 既定値: `true`） |
 
-> 設定画面の標準UI部品(`PluginFooter` / `BundledSidebar` / `PluginConfigProvider` / `Notification` 等)は `@repo/kintone-react` から、
-> jotai連携の入力部品(`JotaiSwitch` / `JotaiText` / `JotaiFieldSelect` 等)は `@repo/jotai` から直接 import します。
+### `@repo/plugin/store` (UI 非依存の設定ストア基盤)
 
-## 移行手順
+| エクスポート | 用途 |
+| --- | --- |
+| `createPluginConfigStoreBase` / `createSinglePluginConfigStoreBase` | 設定情報の復元・保存・インポート・エクスポート用 atom 群を生成 |
+| `createCustomViewSyncHook` | カスタム一覧 HTML 同期フックを生成 |
+| `PluginConfigNotifier` / `silentConfigNotifier` | 保存・エラー通知アダプタの型および no-op 実装 |
 
-1. `apps/<plugin>/package.json` の `dependencies` に `"@repo/plugin": "workspace:*"` / `"@repo/kintone-react": "workspace:*"` / `"@repo/jotai": "workspace:*"` を追加し、`pnpm install` を実行します。
+### `@repo/plugin/design-system` (`@repo/design-system` 向け標準 API)
 
-2. **lib/i18n-mui.ts** を削除し、`components/theme-provider.tsx` も削除して、
-   `config/app.tsx` のインポートを差し替えます。
+| エクスポート | 用途 |
+| --- | --- |
+| `DesignSystemConfigApp` | 設定画面シェル（`PluginErrorBoundary` / `ToastViewport` / `ConfigShell` 統合） |
+| `createDesignSystemPluginConfigStore` / `createDesignSystemSinglePluginConfigStore` | `rbToast` 通知を配線済みの設定ストアを生成 |
+| `createDesignSystemCustomViewSyncHook` | `CB_NO02` 警告トースト付きのカスタム一覧同期フック |
+| `DesignSystemConfigFooter` / `DesignSystemConfigSidebar` / `DesignSystemConditionDeleteButton` | 設定画面の標準フッター・サイドバー・削除ボタン |
+| `DesignSystemNoConfigNotice` / `DesignSystemVersionNotice` | 未設定時・新バージョン案内 |
 
-   ```tsx
-   import { PluginThemeProvider } from '@repo/plugin/react';
-   // <ThemeProvider> ... </ThemeProvider> を <PluginThemeProvider> ... </PluginThemeProvider> に
-   ```
+サブパス `@repo/plugin/design-system/debug` で設定画面用デバッグツールを提供します。
 
-3. **lib/event-manager.ts**
+### `@repo/plugin/react` (MUI デスクトップ互換)
 
-   ```ts
-   import { createPluginEventManager } from '@repo/plugin';
-   import { PLUGIN_NAME } from './constants';
-   import { isProd } from './global';
+| エクスポート | 用途 |
+| --- | --- |
+| `<PluginThemeProvider>` | デスクトップ画面の MUI ブランドテーマ Provider |
+| `createPluginMuiTheme` | kintone 向け MUI テーマ生成 |
 
-   export const manager = createPluginEventManager({ pluginName: PLUGIN_NAME, isProd });
-   ```
+サブパス `@repo/plugin/react/debug` で旧デスクトップ向け `registerPluginDebug` を提供します。
 
-4. **config/main.tsx**
+## 実装ガイド
 
-   ```tsx
-   import { renderConfigApp } from '@repo/plugin/react';
-   import { t } from '@/lib/i18n';
-   import App from './app';
-
-   renderConfigApp(<App />, { errorMessage: t('common.config.error.rootNotFound') });
-   ```
-
-5. **config/states/plugin.ts** (共通設定 `common` を使うプラグインの例)
-
-   ```ts
-   import { createPluginConfigStore } from '@repo/plugin/react';
-   import { PLUGIN_NAME } from '@/lib/constants';
-   import { t } from '@/lib/i18n';
-   import { createConfig, migrateConfig, restorePluginConfig } from '@/lib/plugin';
-   import type { AnyPluginConfig, PluginConfig } from '@/schema/plugin-config';
-
-   export const {
-     pluginConfigAtom,
-     handlePluginConfigResetAtom,
-     handlePluginConditionDeleteAtom,
-     updatePluginConfig,
-     importPluginConfigAtom,
-     exportPluginConfigAtom,
-     pluginConditionsAtom,
-     hasMultipleConditionsAtom,
-     conditionsLengthAtom,
-     selectedConditionIdAtom,
-     selectedConditionAtom,
-     getConditionPropertyAtom,
-     commonConfigAtom,
-     isConditionIdUnselectedAtom,
-     getCommonPropertyAtom,
-   } = createPluginConfigStore<PluginConfig, AnyPluginConfig>({
-     restorePluginConfig,
-     createConfig,
-     migrateConfig,
-     t,
-     pluginName: PLUGIN_NAME,
-   });
-   ```
-
-   > `restorePluginConfig` が `{ config, error }` を返す新しい形式のプラグインや、
-   > 保存時に独自の副作用(ビュー更新など)を持つプラグインは、このファクトリをそのまま使えません。
-   > 個別実装を維持するか、ファクトリ側の拡張を検討してください。
-
-6. **config/components/model/footer.tsx**
-
-   ```tsx
-   import { ConfigFooter } from '@repo/plugin/react';
-   import {
-     exportPluginConfigAtom,
-     handlePluginConfigResetAtom,
-     importPluginConfigAtom,
-     updatePluginConfig,
-   } from '@/config/states/plugin';
-   import { t } from '@/lib/i18n';
-
-   export default function Footer() {
-     return (
-       <ConfigFooter
-         t={t}
-         resetAtom={handlePluginConfigResetAtom}
-         exportAtom={exportPluginConfigAtom}
-         importAtom={importPluginConfigAtom}
-         updateAtom={updatePluginConfig}
-       />
-     );
-   }
-   ```
-
-7. **config/components/model/sidebar.tsx**
-
-   ```tsx
-   import { ConfigSidebar } from '@repo/plugin/react';
-   import type { FC } from 'react';
-   import { pluginConditionsAtom, selectedConditionIdAtom } from '@/config/states/plugin';
-   import { t } from '@/lib/i18n';
-   import { getNewCondition, isPluginConditionMet } from '@/lib/plugin';
-
-   const Sidebar: FC = () => (
-     <ConfigSidebar
-       t={t}
-       pluginConditionsAtom={pluginConditionsAtom}
-       selectedConditionIdAtom={selectedConditionIdAtom}
-       getNewCondition={getNewCondition}
-       isPluginConditionMet={isPluginConditionMet}
-     />
-   );
-
-   export default Sidebar;
-   ```
-
-   独自のラベルや共通設定タブの有無は `labelComponent` / `commonTab` propで上書きできます。
-
-## 移行済みプラグイン (パイロット)
-
-- `attachment-preview`
-- `pdf-preview`
-- `zip-preview`
+新規プラグイン作成時の具体的な構成・コード例は [create-kintone-plugin](../../.agents/skills/create-kintone-plugin/SKILL.md) と [packages/design-system/AGENTS.md](../design-system/AGENTS.md) を参照してください。

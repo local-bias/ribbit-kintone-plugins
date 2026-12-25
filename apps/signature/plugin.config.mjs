@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'signature',
   port: 16806,
   version: '1.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Handwriting Signature Plugin',
     ja: '手書き署名プラグイン',

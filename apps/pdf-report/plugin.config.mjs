@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16810,
   version: '1.5.1',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'PDF Report Plugin',
     ja: '帳票PDF出力プラグイン',

@@ -1,6 +1,7 @@
 import { getSpaceElement, type kintoneAPI } from '@konomi-app/kintone-utilities';
 import { store } from '@repo/jotai';
 import { ComponentManager } from '@repo/kintone-react';
+import { setFieldDisabled } from '@repo/utils';
 import { PLUGIN_NAME } from '@/lib/constants';
 import { manager } from '@/lib/event-manager';
 import { isProd } from '@/lib/global';
@@ -39,8 +40,7 @@ for (const condition of config.conditions) {
     if (disableVanillaFileField) {
       const fileField = event.record[condition.targetFileFieldCode];
       if (fileField) {
-        // @ts-expect-error 型定義がないため
-        fileField.disabled = true;
+        setFieldDisabled(fileField, true);
       }
     }
 

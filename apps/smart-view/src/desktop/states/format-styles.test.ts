@@ -1,5 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
-import { evaluateCondition } from '@repo/kintone-react';
+import { evaluateCondition } from '@repo/utils/kintone-condition';
 import { createStore } from 'jotai';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { getNewCondition } from '@/lib/plugin';
@@ -10,8 +10,8 @@ import { pluginConditionAtom } from './plugin';
 import { allTableRowsAtom } from './records';
 
 // 書式ルールの評価回数を確かめるため、元の実装を呼ぶスパイに差し替える
-vi.mock('@repo/kintone-react', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@repo/kintone-react')>();
+vi.mock('@repo/utils/kintone-condition', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@repo/utils/kintone-condition')>();
   return { ...original, evaluateCondition: vi.fn(original.evaluateCondition) };
 });
 

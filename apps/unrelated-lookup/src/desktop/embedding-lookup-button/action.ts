@@ -5,6 +5,7 @@ import {
   type kintoneAPI,
   setCurrentRecord,
 } from '@konomi-app/kintone-utilities';
+import { setFieldError, setFieldLookup } from '@repo/utils';
 import type { OptionsObject, SnackbarKey, SnackbarMessage } from 'notistack';
 import type { SetStateAction } from 'react';
 import { PLUGIN_NAME } from '@/lib/constants';
@@ -264,8 +265,7 @@ export const apply = async (params: {
       if (option && condition.autoLookup && ['SINGLE_LINE_TEXT', 'NUMBER'].includes(toField.type)) {
         setTimeout(() => {
           const { record } = getCurrentRecord()!;
-          //@ts-expect-error
-          record[to].lookup = true;
+          setFieldLookup(record[to], true);
           setCurrentRecord({ record });
         }, 200);
       }
@@ -305,8 +305,7 @@ export const apply = async (params: {
           const { record } = getCurrentRecord()!;
           const subtable = record[condition.dstSubtableFieldCode] as kintoneAPI.field.Subtable;
           const toField = subtable.value[attachmentProps.rowIndex!]?.value[to];
-          //@ts-expect-error
-          toField.lookup = true;
+          setFieldLookup(toField, true);
           setCurrentRecord({ record });
         }, 200);
       }
@@ -331,10 +330,8 @@ export const clearLookup = async (params: {
       throw new Error(t('desktop.error.dstFieldNotFound'));
     }
     clearField(dstField);
-    // @ts-expect-error `lookup`プロパティが未定義のため
-    dstField.lookup = 'CLEAR';
-    // @ts-expect-error dts-genの型情報に`error`プロパティが存在しないため
-    dstField.error = null;
+    setFieldLookup(dstField, 'CLEAR');
+    setFieldError(dstField, null);
     for (const { to } of condition.copies) {
       const field = record[to];
       if (!field) {
@@ -347,8 +344,7 @@ export const clearLookup = async (params: {
       clearField(field);
 
       if (condition.autoLookup) {
-        // @ts-expect-error `lookup`プロパティが未定義のため
-        record[to].lookup = 'CLEAR';
+        setFieldLookup(record[to], 'CLEAR');
       }
     }
   } else {
@@ -373,10 +369,8 @@ export const clearLookup = async (params: {
     }
 
     dstField.value = '';
-    // @ts-expect-error `lookup`プロパティが未定義のため
-    dstField.lookup = 'CLEAR';
-    // @ts-expect-error dts-genの型情報に`error`プロパティが存在しないため
-    dstField.error = null;
+    setFieldLookup(dstField, 'CLEAR');
+    setFieldError(dstField, null);
     for (const { to } of condition.insubtableCopies) {
       const field = subtableRow.value[to];
       if (!field) {
@@ -390,8 +384,7 @@ export const clearLookup = async (params: {
       clearField(field);
 
       if (condition.autoLookup) {
-        // @ts-expect-error `lookup`プロパティが未定義のため
-        field.lookup = 'CLEAR';
+        setFieldLookup(field, 'CLEAR');
       }
     }
   }

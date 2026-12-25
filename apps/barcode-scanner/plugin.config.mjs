@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'barcode-scanner',
   port: 16817,
   version: '1.0.0',
-  includeNotoSansFont: true,
   name: {
     en: 'QR & Barcode Scanner Plugin',
     ja: 'QR・バーコード読み取りプラグイン',

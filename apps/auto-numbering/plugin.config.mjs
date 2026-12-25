@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'auto-numbering',
   port: 16818,
   version: '1.0.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Sequential Numbering Plugin',
     ja: '連番の自動採番プラグイン',

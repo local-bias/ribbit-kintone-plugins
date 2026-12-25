@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16816,
   version: '1.0.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Slack Notification Plugin',
     ja: 'Slack通知プラグイン',

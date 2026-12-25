@@ -2,7 +2,7 @@ import { Alert, ConfigFooter, type ConfigFooterLabels } from '@repo/design-syste
 import { loadingAtom } from '@repo/jotai';
 import { atom, type PrimitiveAtom, useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
 import type { ChangeEvent, ReactNode } from 'react';
-import { getConfigErrorAtom, resolveCommonConfigMessage } from '../react/store-base';
+import { getConfigErrorAtom, resolveCommonConfigMessage } from '../store/store-base';
 
 type ResetAtom = WritableAtom<null, [], void>;
 type ExportAtom = WritableAtom<null, [], void>;

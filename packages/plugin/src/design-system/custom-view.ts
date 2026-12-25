@@ -2,8 +2,8 @@ import { rbToast } from '@repo/design-system';
 import {
   type CreateCustomViewSyncHookOptions,
   createCustomViewSyncHook,
-} from '../react/custom-view';
-import type { SaveHookContext, SaveHookResult } from '../react/store-base';
+} from '../store/custom-view';
+import type { SaveHookContext, SaveHookResult } from '../store/store-base';
 
 export { type CreateCustomViewSyncHookOptions, createCustomViewSyncHook };
 

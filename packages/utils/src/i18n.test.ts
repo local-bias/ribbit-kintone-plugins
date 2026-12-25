@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonUi, useTranslations } from './i18n';
+import { commonUi, createTranslations } from './i18n';
 
 describe('commonUi', () => {
   it('全言語が日本語(ja)と同一の翻訳キー集合を持つ', () => {
@@ -13,24 +13,24 @@ describe('commonUi', () => {
   });
 });
 
-describe('useTranslations', () => {
+describe('createTranslations', () => {
   it('指定言語の翻訳を返し、未定義言語は defaultLang にフォールバックする', () => {
     const ui = {
       en: { greeting: 'Hello, {0}!', onlyDefault: 'Default Only' },
       fr: { greeting: 'Bonjour, {0}!' },
     } as const;
 
-    const tFr = useTranslations({ ui, lang: 'fr', defaultLang: 'en' });
+    const tFr = createTranslations({ ui, lang: 'fr', defaultLang: 'en' });
     expect(tFr('greeting', 'Alice')).toBe('Bonjour, Alice!');
     expect(tFr('onlyDefault')).toBe('Default Only');
 
     // 'ja' が存在しない辞書でも指定した defaultLang ('en') へフォールバックすること
-    const tUnknown = useTranslations({ ui, lang: 'de', defaultLang: 'en' });
+    const tUnknown = createTranslations({ ui, lang: 'de', defaultLang: 'en' });
     expect(tUnknown('greeting', 'Bob')).toBe('Hello, Bob!');
   });
 
   it('defaultLang 省略時は ja を既定言語として使用する', () => {
-    const tJa = useTranslations({ ui: commonUi, lang: 'unknown' });
+    const tJa = createTranslations({ ui: commonUi, lang: 'unknown' });
     expect(tJa('common.config.button.save')).toBe(commonUi.ja['common.config.button.save']);
   });
 
@@ -38,7 +38,7 @@ describe('useTranslations', () => {
     const ui = {
       ja: { msg: '{0} と {1} の差分（対象: {0}）' },
     } as const;
-    const t = useTranslations({ ui, lang: 'ja' });
+    const t = createTranslations({ ui, lang: 'ja' });
     expect(t('msg', '顧客アプリ', '案件アプリ')).toBe(
       '顧客アプリ と 案件アプリ の差分（対象: 顧客アプリ）'
     );
@@ -51,7 +51,7 @@ describe('useTranslations', () => {
     const ui = {
       en: { hello: 'Hello' },
     } as const;
-    const t = useTranslations({ ui, lang: 'toString', defaultLang: 'en' });
+    const t = createTranslations({ ui, lang: 'toString', defaultLang: 'en' });
     expect(t('hello')).toBe('Hello');
     expect(t('toString' as keyof (typeof ui)['en'])).toBe('');
   });

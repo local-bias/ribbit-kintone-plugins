@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16812,
   version: '1.1.0',
   includeMobile: true,
-  includeNotoSansFont: true,
   name: {
     en: 'AI-OCR Auto-Fill Plugin',
     ja: 'AI-OCR自動入力プラグイン',

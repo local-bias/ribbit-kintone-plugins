@@ -42,11 +42,9 @@
   "dependencies": {
     "@emotion/css": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",
-    "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "immer": "catalog:",
     "jotai": "catalog:",

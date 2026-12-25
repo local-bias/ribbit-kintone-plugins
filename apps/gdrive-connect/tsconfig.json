@@ -7,6 +7,6 @@
     }
   },
   "files": ["./node_modules/@kintone/dts-gen/kintone.d.ts", "./node_modules/@repo/k2/types.d.ts"],
-  "include": ["src/**/*.ts", "src/**/*.tsx", "plugin.config.mjs", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "plugin.config.mjs", "vitest.config.mts"],
   "exclude": ["node_modules", "dist", ".plugin"]
 }

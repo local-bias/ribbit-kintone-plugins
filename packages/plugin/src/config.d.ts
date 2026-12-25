@@ -45,7 +45,7 @@ export type DefinePluginConfigOptions<
   cdnBaseUrl?: string;
   /** モバイル用アセットを含めるか（既定: true） */
   includeMobile?: boolean;
-  /** 設定画面に Noto Sans JP ウェブフォント CSS を含めるか（既定: false） */
+  /** 設定画面に Noto Sans JP ウェブフォント CSS を含めるか（既定: true） */
   includeNotoSansFont?: boolean;
   /** manifest.base.config.required_params（既定: []） */
   requiredParams?: readonly string[];

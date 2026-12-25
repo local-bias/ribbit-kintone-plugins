@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'simply-copy',
   port: 3547,
   version: '3.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Field Data Copy Plugin',
     ja: 'フィールドデータコピープラグイン',

@@ -1,6 +1,7 @@
 {
   "name": "@repo/jotai",
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "check-types": "tsc --noEmit",
@@ -10,66 +11,30 @@
     ".": "./src/index.ts",
     "./store": "./src/store.ts",
     "./utils": "./src/utils.ts",
-    "./components": "./src/components/index.ts",
     "./hooks": "./src/hooks/index.ts"
   },
   "dependencies": {
     "@repo/utils": "workspace:*",
-    "jotai-family": "catalog:",
-    "@dnd-kit/core": "catalog:",
-    "@dnd-kit/modifiers": "catalog:",
-    "@dnd-kit/sortable": "catalog:",
-    "@radix-ui/react-slot": "catalog:",
     "immer": "catalog:",
+    "jotai-family": "catalog:",
     "jotai-optics": "catalog:",
-    "nanoid": "catalog:",
     "optics-ts": "catalog:",
     "remeda": "catalog:",
     "tiny-invariant": "catalog:"
   },
   "devDependencies": {
-    "@emotion/styled": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@mui/icons-material": "catalog:",
-    "@mui/material": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
     "jotai": "catalog:",
-    "notistack": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
-    "react-error-boundary": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@emotion/styled": "^11.0.0",
     "@konomi-app/kintone-utilities": ">=5.0.0",
-    "@mui/icons-material": "^6.0.0 || ^7.0.0",
-    "@mui/material": "^6.0.0 || ^7.0.0",
     "jotai": ">=3.0.0",
-    "notistack": "^3.0.0",
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
-    "react-error-boundary": ">=4.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@emotion/styled": {
-      "optional": true
-    },
-    "@mui/icons-material": {
-      "optional": true
-    },
-    "@mui/material": {
-      "optional": true
-    },
-    "notistack": {
-      "optional": true
-    },
-    "react-error-boundary": {
-      "optional": true
-    }
+    "react": "^18.0.0 || ^19.0.0"
   },
   "sideEffects": false
 }

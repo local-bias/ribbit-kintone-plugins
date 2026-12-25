@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'subtable-width',
   port: 56722,
   version: '2.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Subtable Width Adjustment Plugin',
     ja: '一覧サブテーブル幅調整プラグイン',

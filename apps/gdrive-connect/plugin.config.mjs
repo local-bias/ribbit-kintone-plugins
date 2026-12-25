@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'gdrive-connect',
   port: 37199,
   version: '0.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Google Drive Connect',
     ja: 'Googleドライブ連携プラグイン',

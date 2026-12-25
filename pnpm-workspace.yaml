@@ -10,8 +10,15 @@ allowBuilds:
   unrs-resolver: true
 
 catalog:
+  "@ai-sdk/anthropic": ^4.0.121
+  "@ai-sdk/azure": ^4.0.144
+  "@ai-sdk/google": ^4.0.141
+  "@ai-sdk/openai": ^4.0.136
+  "@ai-sdk/openai-compatible": ^3.0.106
+  ai: ^7.1.7
   cross-env: 10.1.0
   "@biomejs/biome": 2.5.14
+  '@emotion/cache': ^11.14.0
   '@emotion/css': ^11.13.5
   "@fontsource-variable/noto-sans-jp": ^5.3.1
   "@herita/archive-core": ~1.2.0
@@ -48,6 +55,7 @@ catalog:
   "@dnd-kit/utilities": ^3.2.2
   "@emotion/react": ^11.14.0
   "@emotion/styled": ^11.14.1
+  "@heroicons/react": ^2.2.0
   "@kintone/dts-gen": ^10.0.0
   "@mui/icons-material": ^7.3.11
   "@mui/material": ^7.3.11
@@ -59,7 +67,18 @@ catalog:
   "@radix-ui/react-slot": ^1.5.0
   "@rsbuild/core": ^2.3.10
   "@rsbuild/plugin-react": ^2.1.1
+  "@tiptap/core": ^3.35.0
+  "@tiptap/extension-document": ^3.35.0
+  "@tiptap/extension-image": ^3.35.0
+  "@tiptap/extension-link": ^3.35.0
+  "@tiptap/extension-paragraph": ^3.35.0
+  "@tiptap/extension-placeholder": ^3.35.0
+  "@tiptap/extension-text": ^3.35.0
+  "@tiptap/extension-underline": ^3.35.0
+  "@tiptap/pm": ^3.35.0
   "@tiptap/react": ^3.35.0
+  "@tiptap/starter-kit": ^3.35.0
+  "@types/dompurify": ^3.2.0
   "@types/file-saver": ^2.0.7
   "@types/luxon": ^3.7.6
   "@types/papaparse": ^5.5.2
@@ -80,12 +99,15 @@ catalog:
   jszip: ^3.10.1
   lit: ^3.3.3
   luxon: ^3.7.2
+  marked: ^18.4.2
   nanoid: ^6.0.2
   node-forge: ^1.4.4
   notistack: ^3.0.2
   optics-ts: ^2.4.1
   papaparse: ^5.7.1
+  postcss: ^8.5.33
   react-error-boundary: ^6.1.6
+  react-resizable-panels: ^3.0.6
   remeda: ^2.62.2
   sonner: ^2.0.8
   tailwind-merge: ^3.7.1

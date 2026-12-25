@@ -6,6 +6,7 @@ import {
   setCurrentRecord,
   sortField,
 } from '@konomi-app/kintone-utilities';
+import { setFieldLookup } from '@repo/utils';
 import { listener } from '@/lib/listener';
 import { restorePluginConfig } from '@/lib/plugin';
 
@@ -130,8 +131,7 @@ const sortSubtable = (params: {
 
   subtable.value.forEach((row) => {
     Object.keys(row.value).forEach((fieldCode) => {
-      //@ts-expect-error
-      row.value[fieldCode].lookup = true;
+      setFieldLookup(row.value[fieldCode], true);
     });
   });
 

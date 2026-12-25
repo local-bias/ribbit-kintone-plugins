@@ -1,4 +1,4 @@
-import { commonUi, useTranslations } from '@repo/utils';
+import { commonUi, createTranslations } from '@repo/utils';
 import { mergeDeep } from 'remeda';
 import { LANGUAGE } from './global';
 
@@ -363,7 +363,7 @@ const ui = mergeDeep(commonUi, {
   },
 } as const);
 
-export const t = useTranslations({
+export const t = createTranslations({
   ui,
   lang: LANGUAGE as keyof typeof ui,
   defaultLang: 'ja',

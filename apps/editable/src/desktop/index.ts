@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { setFieldDisabled } from '@repo/utils';
 import { controlField, getChangeEvents } from '@/common/kintone';
 import { manager } from '@/lib/event-manager';
 import { restorePluginConfig } from '@/lib/plugin';
@@ -18,13 +19,7 @@ class C {
   ): kintoneAPI.js.Event {
     const record = e.record as kintoneAPI.RecordData;
     controlField(record, this._fieldCode, (field) => {
-      if (rule(e)) {
-        //@ts-expect-error
-        field.disabled = !this._editable;
-      } else {
-        //@ts-expect-error
-        field.disabled = this._editable;
-      }
+      setFieldDisabled(field, rule(e) ? !this._editable : this._editable);
     });
     return e;
   }

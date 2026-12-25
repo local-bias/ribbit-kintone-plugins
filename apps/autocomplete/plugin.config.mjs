@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'autocomplete',
   port: 35327,
   version: '2.2.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Input Assistance & Autocomplete Plugin',
     ja: '入力補助・自動補完プラグイン',

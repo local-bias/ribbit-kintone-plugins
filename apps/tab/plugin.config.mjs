@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'tab',
   port: 6327,
   version: '3.3.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Vertical Tab Plugin',
     ja: '垂直タブプラグイン',

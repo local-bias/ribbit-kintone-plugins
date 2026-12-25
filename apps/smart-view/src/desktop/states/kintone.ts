@@ -75,10 +75,7 @@ export const lookupCopyFieldCodesAtom = atom<string[]>((get) => {
   );
 
   const lookupFields = textOrNumberFields
-    .filter(([, property]) => {
-      //@ts-expect-error
-      return !!property.lookup;
-    })
+    .filter(([, property]) => 'lookup' in property && Boolean(property.lookup))
     .map<LookupProperty>(([, property]) => property as unknown as LookupProperty);
 
   return lookupFields.flatMap((field) =>

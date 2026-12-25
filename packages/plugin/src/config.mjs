@@ -35,7 +35,7 @@ export function definePluginConfig(options) {
     ),
     cdnBaseUrl = DEFAULT_CDN_BASE_URL,
     includeMobile = true,
-    includeNotoSansFont = false,
+    includeNotoSansFont = true,
     requiredParams = [],
   } = options;
 

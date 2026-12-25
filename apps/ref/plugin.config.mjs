@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'ref',
   port: 20608,
   version: '1.2.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Related Field Display Plugin',
     ja: '関連フィールド表示プラグイン',

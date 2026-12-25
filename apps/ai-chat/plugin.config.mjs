@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'chatgpt',
   port: 9152,
   version: '5.14.0',
-  includeNotoSansFont: true,
   name: {
     en: 'AI Chat Plugin',
     ja: 'AIチャットプラグイン',

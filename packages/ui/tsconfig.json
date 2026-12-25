@@ -4,7 +4,6 @@
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },
-  "files": ["./node_modules/@repo/k2/types.d.ts"],
-  "include": ["src"],
+  "include": ["src", "vitest.config.mts"],
   "exclude": ["node_modules", "dist"]
 }

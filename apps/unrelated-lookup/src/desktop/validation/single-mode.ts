@@ -1,4 +1,5 @@
 import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+import { setFieldError } from '@repo/utils';
 import { t } from '@/lib/i18n';
 import { store } from '@/lib/store';
 import type { PluginCondition } from '@/schema/plugin-config';
@@ -23,8 +24,7 @@ export const validateSingleMode = (params: {
 
   // レコード編集開始時から値が変更されており、かつルックアップが実行されていない場合はエラー
   if (valueAtStart !== currentValue && !isAlreadyLookuped) {
-    //@ts-expect-error dts-genの型情報に`error`プロパティが存在しないため
-    record[dstField].error = t('desktop.fieldError.buttonNotPressedError');
+    setFieldError(record[dstField], t('desktop.fieldError.buttonNotPressedError'));
     return { result: false };
   }
   return { result: true };

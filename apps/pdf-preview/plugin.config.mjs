@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'pdf-preview',
   port: 26560,
   version: '1.2.0',
-  includeNotoSansFont: true,
   homepageLocales: ['ja', 'en', 'zh', 'zh-TW', 'es', 'pt-BR', 'th'],
   name: {
     en: 'PDF Preview Plugin',

@@ -29,7 +29,6 @@
     "@herita/archive-core": "catalog:",
     "@herita/archive-format": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",

@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'date',
   port: 9365,
   version: '2.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Date Control Plugin',
     ja: '日付制御プラグイン',

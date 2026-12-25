@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16814,
   version: '1.0.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Bulk Status Change Plugin',
     ja: 'ステータス一括変更プラグイン',

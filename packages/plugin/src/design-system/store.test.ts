@@ -1,6 +1,6 @@
 import { atom, createStore } from 'jotai';
 import { describe, expect, it, vi } from 'vitest';
-import type { PluginConfigNotifier } from '../react/notifier';
+import type { PluginConfigNotifier } from '../store/notifier';
 import {
   createDesignSystemPluginConfigStore,
   createDesignSystemSinglePluginConfigStore,

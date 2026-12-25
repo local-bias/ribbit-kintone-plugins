@@ -1,4 +1,5 @@
 import { getFieldValueAsString, type kintoneAPI } from '@konomi-app/kintone-utilities';
+import { setFieldDisabled } from '@repo/utils';
 import { DateTime } from 'luxon';
 import { manager } from '@/lib/listener';
 import {
@@ -126,8 +127,7 @@ for (const condition of conditions) {
       return event;
     }
 
-    //@ts-expect-error
-    event.record[targetField].disabled = true;
+    setFieldDisabled(event.record[targetField], true);
 
     return event;
   });
@@ -142,22 +142,20 @@ for (const condition of conditions) {
       .map((item, i, arr) => {
         switch (item.type) {
           case 'string': {
+            const prevItem = i > 0 ? arr[i - 1] : undefined;
             if (
               item.isOmittedIfPreviousEmpty &&
-              i > 0 &&
-              arr[i - 1]?.type === 'field' &&
-              //@ts-expect-error
-              !record[arr[i - 1].value]?.value
+              prevItem?.type === 'field' &&
+              !record[prevItem.value]?.value
             ) {
               return '';
             }
 
+            const nextItem = i < arr.length - 1 ? arr[i + 1] : undefined;
             if (
               item.isOmittedIfNextEmpty &&
-              i < arr.length - 1 &&
-              arr[i + 1]?.type === 'field' &&
-              //@ts-expect-error
-              !record[arr[i + 1].value]?.value
+              nextItem?.type === 'field' &&
+              !record[nextItem.value]?.value
             ) {
               return '';
             }

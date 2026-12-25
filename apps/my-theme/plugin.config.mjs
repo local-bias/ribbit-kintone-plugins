@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'my-theme',
   port: 16803,
   version: '0.1.1',
-  includeNotoSansFont: true,
   name: {
     en: 'my theme',
     ja: 'マイテーマ',

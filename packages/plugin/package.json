@@ -12,12 +12,12 @@
     },
     "./react": "./src/react/index.ts",
     "./react/debug": "./src/react/debug.tsx",
-    "./react/toast": "./src/react/toast.tsx",
     "./design-system": "./src/design-system/index.ts",
     "./design-system/debug": "./src/design-system/debug.tsx",
-    "./store": "./src/react/store-base.ts"
+    "./store": "./src/store/store-base.ts"
   },
   "dependencies": {
+    "@repo/constants": "workspace:*",
     "@uiw/react-json-view": "catalog:"
   },
   "scripts": {
@@ -26,47 +26,35 @@
   },
   "devDependencies": {
     "@konomi-app/kintone-utilities": "catalog:",
-    "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
+    "@repo/kintone-react": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "notistack": "catalog:",
+    "jotai": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
     "tiny-invariant": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "jotai": "catalog:",
-    "@repo/kintone-react": "workspace:*"
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@konomi-app/kintone-utilities": ">=5.0.0",
-    "@mui/icons-material": "^6.0.0 || ^7.0.0",
     "@mui/material": "^6.0.0 || ^7.0.0",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
+    "@repo/kintone-react": "workspace:*",
     "@repo/shadow-dom": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
-    "notistack": "^3.0.0",
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
-    "tiny-invariant": "^1.0.0",
     "jotai": ">=3.0.0",
-    "@repo/kintone-react": "workspace:*"
+    "react": "^18.0.0 || ^19.0.0",
+    "tiny-invariant": "^1.0.0"
   },
   "peerDependenciesMeta": {
-    "@mui/icons-material": {
-      "optional": true
-    },
     "@mui/material": {
       "optional": true
     },
@@ -77,9 +65,6 @@
       "optional": true
     },
     "@repo/ui": {
-      "optional": true
-    },
-    "notistack": {
       "optional": true
     }
   }

@@ -221,7 +221,7 @@ export const commonUi = {
  * @param lang - 言語のキー
  * @returns 指定された言語に対応する翻訳関数
  */
-export function useTranslations<
+export function createTranslations<
   UI extends { [lang: string]: { [key: string]: string } },
   Lang extends keyof UI = 'ja',
 >(params: { ui: UI; lang: string; defaultLang?: Lang }) {
@@ -252,4 +252,4 @@ export function useTranslations<
   };
 }
 
-export type TranslationFunction = ReturnType<typeof useTranslations<typeof commonUi>>;
+export type TranslationFunction = ReturnType<typeof createTranslations<typeof commonUi>>;

@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'reconciliation',
   port: 16807,
   version: '1.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Data Reconciliation Plugin',
     ja: 'データ照合・差異チェックプラグイン',

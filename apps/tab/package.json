@@ -26,7 +26,6 @@
   },
   "dependencies": {
     "@konomi-app/kintone-utilities": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",

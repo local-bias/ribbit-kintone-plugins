@@ -90,26 +90,27 @@ export const FIELD_TYPES_ENTITY_ARRAY_VALUE = [
   'STATUS_ASSIGNEE',
 ];
 
+const includesFieldType = (types: readonly string[], target: string): boolean => {
+  return types.includes(target);
+};
+
 export const isMetaFieldType = (
   type: kintoneAPI.Field['type']
 ): type is (typeof FIELD_TYPES_META)[number] => {
-  // @ts-expect-error FIELD_TYPES_METAには`field.type`の型が含まれている
-  return FIELD_TYPES_META.includes(type);
+  return includesFieldType(FIELD_TYPES_META, type);
 };
 
 export const isSystemFieldType = (
   type: kintoneAPI.Field['type']
 ): type is (typeof FIELD_TYPES_SYSTEM)[number] => {
-  // @ts-expect-error FIELD_TYPES_SYSTEMには`field.type`の型が含まれている
-  return FIELD_TYPES_SYSTEM.includes(type);
+  return includesFieldType(FIELD_TYPES_SYSTEM, type);
 };
 
 /** クエリーのフィールドとして使用する際に、値をエスケープする必要があるフィールドタイプ */
 export const isEscapeRequiredFieldType = (
   type: kintoneAPI.Field['type']
 ): type is (typeof FIELD_TYPES_REQUIRES_ESCAPE)[number] => {
-  // @ts-expect-error FIELD_TYPES_CLEARABLEには`field.type`の型が含まれている
-  return FIELD_TYPES_REQUIRES_ESCAPE.includes(type);
+  return includesFieldType(FIELD_TYPES_REQUIRES_ESCAPE, type);
 };
 export const isEscapeRequiredField = (
   field: kintoneAPI.Field
@@ -122,8 +123,7 @@ export const isEscapeRequiredField = (
   | kintoneAPI.field.Dropdown
   | kintoneAPI.field.MultiSelect
   | kintoneAPI.field.Status => {
-  // @ts-expect-error FIELD_TYPES_REQUIRES_ESCAPEには`field.type`の型が含まれている
-  return FIELD_TYPES_REQUIRES_ESCAPE.includes(field.type);
+  return includesFieldType(FIELD_TYPES_REQUIRES_ESCAPE, field.type);
 };
 
 export const isTextSearchableFieldType = (
@@ -132,8 +132,7 @@ export const isTextSearchableFieldType = (
   if (typeof type !== 'string') {
     return false;
   }
-  // @ts-expect-error FIELD_TYPES_TEXT_SEARCHABLEには`field.type`の型が含まれている
-  return FIELD_TYPES_TEXT_SEARCHABLE.includes(type);
+  return includesFieldType(FIELD_TYPES_TEXT_SEARCHABLE, type);
 };
 export const isTextSearchableField = (
   field: kintoneAPI.Field
@@ -143,8 +142,7 @@ export const isTextSearchableField = (
   | kintoneAPI.field.RichText
   | kintoneAPI.field.Link
   | kintoneAPI.field.File => {
-  // @ts-expect-error FIELD_TYPES_TEXT_SEARCHABLEには`field.type`の型が含まれている
-  return FIELD_TYPES_TEXT_SEARCHABLE.includes(field.type);
+  return includesFieldType(FIELD_TYPES_TEXT_SEARCHABLE, field.type);
 };
 
 export const isMultipleSearchableFieldType = (
@@ -153,22 +151,19 @@ export const isMultipleSearchableFieldType = (
   if (typeof type !== 'string') {
     return false;
   }
-  // @ts-expect-error FIELD_TYPES_MULTIPLE_SEARCHABLEには`field.type`の型が含まれている
-  return FIELD_TYPES_MULTIPLE_SEARCHABLE.includes(type);
+  return includesFieldType(FIELD_TYPES_MULTIPLE_SEARCHABLE, type);
 };
 
 export const isStringValueFieldType = (
   type: kintoneAPI.Field['type']
 ): type is (typeof FIELD_TYPES_STRING_VALUE)[number] => {
-  // @ts-expect-error FIELD_TYPES_STRING_VALUEには`field.type`の型が含まれている
-  return FIELD_TYPES_STRING_VALUE.includes(type);
+  return includesFieldType(FIELD_TYPES_STRING_VALUE, type);
 };
 
 export const isStringArrayValueFieldType = (
   type: kintoneAPI.Field['type']
 ): type is (typeof FIELD_TYPES_STRING_ARRAY_VALUE)[number] => {
-  // @ts-expect-error FIELD_TYPES_STRING_ARRAY_VALUEには`field.type`の型が含まれている
-  return FIELD_TYPES_STRING_ARRAY_VALUE.includes(type);
+  return includesFieldType(FIELD_TYPES_STRING_ARRAY_VALUE, type);
 };
 
 /** 対象フィールドが、`value`プロパティに文字列を持つ場合は`true`を返します */
@@ -185,8 +180,7 @@ export const isStringValueField = (
   | kintoneAPI.field.Time
   | kintoneAPI.field.DateTime
   | kintoneAPI.field.Status => {
-  // @ts-expect-error FIELD_TYPES_STRING_VALUEには`field.type`の型が含まれている
-  return FIELD_TYPES_STRING_VALUE.includes(field.type);
+  return includesFieldType(FIELD_TYPES_STRING_VALUE, field.type);
 };
 
 export const isStringArrayValueField = (
@@ -195,8 +189,7 @@ export const isStringArrayValueField = (
   | kintoneAPI.field.CheckBox
   | kintoneAPI.field.MultiSelect
   | kintoneAPI.field.Category => {
-  // @ts-expect-error FIELD_TYPES_STRING_ARRAY_VALUEには`field.type`の型が含まれている
-  return FIELD_TYPES_STRING_ARRAY_VALUE.includes(field.type);
+  return includesFieldType(FIELD_TYPES_STRING_ARRAY_VALUE, field.type);
 };
 
 export const isEntityValueField = (

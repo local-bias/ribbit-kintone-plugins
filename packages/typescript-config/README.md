@@ -7,6 +7,7 @@
 | `base.json` | Node 向けの共通ベース (`module: NodeNext`)。単体では使わず、`kintone.json` とリポジトリルートの `tsconfig.json` (`scripts/`) の土台になる |
 | `kintone.json` | バンドラ (rsbuild) 前提のブラウザ向けプリセット。**アプリと `packages/*` はすべてこれを継承する** |
 | `cybozu.d.ts` | `cybozu` グローバル名前空間のアンビエント型定義 |
+| `kintone-augment.d.ts` | `@kintone/dts-gen/kintone.d.ts` 未収録の `kintone.app.record` サイドバー API 補完 |
 
 ## `kintone.json` の設計方針
 
@@ -53,7 +54,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "plugin.config.mjs",
-    "vitest.config.ts",
+    "vitest.config.mts",
     "vitest.setup.ts"
   ],
   "exclude": ["node_modules", "dist", ".plugin"]
@@ -63,7 +64,7 @@
 - `plugin.config.mjs` は `import config from '@/../plugin.config.mjs'` の形で参照する。
   bare specifier (`from 'plugin.config.mjs'`) は `paths` にも `node_modules` にも
   解決先がないため TS2307 になる。
-- ルート直下の `vitest.config.ts` / `vitest.setup.ts` も `include` に入れる。
+- ルート直下の `vitest.config.mts` / `vitest.setup.ts` も `include` に入れる。
   入れないとこれらのファイルだけ型チェックの対象外になる。
 - `cybozu` グローバルを参照するアプリのみ、`files` に
   `"./node_modules/@repo/typescript-config/cybozu.d.ts"` を追加する

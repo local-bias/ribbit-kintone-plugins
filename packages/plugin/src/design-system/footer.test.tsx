@@ -9,7 +9,7 @@ vi.mock('@konomi-app/kintone-utilities', () => ({
   storePluginConfig: vi.fn(async () => {}),
 }));
 
-import { registerConfigErrorAtom } from '../react/store-base';
+import { registerConfigErrorAtom } from '../store/store-base';
 import { DesignSystemConfigFooter } from './footer';
 
 describe('DesignSystemConfigFooter', () => {

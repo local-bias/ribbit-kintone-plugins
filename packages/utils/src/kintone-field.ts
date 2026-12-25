@@ -1,3 +1,5 @@
+import type { kintoneAPI } from '@konomi-app/kintone-utilities';
+
 export type KintoneFieldOption = {
   label: string;
   index: string | number;
@@ -36,4 +38,46 @@ export function sortByIndex<T extends { index: string | number }>(
  */
 export function getSortedOptions<T extends KintoneFieldOption>(options: Record<string, T>): T[] {
   return sortByIndex(options);
+}
+
+type EventMutableField = kintoneAPI.Field & {
+  disabled?: boolean;
+  error?: string | null;
+  lookup?: boolean | 'CLEAR';
+};
+
+/**
+ * kintone イベントレコードのフィールドに対して `disabled` を安全に設定する。
+ * `field` が `undefined` の場合は何もしない。
+ */
+export function setFieldDisabled(field: kintoneAPI.Field | undefined, disabled: boolean): void {
+  if (!field) {
+    return;
+  }
+  (field as EventMutableField).disabled = disabled;
+}
+
+/**
+ * kintone イベントレコードのフィールドに対して `error` を安全に設定する。
+ * `field` が `undefined` の場合は何もしない。
+ */
+export function setFieldError(field: kintoneAPI.Field | undefined, error: string | null): void {
+  if (!field) {
+    return;
+  }
+  (field as EventMutableField).error = error;
+}
+
+/**
+ * kintone イベントレコードのルックアップフィールドに対して `lookup` を安全に設定する。
+ * `field` が `undefined` の場合は何もしない。
+ */
+export function setFieldLookup(
+  field: kintoneAPI.Field | undefined,
+  lookup: boolean | 'CLEAR'
+): void {
+  if (!field) {
+    return;
+  }
+  (field as EventMutableField).lookup = lookup;
 }

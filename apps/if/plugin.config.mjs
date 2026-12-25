@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'if',
   port: 5832,
   version: '0.1.0',
-  includeNotoSansFont: true,
   name: {
     en: 'if',
     ja: 'if',

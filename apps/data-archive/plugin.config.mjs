@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16809,
   version: '2.3.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Data Archive Plugin',
     ja: 'データアーカイブプラグイン',

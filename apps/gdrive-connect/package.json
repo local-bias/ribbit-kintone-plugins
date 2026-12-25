@@ -32,7 +32,6 @@
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/plugin": "workspace:*",
-    "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "clsx": "catalog:",
     "jotai": "catalog:",

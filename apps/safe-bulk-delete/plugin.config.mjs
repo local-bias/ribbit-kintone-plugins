@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16813,
   version: '1.0.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Safe Bulk Delete Plugin',
     ja: '怖くないレコード一括削除プラグイン',

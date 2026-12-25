@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'redirect-after-save',
   port: 34801,
   version: '1.3.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Record Redirect After Save Plugin',
     ja: 'レコード保存後ページ遷移プラグイン',

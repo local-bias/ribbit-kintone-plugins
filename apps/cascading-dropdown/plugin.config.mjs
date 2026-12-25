@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'cascading-dropdown',
   port: 16819,
   version: '1.0.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Cascading Dropdown Plugin',
     ja: 'ドロップダウン連動プラグイン',

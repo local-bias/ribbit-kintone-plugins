@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'validation',
   port: 65535,
   version: '1.7.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Validation Plugin',
     ja: '入力チェックプラグイン',

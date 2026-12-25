@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'secret-proxy',
   port: 16808,
   version: '1.3.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Secret Proxy Plugin',
     ja: 'シークレットプロキシプラグイン',

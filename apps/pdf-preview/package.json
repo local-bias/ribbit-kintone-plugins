@@ -29,7 +29,6 @@
     "@emotion/react": "catalog:",
     "@konomi-app/kintone-utilities": "catalog:",
     "@mui/material": "catalog:",
-    "@repo/constants": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/jotai": "workspace:*",
     "@repo/kintone-react": "workspace:*",

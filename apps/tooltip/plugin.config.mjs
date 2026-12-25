@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'tooltip',
   port: 3940,
   version: '4.2.1',
-  includeNotoSansFont: true,
   name: {
     en: 'Tool chip plugin',
     ja: 'ツールチップ プラグイン',

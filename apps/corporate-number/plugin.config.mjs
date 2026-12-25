@@ -7,7 +7,6 @@ export default definePluginConfig({
   port: 16805,
   version: '1.1.0',
   includeMobile: false,
-  includeNotoSansFont: true,
   name: {
     en: 'Corporate & Invoice Number Autofill Plugin',
     ja: '法人番号・インボイス自動入力プラグイン',

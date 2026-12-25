@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { format, ui, useTranslations } from './i18n';
+import { createTranslator, format, ui } from './i18n';
 
 describe('format', () => {
   test('プレースホルダーを引数で置換する', () => {
@@ -23,14 +23,14 @@ describe('format', () => {
   });
 });
 
-describe('useTranslations', () => {
+describe('createTranslator', () => {
   test('指定した言語の翻訳を返す', () => {
-    expect(useTranslations('en')('desktop.bulkBridge.button')).toBe('Bulk bridge');
-    expect(useTranslations('ja')('desktop.bulkBridge.button')).toBe('一括連携');
+    expect(createTranslator('en')('desktop.bulkBridge.button')).toBe('Bulk bridge');
+    expect(createTranslator('ja')('desktop.bulkBridge.button')).toBe('一括連携');
   });
 
   test('サポートしていない言語は日本語にフォールバックする', () => {
-    expect(useTranslations('fr')('desktop.bulkBridge.button')).toBe('一括連携');
+    expect(createTranslator('fr')('desktop.bulkBridge.button')).toBe('一括連携');
   });
 });
 

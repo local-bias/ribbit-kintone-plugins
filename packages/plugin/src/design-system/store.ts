@@ -1,5 +1,5 @@
 import { createDesignSystemNotifier, type DesignSystemNotifierOptions } from '@repo/design-system';
-import type { PluginConfigNotifier } from '../react/notifier';
+import type { PluginConfigNotifier } from '../store/notifier';
 import {
   type CommonPluginConfigBase,
   type CreatePluginConfigStoreParamsBase,
@@ -11,7 +11,7 @@ import {
   type PluginConfigBase,
   type SingleStoreActions,
   type StoreActions,
-} from '../react/store-base';
+} from '../store/store-base';
 
 export type DesignSystemSingleStoreParams<
   Config extends Record<string, unknown>,

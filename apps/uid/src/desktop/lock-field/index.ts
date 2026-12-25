@@ -1,4 +1,5 @@
 import { store } from '@repo/jotai';
+import { setFieldDisabled } from '@repo/utils';
 import { manager } from '@/lib/event-manager';
 import { validPluginConditionsAtom } from '../public-state';
 
@@ -14,8 +15,7 @@ manager.add(
       if (!field) {
         continue;
       }
-      // @ts-expect-error `disabled` is not defined in `Field` type
-      field.disabled = true;
+      setFieldDisabled(field, true);
     }
 
     return event;

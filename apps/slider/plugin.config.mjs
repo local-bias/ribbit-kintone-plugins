@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'slider',
   port: 14182,
   version: '1.2.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Slider Input Plugin',
     ja: 'スライダープラグイン',

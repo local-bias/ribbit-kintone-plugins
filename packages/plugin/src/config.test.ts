@@ -31,6 +31,7 @@ describe('definePluginConfig', () => {
     ]);
     expect(cfg.manifest.prod.mobile?.js).toEqual(cfg.manifest.prod.desktop.js);
     expect(cfg.manifest.prod.config.css).toEqual([
+      'https://kintone-plugin.konomi.app/common/fonts/noto-sans-jp.css',
       'https://kintone-plugin.konomi.app/common/config.css',
       'https://kintone-plugin.konomi.app/sample-plugin/config.css',
     ]);
@@ -40,12 +41,12 @@ describe('definePluginConfig', () => {
     expect(cfg.manifest.standalone.mobile).toEqual({ js: ['desktop.js'], css: ['desktop.css'] });
   });
 
-  it('cdnBaseUrl 末尾スラッシュ正規化・includeMobile: false・includeNotoSansFont: true を反映する', () => {
+  it('cdnBaseUrl 末尾スラッシュ正規化・includeMobile: false・includeNotoSansFont: false を反映する', () => {
     const cfg = definePluginConfig({
       ...baseOptions,
       cdnBaseUrl: 'https://cdn.example.com///',
       includeMobile: false,
-      includeNotoSansFont: true,
+      includeNotoSansFont: false,
       homepageLocales: ['ja', 'en', 'zh'],
       homepageUrl: 'https://example.com',
       requiredParams: ['apiKey'],
@@ -62,9 +63,8 @@ describe('definePluginConfig', () => {
     expect('mobile' in cfg.manifest.prod).toBe(false);
     expect('mobile' in cfg.manifest.standalone).toBe(false);
 
-    // Noto Sans JP フォントは prod の config.css のみに追加され、base/standalone には入らない
+    // includeNotoSansFont: false を明示すると Noto Sans JP フォント CSS が除外される
     expect(cfg.manifest.prod.config.css).toEqual([
-      'https://cdn.example.com/common/fonts/noto-sans-jp.css',
       'https://cdn.example.com/common/config.css',
       'https://cdn.example.com/sample-plugin/config.css',
     ]);

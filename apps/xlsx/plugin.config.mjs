@@ -6,7 +6,6 @@ export default definePluginConfig({
   key: 'xlsx',
   port: 28304,
   version: '1.10.0',
-  includeNotoSansFont: true,
   name: {
     en: 'Excel Export Plugin',
     ja: 'Excel出力プラグイン',
