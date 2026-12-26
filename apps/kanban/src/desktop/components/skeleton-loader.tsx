@@ -1,6 +1,7 @@
 import { Skeleton } from '@repo/design-system';
 import type { FC } from 'react';
 import { BoardFrame } from './board-frame';
+import { MaximizeButton } from './maximize-button';
 
 const SKELETON_COLUMNS = [
   { id: 'col-1', cards: ['c1', 'c2', 'c3'] },
@@ -14,7 +15,8 @@ export const KanbanSkeleton: FC = () => {
     <BoardFrame>
       <div className='flex items-center justify-between gap-3 border-b border-hairline bg-surface px-4 py-2.5'>
         <Skeleton width='md' height='md' />
-        <Skeleton width='sm' height='md' />
+        {/* 全画面表示のまま読み込みが長引いても、kintone の画面へ戻れるようにする */}
+        <MaximizeButton />
       </div>
       <div className='flex min-h-0 flex-1 gap-3 overflow-hidden p-4'>
         {SKELETON_COLUMNS.map((col) => (

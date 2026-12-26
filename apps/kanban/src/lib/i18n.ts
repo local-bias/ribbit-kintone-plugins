@@ -167,6 +167,8 @@ const ui = mergeDeep(commonUi, {
     'desktop.card.contextMenuLabel': 'カード操作メニュー',
     'desktop.column.collapse': '「{0}」を折りたたむ',
     'desktop.column.expand': '「{0}」を展開',
+    'desktop.toolbar.maximize': '全画面表示',
+    'desktop.toolbar.restore': '元の表示に戻す',
   },
   en: {
     'config.condition.memo.label': 'Memo',
@@ -329,10 +331,14 @@ const ui = mergeDeep(commonUi, {
     'desktop.card.contextMenuLabel': 'Card actions menu',
     'desktop.column.collapse': 'Collapse "{0}"',
     'desktop.column.expand': 'Expand "{0}"',
+    'desktop.toolbar.maximize': 'Full screen',
+    'desktop.toolbar.restore': 'Exit full screen',
   },
   zh: {
     'desktop.column.collapse': '折叠“{0}”',
     'desktop.column.expand': '展开“{0}”',
+    'desktop.toolbar.maximize': '全屏显示',
+    'desktop.toolbar.restore': '退出全屏',
     'config.condition.recordCreateMode.label': '新建模式',
     'config.recordCreateMode.standard': '标准',
     'config.recordCreateMode.simple': '简易',
@@ -345,6 +351,8 @@ const ui = mergeDeep(commonUi, {
   'zh-TW': {
     'desktop.column.collapse': '收合「{0}」',
     'desktop.column.expand': '展開「{0}」',
+    'desktop.toolbar.maximize': '全螢幕顯示',
+    'desktop.toolbar.restore': '結束全螢幕',
     'config.condition.recordCreateMode.label': '新增模式',
     'config.recordCreateMode.standard': '標準',
     'config.recordCreateMode.simple': '簡易',
@@ -357,6 +365,8 @@ const ui = mergeDeep(commonUi, {
   es: {
     'desktop.column.collapse': 'Contraer "{0}"',
     'desktop.column.expand': 'Expandir "{0}"',
+    'desktop.toolbar.maximize': 'Pantalla completa',
+    'desktop.toolbar.restore': 'Salir de pantalla completa',
     'config.condition.recordCreateMode.label': 'Modo de creación',
     'config.recordCreateMode.standard': 'Estándar',
     'config.recordCreateMode.simple': 'Simple',

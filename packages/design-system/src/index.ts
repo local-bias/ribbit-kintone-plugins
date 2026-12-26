@@ -67,6 +67,7 @@ export {
   type ContextMenuTriggerProps,
 } from './components/context-menu';
 export {
+  acquireScrollLock,
   ConfirmDialog,
   type ConfirmDialogProps,
   Dialog,

@@ -19,10 +19,11 @@ import {
   isKanbanInlineCreatePage,
   postKanbanInlineCreateSubmitSuccess,
 } from './inline-create';
-import { loadCollapsedLanes } from './lib/collapsed-lanes';
+import { collapsedLanesState, maximizedState } from './lib/view-state';
 import {
   collapsedLaneKeysAtom,
   currentConditionAtom,
+  isMaximizedAtom,
   isRecordLoadedAtom,
   kanbanAppIdAtom,
   kanbanAppStatusAtom,
@@ -99,10 +100,9 @@ manager.add(['app.record.index.show'], async (event) => {
   store.set(kanbanQueryConditionAtom, undefined);
   store.set(kanbanAppIdAtom, event.appId);
   store.set(kanbanAppStatusAtom, null);
-  store.set(
-    collapsedLaneKeysAtom,
-    loadCollapsedLanes({ appId: event.appId, viewId: targetCondition.viewId })
-  );
+  const viewKey = { appId: event.appId, viewId: targetCondition.viewId };
+  store.set(collapsedLaneKeysAtom, collapsedLanesState.load(viewKey));
+  store.set(isMaximizedAtom, maximizedState.load(viewKey));
 
   const container = resolveMountContainer();
 

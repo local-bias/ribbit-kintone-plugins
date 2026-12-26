@@ -3,7 +3,7 @@ import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
-import { saveCollapsedLanes, toggleLaneKey } from './lib/collapsed-lanes';
+import { collapsedLanesState, maximizedState, toggleLaneKey } from './lib/view-state';
 
 export const {
   pluginConfigAtom,
@@ -112,6 +112,20 @@ export const toggleLaneAtom = atom(null, (get, set, laneKey: string) => {
 
   const viewId = get(currentConditionAtom)?.viewId;
   if (viewId) {
-    saveCollapsedLanes({ appId: get(kanbanAppIdAtom), viewId }, nextKeys);
+    collapsedLanesState.save({ appId: get(kanbanAppIdAtom), viewId }, nextKeys);
+  }
+});
+
+/** ボードを画面全体に広げているか */
+export const isMaximizedAtom = atom<boolean>(false);
+
+/** 全画面表示を切り替え、このブラウザに保存する */
+export const toggleMaximizedAtom = atom(null, (get, set) => {
+  const isMaximized = !get(isMaximizedAtom);
+  set(isMaximizedAtom, isMaximized);
+
+  const viewId = get(currentConditionAtom)?.viewId;
+  if (viewId) {
+    maximizedState.save({ appId: get(kanbanAppIdAtom), viewId }, isMaximized);
   }
 });
