@@ -6,6 +6,7 @@ import { PLUGIN_NAME } from '@/lib/constants';
 import { isProd } from '@/lib/global';
 import type { PluginCondition } from '@/schema/plugin-config';
 import App from './app';
+import { applyCopyFieldsEditability } from './field-editability';
 
 export const embeddingSingleMode = (params: {
   condition: PluginCondition;
@@ -24,10 +25,8 @@ export const embeddingSingleMode = (params: {
   // 対象フィールドは入力可
   setFieldDisabled(targetField, false);
 
-  // コピーするフィールドは、プラグイン設定に従って入力可/不可を切り替える
-  for (const { to, disabled } of condition.copies) {
-    setFieldDisabled(record[to], disabled);
-  }
+  // コピーするフィールドは、「編集を禁止する」がオンのものだけ入力不可にする
+  applyCopyFieldsEditability(record, condition.copies);
 
   // 対象文字列フィールドにルックアップっぽいボタンを設置
   const fieldId = getMetaFieldId_UNSTABLE(condition.dstField);
