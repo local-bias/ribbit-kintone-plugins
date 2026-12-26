@@ -1,11 +1,12 @@
-import { Badge, type BadgeTone } from '@repo/design-system';
+import { Badge, type BadgeTone, IconButton } from '@repo/design-system';
 import { clsx } from 'clsx';
 import { useAtomValue } from 'jotai';
 import { selectAtom } from 'jotai/utils';
-import { AlertCircle, AlertTriangle, Clock, Flag, User } from 'lucide-react';
-import { type FC, type KeyboardEvent, memo, type ReactNode, useMemo } from 'react';
+import { AlertCircle, AlertTriangle, Clock, EllipsisVertical, Flag, User } from 'lucide-react';
+import { type FC, type MouseEvent, memo, type ReactNode, useMemo } from 'react';
 import { getContrastTextColor, resolveSafeHexColor } from '@/lib/color';
 import { t } from '@/lib/i18n';
+import { getRecordUrl } from '@/lib/record-url';
 import type { DeadlineBucket, KanbanCard as KanbanCardType } from '../hooks/use-kanban-layout';
 import { draggingCardIdAtom, hasAssigneeFieldAtom } from '../public-state';
 
@@ -51,15 +52,56 @@ function formatDeadlineLabel(
   return datePart;
 }
 
+/** 右クリックメニューを、ボタンの位置で開く */
+function openCardMenu(event: MouseEvent<HTMLButtonElement>): void {
+  const { left, bottom } = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.dispatchEvent(
+    new window.MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: left,
+      clientY: bottom,
+    })
+  );
+}
+
+/** 優先度のバッジ。値はユーザーが自由に決められるため、長くてもカードからはみ出させない */
+const PriorityBadge: FC<{ priority: string; color?: string }> = ({ priority, color }) => (
+  <span
+    className={clsx(
+      'inline-flex max-w-full items-center gap-1 rounded-control px-2 py-0.5 text-2xs font-semibold tracking-[0.02em] leading-[1.5]',
+      !color && 'border border-border bg-surface-subtle text-fg-muted'
+    )}
+    style={color ? { backgroundColor: color, color: getContrastTextColor(color) } : undefined}
+  >
+    <Flag className='size-3 shrink-0' strokeWidth={2} aria-hidden='true' />
+    <span className='wrap-anywhere'>{priority}</span>
+  </span>
+);
+
+const AssigneeChip: FC<{ name: string; isUnassigned?: boolean }> = ({
+  name,
+  isUnassigned = false,
+}) => (
+  <span
+    className={clsx(
+      'inline-flex max-w-full items-center gap-1 rounded-pill border border-hairline bg-surface-subtle px-2 py-0.5 text-2xs font-medium',
+      isUnassigned ? 'text-fg-subtle' : 'text-fg-muted'
+    )}
+  >
+    <User className='size-3 shrink-0 text-fg-subtle' strokeWidth={1.75} aria-hidden='true' />
+    <span className='wrap-anywhere'>{name}</span>
+  </span>
+);
+
 interface KanbanCardProps {
   card: KanbanCardType;
   accentColor?: string;
   isCardMovable?: boolean;
-  onClick?: (card: KanbanCardType) => void;
 }
 
 export const KanbanCard: FC<KanbanCardProps> = memo(
-  ({ card, accentColor, isCardMovable = true, onClick }) => {
+  ({ card, accentColor, isCardMovable = true }) => {
     // 自身がドラッグ中のカードかどうかのみ購読（他カードのドラッグ状態変化では再描画されない）
     const isDraggingAtom = useMemo(
       () => selectAtom(draggingCardIdAtom, (id) => id === card.id),
@@ -70,31 +112,15 @@ export const KanbanCard: FC<KanbanCardProps> = memo(
     const hasAssigneeField = useAtomValue(hasAssigneeFieldAtom);
 
     const safeAccentColor = resolveSafeHexColor(accentColor);
-    const safePriorityColor = resolveSafeHexColor(card.priorityColor);
-
-    const handleClick = () => {
-      onClick?.(card);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        onClick?.(card);
-      }
-    };
+    const title = card.title || `#${card.id}`;
+    const filledExtraFields = card.extraFields.filter((field) => field.value !== '');
 
     return (
-      // biome-ignore lint/a11y/useSemanticElements: カード全体がブロックレイアウト＋ドラッグ対象のため div に role="button" とキーボード操作を付与する
-      <div
-        role='button'
-        tabIndex={0}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
+      <article
         className={clsx(
-          'relative rounded-control border bg-surface py-3 pr-3.5 pl-4.5 select-none outline-none',
+          'relative rounded-control border bg-surface py-2.5 pr-3 pl-4 select-none',
           'motion-safe:transition-[border-color,box-shadow,opacity] duration-150 ease-[var(--rb-ease)]',
-          'focus-visible:shadow-focus',
-          isCardMovable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+          isCardMovable && 'cursor-grab active:cursor-grabbing',
           isDragging
             ? 'border-dashed border-primary-border opacity-45 shadow-none'
             : 'border-hairline shadow-elev-1 hover:border-border hover:shadow-elev-2'
@@ -109,29 +135,42 @@ export const KanbanCard: FC<KanbanCardProps> = memo(
           style={safeAccentColor ? { backgroundColor: safeAccentColor } : undefined}
         />
 
-        <div className='mb-1 break-words text-sm font-semibold leading-[1.4] text-fg'>
-          {card.title || `#${card.id}`}
+        <div className='mb-1.5 flex items-start gap-1'>
+          {/* クリックできる範囲を ::after でカード全体に広げる。ドラッグはリンクではなくカードに受けさせる */}
+          <a
+            href={getRecordUrl(card.id)}
+            target='_blank'
+            rel='noopener'
+            draggable={false}
+            title={title}
+            className={clsx(
+              'min-w-0 flex-1 text-sm font-semibold leading-[1.4] text-fg no-underline outline-none [-webkit-touch-callout:none]',
+              'after:absolute after:inset-0 after:rounded-control focus-visible:after:shadow-focus',
+              isCardMovable ? 'cursor-[inherit]' : 'cursor-pointer'
+            )}
+          >
+            <span className='line-clamp-3 wrap-anywhere'>{title}</span>
+          </a>
+          <div className='relative -mt-1.5 -mr-2 shrink-0 print:hidden'>
+            <IconButton
+              size='sm'
+              aria-label={t('desktop.card.contextMenuLabel')}
+              aria-haspopup='menu'
+              onClick={openCardMenu}
+            >
+              <EllipsisVertical className='size-4' strokeWidth={1.75} aria-hidden='true' />
+            </IconButton>
+          </div>
         </div>
 
         {(card.priority || card.deadlineBucket !== 'none') && (
           <div className='mb-1.5 flex flex-wrap gap-1.5'>
-            {card.priority &&
-              (safePriorityColor ? (
-                <span
-                  className='inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-2xs font-semibold tracking-[0.02em] leading-[1.5]'
-                  style={{
-                    backgroundColor: safePriorityColor,
-                    color: getContrastTextColor(safePriorityColor),
-                  }}
-                >
-                  <Flag className='size-3 shrink-0' strokeWidth={2} aria-hidden='true' />
-                  <span>{card.priority}</span>
-                </span>
-              ) : (
-                <Badge tone='neutral' icon={<Flag className='size-3' strokeWidth={1.75} />}>
-                  {card.priority}
-                </Badge>
-              ))}
+            {card.priority && (
+              <PriorityBadge
+                priority={card.priority}
+                color={resolveSafeHexColor(card.priorityColor)}
+              />
+            )}
             {card.deadlineBucket !== 'none' && (
               <Badge
                 tone={getDeadlineBadgeTone(card.deadlineBucket)}
@@ -144,17 +183,17 @@ export const KanbanCard: FC<KanbanCardProps> = memo(
         )}
 
         {card.description && (
-          <div className='mb-2 line-clamp-2 break-words text-xs leading-[1.45] text-fg-muted'>
+          <div className='mb-2 line-clamp-2 wrap-anywhere text-xs leading-[1.45] text-fg-muted'>
             {card.description}
           </div>
         )}
 
-        {card.extraFields.length > 0 && (
+        {filledExtraFields.length > 0 && (
           <div className='flex flex-col gap-0.5'>
-            {card.extraFields.map((field) => (
+            {filledExtraFields.map((field) => (
               <div
                 key={`${field.label}:${field.value}`}
-                className='text-2xs leading-[1.45] text-fg-muted'
+                className='line-clamp-3 wrap-anywhere text-2xs leading-[1.45] text-fg-muted'
               >
                 <span className='font-semibold text-fg-body'>{field.label}: </span>
                 <span>{field.value}</span>
@@ -165,34 +204,19 @@ export const KanbanCard: FC<KanbanCardProps> = memo(
 
         <div className='mt-2 flex items-center justify-between gap-2'>
           {hasAssigneeField && (
-            <div className='flex flex-wrap gap-1'>
+            <div className='flex min-w-0 flex-wrap gap-1'>
               {card.assignees.length > 0 ? (
-                card.assignees.map((name) => (
-                  <span
-                    key={name}
-                    className='inline-flex items-center gap-1 rounded-pill border border-hairline bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-fg-muted'
-                  >
-                    <User
-                      className='size-3 shrink-0 text-fg-subtle'
-                      strokeWidth={1.75}
-                      aria-hidden='true'
-                    />
-                    <span>{name}</span>
-                  </span>
-                ))
+                card.assignees.map((name) => <AssigneeChip key={name} name={name} />)
               ) : (
-                <span className='inline-flex items-center gap-1 rounded-pill border border-hairline bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-fg-subtle'>
-                  <User className='size-3 shrink-0' strokeWidth={1.75} aria-hidden='true' />
-                  <span>{t('desktop.noAssignee')}</span>
-                </span>
+                <AssigneeChip name={t('desktop.noAssignee')} isUnassigned />
               )}
             </div>
           )}
-          <span className='ml-auto font-mono text-2xs font-medium text-fg-subtle tabular-nums'>
+          <span className='ml-auto shrink-0 font-mono text-2xs font-medium text-fg-subtle tabular-nums'>
             #{card.id}
           </span>
         </div>
-      </div>
+      </article>
     );
   }
 );

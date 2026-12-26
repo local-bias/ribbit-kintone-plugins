@@ -149,4 +149,40 @@ describe('kanban record-operations', () => {
     await refreshSingleRecord({ appId: 8, taskId: '10', fields: ['title'] });
     expect(store.get(kanbanRecordsAtom).map((r) => r.$id?.value)).toEqual(['11']);
   });
+
+  it('更新に失敗したら書き換えたフィールドだけを元に戻し、通信中の他の変更は保つ', async () => {
+    vi.mocked(updateRecord).mockImplementationOnce(async () => {
+      optimisticUpdateRecord('1', { title: { value: '通信中に変更' } });
+      throw new Error('update failed');
+    });
+
+    await expect(
+      updateCardFields({ appId: 8, taskId: '1', updates: { status: { value: '完了' } } })
+    ).rejects.toThrow('update failed');
+
+    const record = store.get(kanbanRecordsAtom)[0];
+    expect(record?.status?.value).toBe('未着手');
+    expect(record?.title?.value).toBe('通信中に変更');
+  });
+
+  it('通信中に同じフィールドが再度変更されていたら、失敗しても新しい値を保つ', async () => {
+    vi.mocked(updateRecord).mockImplementationOnce(async () => {
+      optimisticUpdateRecord('1', { status: { value: '進行中' } });
+      throw new Error('update failed');
+    });
+
+    await expect(
+      updateCardFields({ appId: 8, taskId: '1', updates: { status: { value: '完了' } } })
+    ).rejects.toThrow('update failed');
+
+    expect(store.get(kanbanRecordsAtom)[0]?.status?.value).toBe('進行中');
+  });
+
+  it('削除に失敗したらカードを元の位置に戻す', async () => {
+    vi.mocked(deleteAllRecords).mockRejectedValueOnce(new Error('delete failed'));
+
+    await expect(deleteCard({ appId: 8, taskId: '1' })).rejects.toThrow('delete failed');
+
+    expect(store.get(kanbanRecordsAtom)).toEqual(sampleRecords());
+  });
 });

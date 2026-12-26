@@ -2,6 +2,7 @@ import {
   addRecord,
   deleteAllRecords,
   getAllRecords,
+  type kintoneAPI,
   updateRecord,
   updateRecordStatus,
 } from '@konomi-app/kintone-utilities';
@@ -26,6 +27,30 @@ export function optimisticUpdateRecord(
     return r;
   });
   store.set(kanbanRecordsAtom, newRecords);
+}
+
+const getRecordId = (record: kintoneAPI.RecordData): string =>
+  (record.$id as { value: string })?.value;
+
+/**
+ * 楽観的更新で書き換えたフィールドだけを元に戻す。
+ * 通信中に行われた他の変更（同じフィールドの再変更を含む）は保つ。
+ */
+function rollbackFields(
+  previous: kintoneAPI.RecordData,
+  updates: Record<string, { value: unknown }>
+): void {
+  store.set(kanbanRecordsAtom, (records) =>
+    records.map((record) => {
+      if (getRecordId(record) !== getRecordId(previous)) {
+        return record;
+      }
+      const restoredFields = Object.entries(updates)
+        .filter(([code, update]) => (record[code] as unknown) === update)
+        .map(([code]) => [code, previous[code]]);
+      return { ...record, ...Object.fromEntries(restoredFields) } as kintoneAPI.RecordData;
+    })
+  );
 }
 
 /** 現在のレコードスナップショットを取得 */
@@ -87,16 +112,29 @@ export async function deleteCard(params: {
 
   // 楽観的にUIから削除
   const records = store.get(kanbanRecordsAtom);
+  const index = records.findIndex((record) => getRecordId(record) === taskId);
+  const deletedRecord = records[index];
   store.set(
     kanbanRecordsAtom,
-    records.filter((r) => (r.$id as { value: string })?.value !== taskId)
+    records.filter((record) => getRecordId(record) !== taskId)
   );
 
-  await deleteAllRecords({
-    app: appId,
-    ids: [Number(taskId)],
-    guestSpaceId,
-  });
+  try {
+    await deleteAllRecords({
+      app: appId,
+      ids: [Number(taskId)],
+      guestSpaceId,
+    });
+  } catch (error) {
+    if (deletedRecord) {
+      store.set(kanbanRecordsAtom, (current) =>
+        current.some((record) => getRecordId(record) === taskId)
+          ? current
+          : current.toSpliced(index, 0, deletedRecord)
+      );
+    }
+    throw error;
+  }
 }
 
 /** カードを複製する（元レコードのフィールド値をコピーして新規作成） */
@@ -144,14 +182,22 @@ export async function updateCardFields(params: {
 }): Promise<void> {
   const { appId, taskId, updates, guestSpaceId } = params;
 
+  const previous = store.get(kanbanRecordsAtom).find((record) => getRecordId(record) === taskId);
   optimisticUpdateRecord(taskId, updates);
 
-  await updateRecord({
-    app: appId,
-    id: Number(taskId),
-    record: updates,
-    guestSpaceId,
-  });
+  try {
+    await updateRecord({
+      app: appId,
+      id: Number(taskId),
+      record: updates,
+      guestSpaceId,
+    });
+  } catch (error) {
+    if (previous) {
+      rollbackFields(previous, updates);
+    }
+    throw error;
+  }
 }
 
 /** レコード一覧をリフレッシュする */

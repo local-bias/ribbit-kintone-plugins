@@ -1,4 +1,3 @@
-import { isMobile } from '@konomi-app/kintone-utilities';
 import { Button, ConfirmDialog, EmptyState, IframeDialog, rbToast } from '@repo/design-system';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Plus, RotateCcw, SearchX } from 'lucide-react';
@@ -22,6 +21,7 @@ import {
 import { GUEST_SPACE_ID } from '@/lib/global';
 import { t } from '@/lib/i18n';
 import { getConditionFieldCodes } from '@/lib/plugin';
+import { getRecordUrl } from '@/lib/record-url';
 import {
   type KanbanCard as KanbanCardType,
   type KanbanLayoutResult,
@@ -32,12 +32,15 @@ import {
   KANBAN_INLINE_CREATE_CANCELLED_MESSAGE,
   KANBAN_INLINE_CREATE_SUBMIT_SUCCESS_MESSAGE,
 } from '../inline-create';
+import { createDragAutoScroller } from '../lib/drag-auto-scroll';
+import { startDragToPan } from '../lib/drag-to-pan';
 import {
   activeFilterCountAtom,
   addCardDialogOpenAtom,
   addCardInitialGroupAtom,
   addCardInitialStatusAtom,
   clearAllFiltersAtom,
+  collapsedLaneKeysAtom,
   currentConditionAtom,
   draggingCardIdAtom,
   dropTargetAtom,
@@ -52,6 +55,7 @@ import {
   kanbanQueryConditionAtom,
   kanbanRecordsAtom,
   kanbanSearchQueryAtom,
+  toggleLaneAtom,
 } from '../public-state';
 import {
   addNewCard,
@@ -63,7 +67,9 @@ import {
   updateCardProcessStatus,
 } from '../record-operations';
 import { AddCardDialog } from './add-card-dialog';
+import { BoardFrame } from './board-frame';
 import { EditRecordDialog } from './edit-record-dialog';
+import type { KanbanActions } from './kanban-actions';
 import { FlatColumn, GroupedColumn } from './kanban-column';
 import { KanbanToolbar } from './kanban-toolbar';
 import { KanbanSkeleton } from './skeleton-loader';
@@ -105,6 +111,8 @@ export const KanbanBoard: FC = () => {
   const [_editDialog, setEditDialog] = useAtom(editRecordDialogAtom);
   const setDraggingCardId = useSetAtom(draggingCardIdAtom);
   const setDropTarget = useSetAtom(dropTargetAtom);
+  const collapsedLaneKeys = useAtomValue(collapsedLaneKeysAtom);
+  const toggleLane = useSetAtom(toggleLaneAtom);
   const [saving, setSaving] = useState(false);
   const [deleteTargetCard, setDeleteTargetCard] = useState<KanbanCardType | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -117,6 +125,7 @@ export const KanbanBoard: FC = () => {
   const dragCardRef = useRef<KanbanCardType | null>(null);
   // dropTarget の現在値キャッシュ（同一値更新を回避）
   const dropTargetCacheRef = useRef<{ status: string; group: string } | null>(null);
+  const [autoScroller] = useState(createDragAutoScroller);
 
   const statusFieldType = useMemo(
     () => formFields.find((field) => field.code === condition?.statusFieldCode)?.type ?? '',
@@ -214,9 +223,17 @@ export const KanbanBoard: FC = () => {
   // ─── ドラッグ＆ドロップ ──────────────
 
   const handleDragStart = useCallback(
-    (_e: DragEvent, card: KanbanCardType) => {
+    (e: DragEvent, card: KanbanCardType) => {
       dragCardRef.current = card;
-      setDraggingCardId(card.id);
+      e.dataTransfer.effectAllowed = 'move';
+      // データが空だとドラッグを開始しないブラウザがある
+      e.dataTransfer.setData('text/plain', card.title || `#${card.id}`);
+      // すぐに見た目を変えると、カーソルに付いてくる画像まで半透明になるため1フレーム遅らせる
+      requestAnimationFrame(() => {
+        if (dragCardRef.current === card) {
+          setDraggingCardId(card.id);
+        }
+      });
     },
     [setDraggingCardId]
   );
@@ -224,6 +241,10 @@ export const KanbanBoard: FC = () => {
   const handleDragOver = useCallback(
     (e: DragEvent, status: string, group: string) => {
       e.preventDefault();
+      if (!dragCardRef.current) {
+        return;
+      }
+      e.dataTransfer.dropEffect = 'move';
       const prev = dropTargetCacheRef.current;
       if (prev && prev.status === status && prev.group === group) {
         return;
@@ -247,11 +268,33 @@ export const KanbanBoard: FC = () => {
   );
 
   const handleDragEnd = useCallback(() => {
+    autoScroller.stop();
     dragCardRef.current = null;
     dropTargetCacheRef.current = null;
     setDraggingCardId(null);
     setDropTarget(null);
-  }, [setDraggingCardId, setDropTarget]);
+  }, [autoScroller, setDraggingCardId, setDropTarget]);
+
+  const handleBoardDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!dragCardRef.current || !(e.target instanceof Element)) {
+      return;
+    }
+    autoScroller.update({
+      board: e.currentTarget,
+      list: e.target.closest<HTMLElement>('[data-lane-list]'),
+      clientX: e.clientX,
+      clientY: e.clientY,
+    });
+  };
+
+  const handleBoardDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+      autoScroller.stop();
+    }
+  };
+
+  // ドラッグ中に画面を離れても自動スクロールを残さない
+  const attachBoardScroller = useCallback(() => () => autoScroller.stop(), [autoScroller]);
 
   /**
    * カラムフィールドの値を目的のカラムへ変更する。
@@ -355,12 +398,10 @@ export const KanbanBoard: FC = () => {
   );
 
   const handleDrop = useCallback(
-    async (_e: DragEvent, targetStatus: string, targetGroup: string) => {
+    async (e: DragEvent, targetStatus: string, targetGroup: string) => {
+      e.preventDefault();
       const card = dragCardRef.current;
-      dragCardRef.current = null;
-      dropTargetCacheRef.current = null;
-      setDraggingCardId(null);
-      setDropTarget(null);
+      handleDragEnd();
       if (!card) {
         return;
       }
@@ -372,18 +413,13 @@ export const KanbanBoard: FC = () => {
         rbToast.success(t('desktop.toast.moveSuccess', targetLabel || t('desktop.noStatus')));
       }
     },
-    [layout.statusOptions, moveCardToColumn, setDraggingCardId, setDropTarget]
+    [layout.statusOptions, moveCardToColumn, handleDragEnd]
   );
 
   // ─── カード操作 ──────────────
 
-  const handleCardClick = useCallback((card: KanbanCardType) => {
-    const url = `${location.pathname}show${isMobile() ? '?' : '#'}record=${card.id}`;
-    window.open(url, '_blank');
-  }, []);
-
   const handleOpenRecord = useCallback((card: KanbanCardType) => {
-    window.open(`${location.pathname}show${isMobile() ? '?' : '#'}record=${card.id}`, '_blank');
+    window.open(getRecordUrl(card.id), '_blank');
   }, []);
 
   const handleEditRecord = useCallback(
@@ -532,6 +568,37 @@ export const KanbanBoard: FC = () => {
     clearAllFilters();
   }, [setSearchQuery, clearAllFilters]);
 
+  const actions = useMemo<KanbanActions>(
+    () => ({
+      openRecord: handleOpenRecord,
+      editRecord: handleEditRecord,
+      deleteRecord: handleRequestDeleteRecord,
+      duplicateRecord: handleDuplicateRecord,
+      changeStatus: handleChangeStatus,
+      addCard: handleAddCard,
+      toggleLane,
+      dragStart: handleDragStart,
+      dragOver: handleDragOver,
+      dragLeave: handleDragLeave,
+      dragEnd: handleDragEnd,
+      drop: handleDrop,
+    }),
+    [
+      handleOpenRecord,
+      handleEditRecord,
+      handleRequestDeleteRecord,
+      handleDuplicateRecord,
+      handleChangeStatus,
+      handleAddCard,
+      toggleLane,
+      handleDragStart,
+      handleDragOver,
+      handleDragLeave,
+      handleDragEnd,
+      handleDrop,
+    ]
+  );
+
   if (!condition) {
     return null;
   }
@@ -544,8 +611,10 @@ export const KanbanBoard: FC = () => {
   const totalVisibleCards = layout.groups.reduce((sum, group) => sum + group.totalCards, 0);
   const isFilteredEmpty = !noRecords && hasActiveSearchOrFilter && totalVisibleCards === 0;
 
+  const Lane = layout.isGrouped ? GroupedColumn : FlatColumn;
+
   return (
-    <div className='flex h-full flex-col bg-bg print:h-auto'>
+    <BoardFrame>
       <KanbanToolbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -584,55 +653,26 @@ export const KanbanBoard: FC = () => {
       ) : layout.groups.length === 0 ? (
         <EmptyState title={t('desktop.noRecords')} />
       ) : (
-        <div className='flex flex-1 items-start gap-4 overflow-x-auto p-5 print:flex-wrap print:overflow-x-visible'>
-          {layout.isGrouped
-            ? layout.groups.map((group) => (
-                <GroupedColumn
-                  key={group.key}
-                  group={group}
-                  statusOptions={layout.statusOptions}
-                  isCardMovable={layout.isStatusMovable || layout.isGroupMovable}
-                  isStatusMovable={layout.isStatusMovable}
-                  wipLimit={condition.wipLimit}
-                  onCardClick={handleCardClick}
-                  onOpenRecord={handleOpenRecord}
-                  onEditRecord={handleEditRecord}
-                  onDeleteRecord={handleRequestDeleteRecord}
-                  onDuplicateRecord={handleDuplicateRecord}
-                  onChangeStatus={handleChangeStatus}
-                  onAddCard={handleAddCard}
-                  onDragStart={handleDragStart}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDragEnd={handleDragEnd}
-                  onDrop={handleDrop}
-                />
-              ))
-            : layout.groups.map((group) => (
-                <FlatColumn
-                  key={group.key}
-                  status={group.key}
-                  statusLabel={group.label}
-                  color={group.color}
-                  cards={group.subColumns[0]?.cards ?? []}
-                  statusOptions={layout.statusOptions}
-                  isCardMovable={layout.isStatusMovable}
-                  isStatusMovable={layout.isStatusMovable}
-                  wipLimit={condition.wipLimit}
-                  onCardClick={handleCardClick}
-                  onOpenRecord={handleOpenRecord}
-                  onEditRecord={handleEditRecord}
-                  onDeleteRecord={handleRequestDeleteRecord}
-                  onDuplicateRecord={handleDuplicateRecord}
-                  onChangeStatus={handleChangeStatus}
-                  onAddCard={handleAddCard}
-                  onDragStart={handleDragStart}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDragEnd={handleDragEnd}
-                  onDrop={handleDrop}
-                />
-              ))}
+        // biome-ignore lint/a11y/noStaticElementInteractions: 余白のドラッグはマウス向けの補助操作で、横スクロールはキーボードでも行える
+        <div
+          ref={attachBoardScroller}
+          onPointerDown={startDragToPan}
+          onDragOver={handleBoardDragOver}
+          onDragLeave={handleBoardDragLeave}
+          className='flex min-h-0 flex-1 gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-4 p-4 select-none data-panning:cursor-grabbing pointer-coarse:snap-x pointer-coarse:snap-proximity print:flex-wrap print:overflow-visible'
+        >
+          {layout.groups.map((group) => (
+            <Lane
+              key={group.key}
+              group={group}
+              isCollapsed={collapsedLaneKeys.includes(group.key)}
+              statusOptions={layout.statusOptions}
+              isCardMovable={layout.isStatusMovable || layout.isGroupMovable}
+              isStatusMovable={layout.isStatusMovable}
+              wipLimit={condition.wipLimit}
+              actions={actions}
+            />
+          ))}
         </div>
       )}
       {condition.recordCreateMode === 'standard' ? (
@@ -677,6 +717,6 @@ export const KanbanBoard: FC = () => {
         tone='destructive'
         loading={deleting}
       />
-    </div>
+    </BoardFrame>
   );
 };

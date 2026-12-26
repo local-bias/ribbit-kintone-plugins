@@ -3,6 +3,7 @@ import { createDesktopPluginConfigAtoms } from '@repo/jotai';
 import { atom } from 'jotai';
 import { isUsagePluginConditionMet, restorePluginConfig } from '@/lib/plugin';
 import type { PluginCondition } from '@/schema/plugin-config';
+import { saveCollapsedLanes, toggleLaneKey } from './lib/collapsed-lanes';
 
 export const {
   pluginConfigAtom,
@@ -100,3 +101,17 @@ export const draggingCardIdAtom = atom<string | null>(null);
 
 /** 現在のドロップターゲット（null = 指定なし） */
 export const dropTargetAtom = atom<{ status: string; group: string } | null>(null);
+
+/** 折りたたんでいるカラム（2階層の場合はグループ）の内部キー */
+export const collapsedLaneKeysAtom = atom<readonly string[]>([]);
+
+/** カラムの折りたたみを切り替え、このブラウザに保存する */
+export const toggleLaneAtom = atom(null, (get, set, laneKey: string) => {
+  const nextKeys = toggleLaneKey(get(collapsedLaneKeysAtom), laneKey);
+  set(collapsedLaneKeysAtom, nextKeys);
+
+  const viewId = get(currentConditionAtom)?.viewId;
+  if (viewId) {
+    saveCollapsedLanes({ appId: get(kanbanAppIdAtom), viewId }, nextKeys);
+  }
+});

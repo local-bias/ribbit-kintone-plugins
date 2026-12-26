@@ -165,6 +165,8 @@ const ui = mergeDeep(commonUi, {
     'desktop.empty.filteredDescription': '検索キーワードやフィルタ条件を変更してお試しください。',
     'desktop.empty.clearAll': '検索・フィルタをクリア',
     'desktop.card.contextMenuLabel': 'カード操作メニュー',
+    'desktop.column.collapse': '「{0}」を折りたたむ',
+    'desktop.column.expand': '「{0}」を展開',
   },
   en: {
     'config.condition.memo.label': 'Memo',
@@ -325,8 +327,12 @@ const ui = mergeDeep(commonUi, {
     'desktop.empty.filteredDescription': 'Try adjusting your search query or filters.',
     'desktop.empty.clearAll': 'Clear search & filters',
     'desktop.card.contextMenuLabel': 'Card actions menu',
+    'desktop.column.collapse': 'Collapse "{0}"',
+    'desktop.column.expand': 'Expand "{0}"',
   },
   zh: {
+    'desktop.column.collapse': '折叠“{0}”',
+    'desktop.column.expand': '展开“{0}”',
     'config.condition.recordCreateMode.label': '新建模式',
     'config.recordCreateMode.standard': '标准',
     'config.recordCreateMode.simple': '简易',
@@ -337,6 +343,8 @@ const ui = mergeDeep(commonUi, {
     'desktop.toast.addCardRefreshError': '新增卡片后重新获取记录失败',
   },
   'zh-TW': {
+    'desktop.column.collapse': '收合「{0}」',
+    'desktop.column.expand': '展開「{0}」',
     'config.condition.recordCreateMode.label': '新增模式',
     'config.recordCreateMode.standard': '標準',
     'config.recordCreateMode.simple': '簡易',
@@ -347,6 +355,8 @@ const ui = mergeDeep(commonUi, {
     'desktop.toast.addCardRefreshError': '新增卡片後重新取得記錄失敗',
   },
   es: {
+    'desktop.column.collapse': 'Contraer "{0}"',
+    'desktop.column.expand': 'Expandir "{0}"',
     'config.condition.recordCreateMode.label': 'Modo de creación',
     'config.recordCreateMode.standard': 'Estándar',
     'config.recordCreateMode.simple': 'Simple',
